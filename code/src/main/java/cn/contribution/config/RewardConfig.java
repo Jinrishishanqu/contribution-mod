@@ -11,11 +11,7 @@ public final class RewardConfig {
     public String timeZone = "Asia/Shanghai";
     public int dailyRequiredSeconds = 600;
     public int[] dailyCycleRewards = {10, 10, 10, 10, 15, 25, 25};
-    public ShopOffer[] shopOffers = {
-        new ShopOffer("bread", "面包", "minecraft:bread", 4, 20),
-        new ShopOffer("torch", "火把", "minecraft:torch", 16, 20),
-        new ShopOffer("iron_pickaxe", "铁镐", "minecraft:iron_pickaxe", 1, 80)
-    };
+    public ShopOffer[] shopOffers = {};
 
     private static Map<String, String> defaultWeights() {
         Map<String, String> weights = new LinkedHashMap<>();

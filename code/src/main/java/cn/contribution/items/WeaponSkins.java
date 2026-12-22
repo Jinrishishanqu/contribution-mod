@@ -1,6 +1,7 @@
 package cn.contribution.items;
 
 import cn.contribution.command.RequestLimiter;
+import cn.contribution.ui.DialogStyle;
 
 import com.google.gson.Gson;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -16,7 +17,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
-import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -356,7 +356,7 @@ public final class WeaponSkins {
         if (page + 1 < pages) buttons.add(button("下一页", "page", session.token(), page + 1));
         var common =
                 new net.minecraft.server.dialog.CommonDialogData(
-                        Component.literal("选择" + session.family().label() + "的外观"),
+                        DialogStyle.title("选择" + session.family().label() + "的外观"),
                         Optional.empty(),
                         true,
                         false,
@@ -369,23 +369,22 @@ public final class WeaponSkins {
                                                         + "/"
                                                         + pages
                                                         + " 页 · 点击名称预览，确认后永久定型。关闭可稍后再选。"),
-                                        430),
+                                        282),
                                 new net.minecraft.server.dialog.body.PlainMessage(
-                                        Component.literal("原初物品为烟火之星。选择后转换为对应的木质武器或工具，不能再选肤。"),
-                                        430)),
+                                        DialogStyle.line("原初物品为烟火之星。选择后转换为对应的金质武器或工具，不能再选肤。")
+                                                .withColor(DialogStyle.GOLD),
+                                        282)),
                         List.of());
-        var exit =
-                new ActionButton(
-                        new CommonButtonData(Component.literal("关闭"), 140), Optional.empty());
+        var exit = new ActionButton(DialogStyle.action("关闭"), Optional.empty());
         player.openDialog(
                 Holder.direct(
                         new net.minecraft.server.dialog.MultiActionDialog(
-                                common, buttons, Optional.of(exit), 3)));
+                                common, buttons, Optional.of(exit), 2)));
     }
 
     private static ActionButton button(String label, String action, String token, int index) {
         return new ActionButton(
-                new CommonButtonData(Component.literal(label), 140),
+                DialogStyle.action(label),
                 Optional.of(
                         new StaticAction(
                                 new ClickEvent.RunCommand(
@@ -410,7 +409,7 @@ public final class WeaponSkins {
                         96);
         var common =
                 new net.minecraft.server.dialog.CommonDialogData(
-                        Component.literal(family.names().get(index)),
+                        DialogStyle.title(family.names().get(index)),
                         Optional.empty(),
                         true,
                         false,
@@ -418,15 +417,13 @@ public final class WeaponSkins {
                         List.of(
                                 body,
                                 new net.minecraft.server.dialog.body.PlainMessage(
-                                        Component.literal("仅预览，确认后才会定型。"), 300)),
+                                        DialogStyle.line("仅预览，确认后才会定型。"), 282)),
                         List.of());
         return new net.minecraft.server.dialog.MultiActionDialog(
                 common,
                 List.of(
                         button("确认定型", "select", token, index),
-                        new ActionButton(
-                                new CommonButtonData(Component.literal("关闭"), 140),
-                                Optional.empty())),
+                        new ActionButton(DialogStyle.action("关闭"), Optional.empty())),
                 Optional.of(button("返回列表", "page", token, index / PAGE_SIZE)),
                 2);
     }

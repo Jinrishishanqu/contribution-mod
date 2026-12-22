@@ -1,176 +1,181 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="维基正文按主题维护，配方和进度由资源生成，命令语法由注册树导出；更新脚本同步生成网站与命令表。"><title>维基维护 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="documentation"><a class="skip-link" href="#documentation">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 维基维护</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="documentation" data-page-title="维基维护">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">维基维护</h1>
-<p class="page-summary">维基正文按主题维护，配方和进度由资源生成，命令语法由注册树导出；更新脚本同步生成网站与命令表。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-documentation" checked><label class="toc-head" for="toc-documentation">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#documentation-内容设计">内容设计</a></li><li><a href="#documentation-在哪里修改">文档来源</a></li><li><a href="#documentation-条目写法">条目写法</a></li><li><a href="#documentation-正文与生成内容">正文与生成内容</a></li><li><a href="#documentation-更新流程">更新流程</a></li><li><a href="#documentation-自动校验">自动校验</a></li></ol></div>
-<section class="wiki-section" id="documentation-内容设计">
-<h2>内容设计</h2>
-<p>先确定页面的读者、职责和阅读顺序，再编辑正文。首页提供分类入口，玩法入门指导第一次参与，玩法总览说明范围。物品、配方和特殊道具分别承担类别属性、制作摆放和具体使用。</p>
-<p>内容职责矩阵与条目模板维护在 <code>design/infrastructure/wiki-content-design.md</code>。普通玩家从入门进入机制和物品；管理员从安装进入配置与维护；开发者查公共接口。</p>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="修改维基时，先找到正文或数据的来源，再一次生成离线网站、兼容网页和命令工作簿。这里以“命令参数改了”和“玩法说明改了”两种常见情况介绍维护流程。"><title>维基维护 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="documentation"><a class="skip-link" href="#documentation">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="documentation" data-page-title="维基维护">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>开发与维护</div>
+        <h1>维基维护</h1>
+        <div class="prose">
+          <p class="lead">修改维基时，先找到正文或数据的来源，再一次生成离线网站、兼容网页和命令工作簿。这里以“命令参数改了”和“玩法说明改了”两种常见情况介绍维护流程。</p>
+          <dl class="facts"><div><dt>人工正文</dt><dd><code>wiki/content/pages/</code></dd></div><div><dt>同步产物</dt><dd>网站、兼容网页、命令工作簿</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#documentation-内容设计">先决定改哪里</a><a href="#documentation-在哪里修改">源文件与生成结果</a><a href="#documentation-条目写法">写一个能让读者照做的章节</a><a href="#documentation-正文与生成内容">区分人工正文与自动资料</a><a href="#documentation-更新流程">从仓库根目录更新并验证</a><a href="#documentation-自动校验">验证失败与发布前检查</a></details>
+
+          <section class="wiki-section" id="documentation-内容设计">
+<h2>先决定改哪里</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">内容</th><th scope="col">安排</th></tr></thead>
+<thead><tr><th scope="col">改动</th><th scope="col">第一步</th><th scope="col">一起核对</th></tr></thead>
 <tbody>
-<tr><td>机制</td><td>参与、操作、规则、计算；管理与实现后置</td></tr>
-<tr><td>物品</td><td>获取、使用、属性；图片跟随对应条目</td></tr>
-<tr><td>配方和进度</td><td>实际槽位与条件使用中文说明；原始定义折叠保留</td></tr>
-<tr><td>命令和维护</td><td>步骤、示例、准确语法、权限与结果</td></tr>
-<tr><td>语言</td><td>正文中文；精确命令、路径和标识符使用代码格式</td></tr>
+<tr><td>玩法、限制或界面流程</td><td>对照实际代码和资源，修改对应主题的中文正文。</td><td>相关命令示例、页面间链接与适用的设计文档。</td></tr>
+<tr><td>命令路径或参数</td><td>先改服务端命令注册代码，核对权限和执行条件。</td><td>更新命令说明来源、使用示例和参数约束，重新导出注册树。</td></tr>
+<tr><td>配方摆放或进度条件</td><td>核对模组实际加载的数据文件。</td><td>生成页的槽位、数量、条件组合与原始定义。由 Java 回调补充的行为要另写说明。</td></tr>
+<tr><td>整站文字、图片或导航</td><td>确认主题归属、名称和素材来源。</td><td>桌面显示、导航唯一性、图片来源和无脚本访问。</td></tr>
 </tbody>
 </table></div>
+<p>例如把某条管理员命令的参数改为可选，需要分别验证省略参数和填写参数两条路径。若只在页面段落里改了示例，工作簿仍会根据注册树与命令说明生成，读者可能看到两种用法。</p>
 </section>
 <section class="wiki-section" id="documentation-在哪里修改">
-<h2>文档来源</h2>
+<h2>源文件与生成结果</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">位置</th><th scope="col">用途</th></tr></thead>
+<thead><tr><th scope="col">位置</th><th scope="col">负责的内容</th></tr></thead>
 <tbody>
-<tr><td><code>wiki/index.html</code></td><td>网站入口，双击离线阅读；生成产物，不手改</td></tr>
-<tr><td><code>wiki/content/site.json</code></td><td>导航分组、人工页面顺序与站点信息</td></tr>
-<tr><td><code>wiki/content/pages/*.json</code></td><td>每个主题独立正文文件，可单独修改</td></tr>
-<tr><td><code>wiki/content/names.json</code></td><td>实际资源涉及的原版中文名称，未知标识符保留原文</td></tr>
-<tr><td>wiki/assets/wiki.css、site.js</td><td>共享样式和离线搜索、主题、手机导航交互</td></tr>
-<tr><td><code>code/tools/wiki-game-content.mjs</code></td><td>从实际模组资源生成配方分类和进度触发条件</td></tr>
-<tr><td><code>documentation/source/catalog.json</code></td><td>命令用途、权限、示例、参数限制以及命令工作簿使用指南</td></tr>
-<tr><td><code>documentation/wiki.html</code></td><td>保留的旧单文件离线入口，与网站同源生成</td></tr>
-<tr><td><code>documentation/commands.xlsx</code></td><td>当前实际可执行命令路径及使用指南，两张表</td></tr>
-<tr><td><code>documentation/manifest.json</code></td><td>源指纹、命令数量、网页/命令工作簿与全站产物的 <code>SHA-256</code></td></tr>
+<tr><td><code>wiki/content/site.json</code></td><td>站点信息、页面登记和分类导航。每个页面只占一个导航入口。</td></tr>
+<tr><td><code>wiki/content/pages/*.json</code></td><td>按主题维护的中文正文、章节与稳定锚点。</td></tr>
+<tr><td><code>wiki/content/editorial.json</code></td><td>各主题的关键事实。修改版本、权限或数值时一并核对。</td></tr>
+<tr><td><code>code/tools/import-wiki-media.py</code>、<code>wiki/content/media.json</code></td><td>复制游戏与模组素材，记录相对路径和哈希。页面只读取站内副本。</td></tr>
+<tr><td><code>wiki/content/names.json</code></td><td>资源的中文名称。找不到译名时保留可核对的标识符。</td></tr>
+<tr><td><code>wiki/assets/wiki.css</code>、<code>wiki/assets/site.js</code></td><td>离线网站的共享样式和交互。<code>assets/search-index.js</code> 随网站生成。</td></tr>
+<tr><td><code>code/tools/wiki-game-content.mjs</code></td><td>读取模组资源，生成配方、进度及对应原始资料。</td></tr>
+<tr><td><code>documentation/source/catalog.json</code></td><td>命令用途、权限、示例、参数限制和工作簿使用说明。</td></tr>
+<tr><td><code>code/tools/build-documentation.mjs</code>、<code>code/tools/wiki-layout.mjs</code>、<code>code/tools/wiki-site.mjs</code></td><td>将正文、资源和命令导出结果组装为离线站点、兼容入口与工作簿。</td></tr>
+<tr><td><code>wiki/index.html</code>、<code>wiki/commands.xlsx</code></td><td>离线网站首页和随站点分发的<a class="wikilink" href="commands.xlsx">命令工作簿</a>。分享时一并保留各主题页面与 <code>assets/</code>。</td></tr>
+<tr><td><code>documentation/wiki.html</code>、<code>documentation/commands.xlsx</code></td><td>旧路径的兼容入口和命令工作簿。工作簿含“命令汇总”和“使用指南”两张表。</td></tr>
+<tr><td><code>documentation/manifest.json</code></td><td>版本、命令路径数、来源指纹和各项产物校验值。</td></tr>
 </tbody>
 </table></div>
+<p>生成前先保留工作簿中尚未同步的手工修改，把要长期保留的说明写回对应来源。下次生成会重建网页和工作簿。</p>
 </section>
 <section class="wiki-section" id="documentation-条目写法">
-<h2>条目写法</h2>
-<p>导语说明主题的定义和主要用途。物品页依次说明获取、用途和属性；机制页说明参与方式、规则、计算和查询；命令页说明使用、示例、语法和权限；维护页说明配置、步骤和结果。</p>
-<p>正文描述当前行为。每段集中说明一件事，数量、比较项和参数使用表格。获取方式链接配方，用途链接相关机制；实现细节放在数据章节或折叠项，升级记录集中在运维页。</p>
-<p>只有直接影响操作的条件进入正文，例如交易时段、材料、消耗、冷却和权限。普通说明使用段落，提示框用于可能丢失数据或改变交易结果的情形。维护规范与 Minecraft 维基参考条目见 <code>wiki/README.md</code>。</p>
+<h2>写一个能让读者照做的章节</h2>
+<p>先交代适用角色和前置条件，随后给可执行步骤、成功时能看到的结果和失败时的排查办法。把需要同时比较的条件放在表格中。罕见情况或精确数据可放入折叠区，涉及误扣款或数据损失的提醒必须在操作前可见。</p>
+<ul><li>玩家页面以游戏里看到的名字和实际入口为准。首次出现的专用术语交代用途，命令与路径保留准确拼写。</li><li>服主页面区分单服和群组服、主服和子服、玩家聊天栏和控制台。只展示示例值，避免写入真实口令和玩家隐私。</li><li>开发者页面给出类型、输入、返回结果、失败分支和最小验证步骤。接口代码应与当前编译版本一致。</li><li>修改已有章节时保留原来的 <code>id</code>，可以另改显示标题。跨页引用用页面标识，避免写死生成后的网页文件名。</li></ul>
+<p>正文规范还可查 <code>wiki/README.md</code> 和 <code>design/infrastructure/wiki-content-design.md</code>。人工说明应解释生成资料中看不出的条件，例如为什么后台已记录奖励进度、账户余额却还没变。</p>
 </section>
 <section class="wiki-section" id="documentation-正文与生成内容">
-<h2>正文与生成内容</h2>
-<ul><li>人工主题文件含 <code>id</code>、<code>title</code>、<code>summary</code>、<code>sections</code>；每节含 <code>title</code> 及 <code>blocks</code>。可用段落、列表、表格、代码、公式、提示、卡片、可折叠精确数据与配方网格。</li><li>增加人工页面后，在 <code>site.json</code> 的 <code>pages</code> 和 <code>nav</code> 中登记。引用其他页面用<code>[标签](page:页面id)</code>，避免硬编码文件路径。</li><li>配方材料、槽位、数量、产物组件和进度条件从当前模组文件资源源文件直接读取，不能用旧 design/items 原型推测当前玩法。Java 回调的特殊行为仍需人工说明。</li><li>网站页面是独立网页，用普通相对链接导航；无路由器、<code>fetch</code>、<code>CDN</code>、统计或遥测，正文和目录无需脚本。搜索与主题仅为增强功能。</li><li>只有正常制作并取出结果才触发 <code>recipe_crafted</code>；进度的多个条件如何合并按 <code>requirements</code> 字段解释，而非凭标题推断。</li></ul>
+<h2>区分人工正文与自动资料</h2>
+<p>正文文件包含 <code>id</code>、<code>title</code>、<code>summary</code> 和 <code>sections</code>。下例是一节完整的章节对象，可放入现有页面的 <code>sections</code> 数组。示例中的页面引用会在生成时校验。</p>
+<pre class="code" data-language="json"><code>{
+  &quot;id&quot;: &quot;核对账户&quot;,
+  &quot;title&quot;: &quot;第一次进服后查余额&quot;,
+  &quot;blocks&quot;: [
+    {
+      &quot;type&quot;: &quot;p&quot;,
+      &quot;text&quot;: &quot;在聊天栏运行下方命令。成功时会显示当前账户余额。&quot;
+    },
+    {
+      &quot;type&quot;: &quot;code&quot;,
+      &quot;language&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;/contribution query&quot;
+    },
+    {
+      &quot;type&quot;: &quot;p&quot;,
+      &quot;text&quot;: &quot;若数据服务不可用，请服主按[服务器维护](page:operations)排查。&quot;
+    }
+  ]
+}</code></pre>
+<p>恰好一个页面使用一个主题编号。增加人工页面时，同时检查 <code>site.json</code> 中的 <code>pages</code>、<code>nav</code> 和 <code>editorial.json</code> 中的 <code>facts</code>。已有主题增加章节即可时，直接扩充正文。</p>
+<p>配方和进度页按当前资源生成。检查配方时对照输入格、空格、产物数量与组件。解释进度时按 <code>requirements</code> 确认哪些条件可任选、哪些必须同时满足。保留原始资料供读者复查。命令页面则从已注册且能执行的路径提取语法，各个可选分支分别导出。</p>
 </section>
 <section class="wiki-section" id="documentation-更新流程">
-<h2>更新流程</h2>
-<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/icons/minecraft-writable_book.png" alt="编辑正文" width="128" height="128" loading="lazy" decoding="async"><strong>编辑正文</strong><span>主题数据定义与命令说明</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-crafting_table.png" alt="同步生成" width="128" height="128" loading="lazy" decoding="async"><strong>同步生成</strong><span>网站、网页与命令工作簿</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-compass.png" alt="校验" width="128" height="128" loading="lazy" decoding="async"><strong>校验</strong><span>来源与产物哈希</span></li></ol><figcaption class="media-caption">物品图标用于示意操作顺序</figcaption></figure>
-<ol><li>修改对应主题数据定义；涉及命令更新 <code>catalog.json</code>；涉及实现同时更新范围内 design 文档，排除的 items、definitions 保持原样。</li><li>运行 code/tools/update-documentation.ps1。脚本导出实际 Brigadier 命令树，同时重建网站、旧网页与命令工作簿，不能只更新其中一个。</li><li>运行 code/run-gradle.ps1 <code>verifyDocumentation</code> --offline，检查源指纹及所有产物校验和。</li><li>用浏览器打开 wiki/index.html，核对修改页面、搜索、窄屏显示、材料槽位、数量和触发说明。</li></ol>
+<h2>从仓库根目录更新并验证</h2>
+<p>准备项目指定的 Java 25、本地 Gradle 依赖缓存和能加载 <code>@oai/artifact-tool</code> 的 Node 环境。若默认运行时路径不存在，给当前 PowerShell 进程设置 <code>CONTRIBUTION_DOC_NODE</code> 指向 <code>node.exe</code>，<code>CONTRIBUTION_DOC_MODULES</code> 指向相应 <code>node_modules</code> 目录。</p>
 <pre class="code" data-language="powershell"><code>.\code\tools\update-documentation.ps1
 .\code\run-gradle.ps1 verifyDocumentation --offline</code></pre>
+<ul><li>第一条命令离线执行 <code>exportCommandReference</code>，把真实命令注册树写入 <code>code/build/documentation/commands.json</code>，随后调用生成器。网站、兼容网页和两份工作簿随同一批来源更新。</li><li>第二条命令重新核对来源指纹和产物校验值。若源码、资源、设计文档或正文又有变化，重新执行第一条，再验证。</li><li>打开 <code>wiki/index.html</code> 做一次离线检查，然后打开 <code>documentation/wiki.html</code> 查看同一主题。挑一条带可选参数的命令，对照网页和工作簿中的路径、权限与示例。</li></ul>
+<p>仅检查文档时可使用上面两条命令。运行完整的 <code>build</code> 还会在构建成功后按本机脚本安装模组，详见<a class="wikilink" href="installation.html#installation">安装</a>。</p>
 </section>
 <section class="wiki-section" id="documentation-自动校验">
-<h2>自动校验</h2>
-<ul><li>生成阶段检查页面标识符、所有内部链接、跨页面章节锚点、静态资源存在性和每页唯一 <code>H1</code>。旧网页还检查标签配平。</li><li><code>verifyDocumentation</code> 检查源码、资源、工具、范围内设计和维基人工源的指纹，并逐项验证站点网页、<code>CSS</code>、<code>JS</code>、搜索索引及网页/命令工作簿校验和。</li><li>搜索索引是生成产物，只校验产物哈希而不作为输入指纹，避免生成循环。</li><li>命令语法来自真实注册树；可选分支独立列出，不人工维护一份可能过期的命令语法列表。</li></ul>
+<h2>验证失败与发布前检查</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">现象</th><th scope="col">修正办法</th></tr></thead>
+<tbody>
+<tr><td><code>Command export failed</code></td><td>先查 Java 编译、离线依赖及命令注册的第一条错误。生成器需要本次实际导出的注册树。</td></tr>
+<tr><td><code>Missing command documentation</code></td><td>根据报错中的命令分组补齐 <code>catalog.json</code>，检查新增的可选参数分支。</td></tr>
+<tr><td><code>Wiki link points at unknown page</code></td><td>核对目标页面的 <code>id</code> 和登记情况。使用 <code>[文字](page:页面编号)</code> 形式，不要把章节名拼到页面编号后面。</td></tr>
+<tr><td><code>Unedited terminology</code> 或 <code>Missing topic facts</code></td><td>核对报错主题的中文术语与事实摘要。只有精确命令、字段、数值和代码等内容使用代码格式。</td></tr>
+<tr><td><code>Documentation is stale</code> 或产物校验值不一致</td><td>确认修改已写回源文件，完整重跑生成和验证。不要手改清单或单独覆盖网页、工作簿。</td></tr>
+<tr><td>本机能阅读，拷走后缺图或无法搜索</td><td>检查离线副本是否带齐主题页面、样式、图片及搜索索引。用另一目录中的副本重新测试。</td></tr>
+</tbody>
+</table></div>
+<p>生成器检查站内链接、章节锚点、本地资源和每页唯一的一级标题。<code>verifyDocumentation</code> 检查源码、资源、工具、维护范围内的设计文档、人工正文与静态资源。自动生成的搜索索引只按产物校验，避免反过来改变来源指纹。</p>
+<p>发布前逐项抽查 40 页的分类导航、离线搜索、明暗主题、窄屏表格、配方图与原始资料。关闭脚本后仍要能阅读正文并沿链接换页。最后从两个入口各打开工作簿，核对两张表均可读，且本次修改出现在预期位置。</p>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>人工正文</th><td><code>wiki/content/pages/</code></td></tr>
-<tr><th>同步产物</th><td>网站、兼容网页、命令工作簿</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">开发与维护</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="api.html#api">公共接口</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>开发与维护</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="api.html#api"><small>上一篇</small>公共接口</a></footer>
+      </article>
+      <nav class="toc" id="toc-documentation" aria-label="本页目录"><strong>本页目录</strong><a href="#documentation-内容设计">先决定改哪里</a><a href="#documentation-在哪里修改">源文件与生成结果</a><a href="#documentation-条目写法">写一个能让读者照做的章节</a><a href="#documentation-正文与生成内容">区分人工正文与自动资料</a><a href="#documentation-更新流程">从仓库根目录更新并验证</a><a href="#documentation-自动校验">验证失败与发布前检查</a><a class="to-top" href="#documentation">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

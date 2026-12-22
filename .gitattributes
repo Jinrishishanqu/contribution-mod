@@ -1,7 +1,16 @@
+.gitattributes text eol=lf
 *.java text eol=lf
 *.json text eol=lf
 *.md text eol=lf
 *.mjs text eol=lf
+code/tools/*.py text eol=lf
+code/tools/import-stock-candidates.py -text
+code/src/itemResourcePack/pack.mcmeta text eol=lf
+code/src/main/resources/assets/**/*.mcmeta -text
+.editorconfig text eol=lf
+wiki/assets/*.js text eol=lf
+wiki/assets/*.css text eol=lf
+wiki/assets/images/source/** -text
 *.html text eol=lf
 *.gradle text eol=lf
 *.properties text eol=lf

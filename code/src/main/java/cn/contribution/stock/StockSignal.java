@@ -1,68 +1,49 @@
 package cn.contribution.stock;
 
 import cn.contribution.industry.BuiltInIndustry;
+import cn.contribution.industry.SectorActivity;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.*;
 
-/** One industry observation per completed day, committed with all daily stock prices. */
+/** Personal work, after hourly discounts and per-player limits, at the last sealed boundary. */
 final class StockSignal {
     private StockSignal() {}
 
-    static BigDecimal nextMagnitude(BigDecimal previous, BigDecimal prosperity) {
-        return previous.multiply(new BigDecimal("0.95"))
-                .add(prosperity.abs().multiply(new BigDecimal("0.05")))
-                .setScale(8, RoundingMode.HALF_UP);
+    static Map<String, StockView.Sector> board(Connection c, long day) throws SQLException {
+        Map<String, StockView.Sector> board = new LinkedHashMap<>();
+        SectorActivity.window(c, day)
+                .forEach(
+                        (industry, summary) ->
+                                board.put(
+                                        industry.displayName(),
+                                        new StockView.Sector(
+                                                summary.day(),
+                                                summary.points(),
+                                                summary.builders(),
+                                                summary.average(),
+                                                summary.cold(),
+                                                summary.samples())));
+        return board;
     }
 
-    static Map<BuiltInIndustry, BigDecimal> advance(
-            Connection connection,
-            long day,
-            Map<BuiltInIndustry, StockSettlement.IndustryValue> industries)
-            throws SQLException {
-        Map<BuiltInIndustry, BigDecimal> scales = new EnumMap<>(BuiltInIndustry.class);
-        for (var industry : BuiltInIndustry.values()) {
-            String id = "contribution:" + industry.path();
-            try (var insert =
-                    connection.prepareStatement(
-                            "INSERT IGNORE INTO stock_industry_signal (industry_id, magnitude_ema,"
-                                    + " last_signal_day) VALUES (?, 0.5, NULL)")) {
-                insert.setString(1, id);
-                insert.executeUpdate();
-            }
-            BigDecimal previous;
-            Long last;
-            try (var query =
-                    connection.prepareStatement(
-                            "SELECT magnitude_ema, last_signal_day FROM stock_industry_signal"
-                                    + " WHERE industry_id = ? FOR UPDATE")) {
-                query.setString(1, id);
-                try (var rows = query.executeQuery()) {
-                    if (!rows.next()) throw new SQLException("Missing industry stock signal " + id);
-                    previous = rows.getBigDecimal(1);
-                    long value = rows.getLong(2);
-                    last = rows.wasNull() ? null : value;
-                }
-            }
-            if (last != null && last >= day)
-                throw new SQLException("Stock signal day already consumed: " + id + " / " + day);
-            scales.put(industry, previous.max(new BigDecimal("0.5")).min(new BigDecimal("1.5")));
-            var observation = industries.get(industry);
-            if (!observation.initialized()) continue;
-            try (var update =
-                    connection.prepareStatement(
-                            "UPDATE stock_industry_signal SET magnitude_ema = ?, last_signal_day ="
-                                    + " ? WHERE industry_id = ?")) {
-                update.setBigDecimal(1, nextMagnitude(previous, observation.prosperity()));
-                update.setLong(2, day);
-                update.setString(3, id);
-                update.executeUpdate();
-            }
-        }
-        return scales;
+    /** Empty means no active day. An active day's first observation is its own neutral baseline. */
+    static Map<BuiltInIndustry, Double> read(Connection c, long sealed) throws SQLException {
+        var recent = SectorActivity.window(c, sealed + 1);
+        if (recent.isEmpty() || recent.values().iterator().next().day() != sealed) return Map.of();
+        var history = SectorActivity.window(c, sealed);
+        var result = new EnumMap<BuiltInIndustry, Double>(BuiltInIndustry.class);
+        recent.forEach(
+                (industry, summary) -> {
+                    double today = summary.units() / 20.0;
+                    double mean = history.isEmpty() ? today : history.get(industry).meanPoints();
+                    result.put(industry, change(today, mean));
+                });
+        return result;
+    }
+
+    static double change(double today, double mean) {
+        return (today - mean) / (today + mean + 400);
     }
 }

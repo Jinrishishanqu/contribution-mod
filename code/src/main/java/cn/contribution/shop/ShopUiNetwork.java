@@ -92,7 +92,7 @@ public final class ShopUiNetwork {
         }
         long request = request(player);
         ContributionRuntime.shop()
-                .offers(false)
+                .offers(player.getUUID())
                 .thenCombine(
                         ContributionRuntime.accounts()
                                 .account(AccountTarget.byUuid(player.getUUID())),

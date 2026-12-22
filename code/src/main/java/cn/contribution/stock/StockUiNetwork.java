@@ -39,82 +39,58 @@ public final class StockUiNetwork {
             source.sendFailure(Component.literal("请在游戏内打开股票市场"));
             return;
         }
-        FORCE_VANILLA.add(player.getUUID());
+        useVanilla(player.getUUID());
         StockDialogs.market(source, 0, "name", "all");
     }
 
     public static void forget(UUID player) {
         FORCE_VANILLA.remove(player);
+        CURRENT.remove(player);
+        StockDialogs.forget(player);
     }
 
-    private static boolean clientUi(ServerPlayer player) {
+    public static boolean clientUi(ServerPlayer player) {
         return !FORCE_VANILLA.contains(player.getUUID())
                 && ServerPlayNetworking.canSend(player, StockSnapshotPayload.TYPE);
     }
 
-    public static void market(CommandSourceStack source) {
-        ServerPlayer player = source.getPlayer();
-        if (player == null) {
-            source.sendFailure(Component.literal("请在游戏内打开股票市场"));
-            return;
-        }
-        if (!clientUi(player)) {
-            StockDialogs.market(source, 0, "name", "all");
-            return;
-        }
-        var service = ContributionRuntime.stocks();
-        if (service == null) {
-            source.sendFailure(Component.literal("股票市场尚未启动"));
-            return;
-        }
+    private static final java.util.Map<UUID, Long> CURRENT = new ConcurrentHashMap<>();
+
+    public static void useVanilla(UUID id) {
+        CURRENT.remove(id);
+        FORCE_VANILLA.add(id);
+    }
+
+    private static long begin(ServerPlayer player) {
+        StockDialogs.forget(player.getUUID());
         long revision = nextClockRevision();
-        service.dashboard(player.getUUID())
-                .whenComplete(
-                        (dashboard, error) ->
-                                source.getServer()
-                                        .execute(
-                                                () -> {
-                                                    if (player.hasDisconnected()) return;
-                                                    if (error != null)
-                                                        source.sendFailure(
-                                                                Component.literal("股票数据暂时不可用"));
-                                                    else
-                                                        ServerPlayNetworking.send(
-                                                                player,
-                                                                new StockSnapshotPayload(
-                                                                        JSON.toJson(
-                                                                                new Snapshot(
-                                                                                        "market",
-                                                                                        dashboard,
-                                                                                        null,
-                                                                                        dashboard
-                                                                                                        .market()
-                                                                                                        .clockFresh()
-                                                                                                ? dashboard
-                                                                                                        .market()
-                                                                                                        .clockDay()
-                                                                                                : -1,
-                                                                                        dashboard
-                                                                                                        .market()
-                                                                                                        .clockFresh()
-                                                                                                ? dashboard
-                                                                                                        .market()
-                                                                                                        .clockTime()
-                                                                                                : -1,
-                                                                                        dashboard
-                                                                                                .news(),
-                                                                                        revision))));
-                                                }));
+        CURRENT.put(player.getUUID(), revision);
+        return revision;
+    }
+
+    private static boolean current(ServerPlayer player, long revision) {
+        return !player.hasDisconnected()
+                && CURRENT.getOrDefault(player.getUUID(), 0L) == revision
+                && clientUi(player);
+    }
+
+    public static void market(CommandSourceStack source) {
+        dashboard(source, false);
     }
 
     public static void portfolio(CommandSourceStack source) {
-        ServerPlayer player = source.getPlayer();
+        dashboard(source, true);
+    }
+
+    private static void dashboard(CommandSourceStack source, boolean portfolio) {
+        var player = source.getPlayer();
         if (player == null) {
-            source.sendFailure(Component.literal("请在游戏内查看持仓"));
+            source.sendFailure(Component.literal("请在游戏内查看股票"));
             return;
         }
         if (!clientUi(player)) {
-            StockDialogs.portfolio(source);
+            if (portfolio) StockDialogs.portfolio(source);
+            else StockDialogs.market(source, 0, "name", "all");
             return;
         }
         var service = ContributionRuntime.stocks();
@@ -122,48 +98,41 @@ public final class StockUiNetwork {
             source.sendFailure(Component.literal("股票市场尚未启动"));
             return;
         }
-        long revision = nextClockRevision();
+        long revision = begin(player);
         service.dashboard(player.getUUID())
                 .whenComplete(
-                        (dashboard, error) ->
+                        (data, failure) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
-                                                    if (player.hasDisconnected()) return;
-                                                    if (error != null)
+                                                    if (!current(player, revision)) return;
+                                                    if (failure != null) {
                                                         source.sendFailure(
-                                                                Component.literal("个人持仓暂时不可用"));
-                                                    else
-                                                        ServerPlayNetworking.send(
-                                                                player,
-                                                                new StockSnapshotPayload(
-                                                                        JSON.toJson(
-                                                                                new Snapshot(
-                                                                                        "profile",
-                                                                                        dashboard,
-                                                                                        null,
-                                                                                        dashboard
-                                                                                                        .market()
-                                                                                                        .clockFresh()
-                                                                                                ? dashboard
-                                                                                                        .market()
-                                                                                                        .clockDay()
-                                                                                                : -1,
-                                                                                        dashboard
-                                                                                                        .market()
-                                                                                                        .clockFresh()
-                                                                                                ? dashboard
-                                                                                                        .market()
-                                                                                                        .clockTime()
-                                                                                                : -1,
-                                                                                        dashboard
-                                                                                                .news(),
-                                                                                        revision))));
+                                                                Component.literal("股票数据暂时不可用"));
+                                                        return;
+                                                    }
+                                                    var market = data.market();
+                                                    send(
+                                                            player,
+                                                            new Snapshot(
+                                                                    portfolio
+                                                                            ? "profile"
+                                                                            : "market",
+                                                                    data,
+                                                                    null,
+                                                                    market.clockFresh()
+                                                                            ? market.clockDay()
+                                                                            : -1,
+                                                                    market.clockFresh()
+                                                                            ? market.clockTime()
+                                                                            : -1,
+                                                                    data.news(),
+                                                                    revision));
                                                 }));
     }
 
     public static void detail(CommandSourceStack source, String symbol, int days) {
-        ServerPlayer player = source.getPlayer();
+        var player = source.getPlayer();
         if (player == null) {
             source.sendFailure(Component.literal("请在游戏内查看股票"));
             return;
@@ -177,28 +146,39 @@ public final class StockUiNetwork {
             source.sendFailure(Component.literal("股票市场尚未启动"));
             return;
         }
+        long revision = begin(player);
         service.detail(player.getUUID(), symbol, days)
                 .whenComplete(
-                        (detail, error) ->
+                        (data, failure) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
-                                                    if (player.hasDisconnected()) return;
-                                                    if (error != null || detail == null)
+                                                    if (!current(player, revision)) return;
+                                                    if (failure != null || data == null) {
                                                         source.sendFailure(
-                                                                Component.literal("股票详情暂时不可用"));
-                                                    else
-                                                        ServerPlayNetworking.send(
-                                                                player,
-                                                                new StockSnapshotPayload(
-                                                                        JSON.toJson(
-                                                                                new Snapshot(
-                                                                                        "detail",
-                                                                                        null,
-                                                                                        detail, -1,
-                                                                                        -1,
-                                                                                        null))));
+                                                                Component.literal(
+                                                                        failure == null
+                                                                                ? "未找到这支股票"
+                                                                                : "股票详情暂时不可用"));
+                                                        return;
+                                                    }
+                                                    send(
+                                                            player,
+                                                            new Snapshot(
+                                                                    "detail", null, data, -1, -1,
+                                                                    null, revision));
                                                 }));
+    }
+
+    private static void send(ServerPlayer player, Snapshot snapshot) {
+        ServerPlayNetworking.send(player, new StockSnapshotPayload(JSON.toJson(snapshot)));
+    }
+
+    public record Receipt(long tag, boolean success, String message) {}
+
+    public static void receipt(ServerPlayer player, Receipt receipt) {
+        if (!player.hasDisconnected() && clientUi(player))
+            send(player, new Snapshot("receipt", null, null, -1, -1, null, 0, receipt));
     }
 
     public static void clock(
@@ -243,7 +223,19 @@ public final class StockUiNetwork {
             long day,
             int time,
             java.util.List<StockView.News> news,
-            long clockRevision) {
+            long clockRevision,
+            Receipt receipt) {
+        public Snapshot(
+                String view,
+                StockView.Dashboard dashboard,
+                StockView.Detail detail,
+                long day,
+                int time,
+                java.util.List<StockView.News> news,
+                long clockRevision) {
+            this(view, dashboard, detail, day, time, news, clockRevision, null);
+        }
+
         public Snapshot(
                 String view,
                 StockView.Dashboard dashboard,

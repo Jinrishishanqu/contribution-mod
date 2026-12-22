@@ -27,6 +27,25 @@ public final class PlayerDistanceAdapter {
             return;
         }
         Entity vehicle = player.getVehicle();
+        if (vehicle == null) {
+            if (statistic.equals(Stats.WALK_ONE_CM)
+                    || statistic.equals(Stats.SPRINT_ONE_CM)
+                    || statistic.equals(Stats.CROUCH_ONE_CM)) {
+                service.activity(
+                        player,
+                        "contribution:travel/land",
+                        centimeters * MICROBLOCKS_PER_CENTIMETER);
+                return;
+            }
+            if (statistic.equals(Stats.SWIM_ONE_CM)
+                    || statistic.equals(Stats.WALK_UNDER_WATER_ONE_CM)) {
+                service.activity(
+                        player,
+                        "contribution:travel/swim",
+                        centimeters * MICROBLOCKS_PER_CENTIMETER);
+                return;
+            }
+        }
         String mode = null;
         if (statistic.equals(Stats.AVIATE_ONE_CM) && vehicle == null && player.isFallFlying()) {
             mode = "elytra";

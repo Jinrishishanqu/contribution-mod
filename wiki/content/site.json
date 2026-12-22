@@ -3,12 +3,11 @@
   "brand": {
     "title": "贡献值模组维基",
     "shortTitle": "贡献值维基",
-    "tagline": "贡献值经济 · 行业建设度 · 股票市场 · 系统商店",
-    "description": "Minecraft Java 版贡献值模组的玩法、物品、配方与服务器管理参考。"
+    "description": "查阅贡献值模组的签到奖励、股票交易、商店外观、配方与进度，或查找服务器管理命令。"
   },
   "nav": [
     {
-      "title": "开始阅读",
+      "title": "新手指南",
       "items": [
         {
           "page": "home"
@@ -18,11 +17,14 @@
         },
         {
           "page": "features"
+        },
+        {
+          "page": "interface"
         }
       ]
     },
     {
-      "title": "贡献值与建设",
+      "title": "贡献值与签到",
       "items": [
         {
           "page": "account"
@@ -42,7 +44,7 @@
       ]
     },
     {
-      "title": "经济交易",
+      "title": "商店与股票",
       "items": [
         {
           "page": "shop"
@@ -68,6 +70,23 @@
           "page": "special-items"
         },
         {
+          "page": "weapon-skins"
+        },
+        {
+          "page": "advancements"
+        },
+        {
+          "page": "advancement-details"
+        },
+        {
+          "page": "resourcepack"
+        }
+      ]
+    },
+    {
+      "title": "合成配方",
+      "items": [
+        {
           "page": "recipes"
         },
         {
@@ -87,27 +106,12 @@
         },
         {
           "page": "recipes-special"
-        },
-        {
-          "page": "weapon-skins"
-        },
-        {
-          "page": "advancements"
-        },
-        {
-          "page": "advancement-details"
-        },
-        {
-          "page": "resourcepack"
         }
       ]
     },
     {
-      "title": "操作与命令",
+      "title": "命令手册",
       "items": [
-        {
-          "page": "interface"
-        },
         {
           "page": "commands"
         },
@@ -128,9 +132,6 @@
         },
         {
           "page": "commands-shop-admin"
-        },
-        {
-          "page": "permissions"
         }
       ]
     },
@@ -139,6 +140,9 @@
       "items": [
         {
           "page": "installation"
+        },
+        {
+          "page": "permissions"
         },
         {
           "page": "config"
@@ -195,5 +199,44 @@
     "commands-shop-admin",
     "documentation",
     "special-items"
+  ],
+  "tabs": [
+    {
+      "label": "首页",
+      "page": "home",
+      "groups": []
+    },
+    {
+      "label": "玩法指南",
+      "page": "basics",
+      "groups": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "label": "物品图鉴",
+      "page": "items",
+      "groups": [
+        3,
+        4
+      ]
+    },
+    {
+      "label": "命令手册",
+      "page": "commands",
+      "groups": [
+        5
+      ]
+    },
+    {
+      "label": "服务器管理",
+      "page": "installation",
+      "groups": [
+        6,
+        7
+      ]
+    }
   ]
 }

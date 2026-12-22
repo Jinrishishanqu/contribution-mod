@@ -72,12 +72,21 @@ public final class DevelopmentRewardService {
     Page processPage(Connection connection, byte[] after) throws SQLException {
         RewardConfigGuard.require(connection, config);
         List<byte[]> players = new ArrayList<>();
+        String page =
+                (after == null ? "" : " WHERE player_uuid > ? ") + " ORDER BY player_uuid LIMIT 32";
         try (PreparedStatement list =
                 connection.prepareStatement(
-                        "SELECT DISTINCT player_uuid FROM player_industry_stats "
-                                + (after == null ? "" : "WHERE player_uuid > ? ")
-                                + "ORDER BY player_uuid LIMIT 32")) {
-            if (after != null) list.setBytes(1, after);
+                        "SELECT player_uuid FROM (SELECT DISTINCT player_uuid FROM"
+                                + " player_industry_stats"
+                                + page
+                                + ") legacy_players UNION SELECT player_uuid FROM (SELECT"
+                                + " player_uuid FROM player_activity_credit"
+                                + page
+                                + ") active_players ORDER BY player_uuid LIMIT 32")) {
+            if (after != null) {
+                list.setBytes(1, after);
+                list.setBytes(2, after);
+            }
             try (ResultSet rows = list.executeQuery()) {
                 while (rows.next()) players.add(rows.getBytes(1));
             }
@@ -87,7 +96,8 @@ public final class DevelopmentRewardService {
             String markers = String.join(",", Collections.nCopies(players.size(), "?"));
             try (PreparedStatement query =
                     connection.prepareStatement(
-                            "SELECT player_uuid, industry_id, development FROM"
+                            "SELECT player_uuid, industry_id,"
+                                    + " GREATEST(0,development-activity_development) FROM"
                                     + " player_industry_stats WHERE player_uuid IN ("
                                     + markers
                                     + ")")) {
@@ -101,11 +111,27 @@ public final class DevelopmentRewardService {
                     }
                 }
             }
-            for (byte[] player : players)
+            Map<UUID, Long> earned = new HashMap<>();
+            try (var query =
+                    connection.prepareStatement(
+                            "SELECT player_uuid,earned_units FROM player_activity_credit WHERE"
+                                    + " player_uuid IN ("
+                                    + markers
+                                    + ")")) {
+                for (int i = 0; i < players.size(); i++) query.setBytes(i + 1, players.get(i));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next())
+                        earned.put(AccountService.bytesUuid(rows.getBytes(1)), rows.getLong(2));
+                }
+            }
+            for (byte[] player : players) {
+                UUID id = AccountService.bytesUuid(player);
                 pay(
                         connection,
                         player,
-                        counts.getOrDefault(AccountService.bytesUuid(player), Map.of()));
+                        counts.getOrDefault(id, Map.of()),
+                        earned.getOrDefault(id, 0L));
+            }
         }
         return new Page(players.size() < 32 ? null : players.getLast());
     }
@@ -114,17 +140,24 @@ public final class DevelopmentRewardService {
         Map<String, Long> counts = new HashMap<>();
         try (PreparedStatement query =
                 connection.prepareStatement(
-                        "SELECT industry_id, development FROM player_industry_stats WHERE"
-                                + " player_uuid = ?")) {
+                        "SELECT industry_id, GREATEST(0,development-activity_development) FROM"
+                                + " player_industry_stats WHERE player_uuid = ?")) {
             query.setBytes(1, player);
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) counts.put(rows.getString(1), rows.getLong(2));
             }
         }
-        pay(connection, player, counts);
+        try (var query =
+                connection.prepareStatement(
+                        "SELECT earned_units FROM player_activity_credit WHERE player_uuid=?")) {
+            query.setBytes(1, player);
+            try (var row = query.executeQuery()) {
+                pay(connection, player, counts, row.next() ? row.getLong(1) : 0);
+            }
+        }
     }
 
-    private void pay(Connection connection, byte[] player, Map<String, Long> counts)
+    private void pay(Connection connection, byte[] player, Map<String, Long> counts, long earned)
             throws SQLException {
         UUID uuid = AccountService.bytesUuid(player);
         BigDecimal expectedValue = BigDecimal.ZERO;
@@ -138,11 +171,7 @@ public final class DevelopmentRewardService {
                                                     config.rewards.developmentWeights.get(
                                                             industry.path()))));
         }
-        long expected =
-                expectedValue
-                        .setScale(0, RoundingMode.FLOOR)
-                        .min(BigDecimal.valueOf(Long.MAX_VALUE))
-                        .longValueExact();
+        if (expectedValue.signum() == 0 && earned < ActivityLedger.UNITS_PER_CREDIT) return;
         try (PreparedStatement create =
                 connection.prepareStatement(
                         "INSERT IGNORE INTO player_development_reward (player_uuid,"
@@ -151,17 +180,29 @@ public final class DevelopmentRewardService {
             create.setBytes(1, player);
             create.executeUpdate();
         }
-        long paid;
+        long paid, baseline;
         try (PreparedStatement lock =
                 connection.prepareStatement(
-                        "SELECT paid_contribution FROM player_development_reward WHERE player_uuid"
-                                + " = ? FOR UPDATE")) {
+                        "SELECT paid_contribution,legacy_paid FROM player_development_reward WHERE"
+                                + " player_uuid = ? FOR UPDATE")) {
             lock.setBytes(1, player);
             try (ResultSet row = lock.executeQuery()) {
                 row.next();
                 paid = row.getLong(1);
+                baseline = row.getLong(2);
             }
         }
+        long expected =
+                expectedValue
+                        .max(BigDecimal.valueOf(baseline))
+                        .add(
+                                BigDecimal.valueOf(earned)
+                                        .divide(
+                                                BigDecimal.valueOf(
+                                                        ActivityLedger.UNITS_PER_CREDIT)))
+                        .setScale(0, RoundingMode.FLOOR)
+                        .min(BigDecimal.valueOf(Long.MAX_VALUE))
+                        .longValueExact();
         if (expected <= paid) return;
         int balance, income;
         try (PreparedStatement account =
@@ -186,7 +227,7 @@ public final class DevelopmentRewardService {
                         true,
                         "DEVELOP",
                         "contribution:development",
-                        "服务器建设",
+                        "服务器活跃贡献",
                         config.serverId,
                         UUID.randomUUID());
         if (!result.success()) return;

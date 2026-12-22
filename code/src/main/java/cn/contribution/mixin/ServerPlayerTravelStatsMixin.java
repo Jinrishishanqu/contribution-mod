@@ -18,6 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ServerPlayerTravelStatsMixin {
     @Inject(method = "awardStat(Lnet/minecraft/stats/Stat;I)V", at = @At("HEAD"))
     private void contribution$completedTravel(Stat<?> stat, int amount, CallbackInfo callback) {
+        if (stat.getType() != Stats.CUSTOM && stat.getType() != Stats.ITEM_USED) return;
+        Object value = stat.getValue();
+        if (value == Stats.PLAY_TIME
+                || value == Stats.TOTAL_WORLD_TIME
+                || value == Stats.TIME_SINCE_DEATH
+                || value == Stats.TIME_SINCE_REST
+                || value == Stats.CROUCH_TIME) return;
         CompletedPlayerEvents.completed((ServerPlayer) (Object) this, stat, amount);
         if (stat.getType() == Stats.CUSTOM && stat.getValue() instanceof Identifier statistic) {
             PlayerDistanceAdapter.completed((ServerPlayer) (Object) this, statistic, amount);

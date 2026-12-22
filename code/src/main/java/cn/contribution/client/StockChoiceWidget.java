@@ -13,10 +13,6 @@ import java.util.function.BooleanSupplier;
 
 /** One stable checkbox widget for market rows and industry filter options. */
 final class StockChoiceWidget extends AbstractWidget {
-    private static final int BORDER = 0xFF9AA8BC;
-    private static final int TEXT = 0xFFE7EBF2;
-    private static final int CHECKED = 0xFF57D78C;
-
     private final Font font;
     private final BooleanSupplier selected;
     private final Runnable toggle;
@@ -37,6 +33,13 @@ final class StockChoiceWidget extends AbstractWidget {
     }
 
     @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent key) {
+        if (!active || !visible || !key.isSelection()) return super.keyPressed(key);
+        toggle.run();
+        return true;
+    }
+
+    @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
         toggle.run();
     }
@@ -44,23 +47,45 @@ final class StockChoiceWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        if (isHoveredOrFocused()) {
-            graphics.fill(getX(), getY(), getRight(), getBottom(), 0xFF34445B);
-            graphics.requestCursor(CursorTypes.POINTING_HAND);
+        boolean checked = selected.getAsBoolean();
+        boolean hot = isHoveredOrFocused();
+        String label = getMessage().getString();
+        if (hot) graphics.requestCursor(CursorTypes.POINTING_HAND);
+        if (!label.isEmpty() && (hot || checked)) {
+            UiKit.panel(
+                    graphics,
+                    getX(),
+                    getY(),
+                    width,
+                    height,
+                    UiKit.SELECTED,
+                    hot ? UiKit.JADE : UiKit.EDGE);
         }
-        int boxX = getX() + (getMessage().getString().isEmpty() ? (width - 11) / 2 : 4);
+        int boxX = getX() + (label.isEmpty() ? (width - 11) / 2 : 4);
         int boxY = getY() + (height - 11) / 2;
-        graphics.outline(boxX, boxY, 11, 11, isHoveredOrFocused() ? TEXT : BORDER);
-        if (selected.getAsBoolean()) graphics.fill(boxX + 3, boxY + 3, boxX + 8, boxY + 8, CHECKED);
-        if (!getMessage().getString().isEmpty()) {
-            graphics.text(
-                    font,
-                    font.plainSubstrByWidth(getMessage().getString(), width - 23),
-                    getX() + 20,
-                    getY() + (height - font.lineHeight) / 2,
-                    TEXT,
-                    false);
+        UiKit.panel(
+                graphics,
+                boxX,
+                boxY,
+                11,
+                11,
+                checked ? UiKit.JADE : UiKit.INK,
+                hot ? UiKit.TEXT : checked ? UiKit.JADE : UiKit.MUTED);
+        if (checked) {
+            for (int i = 0; i < 3; i++)
+                graphics.fill(boxX + 2 + i, boxY + 5 + i, boxX + 3 + i, boxY + 7 + i, UiKit.INK);
+            for (int i = 1; i <= 4; i++)
+                graphics.fill(boxX + 4 + i, boxY + 7 - i, boxX + 5 + i, boxY + 9 - i, UiKit.INK);
         }
+        if (!label.isEmpty())
+            UiKit.label(
+                    graphics,
+                    font,
+                    label,
+                    getX() + 19,
+                    getY() + (height - font.lineHeight) / 2,
+                    width - 22,
+                    checked ? UiKit.JADE : UiKit.TEXT);
     }
 
     @Override

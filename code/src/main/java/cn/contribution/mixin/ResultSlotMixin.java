@@ -4,7 +4,9 @@ import cn.contribution.runtime.ContributionRuntime;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import org.spongepowered.asm.mixin.Final;
@@ -26,7 +28,16 @@ public abstract class ResultSlotMixin {
         if (removeCount > 0
                 && player instanceof ServerPlayer serverPlayer
                 && ContributionRuntime.statistics() != null) {
-            ContributionRuntime.statistics().craft(serverPlayer, result.copyWithCount(removeCount));
+            // awardUsedRecipes clears this pointer later in the same method.
+            var holder =
+                    ((Slot) (Object) this).container instanceof RecipeCraftingHolder crafting
+                            ? crafting.getRecipeUsed()
+                            : null;
+            ContributionRuntime.statistics()
+                    .craft(
+                            serverPlayer,
+                            result.copyWithCount(removeCount),
+                            holder == null ? null : holder.id().identifier());
         }
     }
 }

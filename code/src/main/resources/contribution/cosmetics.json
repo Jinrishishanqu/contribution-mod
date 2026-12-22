@@ -1,0 +1,842 @@
+[
+  {
+    "key": "skin/sword/dragon_sword_ice",
+    "name": "龙霜骨血剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/dragon_sword_fire",
+    "name": "龙炎骨血剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/dragon_sword_lightning",
+    "name": "龙霆骨血剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/zenith",
+    "name": "天顶剑",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/netherite_killer_sword",
+    "name": "下界合金杀手",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/enchanted_sword",
+    "name": "附魔剑",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/bee_keeper",
+    "name": "养蜂人",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/starfury",
+    "name": "星怒",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/excalibur",
+    "name": "断钢剑",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/nights_edge",
+    "name": "永夜刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/true_nights_edge",
+    "name": "真·永夜刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/terra_blade",
+    "name": "泰拉刃",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/meowmere",
+    "name": "彩虹猫之刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/orichalcum_sword",
+    "name": "山铜剑",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/void_touched_blade",
+    "name": "虚空之蚀",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/flying_dragon",
+    "name": "飞龙",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/starlight",
+    "name": "星光",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/ark_of_the_cosmos",
+    "name": "鸿蒙方舟",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/iridescent_excalibur",
+    "name": "绚辉圣剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/majestic_guard",
+    "name": "雄伟之护",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/ataraxia",
+    "name": "禅心剑",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/seraphim",
+    "name": "炽天使",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/draconic_destruction",
+    "name": "龙破斩",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/murasama",
+    "name": "鬼妖村正",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/devastation",
+    "name": "破坏重剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/ark_of_the_elements",
+    "name": "元素方舟",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/darklight_greatsword",
+    "name": "巨剑夜光",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/devils_devastation",
+    "name": "破灭魔王剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/earth",
+    "name": "无限大地",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/exalted_oathblade",
+    "name": "崇高誓约之剑",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/excelsus",
+    "name": "宙能波纹剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/flarefrost_blade",
+    "name": "炎霜之刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/forbidden_oathblade",
+    "name": "誓约与禁忌之刃",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/galaxia2",
+    "name": "银河·巨蟹座",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/galaxia",
+    "name": "银河·摩羯座",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/hellkite",
+    "name": "地狱龙锋",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/old_lord_claymore",
+    "name": "旧神阔剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/omniblade",
+    "name": "全能之刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/orderbringer",
+    "name": "携序之剑",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/stellar_striker",
+    "name": "月炎之锋",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/the_enforcer",
+    "name": "暴政",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/the_mutilator",
+    "name": "血石斩切刃",
+    "category": "剑",
+    "price": 100,
+    "description": "常规 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/exoblade",
+    "name": "星流之刃",
+    "category": "剑",
+    "price": 210,
+    "description": "典藏 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/sword/wolverine",
+    "name": "金刚狼爪",
+    "category": "剑",
+    "price": 35,
+    "description": "轻装 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/axe/gilded_quartz_axe",
+    "name": "玫瑰石英斧",
+    "category": "斧",
+    "price": 35,
+    "description": "轻装 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/emberstone_axe",
+    "name": "余烬斧",
+    "category": "斧",
+    "price": 35,
+    "description": "轻装 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/neptunium_axe",
+    "name": "海王斧",
+    "category": "斧",
+    "price": 35,
+    "description": "轻装 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/seeking_scorcher",
+    "name": "焚罪飞斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/bloodsoaked_crasher",
+    "name": "血沫重斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/blood_lust_cluster",
+    "name": "嗜血狂斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/elemental_axe",
+    "name": "元素之斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/galaxy_smasher",
+    "name": "银河溃灭者",
+    "category": "斧",
+    "price": 210,
+    "description": "典藏 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/grax",
+    "name": "格拉克斯",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/inferna_cutter",
+    "name": "炼狱",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/nebula_hamaxe",
+    "name": "星云锤斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/spectre_hamaxe",
+    "name": "幽灵锤斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/tectonic_truncator",
+    "name": "地壳斧正者",
+    "category": "斧",
+    "price": 210,
+    "description": "典藏 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/axe/titanium_waraxe",
+    "name": "钛金战斧",
+    "category": "斧",
+    "price": 100,
+    "description": "常规 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/pickaxe/crystyl_crusher",
+    "name": "终级碾碎器",
+    "category": "镐",
+    "price": 100,
+    "description": "常规 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/pickaxe/genesis_pickaxe",
+    "name": "创世镐",
+    "category": "镐",
+    "price": 210,
+    "description": "典藏 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/pickaxe/nebula_pickaxe",
+    "name": "星云镐",
+    "category": "镐",
+    "price": 100,
+    "description": "常规 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/pickaxe/vortex_pickaxe",
+    "name": "星旋镐",
+    "category": "镐",
+    "price": 100,
+    "description": "常规 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/pickaxe/picksaw",
+    "name": "锯刃镐",
+    "category": "镐",
+    "price": 35,
+    "description": "轻装 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/hoe/celestial_reaper",
+    "name": "掠星镰",
+    "category": "锄",
+    "price": 35,
+    "description": "轻装 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/deaths_ascension",
+    "name": "死神擢升",
+    "category": "锄",
+    "price": 210,
+    "description": "典藏 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/scythe_of_the_abandoned_god",
+    "name": "旧神星镰",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/scythe_of_the_old_god",
+    "name": "旧神巨镰",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/nanoblack_reaper",
+    "name": "纳米黑死神",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/baleful_harvester",
+    "name": "邪恶收割者",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/banshee_hook",
+    "name": "女妖之爪",
+    "category": "锄",
+    "price": 35,
+    "description": "轻装 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/chronomancers_scythe",
+    "name": "时空术士之镰",
+    "category": "锄",
+    "price": 210,
+    "description": "典藏 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/essence_flayer",
+    "name": "精元劫掠者",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/molten_amputator",
+    "name": "熔岩切碎者",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/hoe/soul_harvester",
+    "name": "灵魂收割者",
+    "category": "锄",
+    "price": 100,
+    "description": "常规 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/spear/day_break",
+    "name": "破晓之光",
+    "category": "矛",
+    "price": 210,
+    "description": "典藏 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/north_pole",
+    "name": "北极",
+    "category": "矛",
+    "price": 35,
+    "description": "轻装 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/botanic_piercer",
+    "name": "翠芒尖枪",
+    "category": "矛",
+    "price": 35,
+    "description": "轻装 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/dragon_rage",
+    "name": "巨龙之怒",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/elemental_lance",
+    "name": "元素长枪",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/enebreus_tides",
+    "name": "深渊潮涌",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/gilded_proboscis",
+    "name": "镀金鸟喙",
+    "category": "矛",
+    "price": 35,
+    "description": "轻装 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/nadir",
+    "name": "天底",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/nights_gaze",
+    "name": "暗夜凝视",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/shard_of_antumbra",
+    "name": "半影裂片",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/stream_gouge",
+    "name": "宇宙暗流",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/the_atom_splitter",
+    "name": "微元劫裂者",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/violence",
+    "name": "恣睢",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/vulcanite_lance",
+    "name": "火山之矛",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/wrathwing",
+    "name": "狂龙翼火",
+    "category": "矛",
+    "price": 100,
+    "description": "常规 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/spear/eclipses_fall",
+    "name": "日蚀之陨",
+    "category": "矛",
+    "price": 210,
+    "description": "典藏 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/shovel/iron_shovel",
+    "name": "铁铲",
+    "category": "铲",
+    "price": 10,
+    "description": "体验 · 铲外观 · 原版铁铲造型",
+    "icon": "minecraft:golden_shovel"
+  },
+  {
+    "key": "vanity/sleep",
+    "name": "掉线前一刻",
+    "category": "称号",
+    "price": 10,
+    "description": "在展柜显示离线主题称号，不广播",
+    "icon": "minecraft:name_tag"
+  },
+  {
+    "key": "vanity/chunk",
+    "name": "区块正在加载",
+    "category": "名片",
+    "price": 15,
+    "description": "配有地图图标的展柜名片，不改姓名",
+    "icon": "minecraft:map"
+  },
+  {
+    "key": "vanity/fish",
+    "name": "咸鱼认证",
+    "category": "徽记",
+    "price": 15,
+    "description": "热带鱼徽记，可随时隐藏",
+    "icon": "minecraft:tropical_fish"
+  },
+  {
+    "key": "vanity/perimeter",
+    "name": "空置域纪念票",
+    "category": "票根",
+    "price": 20,
+    "description": "纸质票根图标，领取日期存入收藏记录",
+    "icon": "minecraft:paper"
+  },
+  {
+    "key": "vanity/keeper",
+    "name": "仓库管理员",
+    "category": "称号",
+    "price": 25,
+    "description": "展柜称号，不授予管理权限",
+    "icon": "minecraft:chest"
+  },
+  {
+    "key": "vanity/chest",
+    "name": "这一箱先别动",
+    "category": "贴纸",
+    "price": 25,
+    "description": "物品展示框贴纸，不修改真实容器",
+    "icon": "minecraft:item_frame"
+  },
+  {
+    "key": "vanity/blast",
+    "name": "今天不炸膛",
+    "category": "边框",
+    "price": 30,
+    "description": "为展柜标题添加星形符号",
+    "icon": "minecraft:tnt"
+  },
+  {
+    "key": "vanity/zero_tick",
+    "name": "零刻俱乐部",
+    "category": "徽记",
+    "price": 35,
+    "description": "展柜中的红石徽记，不改变游戏时间",
+    "icon": "minecraft:repeater"
+  },
+  {
+    "key": "vanity/end",
+    "name": "末地外环邮戳",
+    "category": "票根",
+    "price": 35,
+    "description": "末影珍珠票根，不提供传送和坐标信息",
+    "icon": "minecraft:ender_pearl"
+  },
+  {
+    "key": "vanity/nether",
+    "name": "下界交通局",
+    "category": "称号",
+    "price": 40,
+    "description": "轨道主题称号，不提供加速",
+    "icon": "minecraft:rail"
+  },
+  {
+    "key": "vanity/signal",
+    "name": "一切正常运行",
+    "category": "边框",
+    "price": 45,
+    "description": "为展柜标题添加成对的箭头",
+    "icon": "minecraft:comparator"
+  },
+  {
+    "key": "vanity/repair",
+    "name": "停机检修",
+    "category": "名片",
+    "price": 50,
+    "description": "铁砧图标名片，仅在展柜显示",
+    "icon": "minecraft:anvil"
+  },
+  {
+    "key": "vanity/storage",
+    "name": "百万仓储",
+    "category": "收藏摆件",
+    "price": 60,
+    "description": "展柜内的木桶图标，不可取出或放置",
+    "icon": "minecraft:barrel"
+  },
+  {
+    "key": "vanity/eater",
+    "name": "世吞观礼席",
+    "category": "收藏摆件",
+    "price": 70,
+    "description": "以侦测器图标纪念世吞工程，不生成实体",
+    "icon": "minecraft:observer"
+  }
+]

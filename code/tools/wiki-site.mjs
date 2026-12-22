@@ -5,6 +5,22 @@ import crypto from 'node:crypto';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const filename = id => id === 'home' ? 'index.html' : `${id}.html`;
 
+// Index the rendered player text. Raw definitions stay available in each article.
+export function searchIndex(wiki, rendered) {
+  const plain = html => html.replace(/<details class="source-details"[\s\S]*?<\/details>/g, '')
+    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replaceAll('&lt;', '<').replaceAll('&gt;', '>').trim();
+  return wiki.pages.flatMap(page => {
+    const html = rendered.get(page.id);
+    const body = html.split('<div class="prose">')[1]?.split('<!-- end prose -->')[0] ?? html;
+    const item = (anchor, label, text) => ({page:page.id, title:page.title, label, anchor, url:filename(page.id), text:plain(text)});
+    const sections = [...body.matchAll(/<section class="wiki-section" id="([^"]+)">\s*<h2>(.*?)<\/h2>/g)];
+    const commands = [...body.matchAll(/<article class="cmd" id="([^"]+)" [^>]+>\s*<h3[^>]*><code[^>]*>(.*?)<\/code>/g)];
+    return [...commands.map(([_,id,label], i) => item(id,plain(label),body.slice(commands[i].index,body.indexOf('</article>',commands[i].index)))),
+      item(page.id, '', sections.length ? body.slice(0,body.indexOf('<dl class="facts">')) : body),
+      ...sections.map(([_, id, title], i) => item(id, plain(title), body.slice(sections[i].index,sections[i+1]?.index)))];
+  });
+}
+
 /** Generate regular HTML links: no router, fetch, server or network required. */
 export async function writeSite(root, wiki, rendered, navigation, version) {
   const folder = path.join(root, 'wiki');
@@ -23,13 +39,15 @@ export async function writeSite(root, wiki, rendered, navigation, version) {
     return `href="${owner === current ? '' : filename(owner)}#${target}"`;
   });
   const outputs = new Map();
-  const index = [];
+  const index = searchIndex(wiki, rendered);
   for (const page of wiki.pages) {
-    const content = rendered.get(page.id).replace(/ hidden(?=>)/, '');
-    const header = `<header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / ${escape(page.title)}</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header>`;
-    outputs.set(filename(page.id), `<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="${escape(page.summary ?? wiki.brand.description)}"><title>${escape(page.title)} · ${escape(wiki.brand.title)} ${escape(version)}</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="${page.id}"><a class="skip-link" href="#${page.id}">跳到正文</a><div class="shell">${rewrite(navigation, page.id).replace('<aside class="sidebar"', '<aside id="site-navigation" class="sidebar"')}<main class="main">${header}${rewrite(content, page.id)}</main></div></body></html>\n`);
-    const plain = content.replace(/<details\b[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    index.push({title: page.title, url: filename(page.id), text: plain, summary: page.summary ?? ''});
+    const content = rendered.get(page.id);
+    outputs.set(filename(page.id), `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${escape((page.summary ?? wiki.brand.description).replaceAll('`', ''))}"><title>${escape(page.title)} · ${escape(wiki.brand.shortTitle)} ${escape(version)}</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="${page.id}"><a class="skip-link" href="#${page.id}">跳到正文</a>
+${rewrite(navigation, page.id)}<main>${rewrite(content, page.id)}</main></div></body></html>\n`);
   }
   outputs.set('assets/search-index.js', `window.WIKI_INDEX = ${JSON.stringify(index).replace(/</g, '\\u003c')};\n`);
   async function assets(directory) {

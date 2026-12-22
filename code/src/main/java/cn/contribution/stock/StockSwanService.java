@@ -1,6 +1,5 @@
 package cn.contribution.stock;
 
-import cn.contribution.account.AccountIdentityService;
 import cn.contribution.account.AccountService;
 import cn.contribution.industry.BuiltInIndustry;
 import cn.contribution.industry.StatisticMath;
@@ -19,7 +18,6 @@ import java.util.UUID;
  * Rare, database-serialized market events. Called only from the main server's async market tick.
  */
 final class StockSwanService {
-    private static final long WINDOW_TICKS = 4_000;
     private static final long FLUSH_GRACE_TICKS = 100;
     private static final long NEWS_TICKS = 3 * 24_000L;
 
@@ -34,80 +32,20 @@ final class StockSwanService {
 
     private StockSwanService() {}
 
-    static void advance(Connection connection, long clock, List<Player> online, Random random)
-            throws SQLException {
-        long day = accountingDay(clock);
-        int time = (int) Math.floorMod(clock, 24_000);
-        long nextDay;
-        UUID active;
-        try (PreparedStatement query =
+    /** The only runtime scheduler in 0.3: finish an existing event and never pick new players. */
+    static long finishLegacy(Connection connection, long clock, Random random) throws SQLException {
+        try (var q =
                         connection.prepareStatement(
-                                "SELECT next_start_day, active_event_id FROM stock_swan_schedule"
-                                        + " WHERE singleton_id = 1 FOR UPDATE");
-                ResultSet rows = query.executeQuery()) {
-            if (!rows.next()) throw new SQLException("Missing stock swan schedule");
-            nextDay = rows.getLong(1);
-            byte[] bytes = rows.getBytes(2);
-            active = bytes == null ? null : AccountService.bytesUuid(bytes);
+                                "SELECT s.active_event_id,e.deadline_clock FROM stock_swan_schedule"
+                                    + " s JOIN stock_swan_event e ON s.active_event_id=e.event_id"
+                                    + " WHERE s.singleton_id=1 FOR UPDATE");
+                var rows = q.executeQuery()) {
+            if (!rows.next()) return Long.MAX_VALUE;
+            long due = rows.getLong(2) + FLUSH_GRACE_TICKS;
+            if (clock < due) return due;
+            complete(connection, AccountService.bytesUuid(rows.getBytes(1)), clock, random);
+            return Long.MAX_VALUE;
         }
-        if (active != null) {
-            complete(connection, active, clock, random);
-            return;
-        }
-        if (nextDay < 0) {
-            setSchedule(connection, day + 1, null);
-            return;
-        }
-        if (day < nextDay) return;
-        if (time >= 4_000) {
-            setSchedule(connection, day + 1, null);
-            return;
-        }
-        if (time < 2_000) return;
-        List<Player> eligible =
-                new ArrayList<>(
-                        online.stream()
-                                .filter(player -> !AccountIdentityService.isBotName(player.name()))
-                                .distinct()
-                                .toList());
-        if (eligible.size() < 2) return;
-        Collections.shuffle(eligible, random);
-        Player player = eligible.get(0);
-        Player second = eligible.get(1);
-        List<BuiltInIndustry> choices = new ArrayList<>(List.of(BuiltInIndustry.values()));
-        Collections.shuffle(choices, random);
-        UUID id = UUID.randomUUID();
-        try (PreparedStatement insert =
-                connection.prepareStatement(
-                        "INSERT INTO stock_swan_event (event_id, player_uuid, player_name,"
-                                + " started_clock, deadline_clock, second_player_uuid,"
-                                + " second_player_name, rule_version) VALUES (?, ?, ?, ?, ?, ?, ?,"
-                                + " 2)")) {
-            insert.setBytes(1, AccountService.uuidBytes(id));
-            insert.setBytes(2, AccountService.uuidBytes(player.id()));
-            insert.setString(3, player.name());
-            insert.setLong(4, clock);
-            insert.setLong(5, clock + WINDOW_TICKS);
-            insert.setBytes(6, AccountService.uuidBytes(second.id()));
-            insert.setString(7, second.name());
-            insert.executeUpdate();
-        }
-        try (PreparedStatement insert =
-                connection.prepareStatement(
-                        "INSERT INTO stock_swan_candidate (event_id, industry_id,"
-                            + " baseline_development, baseline_second_development) VALUES (?, ?, ?,"
-                            + " ?)")) {
-            for (int index = 0; index < 4; index++) {
-                String industryId = id(choices.get(index));
-                insert.setBytes(1, AccountService.uuidBytes(id));
-                insert.setString(2, industryId);
-                insert.setLong(3, development(connection, player.id(), industryId));
-                insert.setLong(4, development(connection, second.id(), industryId));
-                insert.addBatch();
-            }
-            insert.executeBatch();
-        }
-        setSchedule(connection, nextDay, id);
     }
 
     private static void complete(Connection connection, UUID eventId, long clock, Random random)
@@ -320,36 +258,17 @@ final class StockSwanService {
         List<StockView.News> result = new ArrayList<>();
         try (PreparedStatement query =
                 connection.prepareStatement(
-                        "SELECT e.player_name, c.industry_id, c.result_kind, c.news_until_clock,"
-                                + " e.second_player_name FROM stock_swan_candidate c JOIN"
-                                + " stock_swan_event e ON e.event_id = c.event_id WHERE"
-                                + " c.news_until_clock > ? ORDER BY e.completed_clock DESC,"
-                                + " c.industry_id LIMIT 12")) {
+                        "SELECT industry_id, result_kind, news_until_clock FROM"
+                            + " stock_swan_candidate WHERE applied_day IS NOT NULL AND"
+                            + " news_until_clock > ? ORDER BY news_until_clock DESC, industry_id"
+                            + " LIMIT 12")) {
             query.setLong(1, clock);
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
-                    String player = rows.getString(1);
-                    String secondName = rows.getString(5);
-                    if (secondName != null) player += "、" + secondName;
-                    String name = industry(rows.getString(2)).displayName();
-                    boolean good = "GOOD".equals(rows.getString(3));
-                    String message =
-                            good
-                                    ? "由于 "
-                                            + player
-                                            + " 在 "
-                                            + name
-                                            + " 行业的杰出贡献，"
-                                            + name
-                                            + " 行业股市繁荣增长"
-                                    : "由于 "
-                                            + player
-                                            + " 在 "
-                                            + name
-                                            + " 行业的无所作为，"
-                                            + name
-                                            + " 行业股市动荡不安";
-                    result.add(new StockView.News(message, rows.getLong(4), good));
+                    String name = industry(rows.getString(1)).displayName();
+                    boolean good = "GOOD".equals(rows.getString(2));
+                    String message = "旧版事件已结算 · " + name + (good ? " 行业上调" : " 部分股票下调");
+                    result.add(new StockView.News(message, rows.getLong(3), good));
                 }
             }
         }

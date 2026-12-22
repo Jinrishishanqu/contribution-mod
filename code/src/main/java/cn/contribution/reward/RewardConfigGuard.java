@@ -53,6 +53,13 @@ public final class RewardConfigGuard {
         RewardConfig reward = config.rewards;
         StringBuilder canonical =
                 new StringBuilder()
+                        .append("activity-v1|")
+                        .append(
+                                java.util.HexFormat.of()
+                                        .formatHex(
+                                                cn.contribution.industry.activity.ActivityRules
+                                                        .hash()))
+                        .append('|')
                         .append(reward.timeZone)
                         .append('|')
                         .append(reward.dailyRequiredSeconds)

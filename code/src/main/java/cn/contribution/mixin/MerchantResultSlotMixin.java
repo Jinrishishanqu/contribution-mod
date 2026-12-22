@@ -4,6 +4,7 @@ import cn.contribution.runtime.ContributionRuntime;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantResultSlot;
 import net.minecraft.world.item.ItemStack;
@@ -29,15 +30,16 @@ public abstract class MerchantResultSlotMixin {
                                     "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/resources/Identifier;)V",
                             shift = At.Shift.AFTER))
     private void contribution$afterTrade(Player player, ItemStack result, CallbackInfo callback) {
-        if (player instanceof ServerPlayer serverPlayer
-                && merchant instanceof Villager
-                && ContributionRuntime.statistics() != null) {
-            ContributionRuntime.statistics()
-                    .gameEvent(
-                            serverPlayer.level().getServer(),
-                            "contribution:service/villager_trade",
-                            1,
-                            serverPlayer);
+        var service = ContributionRuntime.statistics();
+        if (!(player instanceof ServerPlayer serverPlayer) || service == null) return;
+        if (merchant instanceof WanderingTrader) {
+            service.activity(serverPlayer, "contribution:service/wandering", 1);
+        } else if (merchant instanceof Villager) {
+            service.gameEvent(
+                    serverPlayer.level().getServer(),
+                    "contribution:service/villager_trade",
+                    1,
+                    serverPlayer);
         }
     }
 }

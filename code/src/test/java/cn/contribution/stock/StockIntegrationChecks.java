@@ -35,6 +35,7 @@ public final class StockIntegrationChecks {
                                 .resolve("contribution");
         try (DatabaseService db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
+            SectorChecks.verify(db);
             StockCoverageChecks.verify(db);
             StockService stocks = new StockService(db, config);
             AccountService accounts = new AccountService(db, "stock-test");
@@ -87,9 +88,17 @@ public final class StockIntegrationChecks {
                     market.listings().stream()
                             .allMatch(
                                     stock ->
-                                            stock.initialPrice() >= 100
-                                                    && stock.initialPrice() <= 400),
-                    "random initial prices stay within 100-400");
+                                            stock.initialPrice() >= 20
+                                                    && stock.initialPrice() <= 40),
+                    "random initial prices stay within 20-40");
+            check(
+                    StockTrading.fee(true, 500) == 0
+                            && StockTrading.fee(false, 0) == 0
+                            && StockTrading.fee(false, 1) == 1
+                            && StockTrading.fee(false, 74) == 1
+                            && StockTrading.fee(false, 75) == 2
+                            && StockTrading.fee(false, 125) == 3,
+                    "sell-only rounded fee");
             check(
                     StockSettlement.retirementThreshold(100, 1000) == 250,
                     "historical high raises retirement threshold");
@@ -228,6 +237,12 @@ public final class StockIntegrationChecks {
                             .message()
                             .contains("核算尚未完成"),
                     "unsettled market day is distinguished from a missing clock");
+            var pending = quote(stocks, player, symbol);
+            check(
+                    pending.maxBuy() == 0
+                            && pending.maxSell() == 0
+                            && pending.buyReason().contains("核算"),
+                    "pending settlement blocks both sides");
             db.transaction(
                             connection -> {
                                 try (var update =
@@ -240,11 +255,13 @@ public final class StockIntegrationChecks {
                             })
                     .join();
             UUID buyId = UUID.randomUUID();
-            var buy = stocks.trade(player, symbol, 10, true, buyId).join();
+            var buy = stocks.trade(player, symbol, 4, true, buyId).join();
             check(buy.success(), "buy: " + buy.message());
-            check(stocks.trade(player, symbol, 10, true, buyId).join().replay(), "idempotent buy");
+            check(buy.fee() == 0 && buy.balance() == 100000 - 4 * buy.price(), "no buy fee");
+            check(!stocks.trade(player, symbol, 3, true, buyId).join().success(), "changed retry");
+            check(stocks.trade(player, symbol, 4, true, buyId).join().replay(), "idempotent buy");
             check(
-                    !stocks.trade(player, symbol, 10, true, UUID.randomUUID()).join().success(),
+                    !stocks.trade(player, symbol, 4, true, UUID.randomUUID()).join().success(),
                     "one buy per day");
             check(
                     !stocks.trade(player, symbol, 1, false, UUID.randomUUID()).join().success(),
@@ -256,13 +273,30 @@ public final class StockIntegrationChecks {
                             connection -> {
                                 try (var crash =
                                         connection.prepareStatement(
-                                                "UPDATE stock_listing SET price = initial_price /"
-                                                        + " 4, high_price = initial_price * 4,"
+                                                "UPDATE stock_listing SET price = initial_price,"
+                                                        + " high_price = initial_price * 4,"
                                                         + " wave_base = 1 WHERE stock_id = ?")) {
                                     crash.setLong(1, Long.parseLong(symbol));
                                     crash.executeUpdate();
                                 }
-                                StockSettlement.run(connection, 3);
+                                // A risk notice requires an actual price change on an active day.
+                                try (var active =
+                                        connection.prepareStatement(
+                                                "INSERT INTO stock_sector_day"
+                                                    + " (game_day,industry_id,units,builders)"
+                                                    + " SELECT game_day,industry_id,10000,1 FROM"
+                                                    + " industry_daily WHERE game_day = 2")) {
+                                    active.executeUpdate();
+                                }
+                                StockSettlement.run(
+                                        connection,
+                                        3,
+                                        new java.util.Random(37) {
+                                            @Override
+                                            public double nextGaussian() {
+                                                return -10;
+                                            }
+                                        });
                                 try (var update =
                                         connection.prepareStatement(
                                                 "UPDATE stock_market_state SET game_day = 3,"
@@ -295,12 +329,16 @@ public final class StockIntegrationChecks {
                     .join();
             check(
                     !stocks.trade(player, symbol, 5000, true, UUID.randomUUID()).join().success(),
-                    "insufficient balance is rejected before writing a trade");
+                    "oversize purchase is rejected before writing a trade");
             UUID sellId = UUID.randomUUID();
-            var sell = stocks.trade(player, symbol, 5, false, sellId).join();
+            var sell = stocks.trade(player, symbol, 2, false, sellId).join();
             check(sell.success(), "sell: " + sell.message());
             check(
-                    stocks.trade(player, symbol, 5, false, sellId).join().replay(),
+                    sell.fee() == StockTrading.fee(false, 2L * sell.price())
+                            && sell.balance() == buy.balance() + 2L * sell.price() - sell.fee(),
+                    "net sale");
+            check(
+                    stocks.trade(player, symbol, 2, false, sellId).join().replay(),
                     "idempotent sell");
             check(
                     accounts.account(AccountTarget.byUuid(player))
@@ -312,12 +350,16 @@ public final class StockIntegrationChecks {
             var detail = stocks.detail(player, symbol, 7).join();
             check(detail.prices().size() == 2, "daily history");
             check(
-                    detail.position().quantity() == 5 && detail.position().costBasis() > 0,
+                    detail.position().quantity() == 2 && detail.position().costBasis() > 0,
                     "remaining position cost basis");
             var dashboard = stocks.dashboard(player).join();
             check(
                     dashboard.portfolio().positions().containsKey(Long.parseLong(symbol)),
                     "portfolio position");
+            verifySnapshots(dashboard, detail);
+            check(
+                    detail.order().maxSell() == 0 && detail.order().sellReason().contains("已卖出"),
+                    "sale today blocks selling the remaining position");
             db.transaction(
                             connection -> {
                                 try (var query =
@@ -357,8 +399,18 @@ public final class StockIntegrationChecks {
                             })
                     .join();
             check(
-                    !stocks.trade(player, symbol, 1, true, UUID.randomUUID()).join().success(),
+                    stocks.trade(player, symbol, 1, true, UUID.randomUUID())
+                            .join()
+                            .message()
+                            .contains("时钟"),
                     "stale main server closes market");
+            var offline = quote(stocks, player, symbol);
+            check(
+                    offline.maxSell() == 0 && offline.buyReason().contains("时钟"),
+                    "direct stock command observes stale heartbeat");
+            check(
+                    stocks.trade(player, symbol, 2, false, sellId).join().replay(),
+                    "stale clock still permits receipt replay");
             var accountBeforeRetirement =
                     accounts.account(AccountTarget.byUuid(player)).join().orElseThrow();
             db.transaction(
@@ -374,7 +426,7 @@ public final class StockIntegrationChecks {
                                 return null;
                             })
                     .join();
-            long expectedRefund = (long) sell.price() * 5;
+            long expectedRefund = (long) sell.price() * 2;
             long actualRefund =
                     db.transaction(
                                     connection -> {
@@ -417,10 +469,10 @@ public final class StockIntegrationChecks {
                             == accountBeforeRetirement.balance() + expectedRefund,
                     "retirement automatically credited at close");
             long expectedProfit =
-                    5L * sell.price()
+                    2L * sell.price()
                             - sell.fee()
                             + expectedRefund
-                            - (10L * buy.price() + buy.fee());
+                            - (4L * buy.price() + buy.fee());
             check(
                     stocks.dashboard(player).join().portfolio().realizedProfit() == expectedProfit,
                     "portfolio realized profit includes sale fees and retirement refund");
@@ -509,9 +561,9 @@ public final class StockIntegrationChecks {
                                                         UUID.randomUUID(), "bot_Excluded"));
                                 var random = new java.util.Random(23);
                                 long start = 41L * 24_000 + 2_000;
-                                StockSwanService.advance(
+                                LegacySwanFixture.advance(
                                         connection, 40L * 24_000 + 2_000, online, random);
-                                StockSwanService.advance(
+                                LegacySwanFixture.advance(
                                         connection,
                                         start,
                                         List.of(online.get(0), online.get(2)),
@@ -525,7 +577,7 @@ public final class StockIntegrationChecks {
                                             rows.getInt(1) == 0,
                                             "one human plus a bot cannot start an event");
                                 }
-                                StockSwanService.advance(connection, start, online, random);
+                                LegacySwanFixture.advance(connection, start, online, random);
                                 String chosen;
                                 try (var query =
                                                 connection.prepareStatement(
@@ -540,11 +592,11 @@ public final class StockIntegrationChecks {
                                     chosen = rows.getString(1);
                                 }
                                 verifyCombinedWinner(connection, player, chosen, start);
-                                StockSwanService.advance(connection, start + 4_099, online, random);
+                                StockSwanService.finishLegacy(connection, start + 4_099, random);
                                 check(
                                         StockSwanService.pendingEffects(connection, 42).isEmpty(),
                                         "swan does not decide before the window closes");
-                                StockSwanService.advance(connection, start + 4_100, online, random);
+                                StockSwanService.finishLegacy(connection, start + 4_100, random);
                                 var good = StockSwanService.pendingEffects(connection, 42);
                                 check(
                                         good.size() == 1
@@ -555,9 +607,8 @@ public final class StockIntegrationChecks {
                                         "combined player gain wins over a larger single-player"
                                                 + " gain");
                                 check(
-                                        StockSwanService.news(connection, start + 4_100).size()
-                                                == 1,
-                                        "good swan news starts after decision");
+                                        StockSwanService.news(connection, start + 4_100).isEmpty(),
+                                        "pending good swan cannot reveal tomorrow's price");
                                 java.util.Map<Long, Integer> before = new java.util.HashMap<>();
                                 java.util.Map<Long, Integer> initials = new java.util.HashMap<>();
                                 try (var query =
@@ -576,6 +627,11 @@ public final class StockIntegrationChecks {
                                 check(!before.isEmpty(), "chosen industry has a listed stock");
                                 seedIndustryDay(connection, 41);
                                 StockSettlement.run(connection, 42);
+                                check(
+                                        StockSwanService.news(connection, 42L * 24_000 + 2_000)
+                                                        .size()
+                                                == 1,
+                                        "good swan news starts only after pricing");
                                 for (var stock : before.entrySet()) {
                                     try (var query =
                                             connection.prepareStatement(
@@ -620,9 +676,12 @@ public final class StockIntegrationChecks {
                                                     + " status <> 'DELISTED'")) {
                                     clone.executeUpdate();
                                 }
-                                StockSwanService.advance(connection, badStart, online, random);
-                                StockSwanService.advance(
-                                        connection, badStart + 4_100, online, random);
+                                LegacySwanFixture.advance(connection, badStart, online, random);
+                                StockSwanService.finishLegacy(connection, badStart + 4_100, random);
+                                check(
+                                        StockSwanService.news(connection, badStart + 4_100).size()
+                                                == 1,
+                                        "bad swans also wait for next settlement");
                                 var bad = StockSwanService.pendingEffects(connection, 44);
                                 try (var query =
                                                 connection.prepareStatement(
@@ -732,6 +791,8 @@ public final class StockIntegrationChecks {
                                 return null;
                             })
                     .join();
+            verifyTrading(db, stocks, accounts);
+            verifyOrderMath();
             System.out.println(
                     (mysql ? "MYSQL" : "EMBEDDED")
                             + "_STOCK_PASS: listing, coverage, buy/sell, fees, no same-day resale,"
@@ -750,6 +811,76 @@ public final class StockIntegrationChecks {
                 }
             }
         }
+    }
+
+    private static StockOrder quote(StockService stocks, UUID player, String symbol) {
+        var order = stocks.detail(player, symbol, 7).join().order();
+        check(
+                (order.maxBuy() > 0) == order.buyReason().isEmpty()
+                        && (order.maxSell() > 0) == order.sellReason().isEmpty(),
+                "each blocked side has a reason");
+        return order;
+    }
+
+    private static void verifyOrderMath() {
+        var lot = new StockView.Listing(1, "minecraft:stone", "石头", "矿业", 25, 25, "ACTIVE", 10, 2);
+        var limits = new StockOrder.Window(5, 5, 2000, true, Integer.MAX_VALUE - 49, 300, 250);
+        var sale = limits.quote(lot, 250, 2, true, false);
+        check(
+                sale.maxSell() == 2 && sale.boughtToday() == 2 && sale.maxBuy() == 0,
+                "net proceeds including rounded fee fit exactly in remaining account space");
+        var full = new StockOrder.Window(5, 5, 2000, true, Integer.MAX_VALUE, 300, 250);
+        check(full.quote(lot, 250, 0, false, false).sellReason().contains("上限"), "full account");
+        var tiny = new StockView.Listing(1, "minecraft:stone", "石头", "矿业", 1, 25, "ACTIVE", 10, 2);
+        check(
+                full.quote(tiny, 10, 0, false, false).maxSell() == 1,
+                "fee-only sale at maximum balance");
+        var cash = new StockOrder.Window(5, 5, 2000, true, 74, 300, 250);
+        check(
+                cash.quote(lot, 100, 4, false, false).maxBuy() == 2
+                        && cash.quote(lot, 100, 4, false, false).maxSell() == 6,
+                "cash and intraday lock constrain independent sides");
+        check(
+                new StockOrder.Window(1, 1, 2000, true, 100, 300, 0)
+                                .quote(lot, 0, 0, false, false)
+                                .maxBuy()
+                        == 0,
+                "opening day gate");
+        check(
+                cash.quote(
+                                new StockView.Listing(
+                                        1, "minecraft:stone", "石头", "矿业", 25, 25, "DELISTED", 1, 2),
+                                0,
+                                0,
+                                false,
+                                false)
+                        .sellReason()
+                        .contains("已退市"),
+                "delisted stock");
+    }
+
+    private static void verifySnapshots(StockView.Dashboard dashboard, StockView.Detail detail) {
+        var gson = new com.google.gson.Gson();
+        var encoded = gson.toJsonTree(dashboard).getAsJsonObject();
+        check(
+                dashboard.orders().size() == dashboard.market().listings().size()
+                        && dashboard.orders().get(detail.listing().id()).equals(detail.order())
+                        && gson.fromJson(encoded, StockView.Dashboard.class)
+                                .orders()
+                                .equals(dashboard.orders()),
+                "direct and dashboard limits agree for every quote input");
+        encoded.remove("orders");
+        check(
+                gson.fromJson(encoded, StockView.Dashboard.class).orders().isEmpty(),
+                "legacy dashboard without order map");
+        var history = gson.toJsonTree(detail).getAsJsonObject();
+        check(
+                gson.fromJson(history, StockView.Detail.class).equals(detail),
+                "detail snapshot round-trip");
+        history.remove("order");
+        check(
+                gson.fromJson(history, StockView.Detail.class).order() == null,
+                "legacy detail without order");
     }
 
     private static void verifyCombinedWinner(
@@ -823,6 +954,316 @@ public final class StockIntegrationChecks {
                 insert.executeUpdate();
             }
         }
+    }
+
+    private static void verifyTrading(
+            DatabaseService db, StockService stocks, AccountService accounts) {
+        // End-of-test fixtures use deterministic prices in the isolated test schema.
+        var symbols =
+                db.transaction(
+                                connection -> {
+                                    try (var prices =
+                                            connection.prepareStatement(
+                                                    "UPDATE stock_listing SET price = 25 WHERE"
+                                                            + " status = 'ACTIVE'")) {
+                                        prices.executeUpdate();
+                                    }
+                                    var groups =
+                                            new java.util.LinkedHashMap<String, List<String>>();
+                                    try (var query =
+                                                    connection.prepareStatement(
+                                                            "SELECT industry_id, stock_id FROM"
+                                                                + " stock_listing WHERE status ="
+                                                                + " 'ACTIVE' ORDER BY industry_id,"
+                                                                + " stock_id");
+                                            var rows = query.executeQuery()) {
+                                        while (rows.next())
+                                            groups.computeIfAbsent(
+                                                            rows.getString(1),
+                                                            ignored -> new ArrayList<>())
+                                                    .add(Long.toString(rows.getLong(2)));
+                                    }
+                                    var pair =
+                                            groups.values().stream()
+                                                    .filter(v -> v.size() >= 2)
+                                                    .findFirst()
+                                                    .orElseThrow();
+                                    var result = new ArrayList<>(pair.subList(0, 2));
+                                    groups.values().stream()
+                                            .filter(v -> v != pair)
+                                            .map(List::getFirst)
+                                            .limit(4)
+                                            .forEach(result::add);
+                                    return result;
+                                })
+                        .join();
+        check(symbols.size() == 6, "five industries for portfolio checks");
+        String a = symbols.get(0),
+                sameIndustry = symbols.get(1),
+                b = symbols.get(2),
+                c = symbols.get(3),
+                d = symbols.get(4),
+                e = symbols.get(5);
+
+        UUID player = UUID.randomUUID();
+        accounts.registerPlayer(player, "TradeLimits").join();
+        clock(db, 50, 2000);
+        check(quote(stocks, player, a).buyReason().contains("余额不足"), "missing buying power");
+        check(
+                stocks.trade(player, a, 1, true, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("余额不足"),
+                "insufficient funds");
+        accounts.changeBalance(
+                        new BalanceChangeRequest(
+                                UUID.randomUUID(),
+                                AccountTarget.byUuid(player),
+                                1000,
+                                BalanceChangeType.EXTERNAL,
+                                Identifier.parse("contribution:test"),
+                                "交易限额测试",
+                                ""))
+                .join();
+        UUID order = UUID.randomUUID();
+        var firstPrice = quote(stocks, player, a);
+        check(
+                firstPrice.balance() == 1000
+                        && firstPrice.maxBuy() == 8
+                        && firstPrice.remainingBuy() == 300
+                        && firstPrice.totalValue() == 0
+                        && firstPrice.industryValue() == 0
+                        && firstPrice.maxSell() == 0,
+                "direct stock quote before opening dashboard");
+        check(
+                stocks.tradeAt(player, a, 8, true, order, 24, 50).join().message().contains("刷新")
+                        && stocks.tradeAt(player, a, 8, true, order, 25, 49)
+                                .join()
+                                .message()
+                                .contains("刷新")
+                        && remaining(db, player) == 300,
+                "price and day mismatches do not commit");
+        check(
+                stocks.tradeAt(player, a, 8, true, order, 25, 50).join().success(),
+                "08:00 and exact industry cap");
+        var dashboard = stocks.dashboard(player).join();
+        var locked = dashboard.orders().get(Long.parseLong(a));
+        check(
+                locked.equals(quote(stocks, player, a))
+                        && locked.balance() == 800
+                        && locked.boughtToday() == 8
+                        && locked.maxSell() == 0
+                        && locked.buyReason().contains("已买入")
+                        && locked.sellReason().contains("次日")
+                        && locked.totalValue() == 200
+                        && locked.industryValue() == 200,
+                "fresh purchases locked until next accounting day");
+        check(
+                dashboard.orders().get(Long.parseLong(sameIndustry)).buyReason().contains("行业")
+                        && dashboard.orders().get(Long.parseLong(b)).maxBuy() == 4,
+                "sibling stock shares sector cap, unrelated stock shares rolling budget");
+        check(
+                stocks.trade(player, sameIndustry, 1, true, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("同行业"),
+                "second listing still belongs to the same industry");
+        check(
+                stocks.trade(player, a, 8, true, order).join().replay()
+                        && remaining(db, player) == 100,
+                "rejected and replayed orders do not consume quota");
+        clock(db, 50, 0);
+        check(
+                stocks.trade(player, b, 4, true, UUID.randomUUID()).join().success(),
+                "after clock rollover still day 50");
+        clock(db, 50, 1999);
+        var beforeSettlement = quote(stocks, player, a);
+        check(
+                beforeSettlement.day() == 50
+                        && beforeSettlement.boughtToday() == 8
+                        && beforeSettlement.maxSell() == 0
+                        && quote(stocks, player, c).buyReason().contains("24h"),
+                "midnight does not reset T+1 or real-time quota");
+        check(
+                stocks.trade(player, a, 1, false, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("当日买入"),
+                "still T+0 before 08:00");
+        check(
+                stocks.trade(player, c, 1, true, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("24小时"),
+                "exact daily quota reached");
+        clock(db, 51, 2000);
+        check(
+                stocks.tradeAt(player, a, 8, true, order, 25, 50).join().replay()
+                        && quote(stocks, player, a).maxSell() == 8,
+                "old receipt replays before stale quote check");
+        check(
+                stocks.trade(player, a, 1, false, UUID.randomUUID()).join().success(),
+                "T+1 opens at settlement");
+        check(remaining(db, player) == 0, "sales and game days do not reset rolling quota");
+        expirePurchase(db, player, a);
+        check(remaining(db, player) == 200, "only purchases older than 24 real hours roll off");
+        setPrice(db, b, 50);
+        check(
+                stocks.trade(player, b, 1, true, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("同行业"),
+                "mark to market instead of historical cost");
+        check(
+                stocks.trade(player, c, 8, true, UUID.randomUUID()).join().success(),
+                "replenished quota");
+        expirePurchase(db, player, c);
+        clock(db, 51, 23_999);
+        check(
+                stocks.trade(player, d, 1, true, UUID.randomUUID()).join().success(),
+                "new value 175 + 200 + 200 + 25 reaches cap");
+        check(quote(stocks, player, e).buyReason().contains("总持仓"), "portfolio cap shown in quote");
+        check(
+                stocks.trade(player, e, 1, true, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("总持仓"),
+                "portfolio cap across industries");
+
+        clock(db, 52, 2000);
+        setPrice(db, a, 100);
+        check(quote(stocks, player, a).maxSell() == 7, "over-limit portfolio can liquidate");
+        check(
+                stocks.trade(player, a, 7, false, UUID.randomUUID()).join().success(),
+                "over-limit positions can exit");
+        setPrice(db, c, 1);
+        int balance = accounts.account(AccountTarget.byUuid(player)).join().orElseThrow().balance();
+        UUID tinyOrder = UUID.randomUUID();
+        var tiny = stocks.trade(player, c, 1, false, tinyOrder).join();
+        check(
+                tiny.success()
+                        && tiny.fee() == 1
+                        && tiny.balance() == balance
+                        && stocks.trade(player, c, 1, false, tinyOrder).join().replay(),
+                "one-point sale");
+        db.transaction(
+                        connection -> {
+                            try (var mark =
+                                    connection.prepareStatement(
+                                            "UPDATE stock_listing SET status = 'RETIRING',"
+                                                    + " retirement_day = 52 WHERE stock_id IN (?,"
+                                                    + " ?)")) {
+                                mark.setLong(1, Long.parseLong(b));
+                                mark.setLong(2, Long.parseLong(d));
+                                check(mark.executeUpdate() == 2, "two retiring positions");
+                            }
+                            return null;
+                        })
+                .join();
+        clock(db, 52, 7999);
+        var retiring = quote(stocks, player, b);
+        check(
+                retiring.maxBuy() == 0
+                        && retiring.maxSell() == 4
+                        && retiring.buyReason().contains("退市"),
+                "before 14:00 retiring stock is sell-only");
+        check(
+                stocks.trade(player, b, 1, true, UUID.randomUUID()).join().message().contains("退市"),
+                "no retiring purchases");
+        check(
+                stocks.trade(player, b, 1, false, UUID.randomUUID()).join().success(),
+                "retiring sale before 14:00");
+        clock(db, 52, 8000);
+        check(quote(stocks, player, d).sellReason().contains("14:00"), "retiring cutoff in quote");
+        check(
+                stocks.trade(player, d, 1, false, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("14:00"),
+                "retiring window closes independently of settlement worker");
+        clock(db, 52, 0);
+        check(
+                stocks.trade(player, d, 1, false, UUID.randomUUID())
+                        .join()
+                        .message()
+                        .contains("14:00"),
+                "world clock wrap cannot reopen a retiring stock");
+
+        UUID race = UUID.randomUUID();
+        accounts.registerPlayer(race, "ConcurrentBuy").join();
+        accounts.changeBalance(
+                        new BalanceChangeRequest(
+                                UUID.randomUUID(),
+                                AccountTarget.byUuid(race),
+                                1000,
+                                BalanceChangeType.EXTERNAL,
+                                Identifier.parse("contribution:test"),
+                                "并发限额测试",
+                                ""))
+                .join();
+        clock(db, 53, 2000);
+        var first = stocks.trade(race, a, 2, true, UUID.randomUUID());
+        var second = stocks.trade(race, e, 8, true, UUID.randomUUID());
+        check(
+                first.join().success() != second.join().success() && remaining(db, race) == 100,
+                "concurrent orders cannot exceed the shared rolling limit");
+    }
+
+    private static void clock(DatabaseService db, long day, int time) {
+        db.transaction(
+                        connection -> {
+                            try (var update =
+                                    connection.prepareStatement(
+                                            "UPDATE stock_market_state SET game_day = ?,"
+                                                    + " observed_day = ?, observed_time = ?,"
+                                                    + " observed_at = CURRENT_TIMESTAMP(6) WHERE"
+                                                    + " singleton_id = 1")) {
+                                update.setLong(1, day);
+                                update.setLong(2, time < 2000 ? day + 1 : day);
+                                update.setInt(3, time);
+                                update.executeUpdate();
+                            }
+                            return null;
+                        })
+                .join();
+    }
+
+    private static void setPrice(DatabaseService db, String symbol, int price) {
+        db.transaction(
+                        connection -> {
+                            try (var update =
+                                    connection.prepareStatement(
+                                            "UPDATE stock_listing SET price = ? WHERE stock_id"
+                                                    + " = ?")) {
+                                update.setInt(1, price);
+                                update.setLong(2, Long.parseLong(symbol));
+                                update.executeUpdate();
+                            }
+                            return null;
+                        })
+                .join();
+    }
+
+    private static void expirePurchase(DatabaseService db, UUID player, String symbol) {
+        db.transaction(
+                        connection -> {
+                            try (var update =
+                                    connection.prepareStatement(
+                                            "UPDATE stock_trade SET created_at ="
+                                                + " CURRENT_TIMESTAMP(6) - INTERVAL '25' HOUR WHERE"
+                                                + " player_uuid = ? AND stock_id = ? AND side ="
+                                                + " 'BUY'")) {
+                                update.setBytes(1, AccountService.uuidBytes(player));
+                                update.setLong(2, Long.parseLong(symbol));
+                                check(update.executeUpdate() == 1, "test purchase aged");
+                            }
+                            return null;
+                        })
+                .join();
+    }
+
+    private static long remaining(DatabaseService db, UUID player) {
+        return db.transaction(connection -> StockTrading.remaining(connection, player)).join();
     }
 
     private static void check(boolean condition, String label) {

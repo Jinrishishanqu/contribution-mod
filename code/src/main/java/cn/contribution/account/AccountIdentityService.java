@@ -24,6 +24,8 @@ public final class AccountIdentityService {
         "stock_refund",
         "stock_batch_request",
         "player_development_reward",
+        "player_activity_credit",
+        "player_cosmetic",
         "checkin_daily",
         "checkin_player",
         "checkin_event_claim",
@@ -101,6 +103,7 @@ public final class AccountIdentityService {
                                 delete.setBytes(1, uuid);
                                 delete.executeUpdate();
                             }
+                        moveOpenWork(connection, id, null);
                         try (PreparedStatement delete =
                                 connection.prepareStatement(
                                         "DELETE FROM contribution_account WHERE player_uuid = ? AND"
@@ -158,6 +161,9 @@ public final class AccountIdentityService {
                 update.setBytes(2, AccountService.uuidBytes(source));
                 update.executeUpdate();
             }
+        // player_activity_credit (including its support subtotal) moved as a single row above.
+        // Unsettled work alone may safely overlap, subject to the same per-player daily cap.
+        moveOpenWork(connection, source, target);
         try (PreparedStatement update =
                 connection.prepareStatement(
                         "UPDATE player_activity_stats SET player_name = ?, player_name_normalized ="
@@ -187,6 +193,43 @@ public final class AccountIdentityService {
                 + "（"
                 + target
                 + "）；余额、流水、统计、持仓和返还一并迁移";
+    }
+
+    /** Closed days contain anonymous industry totals only and are never revised by an ID change. */
+    private static void moveOpenWork(Connection connection, UUID source, UUID target)
+            throws SQLException {
+        byte[] origin = AccountService.uuidBytes(source);
+        if (target != null) {
+            byte[] destination = AccountService.uuidBytes(target);
+            try (var query =
+                            connection.prepareStatement(
+                                    "SELECT game_day,industry_id,units FROM stock_work WHERE"
+                                            + " player_uuid=? ORDER BY game_day,industry_id FOR"
+                                            + " UPDATE");
+                    var merge =
+                            connection.prepareStatement(
+                                    "INSERT INTO stock_work"
+                                            + " (game_day,industry_id,player_uuid,units) VALUES"
+                                            + " (?,?,?,?) ON DUPLICATE KEY UPDATE"
+                                            + " units=LEAST(20000,units+VALUES(units))")) {
+                query.setBytes(1, origin);
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        merge.setLong(1, rows.getLong(1));
+                        merge.setString(2, rows.getString(2));
+                        merge.setBytes(3, destination);
+                        merge.setLong(4, rows.getLong(3));
+                        merge.addBatch();
+                    }
+                }
+                merge.executeBatch();
+            }
+        }
+        try (var remove =
+                connection.prepareStatement("DELETE FROM stock_work WHERE player_uuid=?")) {
+            remove.setBytes(1, origin);
+            remove.executeUpdate();
+        }
     }
 
     private static boolean hasRows(Connection connection, String table, UUID id)

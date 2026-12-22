@@ -1,18 +1,26 @@
 package cn.contribution.client;
 
+import cn.contribution.client.StockScrollbar.Layout;
+import cn.contribution.client.StockScrollbar.Plot;
 import cn.contribution.stock.StockChart;
-import cn.contribution.stock.StockLineRaster;
+import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockPricing;
+import cn.contribution.stock.StockTicket;
+import cn.contribution.stock.StockTrading;
 import cn.contribution.stock.StockUiNetwork;
 import cn.contribution.stock.StockView;
+import cn.contribution.ui.StockBriefing;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -21,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** Draws actual GUI pixels for stock curves; data and trades remain server-authoritative. */
@@ -31,20 +40,39 @@ final class StockScreen extends Screen {
         return false;
     }
 
-    private static final int BACKGROUND = 0xF018202B;
-    private static final int TEXT = 0xFFE7EBF2;
-    private static final int MUTED = 0xFF9AA8BC;
-    private static final int GREEN = 0xFF57D78C;
-    private static final int RED = 0xFFF07575;
-    private static final int AMBER = 0xFFFFCA66;
-    private static final int ROW_HEIGHT = 55;
-    private static final int ROW_TOP = 78;
+    private static final int TEXT = UiKit.TEXT;
+    private static final int MUTED = UiKit.MUTED;
+    private static final int GREEN = UiKit.GREEN;
+    private static final int RED = UiKit.RED;
+    private static final int AMBER = UiKit.GOLD;
+    private Layout layout;
+    private Plot detailPlot;
+    private final java.util.Map<Long, Quote> quotes = new java.util.HashMap<>();
+    private List<String> options = List.of();
+    private Button batchBuy;
+    private Button batchSell;
+
+    private record Quote(
+            Plot chart,
+            int color,
+            String change,
+            String delta,
+            int threshold,
+            boolean warning,
+            boolean supported,
+            Tooltip tooltip) {}
+
     private static StockScreen lastMarket;
     private static long clockDay = -1;
     private static int clockTime = -1;
     private static final StockClockOrder CLOCK_ORDER = new StockClockOrder();
     private static List<StockView.News> headlines = List.of();
     private static long headlinesSince = System.nanoTime();
+    private static String headlineText = "";
+    private Button detailBuy;
+    private Button detailSell;
+    private String estimate = "";
+    private final List<net.minecraft.util.FormattedCharSequence> detailRules = new ArrayList<>();
 
     private final StockView.Dashboard dashboard;
     private final StockView.Detail detail;
@@ -53,7 +81,7 @@ final class StockScreen extends Screen {
     private final Set<Long> selected = new HashSet<>();
     private final Set<String> industries = new HashSet<>();
     private final List<StockChoiceWidget> rowSelectButtons = new ArrayList<>();
-    private final List<Button> rowDetailButtons = new ArrayList<>();
+    private final List<StockRowButton> rowDetailButtons = new ArrayList<>();
     private final List<StockChoiceWidget> industryOptionButtons = new ArrayList<>();
     private EditBox search;
     private EditBox quantity;
@@ -61,14 +89,34 @@ final class StockScreen extends Screen {
     private Button sortButton;
     private Button ownedButton;
     private boolean industryMenu;
+    private boolean sortMenu;
+    private int grabOffset = -1;
+    private static final String[] SORTS = {
+        "按名称", "价格从高到低", "价格从低到高", "涨幅优先", "跌幅优先", "风险从高到低", "风险从低到高", "持仓优先", "最新上市", "可买优先"
+    };
+    private final List<Button> sortOptions = new ArrayList<>();
+    private boolean fromPortfolio;
+    private int portfolioScroll;
+    private static long nextTag;
+    private long submittedTag;
+    private String submittedSymbol;
+    private static boolean invalidateMarket;
+    private Button fillBuy;
+    private Button fillSell;
+    private String blocked = "";
+    private int parsedAmount;
+
+    private boolean menuOpen() {
+        return industryMenu || sortMenu;
+    }
+
     private int sort;
     private boolean ownedOnly;
     private int scroll;
     private int detailScroll;
     private int detailScrollMax;
     private long focusedRow = -1;
-    private long lastClickedRow = -1;
-    private long lastClickedAtNanos;
+
     private String retainedSearch = "";
     private String retainedQuantity = "1";
     private final StockListCache<StockView.Listing> visibleCache = new StockListCache<>();
@@ -85,6 +133,20 @@ final class StockScreen extends Screen {
 
     static void receive(StockUiNetwork.Snapshot snapshot) {
         Minecraft client = Minecraft.getInstance();
+        if ("receipt".equals(snapshot.view())) {
+            var receipt = snapshot.receipt();
+            if (receipt == null) return;
+            invalidateMarket = true;
+            if (client.gui.screen() instanceof StockReviewScreen review
+                    && review.parent() instanceof StockScreen parent
+                    && parent.submittedTag == receipt.tag()) {
+                if (lastMarket != null) lastMarket.selected.clear();
+                client.gui.setScreen(
+                        new StockReceiptScreen(
+                                receipt, parent.fromPortfolio, parent.submittedSymbol));
+            }
+            return;
+        }
         if ("clock".equals(snapshot.view())) {
             acceptClock(snapshot);
             return;
@@ -92,23 +154,38 @@ final class StockScreen extends Screen {
         if (("market".equals(snapshot.view()) || "profile".equals(snapshot.view()))
                 && snapshot.dashboard() != null) {
             acceptClock(snapshot);
-            StockScreen previous = client.gui.screen() instanceof StockScreen ? lastMarket : null;
+            Screen origin = client.gui.screen();
+            StockScreen previous =
+                    origin instanceof StockScreen || origin instanceof StockReceiptScreen
+                            ? lastMarket
+                            : null;
             boolean wasProfile = "profile".equals(snapshot.view());
             StockScreen updated = new StockScreen(snapshot.dashboard(), null, 30, false);
             if (previous != null) updated.copyMarketState(previous);
             lastMarket = updated;
-            client.gui.setScreen(
-                    wasProfile ? new StockScreen(snapshot.dashboard(), null, 30, true) : updated);
+            invalidateMarket = false;
+            if (wasProfile) {
+                StockScreen page = new StockScreen(snapshot.dashboard(), null, 30, true);
+                if (origin instanceof StockScreen old)
+                    page.scroll = old.profile ? old.scroll : old.portfolioScroll;
+                client.gui.setScreen(page);
+            } else client.gui.setScreen(updated);
         } else if ("detail".equals(snapshot.view()) && snapshot.detail() != null) {
-            if (!(client.gui.screen() instanceof StockScreen)) lastMarket = null;
+            if (!(client.gui.screen() instanceof StockScreen)
+                    && !(client.gui.screen() instanceof StockReceiptScreen)) lastMarket = null;
             StockView.Dashboard data = lastMarket == null ? null : lastMarket.dashboard;
             StockScreen updated =
                     new StockScreen(
                             data, snapshot.detail(), snapshot.detail().requestedDays(), false);
+            if (client.gui.screen() instanceof StockScreen origin) {
+                updated.fromPortfolio = origin.profile || origin.fromPortfolio;
+                updated.portfolioScroll = origin.profile ? origin.scroll : origin.portfolioScroll;
+            }
             if (client.gui.screen() instanceof StockScreen previous
                     && previous.detail != null
                     && previous.detail.listing().id() == snapshot.detail().listing().id()) {
                 updated.detailScroll = previous.detailScroll;
+                updated.retainedQuantity = previous.quantity.getValue();
             }
             client.gui.setScreen(updated);
         }
@@ -123,6 +200,7 @@ final class StockScreen extends Screen {
 
     static void clear() {
         CLOCK_ORDER.reset();
+        invalidateMarket = false;
         lastMarket = null;
         clockDay = -1;
         clockTime = -1;
@@ -133,6 +211,10 @@ final class StockScreen extends Screen {
         List<StockView.News> next = incoming == null ? List.of() : List.copyOf(incoming);
         if (!next.equals(headlines)) {
             headlines = next;
+            headlineText =
+                    next.stream()
+                            .map(StockView.News::text)
+                            .collect(java.util.stream.Collectors.joining("   ◆   "));
             headlinesSince = System.nanoTime();
         }
     }
@@ -153,203 +235,390 @@ final class StockScreen extends Screen {
 
     @Override
     protected void init() {
+        retainInputs();
+        layout = new Layout(width, height);
         rowSelectButtons.clear();
         rowDetailButtons.clear();
         industryOptionButtons.clear();
-        int center = width / 2;
-        if (detail == null && !profile) {
-            int searchWidth = Math.max(90, Math.min(145, width / 4));
-            search =
-                    addRenderableWidget(
-                            new EditBox(
-                                    font,
-                                    12,
-                                    31,
-                                    searchWidth,
-                                    19,
-                                    Component.literal("搜索股票名称或物品 ID")));
-            search.setHint(Component.literal("搜索名称或物品 ID"));
-            search.setMaxLength(64);
-            search.setValue(retainedSearch);
-            industryButton =
-                    addRenderableWidget(
-                            Button.builder(
-                                            Component.literal(industryLabel()),
-                                            button -> {
-                                                industryMenu = !industryMenu;
-                                                updateIndustryOptionButtons();
-                                            })
-                                    .bounds(17 + searchWidth, 31, 90, 19)
-                                    .build());
-            sortButton =
-                    addRenderableWidget(
-                            Button.builder(
-                                            Component.literal(sortLabel()),
-                                            button -> {
-                                                sort = (sort + 1) % 9;
-                                                sortButton.setMessage(
-                                                        Component.literal(sortLabel()));
-                                                scroll = 0;
-                                            })
-                                    .bounds(112 + searchWidth, 31, 85, 19)
-                                    .build());
-            ownedButton =
-                    addRenderableWidget(
-                            Button.builder(
-                                            Component.literal(ownedOnly ? "仅持仓：开" : "仅持仓：关"),
-                                            button -> {
-                                                ownedOnly = !ownedOnly;
-                                                ownedButton.setMessage(
-                                                        Component.literal(
-                                                                ownedOnly ? "仅持仓：开" : "仅持仓：关"));
-                                                scroll = 0;
-                                            })
-                                    .bounds(202 + searchWidth, 31, 86, 19)
-                                    .build());
-            int footer = height - 27;
-            quantity =
-                    addRenderableWidget(
-                            new EditBox(font, 12, footer, 45, 19, Component.literal("交易股数")));
-            quantity.setValue(retainedQuantity);
-            quantity.setMaxLength(5);
+        sortOptions.clear();
+        sortMenu = false;
+        grabOffset = -1;
+        quotes.clear();
+        industryMenu = false;
+        if (detail != null) initDetail();
+        else if (profile) {
+            int y = layout.footerY();
             addRenderableWidget(
-                    Button.builder(Component.literal("批量买入"), button -> batch(true))
-                            .bounds(62, footer, 66, 19)
+                    UiKit.button(Component.literal("返回市场"), b -> returnToMarket())
+                            .bounds(12, y, 76, 19)
                             .build());
             addRenderableWidget(
-                    Button.builder(Component.literal("批量卖出"), button -> batch(false))
-                            .bounds(133, footer, 66, 19)
+                    UiKit.primary(Component.literal("行业简报"), b -> sectors())
+                            .bounds(width / 2 - 38, y, 76, 19)
                             .build());
             addRenderableWidget(
-                    Button.builder(
-                                    Component.literal("全选可见"),
-                                    button -> {
-                                        for (StockView.Listing row : visible())
-                                            selected.add(row.id());
-                                    })
-                            .bounds(204, footer, 66, 19)
+                    UiKit.button(Component.literal("刷新"), b -> command("stock portfolio"))
+                            .bounds(width - 60, y, 48, 19)
                             .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("清空选择"), button -> selected.clear())
-                            .bounds(275, footer, 66, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("刷新"), button -> command("stock"))
-                            .bounds(width - 57, footer, 45, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(
-                                    Component.literal("我的股票"),
-                                    button -> {
-                                        retainInputs();
+            addRows(true);
+        } else initMarket();
+    }
+
+    private void initMarket() {
+        int y = Layout.FILTER_Y;
+        int w = layout.optionW();
+        search =
+                addRenderableWidget(
+                        new UiKit.Field(
+                                font,
+                                12,
+                                y,
+                                layout.searchW(),
+                                19,
+                                Component.literal("搜索名称、编号、行业或物品 ID")));
+        search.setHint(Component.literal(layout.compact() ? "名称 / 编号" : "名称、编号、行业或物品 ID"));
+        search.setMaxLength(64);
+        search.setValue(retainedSearch);
+        search.setResponder(value -> scroll = 0);
+        industryButton =
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal(industryLabel()),
+                                        b -> {
+                                            sortMenu = false;
+                                            industryMenu = !industryMenu;
+                                            updateIndustryOptionButtons();
+                                        })
+                                .bounds(layout.optionX(0), y, w, 19)
+                                .build());
+        sortButton =
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal(sortLabel()),
+                                        b -> {
+                                            industryMenu = false;
+                                            sortMenu = !sortMenu;
+                                            updateIndustryOptionButtons();
+                                        })
+                                .bounds(layout.optionX(1), y, w, 19)
+                                .build());
+        ownedButton =
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal(ownedLabel()),
+                                        b -> {
+                                            ownedOnly = !ownedOnly;
+                                            ownedButton.setMessage(Component.literal(ownedLabel()));
+                                            scroll = 0;
+                                        })
+                                .bounds(layout.optionX(2), y, w, 19)
+                                .build());
+        addRenderableWidget(
+                UiKit.button(Component.literal(layout.compact() ? "简报" : "行业简报"), b -> sectors())
+                        .bounds(layout.optionX(3), y, w, 19)
+                        .build());
+
+        int footer = layout.footerY();
+        int buttonW = layout.orderW();
+        boolean shortLabels = buttonW < 49;
+        quantity =
+                addRenderableWidget(
+                        new UiKit.Field(
+                                font, 12, footer, Layout.FIELD_W, 19, Component.literal("每只交易股数")));
+        quantity.setMaxLength(5);
+        quantity.setValue(retainedQuantity);
+        quantity.setTooltip(Tooltip.create(Component.literal("每只交易股数，勾选后点击买入或卖出核对订单")));
+        batchBuy =
+                addRenderableWidget(
+                        UiKit.primary(
+                                        Component.literal(shortLabels ? "买入" : "批量买入"),
+                                        b -> batch(true))
+                                .bounds(layout.orderX(0), footer, buttonW, 19)
+                                .build());
+        batchSell =
+                addRenderableWidget(
+                        UiKit.danger(
+                                        Component.literal(shortLabels ? "卖出" : "批量卖出"),
+                                        b -> batch(false))
+                                .bounds(layout.orderX(1), footer, buttonW, 19)
+                                .build());
+        addRenderableWidget(
+                UiKit.button(
+                                Component.literal(shortLabels ? "全选" : "全选筛选结果"),
+                                b -> {
+                                    if (!selected.isEmpty() && selected.size() == visible().size())
+                                        selected.clear();
+                                    else for (var row : visible()) selected.add(row.id());
+                                })
+                        .bounds(layout.orderX(2), footer, buttonW, 19)
+                        .build());
+        addRenderableWidget(
+                UiKit.button(Component.literal(shortLabels ? "重置" : "重置筛选"), b -> resetFilters())
+                        .bounds(layout.orderX(3), footer, buttonW, 19)
+                        .build());
+        addRenderableWidget(
+                UiKit.button(
+                                Component.literal(shortLabels ? "持仓" : "我的股票"),
+                                b -> {
+                                    retainInputs();
+                                    if (invalidateMarket) command("stock portfolio");
+                                    else
                                         minecraft.gui.setScreen(
                                                 new StockScreen(dashboard, null, range, true));
-                                    })
-                            .bounds(width - 137, footer, 75, 19)
-                            .build());
-            int slots = Math.max(1, (height - 54 - ROW_TOP) / ROW_HEIGHT);
-            for (int slot = 0; slot < slots; slot++) {
-                final int rowSlot = slot;
-                int y = ROW_TOP + slot * ROW_HEIGHT;
+                                })
+                        .bounds(layout.orderX(4), footer, buttonW, 19)
+                        .build());
+        addRenderableWidget(
+                UiKit.button(Component.literal("刷新"), b -> command("stock"))
+                        .bounds(layout.orderX(5), footer, buttonW, 19)
+                        .build());
+
+        addRows(false);
+        // Foreground choices are a short two-column popup even at the minimum GUI scale.
+        options =
+                dashboard.market().listings().stream()
+                        .map(StockView.Listing::industry)
+                        .distinct()
+                        .sorted()
+                        .toList();
+        int cellW = (layout.menuW() - 8) / 2;
+        for (int i = 0; i <= options.size(); i++) {
+            int index = i;
+            String label = i == 0 ? "全部行业" : options.get(i - 1);
+            industryOptionButtons.add(
+                    addRenderableWidget(
+                            new StockChoiceWidget(
+                                    font,
+                                    layout.menuX() + 4 + (i % 2) * cellW,
+                                    Layout.MENU_Y + 4 + (i / 2) * Layout.MENU_ITEM,
+                                    cellW - 1,
+                                    Layout.MENU_ITEM - 1,
+                                    Component.literal(label),
+                                    () ->
+                                            index == 0
+                                                    ? industries.isEmpty()
+                                                    : industries.contains(label),
+                                    () -> toggleIndustry(index))));
+        }
+        for (int i = 0; i < SORTS.length; i++) {
+            int index = i;
+            sortOptions.add(
+                    addRenderableWidget(
+                            UiKit.button(
+                                            Component.literal(SORTS[i]),
+                                            b -> {
+                                                sort = index;
+                                                sortMenu = false;
+                                                scroll = 0;
+                                                sortButton.setMessage(
+                                                        Component.literal(sortLabel()));
+                                                updateIndustryOptionButtons();
+                                            })
+                                    .bounds(
+                                            layout.menuX() + 4 + (i % 2) * cellW,
+                                            Layout.MENU_Y + 4 + (i / 2) * Layout.MENU_ITEM,
+                                            cellW - 1,
+                                            Layout.MENU_ITEM - 1)
+                                    .build()));
+        }
+        sortButton.setTooltip(Tooltip.create(Component.literal("选择排序方式，或点击列表的价格、涨跌和风险标题")));
+        updateIndustryOptionButtons();
+    }
+
+    private void addRows(boolean portfolio) {
+        int rowH = layout.rowHeight(portfolio);
+        for (int i = 0; i < layout.rowCount(portfolio); i++) {
+            int slot = i;
+            int top = layout.listTop(portfolio) + i * rowH;
+            if (!portfolio)
                 rowSelectButtons.add(
                         addRenderableWidget(
                                 new StockChoiceWidget(
                                         font,
-                                        15,
-                                        y + 21,
-                                        14,
-                                        14,
+                                        12,
+                                        top + (rowH - 18) / 2,
+                                        17,
+                                        16,
                                         Component.empty(),
                                         () -> {
-                                            StockView.Listing row = rowAt(rowSlot);
+                                            var row = rowAt(slot);
                                             return row != null && selected.contains(row.id());
                                         },
-                                        () -> selectRow(rowSlot))));
-                rowDetailButtons.add(
-                        addRenderableWidget(
-                                Button.builder(Component.literal("详情"), button -> openRow(rowSlot))
-                                        .bounds(35, y + 35, 45, 16)
-                                        .build()));
-            }
-            // Register the dropdown last so its widgets render and receive clicks above market
-            // rows.
-            List<String> options = industryOptions();
-            int menuX = 17 + searchWidth;
-            for (int option = 0; option <= options.size(); option++) {
-                final int index = option;
-                StockChoiceWidget choice =
-                        addRenderableWidget(
-                                new StockChoiceWidget(
-                                        font,
-                                        menuX + 2,
-                                        53 + option * 17,
-                                        111,
-                                        17,
-                                        Component.literal(
-                                                option == 0 ? "全部行业" : options.get(option - 1)),
-                                        () ->
-                                                index == 0
-                                                        ? industries.isEmpty()
-                                                        : industries.contains(
-                                                                options.get(index - 1)),
-                                        () -> toggleIndustry(index)));
-                industryOptionButtons.add(choice);
-            }
-            updateIndustryOptionButtons();
-        } else if (profile) {
-            addRenderableWidget(
-                    Button.builder(Component.literal("返回市场"), button -> returnToMarket())
-                            .bounds(12, height - 27, 76, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("刷新"), button -> command("stock portfolio"))
-                            .bounds(width - 57, height - 27, 45, 19)
-                            .build());
-        } else {
-            addRenderableWidget(
-                    Button.builder(Component.literal("返回市场"), button -> returnToMarket())
-                            .bounds(12, height - 27, 76, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("7 日"), button -> requestRange(7))
-                            .bounds(center - 91, height - 27, 56, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("30 日"), button -> requestRange(30))
-                            .bounds(center - 30, height - 27, 56, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("360 日"), button -> requestRange(360))
-                            .bounds(center + 31, height - 27, 63, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("全部"), button -> requestRange(-1))
-                            .bounds(center + 99, height - 27, 49, 19)
-                            .build());
-            quantity =
+                                        () -> selectRow(slot))));
+            int x = portfolio ? 10 : 30;
+            rowDetailButtons.add(
                     addRenderableWidget(
-                            new EditBox(
-                                    font,
-                                    width - 170,
-                                    height - 52,
-                                    48,
-                                    19,
-                                    Component.literal("股数")));
-            quantity.setValue("1");
-            quantity.setMaxLength(5);
+                            new StockRowButton(
+                                    x, top, width - 12 - x, rowH - 2, () -> openRow(slot))));
+        }
+        syncRowButtons(portfolio ? ownedRows() : visible(), layout.rowCount(portfolio));
+    }
+
+    private void resetFilters() {
+        selected.clear();
+        focusedRow = -1;
+        industries.clear();
+        ownedOnly = false;
+        sort = 0;
+        scroll = 0;
+        search.setValue("");
+        ownedButton.setMessage(Component.literal(ownedLabel()));
+        industryButton.setMessage(Component.literal(industryLabel()));
+        sortButton.setMessage(Component.literal(sortLabel()));
+        updateIndustryOptionButtons();
+    }
+
+    private String ownedLabel() {
+        if (layout.compact()) return ownedOnly ? "仅持仓" : "看全部";
+        return ownedOnly ? "仅看持仓" : "全部股票";
+    }
+
+    private void initDetail() {
+        detailRules.clear();
+        for (String rule : List.of(StockBriefing.RULES, StockBriefing.CAPS, StockBriefing.HOLDING))
+            detailRules.addAll(font.split(Component.literal(rule), Math.max(40, width - 36)));
+        var points = detail.prices();
+        detailPlot =
+                new Plot(
+                        points,
+                        points.isEmpty() ? 0 : points.getFirst().day(),
+                        points.isEmpty() ? 0 : points.getLast().day(),
+                        width - 69,
+                        layout.plotH() - 16);
+        int tabW = layout.tabW();
+        int y = layout.footerY();
+        addRenderableWidget(
+                UiKit.button(Component.literal(fromPortfolio ? "持仓" : "返回"), b -> goBack())
+                        .bounds(layout.tabX(0), y, tabW, 19)
+                        .build());
+        int[] ranges = {7, 30, 360, -1};
+        for (int i = 0; i < ranges.length; i++) {
+            int span = ranges[i];
+            Component label = Component.literal(span < 0 ? "全部" : span + " 日");
             addRenderableWidget(
-                    Button.builder(Component.literal("买入"), button -> trade(true))
-                            .bounds(width - 116, height - 52, 49, 19)
-                            .build());
-            addRenderableWidget(
-                    Button.builder(Component.literal("卖出"), button -> trade(false))
-                            .bounds(width - 62, height - 52, 49, 19)
+                    (span == range
+                                    ? UiKit.primary(label, b -> requestRange(span))
+                                    : UiKit.button(label, b -> requestRange(span)))
+                            .bounds(layout.tabX(i + 1), y, tabW, 19)
                             .build());
         }
+        addRenderableWidget(
+                UiKit.button(Component.literal(tabW < 50 ? "简报" : "行业简报"), b -> sectors())
+                        .bounds(layout.tabX(5), y, tabW, 19)
+                        .build());
+
+        int x = layout.detailControlsX();
+        int orderY = y - 24;
+        quantity =
+                addRenderableWidget(
+                        new UiKit.Field(font, x + 28, orderY, 48, 19, Component.literal("交易股数")));
+        quantity.setMaxLength(5);
+        quantity.setResponder(value -> updateEstimate());
+        quantity.setValue(retainedQuantity);
+        updateEstimate();
+        var quote = detail.order();
+        fillBuy =
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal("买满"),
+                                        b -> quantity.setValue(Integer.toString(quote.maxBuy())))
+                                .tooltip(Tooltip.create(Component.literal("填入最多可买股数")))
+                                .bounds(x + 80, orderY, 38, 19)
+                                .build());
+        fillSell =
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal("全卖"),
+                                        b -> quantity.setValue(Integer.toString(quote.maxSell())))
+                                .tooltip(Tooltip.create(Component.literal("填入当前可卖股数")))
+                                .bounds(x + 122, orderY, 38, 19)
+                                .build());
+        detailBuy =
+                addRenderableWidget(
+                        UiKit.primary(Component.literal("买入"), b -> trade(true))
+                                .bounds(x + 164, orderY, 42, 19)
+                                .build());
+        detailSell =
+                addRenderableWidget(
+                        UiKit.danger(Component.literal("卖出"), b -> trade(false))
+                                .bounds(x + 210, orderY, 42, 19)
+                                .build());
+        addRenderableWidget(
+                UiKit.button(Component.literal("刷新"), b -> requestRange(range))
+                        .bounds(x + 256, orderY, 30, 19)
+                        .build());
+        updateAvailability();
+    }
+
+    private void updateEstimate() {
+        parsedAmount = amount();
+        estimate =
+                StockBriefing.quote(
+                        detail.listing().price(),
+                        parsedAmount,
+                        !detail.listing().status().equals("ACTIVE"));
+    }
+
+    private void updateAvailability() {
+        var order = detail.order();
+        boolean current = order != null && !stale(order.day());
+        boolean open =
+                current
+                        && (!detail.listing().status().equals("RETIRING")
+                                || clockTime < 0
+                                || StockTrading.canTrade("RETIRING", clockTime));
+        fillBuy.active = current && order.maxBuy() > 0;
+        fillSell.active = open && order.maxSell() > 0;
+        detailBuy.active = fillBuy.active && parsedAmount > 0 && parsedAmount <= order.maxBuy();
+        detailSell.active = fillSell.active && parsedAmount > 0 && parsedAmount <= order.maxSell();
+        if (order == null) blocked = "缺少交易数据，请使用新版服务端或文字交易";
+        else if (!current) blocked = "核算日已变化，请刷新行情";
+        else if (!open) blocked = "待退市股票已过交易时间";
+        else if (parsedAmount < 1) blocked = "请输入 1 至 10000 的整数股数";
+        else if (!detailBuy.active
+                && !detailSell.active
+                && (order.maxBuy() > 0 || order.maxSell() > 0)) blocked = "股数超出可交易上限";
+        else blocked = "";
+    }
+
+    private static boolean stale(long day) {
+        return clockDay >= 0
+                && clockTime >= 0
+                && day != (clockTime < 2000 ? clockDay - 1 : clockDay);
+    }
+
+    private void goBack() {
+        if (detail != null && fromPortfolio) {
+            if (dashboard == null || invalidateMarket || stale(dashboard.market().day()))
+                command("stock portfolio");
+            else {
+                var page = new StockScreen(dashboard, null, 30, true);
+                page.scroll = portfolioScroll;
+                minecraft.gui.setScreen(page);
+            }
+        } else returnToMarket();
+    }
+
+    private void sectors() {
+        if (dashboard == null || invalidateMarket || stale(dashboard.market().day())) {
+            command("stock sectors");
+            return;
+        }
+        retainInputs();
+        minecraft.gui.setScreen(
+                new StockSectorScreen(
+                        this,
+                        dashboard.market(),
+                        industry -> {
+                            var filtered = new StockScreen(dashboard, null, 30, false);
+                            filtered.industries.add(industry);
+                            lastMarket = filtered;
+                            minecraft.gui.setScreen(filtered);
+                        }));
     }
 
     private void returnToMarket() {
-        if (lastMarket == null) {
+        if (lastMarket == null || invalidateMarket || stale(lastMarket.dashboard.market().day())) {
             command("stock");
             return;
         }
@@ -361,8 +630,12 @@ final class StockScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (menuOpen()) {
+            closeMenu();
+            return;
+        }
         if (detail != null || profile) {
-            returnToMarket();
+            goBack();
         } else {
             lastMarket = null;
             super.onClose();
@@ -375,26 +648,39 @@ final class StockScreen extends Screen {
             case 2 -> "价格↑";
             case 3 -> "涨跌幅↓";
             case 4 -> "涨跌幅↑";
-            case 5 -> "退市倍数↑";
-            case 6 -> "退市倍数↓";
+            case 5 -> "风险↓";
+            case 6 -> "风险↑";
             case 7 -> "持仓↓";
-            case 8 -> "上市时间↓";
-            default -> "名称";
+            case 8 -> layout.compact() ? "上市↓" : "上市时间↓";
+            case 9 -> "可买↓";
+            default -> layout.compact() ? "排序 ▾" : "按名称 ▾";
         };
     }
 
     private String industryLabel() {
+        if (layout.compact()) return industries.isEmpty() ? "行业 ▾" : "行业 " + industries.size();
         return industries.isEmpty() ? "全部行业 ▾" : "行业 " + industries.size() + " 项 ▾";
     }
 
+    private void closeMenu() {
+        industryMenu = sortMenu = false;
+        updateIndustryOptionButtons();
+    }
+
     private void updateIndustryOptionButtons() {
+        for (int i = 0; i < sortOptions.size(); i++) {
+            Button button = sortOptions.get(i);
+            button.visible = sortMenu;
+            button.active = sort != i;
+        }
         for (StockChoiceWidget button : industryOptionButtons) button.visible = industryMenu;
+        syncRowButtons(visible(), layout.rowCount(false));
     }
 
     private void toggleIndustry(int option) {
         if (option == 0) industries.clear();
         else {
-            String value = industryOptions().get(option - 1);
+            String value = options.get(option - 1);
             if (!industries.add(value)) industries.remove(value);
         }
         industryButton.setMessage(Component.literal(industryLabel()));
@@ -402,25 +688,13 @@ final class StockScreen extends Screen {
         updateIndustryOptionButtons();
     }
 
-    private List<String> industryOptions() {
-        return dashboard.market().listings().stream()
-                .map(StockView.Listing::industry)
-                .distinct()
-                .sorted()
-                .toList();
-    }
-
     private void retainInputs() {
         if (search != null) retainedSearch = search.getValue();
         if (quantity != null) retainedQuantity = quantity.getValue();
     }
 
-    private int priceColumnX() {
-        return width * 31 / 100;
-    }
-
     private StockView.Listing rowAt(int slot) {
-        List<StockView.Listing> rows = visible();
+        List<StockView.Listing> rows = profile ? ownedRows() : visible();
         int index = scroll + slot;
         return index >= 0 && index < rows.size() ? rows.get(index) : null;
     }
@@ -429,23 +703,26 @@ final class StockScreen extends Screen {
         StockView.Listing row = rowAt(slot);
         if (row == null) return;
         if (!selected.add(row.id())) selected.remove(row.id());
-        lastClickedRow = -1;
     }
 
     private void openRow(int slot) {
         StockView.Listing row = rowAt(slot);
-        if (row != null) command("stock check " + row.id() + " year");
+        if (row != null) {
+            focusedRow = row.id();
+            command("stock check " + row.id() + " month");
+        }
     }
 
     private void syncRowButtons(List<StockView.Listing> rows, int capacity) {
-        scroll = Math.min(scroll, Math.max(0, rows.size() - capacity));
-        for (int slot = 0; slot < rowSelectButtons.size(); slot++) {
+        scroll = Math.clamp(scroll, 0, Math.max(0, rows.size() - capacity));
+        for (int slot = 0; slot < rowDetailButtons.size(); slot++) {
             int index = scroll + slot;
-            boolean exists = slot < capacity && index < rows.size();
-            StockChoiceWidget select = rowSelectButtons.get(slot);
+            boolean exists = !menuOpen() && slot < capacity && index < rows.size();
+            if (!profile) rowSelectButtons.get(slot).visible = exists;
             Button open = rowDetailButtons.get(slot);
-            select.visible = exists;
             open.visible = exists;
+            if (exists && !open.getMessage().getString().equals(rows.get(index).name()))
+                open.setMessage(Component.literal(rows.get(index).name()));
         }
     }
 
@@ -460,9 +737,7 @@ final class StockScreen extends Screen {
         for (StockView.Listing row : dashboard.market().listings()) {
             if (ownedOnly && row.owned() == 0) continue;
             if (!industries.isEmpty() && !industries.contains(row.industry())) continue;
-            if (!term.isEmpty()
-                    && !row.name().toLowerCase(java.util.Locale.ROOT).contains(term)
-                    && !row.itemId().toLowerCase(java.util.Locale.ROOT).contains(term)) continue;
+            if (!StockFilters.matches(row, term)) continue;
             rows.add(row);
         }
         rows.sort(
@@ -475,8 +750,16 @@ final class StockScreen extends Screen {
                     case 6 -> Comparator.comparingDouble(this::riskMultiple).reversed();
                     case 7 -> Comparator.comparingInt(StockView.Listing::owned).reversed();
                     case 8 -> Comparator.comparingLong(StockView.Listing::listedDay).reversed();
+                    case 9 ->
+                            Comparator.comparingInt(
+                                            (StockView.Listing r) -> {
+                                                var order = dashboard.orders().get(r.id());
+                                                return order == null ? 0 : order.maxBuy();
+                                            })
+                                    .reversed();
                     default -> Comparator.comparing(StockView.Listing::name);
                 });
+        StockFilters.retainVisible(selected, rows);
         return visibleCache.replace(term, sort, ownedOnly, industries, rows);
     }
 
@@ -518,27 +801,53 @@ final class StockScreen extends Screen {
     private int amount() {
         try {
             int value = Integer.parseInt(quantity.getValue());
-            return value >= 1 && value <= 10000 ? value : -1;
+            return value >= 1 && value <= StockTrading.MAX_SHARES ? value : -1;
         } catch (NumberFormatException invalid) {
             return -1;
         }
     }
 
     private void trade(boolean buy) {
-        int amount = amount();
-        if (amount < 0 || detail == null) return;
-        command("stock " + (buy ? "buy" : "sell") + " " + detail.listing().id() + " " + amount);
+        var order = detail.order();
+        if (order == null || parsedAmount <= 0) return;
+        review(List.of(detail.listing()), Map.of(detail.listing().id(), order), parsedAmount, buy);
     }
 
     private void batch(boolean buy) {
-        int amount = amount();
-        if (amount < 0 || selected.isEmpty()) return;
-        String ids =
-                selected.stream()
-                        .sorted()
-                        .map(String::valueOf)
-                        .collect(java.util.stream.Collectors.joining(","));
-        command("stock batch " + (buy ? "buy" : "sell") + " " + amount + " " + ids);
+        int count = amount();
+        var rows = StockFilters.selected(visible(), selected);
+        if (count < 1 || rows.isEmpty()) return;
+        review(rows, dashboard.orders(), count, buy);
+    }
+
+    private void review(
+            List<StockView.Listing> rows, Map<Long, StockOrder> orders, int count, boolean buy) {
+        retainInputs();
+        submittedTag = 0;
+        submittedSymbol = rows.size() == 1 ? String.valueOf(rows.getFirst().id()) : null;
+        minecraft.gui.setScreen(
+                new StockReviewScreen(
+                        this,
+                        rows,
+                        orders,
+                        count,
+                        buy,
+                        () -> {
+                            submittedTag = ++nextTag;
+                            var ticket =
+                                    new StockTicket(
+                                            buy,
+                                            count,
+                                            orders.get(rows.getFirst().id()).day(),
+                                            rows.stream()
+                                                    .map(
+                                                            row ->
+                                                                    new StockTicket.Line(
+                                                                            row.id(), row.price()))
+                                                    .toList(),
+                                            submittedTag);
+                            command(ticket.command());
+                        }));
     }
 
     private void requestRange(int days) {
@@ -554,92 +863,167 @@ final class StockScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (detail == null && event.button() == 0 && !profile && industryMenu) {
-            int searchWidth = Math.max(90, Math.min(145, width / 4));
-            int menuX = 17 + searchWidth;
-            if (event.x() >= menuX
-                    && event.x() < menuX + 115
-                    && event.y() >= 52
-                    && event.y() < 53 + industryOptionButtons.size() * 17) {
-                return super.mouseClicked(event, doubleClick);
+        if (event.button() == 0) {
+            if (menuOpen()) {
+                int count = industryMenu ? industryOptionButtons.size() : sortOptions.size();
+                boolean inside =
+                        event.x() >= layout.menuX()
+                                && event.x() < layout.menuX() + layout.menuW()
+                                && event.y() >= Layout.MENU_Y
+                                && event.y() < Layout.MENU_Y + layout.menuH(count);
+                if (inside || (event.y() >= Layout.FILTER_Y && event.y() < Layout.MENU_Y))
+                    return super.mouseClicked(event, doubleClick);
+                closeMenu();
+                return true;
             }
-            if (event.x() >= menuX && event.x() < menuX + 90 && event.y() >= 31 && event.y() < 50)
-                return super.mouseClicked(event, doubleClick);
-            industryMenu = false;
-            updateIndustryOptionButtons();
+            StockScrollbar bar = scrollbar();
+            if (event.x() >= width - 12
+                    && event.x() < width - 2
+                    && bar.scrollable()
+                    && event.y() >= bar.top()
+                    && event.y() < bar.bottom()) {
+                grabOffset =
+                        event.y() >= bar.thumbTop()
+                                        && event.y() < bar.thumbTop() + bar.thumbHeight()
+                                ? (int) event.y() - bar.thumbTop()
+                                : bar.thumbHeight() / 2;
+                moveThumb(event.y());
+                return true;
+            }
+            if (detail == null
+                    && !profile
+                    && event.y() >= 54
+                    && event.y() < 70
+                    && event.x() >= 12
+                    && event.x() < layout.chartX()) {
+                if (event.x() < 30) {
+                    boolean all = !visible().isEmpty() && selected.size() == visible().size();
+                    if (all) selected.clear();
+                    else for (var row : visible()) selected.add(row.id());
+                } else {
+                    int first =
+                            event.x() < layout.priceX()
+                                    ? 0
+                                    : event.x() < layout.changeX()
+                                            ? 1
+                                            : event.x() < layout.riskX()
+                                                    ? 3
+                                                    : event.x() < layout.ownedX() ? 5 : 7;
+                    sort =
+                            first == sort && (first == 1 || first == 3 || first == 5)
+                                    ? first + 1
+                                    : first;
+                    scroll = 0;
+                    sortButton.setMessage(Component.literal(sortLabel()));
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private void moveThumb(double y) {
+        int next = scrollbar().valueAt(y, grabOffset);
+        if (detail == null) scroll = next;
+        else detailScroll = next;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (grabOffset < 0) return super.mouseDragged(event, dx, dy);
+        moveThumb(event.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (grabOffset < 0) return super.mouseReleased(event);
+        grabOffset = -1;
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent key) {
+        if (menuOpen() && key.key() == InputConstants.KEY_ESCAPE) {
+            closeMenu();
             return true;
         }
-        if (super.mouseClicked(event, doubleClick)) return true;
-        if (detail == null && event.button() == 0) {
-            int firstY = profile ? 112 : ROW_TOP;
-            if (event.x() >= 10
-                    && event.x() < width - 10
-                    && event.y() >= firstY
-                    && event.y() < height - 54) {
-                int index = scroll + ((int) event.y() - firstY) / ROW_HEIGHT;
-                List<StockView.Listing> rows = profile ? ownedRows() : visible();
-                if (index >= 0 && index < rows.size()) {
-                    StockView.Listing row = rows.get(index);
-                    long now = System.nanoTime();
-                    boolean repeated =
-                            lastClickedRow == row.id() && now - lastClickedAtNanos <= 400_000_000L;
-                    if (repeated || (doubleClick && lastClickedRow == row.id())) {
-                        lastClickedRow = -1;
-                        command("stock check " + row.id() + " year");
-                    } else {
-                        focusedRow = row.id();
-                        lastClickedRow = row.id();
-                        lastClickedAtNanos = now;
-                    }
-                    return true;
-                }
+        if (!menuOpen()
+                && (search == null || !search.isFocused())
+                && (quantity == null || !quantity.isFocused())) {
+            int jump =
+                    detail != null
+                            ? layout.detailBottom() - Layout.DETAIL_TOP
+                            : layout.rowCount(profile);
+            int offset = detail == null ? scroll : detailScroll;
+            int target =
+                    switch (key.key()) {
+                        case InputConstants.KEY_PAGEUP -> offset - jump;
+                        case InputConstants.KEY_PAGEDOWN -> offset + jump;
+                        case InputConstants.KEY_HOME -> 0;
+                        case InputConstants.KEY_END -> Integer.MAX_VALUE;
+                        default -> Integer.MIN_VALUE;
+                    };
+            if (target != Integer.MIN_VALUE) {
+                if (detail != null) detailScroll = Math.clamp(target, 0, detailScrollMax);
+                else
+                    scroll =
+                            Math.clamp(
+                                    target,
+                                    0,
+                                    Math.max(0, (profile ? ownedRows() : visible()).size() - jump));
+                return true;
             }
         }
-        return false;
+        return super.keyPressed(key);
     }
 
     private StockScrollbar scrollbar() {
-        if (detail != null)
-            return new StockScrollbar(
-                    29, height - 59, detailScroll, detailScrollMax, Math.max(1, height - 88));
-        int top = profile ? 112 : ROW_TOP;
-        int capacity = Math.max(1, (height - 54 - top) / ROW_HEIGHT);
-        int count = profile ? ownedRows().size() : visible().size();
-        return new StockScrollbar(
-                top, height - 54, scroll, Math.max(0, count - capacity), capacity);
+        StockScrollbar bar;
+        if (detail != null) {
+            bar =
+                    new StockScrollbar(
+                            Layout.DETAIL_TOP,
+                            layout.detailBottom(),
+                            detailScroll,
+                            detailScrollMax,
+                            layout.detailBottom() - Layout.DETAIL_TOP);
+        } else {
+            int capacity = layout.rowCount(profile);
+            int count = profile ? ownedRows().size() : visible().size();
+            bar =
+                    new StockScrollbar(
+                            layout.listTop(profile),
+                            layout.rowsEnd(profile) - 2,
+                            scroll,
+                            Math.max(0, count - capacity),
+                            capacity);
+        }
+        return bar;
     }
 
-    private void drawScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawScrollbar(GuiGraphicsExtractor g) {
         StockScrollbar bar = scrollbar();
         if (!bar.scrollable()) return;
         int x = width - 8;
-        graphics.fill(x, bar.top(), x + 4, bar.bottom(), 0xFF344354);
+        g.fill(x, bar.top(), x + 3, bar.bottom(), UiKit.EDGE);
         int thumb = bar.thumbTop();
-        graphics.fill(x, thumb, x + 4, thumb + bar.thumbHeight(), MUTED);
+        g.fill(x - 1, thumb, x + 3, thumb + bar.thumbHeight(), UiKit.JADE);
+        g.fill(x - 1, thumb, x + 3, thumb + 1, TEXT);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (industryMenu) return true;
-        if (detail != null && mouseY >= 27 && mouseY < height - 57) {
-            detailScroll =
-                    Math.max(
-                            0,
-                            Math.min(
-                                    detailScrollMax,
-                                    detailScroll - (int) Math.signum(vertical) * 23));
+        if (menuOpen()) return true;
+        int direction = (int) Math.signum(vertical);
+        if (detail != null && mouseY >= Layout.DETAIL_TOP && mouseY < layout.detailBottom()) {
+            detailScroll = Math.clamp(detailScroll - direction * 23, 0, detailScrollMax);
             return true;
         }
-        int firstY = profile ? 112 : ROW_TOP;
-        if (detail == null && mouseY >= firstY && mouseY < height - 54) {
-            int capacity = Math.max(1, (height - 54 - firstY) / ROW_HEIGHT);
+        if (detail == null && mouseY >= layout.listTop(profile) && mouseY < layout.listBottom()) {
             int size = profile ? ownedRows().size() : visible().size();
             scroll =
-                    Math.max(
-                            0,
-                            Math.min(
-                                    Math.max(0, size - capacity),
-                                    scroll - (int) Math.signum(vertical)));
+                    Math.clamp(scroll - direction, 0, Math.max(0, size - layout.rowCount(profile)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
@@ -648,174 +1032,328 @@ final class StockScreen extends Screen {
     @Override
     public void extractRenderState(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, width, height, BACKGROUND);
-        String title = detail == null ? "股票市场" : detail.listing().name() + " · 股票详情";
-        graphics.text(font, title, 12, 8, TEXT, true);
+        UiKit.background(graphics, width, height);
+        graphics.fill(0, 0, width, 26, UiKit.PANEL);
+        graphics.fill(0, 26, width, 27, UiKit.EDGE);
+        graphics.fill(12, 26, 48, 27, UiKit.JADE);
+        UiKit.icon(graphics, "stock", 12, 6);
+        String title =
+                detail != null ? detail.listing().name() + " · 行情" : profile ? "我的股票" : "股票市场";
         boolean clockAvailable = clockDay >= 0 && clockTime >= 0;
-        boolean settled =
-                dashboard == null
-                        || dashboard.market().day() == (clockTime < 2000 ? clockDay - 1 : clockDay);
-        boolean trading = clockAvailable && settled && clockTime >= 4000 && clockTime < 8000;
+        long marketDay =
+                detail != null && detail.order() != null
+                        ? detail.order().day()
+                        : dashboard == null ? -1 : dashboard.market().day();
+        boolean trading = clockAvailable && marketDay >= 2 && !stale(marketDay);
+        String state = StockBriefing.marketState(marketDay, clockDay, clockTime);
         String clockLabel =
-                !clockAvailable
-                        ? "主服务器时钟暂不可用"
-                        : "游戏日 "
-                                + clockDay
-                                + "  "
-                                + timeText(clockTime)
-                                + "  · 交易 10:00—14:00 "
-                                + (!settled ? "核算中" : trading ? "交易中" : "已休市");
-        int clockX = width - 12 - font.width(clockLabel);
-        graphics.text(font, clockLabel, clockX, 8, trading ? GREEN : MUTED, false);
+                clockAvailable
+                        ? "第 " + clockDay + " 日  " + timeText(clockTime) + "  ·  " + state
+                        : "主服务器时钟暂不可用";
+        int clockX = Math.max(width / 2, width - 14 - font.width(clockLabel));
+        graphics.fill(clockX - 9, 11, clockX - 5, 15, trading ? UiKit.JADE : MUTED);
+        columnText(graphics, clockLabel, clockX, 9, width - 10, trading ? UiKit.JADE : MUTED);
+        columnText(graphics, title, 34, 9, clockX - 16, AMBER);
+        if (detail != null) updateAvailability();
+        else if (!profile) {
+            visible();
+            batchBuy.active =
+                    batchSell.active =
+                            !selected.isEmpty()
+                                    && amount() > 0
+                                    && selected.size() <= 20
+                                    && !invalidateMarket
+                                    && !stale(dashboard.market().day());
+        }
         if (!headlines.isEmpty() && detail == null) {
-            int newsLeft = 24 + font.width(title);
-            int newsRight = clockX - 12;
+            int newsLeft = 45 + font.width(title);
+            int newsRight = clockX - 20;
             if (newsRight > newsLeft + 24) {
-                String newsText =
-                        headlines.stream()
-                                .map(StockView.News::text)
-                                .collect(java.util.stream.Collectors.joining("   ◆   "));
-                int textWidth = font.width(newsText);
-                int laneWidth = newsRight - newsLeft;
                 long elapsed = Math.max(0, System.nanoTime() - headlinesSince);
                 int offset =
-                        (int) ((elapsed / 35_000_000L) % Math.max(1, laneWidth + textWidth + 40));
-                graphics.enableScissor(newsLeft, 6, newsRight, 20);
-                graphics.text(font, newsText, newsRight - offset, 8, AMBER, false);
+                        (int)
+                                ((elapsed / 35_000_000L)
+                                        % (newsRight - newsLeft + font.width(headlineText) + 40));
+                graphics.enableScissor(newsLeft, 5, newsRight, 23);
+                graphics.text(font, headlineText, newsRight - offset, 9, AMBER, false);
                 graphics.disableScissor();
             }
         }
-        if (detail == null && profile) drawProfile(graphics, mouseX, mouseY);
-        else if (detail == null) drawMarket(graphics, mouseX, mouseY);
-        else drawDetail(graphics);
-        drawScrollbar(graphics, mouseX, mouseY);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
-    }
-
-    private void drawMarket(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        List<StockView.Listing> rows = visible();
-        int capacity = Math.max(1, (height - 54 - ROW_TOP) / ROW_HEIGHT);
-        syncRowButtons(rows, capacity);
-        // Minecraft GUI scaling can leave only ~480 logical pixels at 1920x1080.
-        // Allocate every column from that logical width; never force a 225px price offset.
-        int priceX = priceColumnX();
-        int changeX = width * 43 / 100;
-        int riskX = width * 57 / 100;
-        int ownedX = width * 73 / 100;
-        int chartX = width * 81 / 100;
-        graphics.text(font, "选", 13, 62, MUTED, false);
-        graphics.text(font, "股票 / 行业", 31, 62, MUTED, false);
-        graphics.text(font, "现价", priceX, 62, MUTED, false);
-        graphics.text(font, "当日涨跌", changeX, 62, MUTED, false);
-        graphics.text(font, "退市风险", riskX, 62, MUTED, false);
-        graphics.text(font, "持仓", ownedX, 62, MUTED, false);
-        graphics.text(font, "近30日股价", chartX, 62, MUTED, false);
-        for (int i = scroll; i < Math.min(rows.size(), scroll + capacity); i++) {
-            StockView.Listing row = rows.get(i);
-            int y = ROW_TOP + (i - scroll) * ROW_HEIGHT;
-            boolean hovering =
-                    !industryMenu
-                            && mouseX >= 10
-                            && mouseX < width - 10
-                            && mouseY >= y
-                            && mouseY < y + ROW_HEIGHT;
-            graphics.fill(
-                    10,
-                    y,
-                    width - 10,
-                    y + ROW_HEIGHT - 2,
-                    hovering || focusedRow == row.id()
-                            ? 0xFF34445B
-                            : i % 2 == 0 ? 0xFF263444 : 0xFF1C2838);
-            if (hovering) graphics.requestCursor(CursorTypes.POINTING_HAND);
-            columnText(graphics, row.name() + " · #" + row.id(), 35, y + 6, priceX - 7, TEXT);
-            columnText(graphics, row.industry(), 35, y + 21, priceX - 7, MUTED);
-            List<StockView.PricePoint> history = dashboard.curves().get(row.id());
-            int direction =
-                    movementColor(
-                            row.price(),
-                            previousPrice(row),
-                            history,
-                            dashboard.lastDirections() == null
-                                    ? 0
-                                    : dashboard.lastDirections().getOrDefault(row.id(), 0));
-            columnText(
-                    graphics, String.valueOf(row.price()), priceX, y + 10, changeX - 6, direction);
-            var range = dashboard.ranges().get(row.id());
-            if (range != null)
-                columnText(
-                        graphics,
-                        range.high() + "/" + range.low(),
-                        priceX,
-                        y + 31,
-                        changeX - 6,
-                        MUTED);
-            columnText(
-                    graphics, changeText(dailyPercent(row)), changeX, y + 10, riskX - 6, direction);
-            columnText(
-                    graphics,
-                    signed(row.price() - previousPrice(row)),
-                    changeX,
-                    y + 31,
-                    riskX - 6,
-                    MUTED);
-            double multiple = riskMultiple(row);
-            columnText(
-                    graphics,
-                    "阈" + retirementThreshold(row),
-                    riskX,
-                    y + 10,
-                    ownedX - 6,
-                    multiple <= 1.25 ? RED : MUTED);
-            columnText(
-                    graphics,
-                    String.format(Locale.ROOT, "%.2f倍", multiple),
-                    riskX,
-                    y + 31,
-                    ownedX - 6,
-                    multiple <= 1.25 ? RED : TEXT);
-            columnText(graphics, String.valueOf(row.owned()), ownedX, y + 10, chartX - 5, TEXT);
-            if (row.status().equals("RETIRING"))
-                columnText(graphics, "退市", ownedX, y + 31, chartX - 5, RED);
-            curve(
-                    graphics,
-                    history,
-                    chartX,
-                    y + 6,
-                    width - chartX - 13,
-                    41,
-                    direction,
-                    dashboard.market().day() - 29,
-                    dashboard.market().day());
+        if (detail != null) drawDetail(graphics, mouseX, mouseY);
+        else {
+            UiKit.panel(graphics, 8, height - 48, width - 16, 46, UiKit.PANEL, UiKit.EDGE);
+            if (profile) drawProfile(graphics, mouseX, mouseY);
+            else drawMarket(graphics, mouseX, mouseY);
         }
-        columnText(
-                graphics,
-                "显示 "
-                        + rows.size()
-                        + " / "
-                        + dashboard.market().listings().size()
-                        + " · 已选 "
-                        + selected.size()
-                        + " · 高/低为历史价 · 点击详情",
-                13,
-                height - 43,
-                width - 10,
-                MUTED);
-        if (industryMenu) drawIndustryMenu(graphics, mouseX, mouseY);
+        drawScrollbar(graphics);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     private void columnText(
             GuiGraphicsExtractor graphics, String value, int x, int y, int right, int color) {
-        if (right > x)
-            graphics.text(font, font.plainSubstrByWidth(value, right - x), x, y, color, false);
+        if (right > x) UiKit.label(graphics, font, value, x, y, right - x, color);
     }
 
-    private void drawIndustryMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int menuX = 17 + Math.max(90, Math.min(145, width / 4));
-        List<String> options = industryOptions();
-        int itemHeight = 17;
-        graphics.fill(menuX, 52, menuX + 115, 53 + (options.size() + 1) * itemHeight, 0xFF101720);
-        graphics.outline(menuX, 52, 115, 1 + (options.size() + 1) * itemHeight, MUTED);
+    private Quote prepare(StockView.Listing row) {
+        var points = dashboard.curves().getOrDefault(row.id(), List.of());
+        var chart =
+                new Plot(
+                        points,
+                        dashboard.market().day() - 29,
+                        dashboard.market().day(),
+                        layout.chartW() - 8,
+                        layout.rowHeight(false) - 14);
+        int previous = previousPrice(row);
+        int color =
+                movementColor(
+                        row.price(),
+                        previous,
+                        points,
+                        dashboard.lastDirections() == null
+                                ? 0
+                                : dashboard.lastDirections().getOrDefault(row.id(), 0));
+        double multiple = riskMultiple(row);
+        var sector = dashboard.market().sectors().get(row.industry());
+        return new Quote(
+                chart,
+                color,
+                changeText(dailyPercent(row)),
+                signed(row.price() - previous),
+                retirementThreshold(row),
+                multiple <= 1.25,
+                sector != null && sector.cold(),
+                rowTooltip(row, multiple));
+    }
+
+    private Tooltip rowTooltip(StockView.Listing row, double multiple) {
+        var order = dashboard.orders().get(row.id());
+        var extremes = dashboard.ranges().get(row.id());
+        var text =
+                row.name()
+                        + "  #"
+                        + row.id()
+                        + " · "
+                        + row.industry()
+                        + " · "
+                        + StockBriefing.type(row)
+                        + "\n"
+                        + row.itemId()
+                        + "\n现价 "
+                        + row.price()
+                        + " · 昨收 "
+                        + previousPrice(row)
+                        + (extremes == null
+                                ? ""
+                                : " · 最高 " + extremes.high() + " / 最低 " + extremes.low())
+                        + "\n退市线 "
+                        + retirementThreshold(row)
+                        + " · 现价是退市线的 "
+                        + String.format(Locale.ROOT, "%.2f", multiple)
+                        + " 倍"
+                        + "\n持有 "
+                        + row.owned()
+                        + " 股"
+                        + (order == null
+                                ? ""
+                                : "\n买入  "
+                                        + available(order.maxBuy(), order.buyReason())
+                                        + "\n卖出  "
+                                        + available(order.maxSell(), order.sellReason()))
+                        + "\n单击看详情 · 左侧勾选可批量交易";
+        return Tooltip.create(Component.literal(text));
+    }
+
+    private static String available(int limit, String reason) {
+        return limit > 0 ? "最多 " + limit + " 股" : reason;
+    }
+
+    private void rowBackground(
+            GuiGraphicsExtractor g,
+            StockView.Listing row,
+            int y,
+            int rowH,
+            int index,
+            int mx,
+            int my) {
+        boolean hot = !menuOpen() && mx >= 10 && mx < width - 12 && my >= y && my < y + rowH - 2;
+        boolean picked = !profile && selected.contains(row.id());
+        boolean focused = focusedRow == row.id();
+        int fill =
+                picked
+                        ? UiKit.SELECTED
+                        : hot || focused ? UiKit.RAISED : index % 2 == 0 ? UiKit.PANEL : UiKit.ALT;
+        UiKit.panel(
+                g,
+                10,
+                y,
+                width - 22,
+                rowH - 2,
+                fill,
+                hot || picked ? UiKit.JADE : focused ? UiKit.GOLD : UiKit.EDGE);
+        if (hot) g.requestCursor(CursorTypes.POINTING_HAND);
+        if (picked) g.fill(11, y + 4, 13, y + rowH - 6, UiKit.JADE);
+    }
+
+    private void drawMarket(GuiGraphicsExtractor g, int mx, int my) {
+        var rows = visible();
+        int capacity = layout.rowCount(false);
+        int rowH = layout.rowHeight(false);
+        syncRowButtons(rows, capacity);
+        int price = layout.priceX(),
+                change = layout.changeX(),
+                risk = layout.riskX(),
+                owned = layout.ownedX(),
+                chart = layout.chartX();
+        boolean small = layout.compact();
+        g.fill(10, 54, width - 12, 70, UiKit.ALT);
+        boolean headerHot = !menuOpen() && my >= 54 && my < 70 && mx >= 12 && mx < chart;
+        if (headerHot) g.requestCursor(CursorTypes.POINTING_HAND);
+        columnText(g, "选", 16, 58, 29, selected.isEmpty() ? MUTED : UiKit.JADE);
+        columnText(g, "股票 / 行业", 32, 58, price - 4, sort == 0 ? UiKit.JADE : MUTED);
+        heading(g, "现价", price, change, 1, headerHot, mx);
+        heading(g, small ? "涨跌" : "当日涨跌", change, risk, 3, headerHot, mx);
+        heading(g, small ? "风险" : "退市风险", risk, owned, 5, headerHot, mx);
+        if (!small) heading(g, "持仓", owned, chart, 7, headerHot, mx);
+        columnText(g, small ? "30 日" : "近 30 日", chart + 3, 58, width - 14, MUTED);
+        if (rows.isEmpty())
+            centerNotice(
+                    g,
+                    dashboard.market().listings().isEmpty()
+                            ? "暂无上市股票"
+                            : ownedOnly ? "暂无匹配的持仓，点击重置查看全部" : "无匹配结果，点击重置清除筛选",
+                    false);
+        for (int i = scroll; i < Math.min(rows.size(), scroll + capacity); i++) {
+            var row = rows.get(i);
+            var quote = quotes.computeIfAbsent(row.id(), ignored -> prepare(row));
+            var open = rowDetailButtons.get(i - scroll);
+            open.quoteTooltip(quote.tooltip());
+            int y = Layout.MARKET_TOP + (i - scroll) * rowH;
+            rowBackground(g, row, y, rowH, i, mx, my);
+            int upper = y + (rowH - 24) / 2, lower = upper + 12;
+            var order = dashboard.orders().get(row.id());
+            boolean retiring = "RETIRING".equals(row.status());
+            columnText(g, row.name() + " #" + row.id(), 32, upper, price - 4, TEXT);
+            columnText(
+                    g,
+                    row.industry()
+                            + (quote.supported()
+                                    ? " · 扶持"
+                                    : small ? "" : " · " + StockBriefing.type(row)),
+                    32,
+                    lower,
+                    price - 4,
+                    quote.supported() ? AMBER : MUTED);
+            int today = previousPrice(row) == row.price() ? MUTED : quote.color();
+            columnText(g, Integer.toString(row.price()), price, upper, change - 2, TEXT);
+            String subtitle = small ? "持 " + row.owned() : "昨 " + previousPrice(row);
+            columnText(
+                    g,
+                    subtitle,
+                    price,
+                    lower,
+                    change - 2,
+                    small && row.owned() > 0 ? UiKit.JADE : MUTED);
+            columnText(g, quote.change(), change, upper, risk - 2, today);
+            columnText(g, quote.delta(), change, lower, risk - 2, today);
+            columnText(
+                    g,
+                    retiring ? "待退市" : quote.warning() ? "临近" : "正常",
+                    risk,
+                    upper,
+                    owned - 2,
+                    retiring ? RED : quote.warning() ? AMBER : TEXT);
+            columnText(g, "退市 " + quote.threshold(), risk, lower, owned - 2, MUTED);
+            if (!small) {
+                columnText(
+                        g,
+                        row.owned() + " 股",
+                        owned,
+                        upper,
+                        chart - 3,
+                        row.owned() > 0 ? UiKit.JADE : TEXT);
+                if (order != null)
+                    columnText(
+                            g,
+                            row.owned() > 0 ? "卖 " + order.maxSell() : "买 " + order.maxBuy(),
+                            owned,
+                            lower,
+                            chart - 3,
+                            MUTED);
+            }
+            g.fill(chart, y + 3, chart + layout.chartW(), y + rowH - 5, UiKit.INK);
+            g.fill(
+                    chart + 2,
+                    y + rowH / 2 - 1,
+                    chart + layout.chartW() - 2,
+                    y + rowH / 2,
+                    UiKit.EDGE);
+            paintChart(g, quote.chart(), chart + 4, y + 6, quote.color());
+        }
+        int info = height - 41;
+        var market = dashboard.market();
+        if (invalidateMarket || stale(market.day()) || !market.clockFresh())
+            columnText(g, "快照已过期或时钟不可用，请点击刷新", 14, info, width - 12, AMBER);
+        else if (!selected.isEmpty()) {
+            int count = amount();
+            String note =
+                    count < 1
+                            ? "请输入 1 至 10000 的股数"
+                            : selected.size() + " 只 × " + count + " 股 · 点击买卖核对金额";
+            columnText(g, note, 14, info, width - 77, count < 1 ? RED : UiKit.JADE);
+            columnText(g, "已选 " + selected.size(), width - 70, info, width - 12, AMBER);
+        } else {
+            columnText(
+                    g, "余额 " + dashboard.portfolio().balance(), 14, info, width * 28 / 100, AMBER);
+            columnText(
+                    g,
+                    "24h " + market.remainingBuy() + "/" + StockTrading.MAX_24H_BUY,
+                    width * 28 / 100 + 1,
+                    info,
+                    width * 58 / 100,
+                    UiKit.JADE);
+            columnText(
+                    g,
+                    "市值 " + dashboard.portfolio().marketValue() + "/" + StockTrading.MAX_PORTFOLIO,
+                    width * 58 / 100 + 2,
+                    info,
+                    width - 45,
+                    TEXT);
+            columnText(g, rows.size() + " 只", width - 42, info, width - 10, MUTED);
+        }
+        if (menuOpen())
+            UiKit.panel(
+                    g,
+                    layout.menuX(),
+                    Layout.MENU_Y,
+                    layout.menuW(),
+                    layout.menuH(industryMenu ? industryOptionButtons.size() : sortOptions.size()),
+                    UiKit.PANEL,
+                    UiKit.JADE);
+    }
+
+    private void heading(
+            GuiGraphicsExtractor g,
+            String title,
+            int start,
+            int end,
+            int mode,
+            boolean hot,
+            int mx) {
+        boolean chosen = sort == mode || (mode != 7 && sort == mode + 1);
+        if (chosen) title += sort == mode ? "↓" : "↑";
+        columnText(
+                g,
+                title,
+                start,
+                58,
+                end - 2,
+                chosen || hot && mx >= start && mx < end ? UiKit.JADE : MUTED);
+    }
+
+    private void centerNotice(GuiGraphicsExtractor g, String message, boolean portfolio) {
+        int y = (layout.listTop(portfolio) + layout.rowsEnd(portfolio) - font.lineHeight) / 2;
+        int x = (width - font.width(message)) / 2;
+        columnText(g, message, Math.max(12, x), y, width - 12, MUTED);
     }
 
     private List<StockView.Listing> ownedRows() {
@@ -832,92 +1370,109 @@ final class StockScreen extends Screen {
         return cachedOwnedRows;
     }
 
-    private void drawProfile(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    private void drawProfile(GuiGraphicsExtractor g, int mx, int my) {
         var portfolio = dashboard.portfolio();
-        graphics.text(font, "我的股票 · 持仓概览", 12, 32, TEXT, false);
-        graphics.text(
-                font,
-                "账户余额 "
-                        + portfolio.balance()
-                        + "    持仓市值 "
-                        + portfolio.marketValue()
-                        + "    持仓成本 "
-                        + portfolio.costBasis(),
+        long gain = portfolio.unrealizedProfit();
+        metric(g, 0, "账户余额", Long.toString(portfolio.balance()), UiKit.GOLD);
+        metric(g, 1, "持仓市值", Long.toString(portfolio.marketValue()), UiKit.JADE);
+        metric(g, 2, "持仓成本", Long.toString(portfolio.costBasis()), TEXT);
+        metric(g, 3, "未实现盈亏", signed(gain), gainColor(gain));
+        metric(g, 4, "收益率", percent(gain, portfolio.costBasis()), gainColor(gain));
+        metric(
+                g,
+                5,
+                "已实现盈亏",
+                signed(portfolio.realizedProfit()),
+                gainColor(portfolio.realizedProfit()));
+        columnText(
+                g,
+                StockBriefing.quota(dashboard.market())
+                        + "  ·  总上限 "
+                        + StockTrading.MAX_PORTFOLIO
+                        + "  ·  单行业 "
+                        + StockTrading.MAX_INDUSTRY
+                        + (layout.compact() ? "" : "  ·  卖出不返额度"),
                 12,
-                52,
-                TEXT,
-                false);
-        graphics.text(
-                font,
-                "未实现盈亏 "
-                        + signed(portfolio.unrealizedProfit())
-                        + "    收益率 "
-                        + percent(portfolio.unrealizedProfit(), portfolio.costBasis())
-                        + "    已实现盈亏 "
-                        + signed(portfolio.realizedProfit()),
-                12,
-                71,
-                portfolio.unrealizedProfit() >= 0 ? RED : GREEN,
-                false);
-        graphics.text(font, "双击持仓查看详情 · 市值按当前股价估算，卖出还需扣手续费", 12, 91, MUTED, false);
-        List<StockView.Listing> rows = ownedRows();
-        int capacity = Math.max(1, (height - 166) / ROW_HEIGHT);
+                97,
+                width - 12,
+                MUTED);
+        columnText(g, "单击看详情 · 当日新买次日可卖 · 卖出收 2% 至少 1 点", 14, height - 41, width - 14, MUTED);
+        var rows = ownedRows();
+        syncRowButtons(rows, layout.rowCount(true));
+        if (rows.isEmpty()) centerNotice(g, "暂未持有股票", true);
+        int capacity = layout.rowCount(true), rowH = layout.rowHeight(true);
         scroll = Math.min(scroll, Math.max(0, rows.size() - capacity));
+        int second = width * 36 / 100;
+        int third = width * 70 / 100;
         for (int i = scroll; i < Math.min(rows.size(), scroll + capacity); i++) {
-            StockView.Listing row = rows.get(i);
+            var row = rows.get(i);
             var holding = portfolio.positions().get(row.id());
-            int y = 112 + (i - scroll) * ROW_HEIGHT;
-            boolean hovering =
-                    mouseX >= 10 && mouseX < width - 10 && mouseY >= y && mouseY < y + ROW_HEIGHT;
-            graphics.fill(
-                    10,
-                    y,
-                    width - 10,
-                    y + ROW_HEIGHT - 2,
-                    hovering || focusedRow == row.id() ? 0xFF34445B : 0xB0263444);
-            if (hovering) graphics.requestCursor(CursorTypes.POINTING_HAND);
-            graphics.text(
-                    font,
-                    row.name() + " · " + row.industry() + " · 持 " + row.owned() + " 股",
-                    20,
-                    y + 6,
-                    TEXT,
-                    false);
+            int y = Layout.PROFILE_TOP + (i - scroll) * rowH;
+            rowBackground(g, row, y, rowH, i, mx, my);
+            int top = y + (rowH - 27) / 2, lower = top + 15;
+            columnText(g, row.name(), 17, top, second - 4, TEXT);
+            columnText(
+                    g,
+                    (layout.compact() ? "" : row.industry() + " · ")
+                            + "持 "
+                            + row.owned()
+                            + (dashboard.orders().get(row.id()) == null
+                                    ? ""
+                                    : "  可卖 " + dashboard.orders().get(row.id()).maxSell()),
+                    17,
+                    lower,
+                    second - 4,
+                    MUTED);
+            long marketValue = (long) row.price() * row.owned();
+            columnText(
+                    g, "市值 " + marketValue + " · 现价 " + row.price(), second, top, third - 4, TEXT);
             if (holding != null) {
-                long gain = (long) row.price() * row.owned() - holding.costBasis();
-                graphics.text(
-                        font,
+                long unrealized = marketValue - holding.costBasis();
+                String average =
+                        String.format(
+                                Locale.ROOT, "%.2f", holding.costBasis() / (double) row.owned());
+                columnText(
+                        g,
                         "均价 "
-                                + String.format(
-                                        Locale.ROOT,
-                                        "%.2f",
-                                        holding.costBasis() / (double) row.owned())
-                                + " · 现价 "
-                                + row.price()
-                                + " · 最近买入日 "
-                                + holding.lastBuyDay(),
-                        20,
-                        y + 22,
-                        MUTED,
-                        false);
-                graphics.text(
-                        font,
-                        "市值 "
-                                + ((long) row.price() * row.owned())
-                                + " · 未实现 "
-                                + signed(gain)
-                                + " ("
-                                + percent(gain, holding.costBasis())
-                                + ")",
-                        20,
-                        y + 38,
-                        gain >= 0 ? RED : GREEN,
-                        false);
+                                + average
+                                + (layout.compact() ? "" : " · 买入日 " + holding.lastBuyDay()),
+                        second,
+                        lower,
+                        third - 4,
+                        MUTED);
+                columnText(
+                        g,
+                        "浮盈亏 " + signed(unrealized),
+                        third,
+                        top,
+                        width - 16,
+                        gainColor(unrealized));
+                columnText(
+                        g,
+                        percent(unrealized, holding.costBasis()),
+                        third,
+                        lower,
+                        width - 16,
+                        gainColor(unrealized));
             }
         }
     }
 
-    private void drawDetail(GuiGraphicsExtractor graphics) {
+    private static int gainColor(long value) {
+        return value > 0 ? RED : value < 0 ? GREEN : TEXT;
+    }
+
+    private void metric(GuiGraphicsExtractor g, int index, String label, String value, int color) {
+        int column = index % 3;
+        int x = 10 + column * (width - 20) / 3;
+        int end = 10 + (column + 1) * (width - 20) / 3;
+        int y = 30 + (index / 3) * 33;
+        UiKit.panel(g, x, y, end - x - 2, 31, UiKit.PANEL, UiKit.EDGE);
+        columnText(g, label, x + 6, y + 4, end - 6, MUTED);
+        columnText(g, value, x + 6, y + 17, end - 6, color);
+    }
+
+    private void drawDetail(GuiGraphicsExtractor graphics, int mx, int my) {
         StockView.Listing row = detail.listing();
         int previous = detail.previousPrice();
         double today = previous == 0 ? 0 : (row.price() - previous) * 100.0 / previous;
@@ -925,66 +1480,94 @@ final class StockScreen extends Screen {
                 movementColor(row.price(), previous, detail.prices(), detail.lastDirection());
         int threshold = StockPricing.retirementThreshold(row.initialPrice(), detail.range().high());
         double multiple = row.price() / (double) Math.max(1, threshold);
-        int bottom = height - 58;
-        graphics.enableScissor(8, 28, width - 8, bottom);
-        int y = 35 - detailScroll;
-        columnText(graphics, row.industry() + " · " + row.itemId(), 12, y, width - 105, MUTED);
+        int bottom = layout.detailBottom();
+        graphics.enableScissor(8, Layout.DETAIL_TOP, width - 10, bottom);
+        int y = 32 - detailScroll;
+        String status =
+                switch (row.status()) {
+                    case "RETIRING" -> "14:00 前仅卖";
+                    case "ACTIVE" -> "在市";
+                    default -> "已退市";
+                };
         columnText(
                 graphics,
-                row.status().equals("RETIRING") ? "今日退市" : "在市",
+                row.industry() + "  ·  " + StockBriefing.type(row) + "  ·  #" + row.id(),
+                12,
+                y + 1,
                 width - 100,
-                y,
-                width - 12,
-                row.status().equals("RETIRING") ? RED : GREEN);
-        y += 22;
-        List<StockView.PricePoint> points = detail.prices();
-        int chartX = 18, chartY = y, chartW = Math.max(50, width - 36);
-        int chartH = Math.max(130, Math.min(210, height / 2));
-        graphics.outline(chartX, chartY, chartW, chartH, MUTED);
-        for (int k = 1; k < 4; k++)
-            graphics.horizontalLine(
-                    chartX + 1, chartX + chartW - 2, chartY + k * chartH / 4, 0xFF344354);
-        int min = points.stream().mapToInt(StockView.PricePoint::price).min().orElse(row.price());
-        int max = points.stream().mapToInt(StockView.PricePoint::price).max().orElse(row.price());
-        if (threshold >= min && threshold <= max && max > min) {
-            int lineY =
-                    chartY + 2 + (int) Math.round((max - threshold) * (chartH - 5.0) / (max - min));
-            graphics.horizontalLine(chartX + 1, chartX + chartW - 2, lineY, RED);
-            graphics.text(
-                    font,
-                    "退市线 " + threshold,
-                    chartX + 5,
-                    Math.max(chartY + 3, lineY - 10),
-                    RED,
-                    false);
-        }
-        curve(graphics, points, chartX + 2, chartY + 2, chartW - 4, chartH - 4, direction);
-        y += chartH + 5;
-        if (!points.isEmpty()) {
-            long first = points.getFirst().day();
-            long last = points.getLast().day();
-            int axisY = y;
-            graphics.text(font, String.valueOf(first), chartX, axisY, MUTED, false);
-            String middle = String.valueOf(first + (last - first) / 2);
-            graphics.text(
-                    font, middle, chartX + (chartW - font.width(middle)) / 2, axisY, MUTED, false);
-            String end = String.valueOf(last);
-            graphics.text(font, end, chartX + chartW - font.width(end), axisY, MUTED, false);
-            y += 14;
-        }
-        detailPair(
-                graphics,
-                y,
-                detail.requestedDays() < 0 ? "范围 上市以来" : "范围 近 " + detail.requestedDays() + " 日",
-                MUTED,
-                "区间最高 " + max + " · 最低 " + min,
                 MUTED);
-        y += 22;
-        detailPair(
-                graphics, y, "现价 " + row.price(), direction, "当日 " + changeText(today), direction);
-        y += 16;
+        columnText(
+                graphics,
+                status,
+                width - 19 - font.width(status),
+                y + 1,
+                width - 12,
+                row.status().equals("ACTIVE") ? UiKit.JADE : RED);
+        String span = range < 0 ? "上市以来" : "近 " + range + " 日";
+        columnText(
+                graphics,
+                "现价 "
+                        + row.price()
+                        + "  ·  当日 "
+                        + changeText(today)
+                        + "  "
+                        + signed(row.price() - previous),
+                12,
+                y + 17,
+                width - 96,
+                direction);
+        columnText(graphics, span, width - 19 - font.width(span), y + 17, width - 12, AMBER);
+        y += 32;
+        drawPriceChart(graphics, y, direction, threshold, mx, my);
+        y += layout.plotH() + 21;
+        if (!detail.prices().isEmpty()) {
+            detailPair(
+                    graphics, y, "区间最高 " + detailPlot.high, TEXT, "区间最低 " + detailPlot.low, TEXT);
+            y += 15;
+        }
         detailPair(graphics, y, "昨收 " + previous, MUTED, "上市价 " + row.initialPrice(), MUTED);
-        y += 24;
+        y += 15;
+        columnText(graphics, row.itemId(), 12, y, width - 12, MUTED);
+        y += 20;
+        var order = detail.order();
+        if (order != null) {
+            detailPair(
+                    graphics,
+                    y,
+                    "余额 " + order.balance(),
+                    UiKit.GOLD,
+                    "24h 余 " + order.remainingBuy() + "/" + StockTrading.MAX_24H_BUY,
+                    UiKit.JADE);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    "行业市值 " + order.industryValue() + "/" + StockTrading.MAX_INDUSTRY,
+                    TEXT,
+                    "总市值 " + order.totalValue() + "/" + StockTrading.MAX_PORTFOLIO,
+                    TEXT);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    "持有 " + row.owned() + " 股",
+                    TEXT,
+                    "今日锁定 " + order.boughtToday() + " 股",
+                    MUTED);
+            y += 15;
+        }
+        if (dashboard != null && !invalidateMarket) {
+            var sector = dashboard.market().sectors().get(row.industry());
+            columnText(
+                    graphics,
+                    "行业 · " + StockBriefing.summary(sector),
+                    12,
+                    y,
+                    width - 12,
+                    sector != null && sector.cold() ? AMBER : MUTED);
+            y += 15;
+        }
+        y += 5;
         y = detailHeading(graphics, "行情与风险", y);
         var rangeValue = detail.range();
         detailPair(
@@ -1011,13 +1594,19 @@ final class StockScreen extends Screen {
                 y,
                 String.format(Locale.ROOT, "当前/阈值 %.2f 倍", multiple),
                 multiple <= 1.25 ? RED : TEXT,
-                "卖出需扣手续费",
+                "卖出 2%，至少 1 点",
                 MUTED);
         y += 21;
         if (multiple <= 1.25) {
             columnText(graphics, "⚠ 接近退市线，持有者请留意交易时间", 12, y, width - 12, RED);
             y += 18;
         }
+        y = detailHeading(graphics, "交易规则", y);
+        for (var line : detailRules) {
+            graphics.text(font, line, 16, y, MUTED, false);
+            y += font.lineHeight + 4;
+        }
+        y += 8;
         y = detailHeading(graphics, "我的持仓", y);
         var position = detail.position();
         if (row.owned() > 0 && position != null) {
@@ -1073,13 +1662,37 @@ final class StockScreen extends Screen {
         y += 24;
         detailScrollMax = Math.max(0, y + detailScroll - bottom + 8);
         graphics.disableScissor();
-        graphics.horizontalLine(8, width - 8, bottom, 0xFF344354);
-        graphics.text(font, "股数", width - 193, height - 47, MUTED, false);
+        detailScroll = Math.min(detailScroll, detailScrollMax);
+        UiKit.panel(
+                graphics, 8, bottom + 1, width - 16, height - bottom - 4, UiKit.PANEL, UiKit.EDGE);
+        int x = layout.detailControlsX();
+        if (order != null) {
+            int mid = width / 2;
+            columnText(
+                    graphics,
+                    "买 · " + available(order.maxBuy(), order.buyReason()),
+                    14,
+                    bottom + 6,
+                    mid - 3,
+                    fillBuy.active ? UiKit.JADE : MUTED);
+            columnText(
+                    graphics,
+                    "卖 · " + available(order.maxSell(), order.sellReason()),
+                    mid + 3,
+                    bottom + 6,
+                    width - 12,
+                    fillSell.active ? UiKit.GOLD : MUTED);
+        }
+        String line = blocked.isEmpty() ? "余额 " + order.balance() + " · " + estimate : blocked;
+        columnText(
+                graphics, line, 14, bottom + 19, width - 12, blocked.isEmpty() ? TEXT : UiKit.RED);
+        columnText(graphics, "股数", x, layout.footerY() - 19, x + 24, MUTED);
     }
 
-    private int detailHeading(GuiGraphicsExtractor graphics, String label, int y) {
-        graphics.horizontalLine(12, width - 12, y, 0xFF344354);
-        graphics.text(font, label, 12, y + 5, AMBER, false);
+    private int detailHeading(GuiGraphicsExtractor g, String label, int y) {
+        g.fill(12, y, width - 15, y + 1, UiKit.EDGE);
+        g.fill(12, y + 5, 14, y + 15, UiKit.JADE);
+        g.text(font, label, 19, y + 5, AMBER, false);
         return y + 22;
     }
 
@@ -1119,90 +1732,108 @@ final class StockScreen extends Screen {
                         + ")";
     }
 
-    private static void curve(
-            GuiGraphicsExtractor graphics,
-            List<StockView.PricePoint> points,
-            int x,
-            int y,
-            int width,
-            int height,
-            int color) {
-        if (points == null || points.isEmpty()) return;
-        curve(
-                graphics,
-                points,
-                x,
-                y,
-                width,
-                height,
-                color,
-                points.getFirst().day(),
-                points.getLast().day());
-    }
-
-    private static void curve(
-            GuiGraphicsExtractor graphics,
-            List<StockView.PricePoint> points,
-            int x,
-            int y,
-            int width,
-            int height,
-            int color,
-            long firstDay,
-            long lastDay) {
-        if (points == null || points.isEmpty() || width < 2 || height < 2) return;
-        int min = points.stream().mapToInt(StockView.PricePoint::price).min().orElse(0);
-        int max = points.stream().mapToInt(StockView.PricePoint::price).max().orElse(0);
-        int lastX = x, lastY = y + height / 2;
-        for (int i = 0; i < points.size(); i++) {
-            int nextX = StockLineRaster.dayX(points.get(i).day(), firstDay, lastDay, x, width);
-            int nextY =
-                    y
-                            + (min == max
-                                    ? height / 2
-                                    : (int)
-                                            Math.round(
-                                                    (max - points.get(i).price())
-                                                            * (height - 1.0)
-                                                            / (max - min)));
-            if (i == 0) drawCurvePixel(graphics, nextX, nextY, x, y, width, height, color);
-            else curveSegment(graphics, lastX, lastY, nextX, nextY, x, y, width, height, color);
-            lastX = nextX;
-            lastY = nextY;
+    private static void paintChart(GuiGraphicsExtractor g, Plot plot, int x, int y, int color) {
+        for (var stroke : plot.strokes) {
+            g.fill(
+                    x + stroke.left(),
+                    y + stroke.top(),
+                    x + stroke.right(),
+                    y + stroke.bottom(),
+                    color);
+        }
+        int last = plot.xs.length - 1;
+        if (last >= 0) {
+            int u = x + plot.xs[last], v = y + plot.ys[last];
+            g.fill(u - 1, v - 1, u + 2, v + 2, color);
         }
     }
 
-    private static void curveSegment(
-            GuiGraphicsExtractor graphics,
-            int x0,
-            int y0,
-            int x1,
-            int y1,
-            int x,
-            int y,
-            int width,
-            int height,
-            int color) {
-        StockLineRaster.traceConnected(
-                x0,
-                y0,
-                x1,
-                y1,
-                (px, py) -> drawCurvePixel(graphics, px, py, x, y, width, height, color));
-    }
-
-    private static void drawCurvePixel(
-            GuiGraphicsExtractor graphics,
-            int px,
-            int py,
-            int x,
-            int y,
-            int width,
-            int height,
-            int color) {
-        if (px >= x && py >= y && px < x + width && py < y + height) {
-            graphics.fill(px, py, px + 1, py + 1, color);
+    private void drawPriceChart(
+            GuiGraphicsExtractor g, int y, int color, int threshold, int mx, int my) {
+        int h = layout.plotH();
+        if (y + h + 16 <= Layout.DETAIL_TOP || y >= layout.detailBottom()) return;
+        UiKit.panel(g, 10, y, width - 24, h, UiKit.INK, UiKit.EDGE);
+        var points = detail.prices();
+        if (points.isEmpty()) {
+            columnText(g, "暂无股价记录", width / 2 - 28, y + h / 2 - 4, width - 16, MUTED);
+            return;
         }
+        var chart = detailPlot;
+        int x = 48, top = y + 8;
+        int right = x + chart.width;
+        int lastY = top + chart.height - 1;
+        for (int i = 0; i <= 4; i++) {
+            int lineY = top + (chart.height - 1) * i / 4;
+            g.fill(x, lineY, right, lineY + 1, UiKit.ALT);
+            int lineX = x + (chart.width - 1) * i / 4;
+            g.fill(lineX, top, lineX + 1, lastY + 1, UiKit.ALT);
+        }
+        if (chart.low == chart.high) {
+            columnText(
+                    g, Integer.toString(chart.low), 16, top + chart.height / 2 - 4, x - 4, MUTED);
+        } else {
+            columnText(g, Integer.toString(chart.high), 16, top - 4, x - 4, MUTED);
+            columnText(g, Integer.toString(chart.low), 16, lastY - 4, x - 4, MUTED);
+            int middle = chart.low + (chart.high - chart.low) / 2;
+            if (middle > chart.low)
+                columnText(
+                        g, Integer.toString(middle), 16, top + chart.y(middle) - 4, x - 4, MUTED);
+        }
+        if (threshold >= chart.low && threshold <= chart.high) {
+            int lineY = top + chart.y(threshold);
+            for (int u = x; u < right; u += 7)
+                g.fill(u, lineY, Math.min(u + 4, right), lineY + 1, RED);
+            columnText(
+                    g,
+                    "退市线 " + threshold,
+                    x + 5,
+                    lineY < top + 13 ? lineY + 3 : lineY - 11,
+                    right - 5,
+                    RED);
+        }
+        paintChart(g, chart, x, top, color);
+        long first = points.getFirst().day(), last = points.getLast().day();
+        int axisY = y + h + 4;
+        columnText(g, "日", 16, axisY, x - 4, MUTED);
+        if (first != last) {
+            columnText(g, Long.toString(first), x, axisY, x + chart.width / 3, MUTED);
+            String end = Long.toString(last);
+            columnText(
+                    g,
+                    end,
+                    Math.max(x + 2 * chart.width / 3, right - font.width(end)),
+                    axisY,
+                    right,
+                    MUTED);
+        }
+        if (first == last || last - first >= 2) {
+            String mid = Long.toString(first + (last - first) / 2);
+            columnText(
+                    g,
+                    mid,
+                    Math.max(x + chart.width / 3, x + (chart.width - font.width(mid)) / 2),
+                    axisY,
+                    x + 2 * chart.width / 3,
+                    MUTED);
+        }
+        if (mx < x
+                || mx >= right
+                || my < top
+                || my > lastY
+                || my < Layout.DETAIL_TOP
+                || my >= layout.detailBottom()) return;
+        int nearest = chart.nearest(mx - x);
+        var point = points.get(nearest);
+        int u = x + chart.xs[nearest], v = top + chart.ys[nearest];
+        g.fill(u, top, u + 1, lastY + 1, UiKit.GOLD);
+        g.fill(u - 2, v - 2, u + 3, v + 3, UiKit.INK);
+        g.fill(u - 1, v - 1, u + 2, v + 2, UiKit.GOLD);
+        String label = "第 " + point.day() + " 日  ·  " + point.price() + " 点";
+        int w = Math.min(font.width(label) + 12, chart.width / 2 - 8);
+        int badgeX = u < x + chart.width / 2 ? right - w - 2 : x + 2;
+        int badgeY = Math.max(Layout.DETAIL_TOP + 1, top + 2);
+        UiKit.panel(g, badgeX, badgeY, w, 18, UiKit.PANEL, UiKit.GOLD);
+        columnText(g, label, badgeX + 6, badgeY + 5, badgeX + w - 5, UiKit.GOLD);
     }
 
     private static String timeText(int ticks) {

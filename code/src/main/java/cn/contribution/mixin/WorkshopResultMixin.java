@@ -25,11 +25,15 @@ public abstract class WorkshopResultMixin {
         original.call(player, result);
         var service = ContributionRuntime.statistics();
         if (player instanceof ServerPlayer actor && service != null && !transferred.isEmpty()) {
-            String event =
-                    getClass().getName().endsWith("StonecutterMenu$2")
-                            ? "contribution:process/stonecutting"
-                            : "contribution:modify/loom";
-            service.gameEvent(actor.level().getServer(), event, transferred.getCount(), actor);
+            if (getClass().getName().endsWith("StonecutterMenu$2")) {
+                service.stonecut(actor, transferred);
+            } else {
+                service.gameEvent(
+                        actor.level().getServer(),
+                        "contribution:modify/loom",
+                        transferred.getCount(),
+                        actor);
+            }
         }
     }
 }

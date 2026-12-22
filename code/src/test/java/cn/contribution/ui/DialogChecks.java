@@ -9,13 +9,21 @@ import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.ObjectContents;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.dialog.MultiActionDialog;
 import net.minecraft.server.dialog.action.StaticAction;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 
 /** Verifies the actual production builder against vanilla's JSON and network codecs. */
@@ -23,6 +31,8 @@ public final class DialogChecks {
     public static void main(String[] args) {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        checkHomeLayouts();
+        checkNativeStyle();
         var dialog =
                 ContributionDialogs.create(
                         "贡献值系统",
@@ -45,8 +55,61 @@ public final class DialogChecks {
             var decoded = Dialog.CONTEXT_FREE_STREAM_CODEC.decode(buffer);
             if (!decoded.common().title().getString().equals("贡献值系统"))
                 throw new AssertionError("Dialog title round-trip");
+            if (!(decoded instanceof MultiActionDialog page)
+                    || !page.actions().getFirst().button().label().getString().strip().equals("首页")
+                    || page.actions().stream().anyMatch(action -> action.button().width() != 137)
+                    || page.exitAction().orElseThrow().button().width() != 137)
+                throw new AssertionError("Native actions keep their caption and width on the wire");
         } finally {
             buffer.release();
+        }
+        stockNavigation();
+        var market =
+                new StockView.Market(
+                        8,
+                        8000,
+                        List.of(),
+                        8,
+                        8000,
+                        true,
+                        163,
+                        java.util.Map.of("科技魔法", new StockView.Sector(7, 42, 3, 19, true, 4)));
+        var marketCopy = new Gson().fromJson(new Gson().toJson(market), StockView.Market.class);
+        if (!marketCopy.equals(market))
+            throw new AssertionError("Stock sector snapshot round-trip");
+        var lines = StockBriefing.sectors(marketCopy);
+        for (var industry : cn.contribution.industry.BuiltInIndustry.values()) {
+            if (lines.stream().filter(line -> line.startsWith(industry.displayName())).count() != 1)
+                throw new AssertionError("Every sector listed once");
+        }
+        if (lines.stream().noneMatch(line -> line.contains("163/300"))
+                || lines.stream()
+                        .noneMatch(
+                                line ->
+                                        line.contains("42 分")
+                                                && line.contains("扶持")
+                                                && line.contains("3 人"))
+                || !StockBriefing.marketState(8, 8, 8000).equals("全天交易")
+                || !StockBriefing.marketState(8, 9, 1999).equals("全天交易")
+                || !StockBriefing.marketState(8, 9, 2000).equals("等待日结")
+                || !StockBriefing.quote(20, 1, false).contains("卖得 19")
+                || !StockBriefing.quote(25, 3, true).equals("卖得 73 · 费 2"))
+            throw new AssertionError("Stock dashboard labels and exact fee estimate");
+        for (boolean client : new boolean[] {false, true}) {
+            var sectorDialog = StockDialogs.sectorDialog(market, client);
+            var sectorJson =
+                    Dialog.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, sectorDialog).getOrThrow();
+            Dialog.DIRECT_CODEC.parse(JsonOps.INSTANCE, sectorJson).getOrThrow();
+            if (!sectorJson.toString().contains("/stock sectors")
+                    || !client && !sectorJson.toString().contains("/stock browse name all"))
+                throw new AssertionError("Stock sectors dialog navigation");
+            var sectorBytes = Unpooled.buffer();
+            try {
+                Dialog.CONTEXT_FREE_STREAM_CODEC.encode(sectorBytes, sectorDialog);
+                Dialog.CONTEXT_FREE_STREAM_CODEC.decode(sectorBytes);
+            } finally {
+                sectorBytes.release();
+            }
         }
         var chartLines =
                 StockChart.draw(
@@ -255,5 +318,285 @@ public final class DialogChecks {
         System.out.println(
                 "DIALOG_CODEC_PASS: native codecs, component shop commands, hierarchy and"
                         + " pagination independence");
+    }
+
+    private static String stockPageJson(Dialog page) {
+        var json = Dialog.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, page).getOrThrow();
+        Dialog.DIRECT_CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        var bytes = Unpooled.buffer();
+        try {
+            Dialog.CONTEXT_FREE_STREAM_CODEC.encode(bytes, page);
+            var copy = Dialog.CONTEXT_FREE_STREAM_CODEC.decode(bytes);
+            if (!copy.common().title().getString().equals(page.common().title().getString()))
+                throw new AssertionError("Stock page title changed on wire");
+            return json.toString();
+        } finally {
+            bytes.release();
+        }
+    }
+
+    private static void stockNavigation() {
+        var rows = new java.util.ArrayList<StockView.Listing>();
+        for (int i = 1; i <= 18; i++)
+            rows.add(
+                    new StockView.Listing(
+                            i,
+                            "minecraft:test_" + i,
+                            "公司" + i,
+                            i == 1 ? "科技魔法" : "采矿冶金",
+                            24 + i,
+                            25,
+                            "ACTIVE",
+                            i == 1 ? 3 : 0,
+                            2));
+        var market = new StockView.Market(8, 8000, rows, 8, 8000, true, 203, java.util.Map.of());
+        var holding = new StockView.PositionInfo(3, 63, 4, 8, 25, 6);
+        var account = new StockView.Portfolio(127, 75, 63, 12, 6, java.util.Map.of(1L, holding));
+        var order = new cn.contribution.stock.StockOrder(8, 127, 203, 75, 75, 0, 5, 3, "", "");
+        var session = new StockDialogSession();
+        session.dashboard =
+                new StockView.Dashboard(
+                        market,
+                        java.util.Map.of(),
+                        java.util.Map.of(),
+                        account,
+                        java.util.Map.of(),
+                        List.of(),
+                        java.util.Map.of(1L, order));
+        session.sort = "price";
+        session.page = 1;
+        var page = stockPageJson(StockDialogLists.market(session));
+        String prefix = session.version + " ";
+        if (!page.contains("2 / 3")
+                || !page.contains(prefix + "detail 10")
+                || session.parse(prefix + "detail 11") != null
+                || session.parse(prefix + "detail 10") == null
+                || session.parse(prefix + "page 0") == null
+                || session.parse(prefix + "page 3") != null
+                || session.parse(prefix + "sort owned") != null
+                || session.parse(prefix + "find 科技魔法") == null
+                || session.parse(prefix + "find " + "长".repeat(65)) != null
+                || session.parse(prefix + "find hello\nworld") != null)
+            throw new AssertionError(
+                    "Vanilla market must expose only eight visible stocks and current controls");
+        session.advance();
+        if (session.parse(prefix + "page 0") != null)
+            throw new AssertionError("Old page command accepted");
+        stockPageJson(StockDialogLists.sort(session));
+        if (session.parse(session.version + " sort owned") == null)
+            throw new AssertionError("Missing ownership sort");
+        for (String term : List.of("科技魔法", "1", "#1", "公司18", "TEST_18")) {
+            session.search(term);
+            if (StockDialogLists.filtered(session).size() != 1
+                    || session.page != 0
+                    || !session.sort.equals("price"))
+                throw new AssertionError("Stock filter " + term);
+        }
+        session.search("all");
+        if (StockDialogLists.filtered(session).size() != 18)
+            throw new AssertionError("Clear market filter");
+        session.search("采矿");
+        session.page = 1;
+        session.advance();
+        session.holdings = true;
+        var owned = stockPageJson(StockDialogLists.holdings(session));
+        if (!owned.contains("可卖 3")
+                || !owned.contains("盈亏 +12")
+                || session.page != 1
+                || !session.filter.equals("采矿")
+                || !session.sort.equals("price"))
+            throw new AssertionError(
+                    "Portfolio must preserve the market view and show sellable quantity");
+        var history = List.of(new StockView.PricePoint(7, 24), new StockView.PricePoint(8, 25));
+        var range = new StockView.PriceRange(25, 24);
+        session.detail =
+                new StockView.Detail(
+                        rows.getFirst(),
+                        history,
+                        360,
+                        range,
+                        holding,
+                        java.util.Map.of(),
+                        1,
+                        24,
+                        order);
+        session.advance();
+        var detail = stockPageJson(StockDialogOrders.detail(session, ""));
+        if (!detail.contains("可买 5 股")
+                || !detail.contains("可卖 3 股")
+                || !detail.contains("返回持仓")
+                || detail.contains("/stock order")
+                || detail.contains("stock buy ")
+                || detail.contains("stock sell ")
+                || !detail.contains("buy $(quantity)")
+                || !detail.contains("sell $(quantity)"))
+            throw new AssertionError("Detail must open a review without trading");
+        for (String invalid : List.of("", "0", "-1", "1 2", "１２", "10001", "99999999999", "1.9")) {
+            if (StockDialogSession.shares(invalid) != 0)
+                throw new AssertionError("Quantity accepted: " + invalid);
+        }
+        if (StockDialogSession.shares("10000") != 10000 || StockDialogSession.shares("003") != 3)
+            throw new AssertionError("Valid stock quantity rejected");
+        session.quantity = 3;
+        session.advance();
+        var sale = stockPageJson(StockDialogOrders.review(session, false, false));
+        if (!sale.contains("/stock order sell 1 3 25 8")
+                || !sale.contains("手续费 2")
+                || !sale.contains("净得 73")
+                || !sale.contains("余额 127  →  200")
+                || session.parse(session.version + " return") == null)
+            throw new AssertionError("Sale review must price the exact submitted quantity");
+        session.advance();
+        var buy = stockPageJson(StockDialogOrders.review(session, true, true));
+        if (!buy.contains("/stock order buy 1 3 25 8")
+                || !buy.contains("手续费 0")
+                || !buy.contains("应付 75")
+                || !buy.contains("余额 127  →  52")
+                || !buy.contains("核算日已变化"))
+            throw new AssertionError("Purchase review must pin stock, price, day and balance");
+        session.quantity = 4;
+        session.advance();
+        if (stockPageJson(StockDialogOrders.review(session, false, false)).contains("/stock order"))
+            throw new AssertionError("Excess sale must return to quantity input");
+        session.advance();
+        stockPageJson(StockDialogOrders.metrics(session));
+        session.advance();
+        stockPageJson(StockDialogOrders.chart(session));
+        session.advance();
+        var blocked =
+                new cn.contribution.stock.StockOrder(
+                        8, 0, 203, 75, 75, 3, 0, 0, "余额不足", "当日买入次日可卖");
+        session.detail =
+                new StockView.Detail(
+                        rows.getFirst(),
+                        history,
+                        360,
+                        range,
+                        holding,
+                        java.util.Map.of(),
+                        1,
+                        24,
+                        blocked);
+        var denied = stockPageJson(StockDialogOrders.detail(session, ""));
+        if (!denied.contains("余额不足")
+                || !denied.contains("当日买入次日可卖")
+                || denied.contains("$(quantity)"))
+            throw new AssertionError("Unavailable orders need a reason, not a trade action");
+        session.advance();
+        session.detail =
+                new StockView.Detail(
+                        rows.getFirst(), history, 360, range, holding, java.util.Map.of(), 1, 24);
+        var old = stockPageJson(StockDialogOrders.detail(session, ""));
+        if (!old.contains("报价暂不可用") || old.contains("$(quantity)"))
+            throw new AssertionError("Legacy detail must request a refreshed quote");
+    }
+
+    private static void checkHomeLayouts() {
+        // Players see five destinations. Administrators also see account management.
+        for (int count : new int[] {5, 6}) {
+            for (int width : new int[] {320, 321, 453, 454, 480, 640, 1280}) {
+                for (int height : new int[] {240, 270, 279, 280, 360, 720}) {
+                    var frame = HomeLayout.fit(width, height, count);
+                    if (frame.columns() != (width < 454 ? 2 : 3)
+                            || frame.x() < 12
+                            || frame.y() < 12
+                            || frame.x() + frame.width() > width - 12
+                            || frame.footer() + 20 > height - 12)
+                        throw new AssertionError(
+                                "Home header or close button outside frame: " + frame);
+                    for (int i = 0; i < count; i++) {
+                        var tile = frame.tile(i);
+                        if (tile.width() < 130
+                                || tile.height() < 40
+                                || tile.x() < frame.x()
+                                || tile.x() + tile.width() > frame.x() + frame.width()
+                                || tile.y() < frame.y() + frame.hero() + frame.gap()
+                                || tile.y() + tile.height() + frame.gap() > frame.footer())
+                            throw new AssertionError(
+                                    "Home destination outside usable area: " + tile);
+                        if ((i == count - 1 || (i + 1) % frame.columns() == 0)
+                                && tile.x() + tile.width() != frame.x() + frame.width())
+                            throw new AssertionError("Last tile must fill its row");
+                        for (int j = 0; j < i; j++) {
+                            var earlier = frame.tile(j);
+                            if (earlier.x() + earlier.width() + frame.gap() > tile.x()
+                                    && earlier.y() + earlier.height() + frame.gap() > tile.y())
+                                throw new AssertionError("Overlapping home destinations: " + frame);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void checkNativeStyle() {
+        var translations = new HashMap<String, String>();
+        try (var stream =
+                DialogChecks.class.getResourceAsStream("/assets/contribution/lang/en_us.json")) {
+            if (stream == null) throw new AssertionError("Missing optional icon translations");
+            Language.loadFromJson(stream, translations::put);
+        } catch (IOException error) {
+            throw new AssertionError(error);
+        }
+        for (String key :
+                List.of(
+                        "home",
+                        "account",
+                        "history",
+                        "industries",
+                        "checkin",
+                        "ranking",
+                        "admin",
+                        "shop",
+                        "stock",
+                        "skin")) {
+            var icon = DialogStyle.icon(key);
+            if (!(icon.getContents() instanceof TranslatableContents translation)
+                    || !"%1$s".equals(translation.getFallback())
+                    || !"%2$s".equals(translations.get(translation.getKey()))
+                    || translation.getArgs().length != 2)
+                throw new AssertionError(
+                        "Vanilla selects first sprite and optional pack selects second: " + key);
+            var vanilla = sprite(translation.getArgs()[0]);
+            var custom = sprite(translation.getArgs()[1]);
+            if (!vanilla.atlas().toString().equals("minecraft:items")
+                    || !vanilla.sprite().toString().startsWith("minecraft:item/")
+                    || DialogChecks.class.getResource(
+                                    "/assets/minecraft/textures/"
+                                            + vanilla.sprite().getPath()
+                                            + ".png")
+                            == null
+                    || !custom.atlas().toString().equals("minecraft:gui")
+                    || !custom.sprite().toString().equals("contribution:ui/" + key)
+                    || DialogChecks.class.getResource(
+                                    "/assets/contribution/textures/gui/sprites/ui/" + key + ".png")
+                            == null) throw new AssertionError("Missing or misplaced icon: " + key);
+        }
+        for (String label :
+                List.of(
+                        "首页", "我的账户", "我的流水", "行业建设度", "每日签到与活动", "排行榜", "管理员功能", "我的股票", "我的展柜",
+                        "关闭")) {
+            var action = DialogStyle.action(label);
+            if (!action.label().getString().strip().equals(label)
+                    || action.width() != 137
+                    || 2 * action.width() + 8 > DialogStyle.WIDTH
+                    || DialogStyle.WIDTH > 296)
+                throw new AssertionError("Readable native two-column button: " + label);
+        }
+        var entry = DialogStyle.entry("shop", "小摆件", "12 点", DialogStyle.GOLD, "小摆件详情");
+        if (!entry.label().getString().strip().equals("小摆件  12 点")
+                || entry.width() != 137
+                || !entry.tooltip().orElseThrow().getString().equals("小摆件详情"))
+            throw new AssertionError("Native shop button loses price or tooltip");
+        String longLabel = "永久解锁这件测试用的限量版皮肤";
+        if (!DialogStyle.action(longLabel).tooltip().orElseThrow().getString().equals(longLabel))
+            throw new AssertionError("Long captions need a full tooltip");
+    }
+
+    private static AtlasSprite sprite(Object argument) {
+        if (argument instanceof Component component
+                && component.getContents() instanceof ObjectContents object
+                && object.contents() instanceof AtlasSprite sprite) return sprite;
+        throw new AssertionError("Expected native atlas sprite");
     }
 }

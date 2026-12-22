@@ -1,11 +1,24 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 
 export async function loadMedia(root) {
   const catalog = JSON.parse(await fs.readFile(path.join(root, 'wiki/content/media.json'), 'utf8'));
+  for (const {source} of Object.values(catalog.sources)) {
+    if (!/^(assets\/minecraft|code\/src\/main\/resources\/assets\/contribution)\//.test(source) || source.includes('..')) {
+      throw new Error(`Non-portable media source: ${source}`);
+    }
+  }
+  const checked = new Set();
   for (const [key, icon] of Object.entries(catalog.icons)) {
     if (!/^assets\/images\/[a-zA-Z0-9_\-/\u0080-\uffff.]+\.png$/.test(icon.src) || icon.src.includes('..')) throw new Error(`Unsafe wiki image: ${key}`);
-    await fs.access(path.join(root, 'wiki', icon.src));
+    const file = path.join(root,'wiki',icon.src);
+    if (icon.kind === 'original') {
+      if (checked.has(icon.src)) continue;
+      const digest = createHash('sha256').update(await fs.readFile(file)).digest('hex');
+      if (catalog.sources[icon.src]?.sha256 !== digest) throw new Error(`Changed original texture: ${icon.src}`);
+      checked.add(icon.src);
+    } else await fs.access(file);
   }
   if (Object.keys(catalog.unresolved).length) throw new Error(`Unresolved wiki media: ${JSON.stringify(catalog.unresolved)}`);
   return catalog;
@@ -24,7 +37,7 @@ export function mediaRenderer(catalog) {
   const image = (key, alt, className = 'item-icon') => {
     const icon = catalog.icons[key];
     if (!icon) throw new Error(`Missing wiki illustration: ${key}`);
-    return `<img class="${className}" src="${escape(icon.src)}" alt="${escape(alt)}" width="128" height="128" loading="lazy" decoding="async">`;
+    return `<img class="${className}" src="${escape(icon.src)}" alt="${escape(alt)}" width="${icon.width}" height="${icon.height}" loading="lazy" decoding="async">`;
   };
   const slot = (item, label = '') => `<div class="slot-group"><div class="item-slot" title="${escape(item.label)}">${image(item.key, item.label)}${item.count > 1 ? `<span class="item-count">${item.count}</span>` : ''}</div>${label ? `<span class="slot-label">${escape(label)}</span>` : ''}</div>`;
   const gallery = block => `<figure class="media-figure${block.items.length === 1 ? ' single-figure' : ''}"><div class="item-gallery${block.compact ? ' compact' : ''}">${block.items.map(item => `<figure class="gallery-item">${image(item.key, item.label)}<figcaption>${escape(item.label)}${item.text ? `<small>${escape(item.text)}</small>` : ''}</figcaption></figure>`).join('')}</div>${block.caption ? `<figcaption class="media-caption">${escape(block.caption)}</figcaption>` : ''}</figure>`;

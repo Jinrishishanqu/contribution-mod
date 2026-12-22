@@ -7,18 +7,27 @@ public record WeaponSkinLayout(
         return columns * rows;
     }
 
+    public int right() {
+        return left + columns * cardWidth - 5;
+    }
+
+    public int bottom() {
+        return top + rows * cardHeight - 5;
+    }
+
     public static WeaponSkinLayout of(int width, int height) {
-        int panel = Math.max(32, Math.min(960, width - 36));
-        int columns = Math.max(1, Math.min(8, panel / 100));
-        int top = Math.min(32, Math.max(8, height / 5));
-        int available = Math.max(16, height - top - 40);
-        int rows = Math.max(1, Math.min(6, available / 64));
+        int panel = Math.clamp(width - 18, 32, 960);
+        int columns = Math.clamp(panel / 90, 1, 8);
+        int available = Math.max(24, height - 64);
+        int rows = Math.clamp(available / 79, 1, 6);
+        int cellWidth = panel / columns;
+        int cellHeight = Math.min(120, available / rows);
         return new WeaponSkinLayout(
-                (width - panel) / 2,
-                top,
+                (width - columns * cellWidth + 5) / 2,
+                34 + (available - rows * cellHeight) / 2,
                 columns,
                 rows,
-                panel / columns,
-                Math.min(120, available / rows));
+                cellWidth,
+                cellHeight);
     }
 }

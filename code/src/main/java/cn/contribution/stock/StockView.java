@@ -25,7 +25,26 @@ public final class StockView {
             List<Listing> listings,
             long clockDay,
             int clockTime,
-            boolean clockFresh) {}
+            boolean clockFresh,
+            long remainingBuy,
+            Map<String, Sector> sectors) {
+        public Market(
+                long day,
+                int time,
+                List<Listing> listings,
+                long clockDay,
+                int clockTime,
+                boolean clockFresh) {
+            this(day, time, listings, clockDay, clockTime, clockFresh, 0, Map.of());
+        }
+
+        public Market {
+            sectors = sectors == null ? Map.of() : Map.copyOf(sectors);
+        }
+    }
+
+    public record Sector(
+            long day, int points, int builders, int average, boolean cold, int samples) {}
 
     public record Detail(
             Listing listing,
@@ -35,7 +54,29 @@ public final class StockView {
             PositionInfo position,
             Map<Integer, PriceTrend> trends,
             int lastDirection,
-            int previousPrice) {}
+            int previousPrice,
+            StockOrder order) {
+        public Detail(
+                Listing listing,
+                List<PricePoint> prices,
+                int requestedDays,
+                PriceRange range,
+                PositionInfo position,
+                Map<Integer, PriceTrend> trends,
+                int lastDirection,
+                int previousPrice) {
+            this(
+                    listing,
+                    prices,
+                    requestedDays,
+                    range,
+                    position,
+                    trends,
+                    lastDirection,
+                    previousPrice,
+                    null);
+        }
+    }
 
     public record PriceRange(int high, int low) {}
 
@@ -63,7 +104,22 @@ public final class StockView {
             Map<Long, PriceRange> ranges,
             Portfolio portfolio,
             Map<Long, Integer> lastDirections,
-            List<News> news) {}
+            List<News> news,
+            Map<Long, StockOrder> orders) {
+        public Dashboard(
+                Market market,
+                Map<Long, List<PricePoint>> curves,
+                Map<Long, PriceRange> ranges,
+                Portfolio portfolio,
+                Map<Long, Integer> lastDirections,
+                List<News> news) {
+            this(market, curves, ranges, portfolio, lastDirections, news, Map.of());
+        }
+
+        public Dashboard {
+            orders = orders == null ? Map.of() : Map.copyOf(orders);
+        }
+    }
 
     public record News(String text, long untilClock, boolean good) {}
 

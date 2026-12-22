@@ -1,163 +1,146 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="签到提供每日在线奖励和活动奖励。每日签到在在线时长达标后自动完成，活动奖励在期限内手动领取。"><title>签到与活动 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="checkin"><a class="skip-link" href="#checkin">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 签到与活动</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="checkin" data-page-title="签到与活动">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">签到与活动</h1>
-<p class="page-summary">签到提供每日在线奖励和活动奖励。每日签到在在线时长达标后自动完成，活动奖励在期限内手动领取。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-checkin" checked><label class="toc-head" for="toc-checkin">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#checkin-每日在线签到">每日在线签到</a></li><li><a href="#checkin-七日周期奖励">七日周期奖励</a></li><li><a href="#checkin-活动签到">活动签到</a></li><li><a href="#checkin-补充资料">管理与数据</a></li></ol></div>
-<section class="wiki-section" id="checkin-每日在线签到">
-<h2>每日在线签到</h2>
-<p>每日签到按配置时区的现实自然日计算，默认时区为 <code>Asia/Shanghai</code>。玩家在当天累计在线满 600 秒后自动签到，跨服在线时间合计，挂机时长也计入。</p>
-<p>输入 <code>/contribution checkin</code> 或打开贡献值首页的「每日签到与活动」查看今日状态。名称以 <code>bot_</code> 开头的假人不累计签到时间。</p>
-<details class="source-details"><summary>在线时长的保存</summary><p>服务端约每 20 游戏刻采样在线时间，按完整秒归入相应日期，并保留不足 1 秒的余量；离线时补计最后一段。至多每 60 秒批量落库，正常停服提交剩余时间，异常断电可能损失最后不足一分钟。跨服记录合并到同一玩家与日期。</p></details>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="默认每天累计在线 10 分钟就会自动签到，连续七天可得 105 点贡献值，限时活动的奖励要另外领取。"><title>签到与活动 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="checkin"><a class="skip-link" href="#checkin">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="checkin" data-page-title="签到与活动">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>贡献值与签到</div>
+        <h1>签到与活动</h1>
+        <div class="prose">
+          <p class="lead">默认每天累计在线 10 分钟就会自动签到，连续七天可得 105 点贡献值，限时活动的奖励要另外领取。</p>
+          <dl class="facts"><div><dt>每日要求</dt><dd>在线累计 10 分钟</dd></div><div><dt>奖励周期</dt><dd>7 天</dd></div><div><dt>活动奖励</dt><dd>期限内手动领取</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#checkin-每日在线签到">在线够了，为什么还没收到奖励</a><a href="#checkin-七日周期奖励">连签、漏签和七天后的奖励</a><a href="#checkin-活动签到">活动奖励怎样领</a><a href="#checkin-补充资料">管理员如何发布活动</a></details>
+
+          <section class="wiki-section" id="checkin-每日在线签到">
+<h2>在线够了，为什么还没收到奖励</h2>
+<p>输入 <code>/contribution checkin</code>，或从 <code>/contribution</code> 首页打开「每日签到与活动」，查看今天记录了多少秒、是否已经签到。达到默认的 600 秒后，奖励自动入账并在聊天中提示。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">情况</th><th scope="col">计时方式</th></tr></thead>
+<tbody>
+<tr><td>午休上线 4 分钟，晚上再玩 6 分钟</td><td>同一天合计 10 分钟，可以签到</td></tr>
+<tr><td>在主服挂机 8 分钟，换到共享账户的子服再玩 2 分钟</td><td>两服合并时长，当天只发一次奖励</td></tr>
+<tr><td>23:56 上线，次日 00:06 下线</td><td>前一天记 4 分钟，后一天记 6 分钟，各自累计</td></tr>
+<tr><td>角色离线，或使用名称以 <code>bot_</code> 开头的假人</td><td>这段时间不累计</td></tr>
+</tbody>
+</table></div>
+<p>这里的一天按服务器配置的现实日期计算，默认北京时间。刚满 10 分钟时，显示值可能还没更新。等一次计时提交后再查，也可用 <code>/contribution history-search self type=CHECK_IN</code> 核对到账记录。</p>
+<details class="source-details"><summary>在线时长怎样保存</summary><p>系统记录进服和离服时间，每现实分钟核对在线名单并批量提交。完整秒按日期拆分，不足 1 秒的余量保留。离服补计最后一段，正常停服时提交剩余记录。异常断电可能丢失最近不足一分钟的时长。</p></details>
 </section>
 <section class="wiki-section" id="checkin-七日周期奖励">
-<h2>七日周期奖励</h2>
-<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-clock.png" alt="累计在线" width="128" height="128" loading="lazy" decoding="async"><figcaption>累计在线<small>当天共 600 秒</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-emerald.png" alt="自动签到" width="128" height="128" loading="lazy" decoding="async"><figcaption>自动签到<small>七日周期奖励</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-book.png" alt="活动奖励" width="128" height="128" loading="lazy" decoding="async"><figcaption>活动奖励<small>期限内另行领取</small></figcaption></figure></div></figure>
+<h2>连签、漏签和七天后的奖励</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">周期天数</th><th scope="col">第 1 天</th><th scope="col">第 2 天</th><th scope="col">第 3 天</th><th scope="col">第 4 天</th><th scope="col">第 5 天</th><th scope="col">第 6 天</th><th scope="col">第 7 天</th></tr></thead>
+<thead><tr><th scope="col">连续达到要求的天数</th><th scope="col">当天奖励</th><th scope="col">本轮累计</th></tr></thead>
 <tbody>
-<tr><td>默认奖励（贡献值）</td><td>10</td><td>10</td><td>10</td><td>10</td><td>15</td><td>25</td><td>25</td></tr>
+<tr><td>第 1 至 4 天</td><td>每天 10 点</td><td>10、20、30、40 点</td></tr>
+<tr><td>第 5 天</td><td>15 点</td><td>55 点</td></tr>
+<tr><td>第 6 天</td><td>25 点</td><td>80 点</td></tr>
+<tr><td>第 7 天</td><td>25 点</td><td>105 点</td></tr>
 </tbody>
 </table></div>
-<ul><li>周期默认 7 天；连续自然日签到推进一天，漏签则从第 1 天重开，完成第 7 天后次日也从第 1 天开始。</li><li>签到奖励、日期与周期状态在一笔事务内更新。</li><li>奖励为 0 时仍登记签到，但不产生零金额流水。</li><li>非零奖励使用 <code>CHECK_IN</code> 流水，增加余额与历史总收入。</li><li>余额或历史收入已满时暂不标记领取，随后累计的在线时间不会丢失，可在后续在线批次再尝试。</li><li>成功时发送聊天反馈；<code>/contribution checkin</code> 与贡献值首页的「每日签到与活动」显示今日状态。</li></ul>
-<p><code>config/contribution/server.json</code> 的 <code>rewards.timeZone</code>、<code>dailyRequiredSeconds</code>、<code>dailyCycleRewards</code> 可分别配置时区、所需在线秒数和各日奖励。</p>
+<p>连续完成第 7 天后，次日从第 1 天重算。中间漏签也会重算。例如前四天都签了，第五天只在线 5 分钟，第六天达标后领取 10 点。此前到账的 40 点保留。</p>
+<p>每日签到会同时增加余额和历史总收入。如果任一数值容不下这笔奖励，系统保留当天的在线时长，待后续在线计时提交时再尝试。配置为 0 点的日期也会推进周期，流水里不会出现零金额记录。</p>
+<details class="source-details"><summary>自定义本服的签到周期</summary><p>管理员可在 <code>config/contribution/server.json</code> 的 <code>rewards</code> 下设置 <code>timeZone</code>、<code>dailyRequiredSeconds</code> 和 <code>dailyCycleRewards</code>。奖励数组按天排列，数组长度决定一轮有多少天。</p></details>
 </section>
 <section class="wiki-section" id="checkin-活动签到">
-<h2>活动签到</h2>
-<p>管理员在主服务器定义活动标识符、标题、开始与结束现实日期，以及奖励。活动日期采用同一配置时区，起止两日均包含；每名玩家在活动期限内通过 <code>/contribution checkin claim &lt;活动ID&gt;</code> 领取一次。活动签到不要求当天累计在线 10 分钟，与每日签到相互独立。活动定义与领取记录存入共享数据库，群组服不会因切服重复领取。</p>
-<div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">创建方式</th><th scope="col">命令</th><th scope="col">奖励内容</th></tr></thead>
-<tbody>
-<tr><td>仅贡献值</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt;</code></td><td>贡献值，金额可为 0</td></tr>
-<tr><td>贡献值 + 物品</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt; &lt;物品&gt; &lt;数量&gt;</code></td><td>贡献值与原版物品，数量 1—2304</td></tr>
-<tr><td>扩展提供者</td><td><code>/contribution checkin event create-extension &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;提供者&gt; &lt;数据&gt;</code></td><td>由其他模组注册的奖励提供者决定</td></tr>
-</tbody>
-</table></div>
-<ul><li>贡献值使用 <code>EVENT_CHECK_IN</code> 流水，计入历史总收入。</li><li>物品在同一数据库事务内写入 <code>reward_delivery</code> 领取队列；玩家在线时自动尝试交付，也可以用 <code>/shop claim</code> 再次领取。</li><li>当前版本只提供创建，不提供直接编辑已经发布的活动；需要变更活动时使用新的活动标识符，以免已领取玩家出现奖励歧义。</li><li><code>/contribution checkin events</code> 或贡献值界面可查看当前可领取的活动。</li></ul>
+<h2>活动奖励怎样领</h2>
+<p>每日签到和活动领取互相独立。即使今天刚上线，也可以领取处于开放期的活动奖励。</p>
+<ol><li>运行 <code>/contribution checkin events</code>，或打开「每日签到与活动」查看可领项目。</li><li>点活动的领取按钮。也可输入 <code>/contribution checkin claim &lt;活动标识符&gt;</code>。例如标识符为 <code>festival</code> 时，输入 <code>/contribution checkin claim festival</code>。</li><li>贡献值计入余额和历史总收入，流水类型为 <code>EVENT_CHECK_IN</code>。包含物品时，在线玩家会收到交付尝试。若背包已满，先腾出空位，再用 <code>/shop claim</code> 领取待发物品。</li></ol>
+<p>活动的起始日和结束日都可领取，使用与每日签到相同的时区。每名玩家每个活动只能领一次，换服不会再次开放。</p>
 </section>
 <section class="wiki-section" id="checkin-补充资料">
-<h2>管理与数据</h2>
-<details class="source-details" id="checkin-给模组作者的扩展点"><summary>奖励提供者</summary><details class="source-details"><summary>注册与调用约束</summary><p>其他模组可通过 <code>EventRewardRegistry.register(key, handler)</code> 注册额外奖励提供者，管理员再用 <code>create-extension</code> 创建对应活动。</p>
+<h2>管理员如何发布活动</h2>
+<p>在主服务器创建活动。发布后不能直接编辑，变更时使用新的活动标识符，并向玩家说明原活动与新活动的领取安排。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">奖励内容</th><th scope="col">创建命令</th></tr></thead>
+<tbody>
+<tr><td>仅贡献值，可为 0 点</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt;</code></td></tr>
+<tr><td>贡献值和原版物品，物品数量 1 至 2,304</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt; &lt;物品&gt; &lt;数量&gt;</code></td></tr>
+<tr><td>由扩展模组提供</td><td><code>/contribution checkin event create-extension &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;提供者&gt; &lt;数据&gt;</code></td></tr>
+</tbody>
+</table></div>
+<details class="source-details" id="checkin-给模组作者的扩展点"><summary>扩展模组怎样登记奖励</summary><p>扩展模组须在活动创建前通过 <code>EventRewardRegistry.register</code> 注册提供者，领取时也必须能找到该提供者。</p>
 <pre class="code" data-language="java"><code>EventRewardRegistry.register(&quot;yourmod:badge&quot;, (connection, playerUuid, claimId, data) -&gt; {
     // 使用提供的 connection，在自己的业务表登记 playerUuid 的徽章。
     // 不要在此访问 Minecraft 世界、背包、网络或等待其他线程。
 });</code></pre>
-<ul><li>处理器在领取事务内执行，只能使用提供的数据库连接，不得访问世界或网络；异常会让整笔活动领取回滚。</li><li>提供者必须在服务器启动、玩家领取活动之前注册；未注册的键会被拒绝，对应活动也不能创建。</li><li><code>claimId</code> 是本次领取的唯一标识，可作为提供者自己业务表的幂等键。</li><li>扩展处理器只应修改自己拥有的表，不得直接修改贡献值账户或流水。</li><li>这是额外奖励的扩展点，而不是允许管理员任意执行服务器命令。</li></ul></details></details>
+<p>处理器和领取记录共用一次数据库事务。只通过传入的连接写入扩展自己的表，使用 <code>claimId</code> 防止重复发奖。不要直接修改贡献值账户、发送网络请求、访问世界或背包。处理器抛出异常时，领取和奖励一并回滚。</p></details>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>每日要求</th><td>在线累计 10 分钟</td></tr>
-<tr><th>奖励周期</th><td>7 天</td></tr>
-<tr><th>活动奖励</th><td>期限内手动领取</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">贡献值与建设</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="account.html#account">贡献值账户</a></li><li><a href="development.html#development">行业建设度</a></li><li><a href="statistics.html#statistics">玩家统计</a></li><li><a href="rewards.html#rewards">建设度奖励</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>贡献值与建设</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="rewards.html#rewards"><small>上一篇</small>活跃分与贡献值奖励</a><a href="shop.html#shop"><small>下一篇</small>系统商店</a></footer>
+      </article>
+      <nav class="toc" id="toc-checkin" aria-label="本页目录"><strong>本页目录</strong><a href="#checkin-每日在线签到">在线够了，为什么还没收到奖励</a><a href="#checkin-七日周期奖励">连签、漏签和七天后的奖励</a><a href="#checkin-活动签到">活动奖励怎样领</a><a href="#checkin-补充资料">管理员如何发布活动</a><a class="to-top" href="#checkin">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

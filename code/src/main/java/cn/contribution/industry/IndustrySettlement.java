@@ -217,6 +217,7 @@ public final class IndustrySettlement {
         for (BuiltInIndustry industry : BuiltInIndustry.values()) {
             settleIndustry(connection, day, industry);
         }
+        SectorActivity.close(connection, day);
         try (PreparedStatement done =
                 connection.prepareStatement(
                         "UPDATE scheduled_task_run SET status = 'SUCCEEDED', updated_at ="

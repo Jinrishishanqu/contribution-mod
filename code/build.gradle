@@ -198,6 +198,17 @@ tasks.register('verifyMySqlRewards', JavaExec) {
     args 'mysql'
 }
 tasks.check.dependsOn tasks.verifyRewards
+tasks.register('verifyActivity', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.industry.ActivityChecks'
+}
+tasks.check.dependsOn tasks.verifyActivity
+tasks.register('activityBenchmark', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.industry.ActivityBenchmark'
+}
 tasks.register('verifyRewardPages', JavaExec) {
     dependsOn tasks.testClasses
     classpath = sourceSets.test.runtimeClasspath

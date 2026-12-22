@@ -34,6 +34,7 @@ public final class ContributionDialogs {
         String page = "home";
         long revision;
         long lastRequest;
+        long lastHome;
         Object pendingQuery;
         boolean vanilla;
     }
@@ -81,6 +82,12 @@ public final class ContributionDialogs {
                 if (session.pendingQuery != null) return 1;
                 if (session.lastRequest != 0 && now - session.lastRequest < 250_000_000L) return 1;
                 session.lastRequest = now;
+            }
+            if (request.equals("home") || request.isBlank()) {
+                if (session.lastHome != 0
+                        && now - session.lastHome < 250_000_000L
+                        && session.page.equals("home")) return 1;
+                session.lastHome = now;
             }
             session.revision++;
             var navigation = session.navigation;
@@ -161,32 +168,74 @@ public final class ContributionDialogs {
     }
 
     private static void home(CommandSourceStack source) {
+        var accounts = ContributionRuntime.accounts();
+        if (accounts == null) {
+            renderHome(source, Optional.empty());
+            return;
+        }
+        query(
+                source,
+                accounts.account(AccountTarget.byUuid(source.getPlayer().getUUID()))
+                        .exceptionally(error -> Optional.empty()),
+                account -> renderHome(source, account));
+    }
+
+    private static void renderHome(CommandSourceStack source, Optional<AccountRecord> record) {
+        var actions =
+                new ArrayList<>(
+                        List.of(
+                                action("我的账户", "account self"),
+                                action("我的流水", "history self"),
+                                action("行业建设度", "industries"),
+                                action("每日签到与活动", "checkin"),
+                                action("排行榜", "leaderboards")));
+        if (admin(source)) actions.add(action("管理员功能", "admin"));
+        String name = source.getPlayer().getGameProfile().name();
+        String balance = record.map(a -> Integer.toString(a.balance())).orElse("—");
+        String earned = record.map(a -> Integer.toString(a.totalIncome())).orElse("—");
         if (clientUi(source)) {
-            List<ContributionUiNetwork.Action> actions =
-                    new ArrayList<>(
-                            List.of(
-                                    action("我的账户", "account self"),
-                                    action("我的流水", "history self"),
-                                    action("行业建设度", "industries"),
-                                    action("签到", "checkin"),
-                                    action("排行榜", "leaderboards")));
-            if (admin(source)) actions.add(action("管理员功能", "admin"));
             ContributionUiNetwork.send(
                     source.getPlayer(),
                     new ContributionUiNetwork.Snapshot(
-                            "贡献值系统", "home", List.of(), List.of(), actions, "账户、流水、玩家统计与服务器建设度"));
+                            "贡献值系统",
+                            "home",
+                            List.of(),
+                            List.of(List.of(name, balance, earned)),
+                            actions,
+                            record.isPresent() ? "" : "账户数据暂不可用"));
             return;
         }
-        List<ActionButton> actions =
-                new ArrayList<>(
-                        List.of(
-                                button("我的账户", "account self"),
-                                button("我的流水", "history self"),
-                                button("行业建设度与繁荣度", "industries"),
-                                button("每日签到与活动", "checkin"),
-                                button("排行榜", "leaderboards")));
-        if (admin(source)) actions.add(button("管理员功能", "admin"));
-        show(source, "贡献值系统", List.of(), List.of(), actions);
+        var buttons =
+                actions.stream()
+                        .map(
+                                a ->
+                                        button(
+                                                a.label(),
+                                                a.command().substring("contribution ui ".length())))
+                        .toList();
+        var profile =
+                Component.empty()
+                        .append(DialogStyle.icon("home"))
+                        .append("  ")
+                        .append(Component.literal(name).withColor(DialogStyle.JADE));
+        var totals =
+                Component.empty()
+                        .append(Component.literal("可用贡献值  ").withColor(DialogStyle.MUTED))
+                        .append(Component.literal(balance).withColor(DialogStyle.GOLD))
+                        .append(Component.literal("     ·     累计收入  ").withColor(DialogStyle.MUTED))
+                        .append(Component.literal(earned).withColor(DialogStyle.TEXT));
+        source.getPlayer()
+                .openDialog(
+                        Holder.direct(
+                                createBodies(
+                                        "贡献值系统",
+                                        List.of(
+                                                new PlainMessage(profile, DialogStyle.WIDTH),
+                                                new PlainMessage(totals, DialogStyle.WIDTH)),
+                                        List.of(),
+                                        buttons,
+                                        false,
+                                        2)));
     }
 
     private static void adminHome(CommandSourceStack source) {
@@ -396,7 +445,7 @@ public final class ContributionDialogs {
                                 for (int i = 2; i < rows.size(); i++)
                                     lines.add(
                                             DialogTable.row(
-                                                    new int[] {20, 20, 20},
+                                                    new int[] {17, 17, 17},
                                                     new boolean[] {false, false, false},
                                                     rows.get(i).toArray(String[]::new)));
                                 showTable(
@@ -499,7 +548,7 @@ public final class ContributionDialogs {
                                         "服务器共享数据"));
                         return;
                     }
-                    int[] widths = {12, 12, 12, 12, 12};
+                    int[] widths = {12, 9, 11, 7, 6};
                     boolean[] aligned = {false, true, true, true, true};
                     List<String> lines = new ArrayList<>();
                     lines.add(DialogTable.row(widths, aligned, "行业", "当日", "总建设度", "繁荣度", "核算日"));
@@ -584,8 +633,7 @@ public final class ContributionDialogs {
                                         + event.itemCount());
                         actions.add(
                                 new ActionButton(
-                                        new CommonButtonData(
-                                                Component.literal("领取 " + event.title()), 190),
+                                        DialogStyle.action("领取 " + event.title()),
                                         Optional.of(
                                                 new StaticAction(
                                                         new ClickEvent.RunCommand(
@@ -765,7 +813,7 @@ public final class ContributionDialogs {
                                         "时间 " + zone + " · 每条流水一行"));
                         return;
                     }
-                    int[] widths = {12, 11, 8, 9, 10, 12};
+                    int[] widths = {11, 7, 6, 7, 6, 8};
                     boolean[] aligned = {false, false, true, true, false, false};
                     lines.add(DialogTable.row(widths, aligned, "时间", "玩家", "变动", "余额", "类型", "原因"));
                     for (TransactionRecord row : page.rows()) {
@@ -831,7 +879,7 @@ public final class ContributionDialogs {
                             List.of(
                                     input(
                                             "filters",
-                                            "更多筛选（可选）：type/source/server/from/to（UTC 日期）",
+                                            "可选筛选 · type/source/server/from/to（UTC）",
                                             filter.commandArguments(),
                                             256)),
                             actions);
@@ -878,12 +926,17 @@ public final class ContributionDialogs {
         return new Input(
                 key,
                 new TextInput(
-                        400, Component.literal(label), true, value, length, Optional.empty()));
+                        DialogStyle.WIDTH,
+                        Component.literal(label).withColor(DialogStyle.JADE),
+                        true,
+                        value,
+                        length,
+                        Optional.empty()));
     }
 
     static ActionButton button(String label, String request) {
         return new ActionButton(
-                new CommonButtonData(Component.literal(label), 190),
+                DialogStyle.action(label),
                 Optional.of(
                         new StaticAction(
                                 new ClickEvent.RunCommand("/contribution ui " + request))));
@@ -899,8 +952,7 @@ public final class ContributionDialogs {
                         .parse(JsonOps.INSTANCE, new JsonPrimitive(command))
                         .getOrThrow();
         return new ActionButton(
-                new CommonButtonData(Component.literal(label), 190),
-                Optional.of(new CommandTemplate(parsed)));
+                DialogStyle.action(label), Optional.of(new CommandTemplate(parsed)));
     }
 
     private static void message(CommandSourceStack source, String title, String message) {
@@ -921,7 +973,7 @@ public final class ContributionDialogs {
                         && staticAction.value() instanceof ClickEvent.RunCommand run)
                     actions.add(
                             new ContributionUiNetwork.Action(
-                                    button.button().label().getString(),
+                                    button.button().label().getString().strip(),
                                     run.command().replaceFirst("^/", "")));
             }
             ContributionUiNetwork.send(
@@ -957,10 +1009,7 @@ public final class ContributionDialogs {
             List<Input> inputs,
             List<ActionButton> buttons,
             boolean hasPrevious) {
-        List<DialogBody> bodies =
-                lines.stream()
-                        .map(line -> (DialogBody) new PlainMessage(DialogTable.text(line), 450))
-                        .toList();
+        List<DialogBody> bodies = DialogStyle.paragraph(lines, true);
         return createBodies(title, bodies, inputs, buttons, hasPrevious, 2);
     }
 
@@ -985,10 +1034,7 @@ public final class ContributionDialogs {
             List<ActionButton> buttons,
             boolean hasPrevious,
             int columns) {
-        List<DialogBody> bodies =
-                lines.stream()
-                        .map(line -> (DialogBody) new PlainMessage(Component.literal(line), 430))
-                        .toList();
+        List<DialogBody> bodies = DialogStyle.paragraph(lines, false);
         return createBodies(title, bodies, inputs, buttons, hasPrevious, columns);
     }
 
@@ -1007,7 +1053,7 @@ public final class ContributionDialogs {
             int columns) {
         var common =
                 new CommonDialogData(
-                        Component.literal(title),
+                        DialogStyle.title(title),
                         Optional.empty(),
                         true,
                         false,
@@ -1017,9 +1063,7 @@ public final class ContributionDialogs {
         ActionButton exit =
                 hasPrevious
                         ? button("返回上级", "back")
-                        : new ActionButton(
-                                new CommonButtonData(Component.literal("关闭"), 190),
-                                Optional.empty());
+                        : new ActionButton(DialogStyle.action("关闭"), Optional.empty());
         var controls = new ArrayList<>(buttons);
         if (hasPrevious) controls.add(button("关闭", "close"));
         return new MultiActionDialog(common, controls, Optional.of(exit), columns);

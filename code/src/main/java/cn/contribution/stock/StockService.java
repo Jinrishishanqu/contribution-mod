@@ -20,7 +20,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -32,6 +34,25 @@ public final class StockService {
     private final boolean mainServer;
     private boolean ticking;
     private boolean coverageChecked;
+    private long settledDay = -1;
+    private long retirementClosed = -1;
+    private long legacyDue = Long.MIN_VALUE;
+    private volatile Headlines headlines;
+
+    private record Headlines(long from, long until, List<StockView.News> items) {}
+
+    // Only pre-upgrade events can generate news. Do not re-query the same history on every
+    // heartbeat.
+    private List<StockView.News> clockNews(Connection c, long clock) throws SQLException {
+        var cache = headlines;
+        if (cache != null && clock >= cache.from && clock < cache.until) return cache.items;
+        var items = StockSwanService.news(c, clock);
+        long until = clock + 1200;
+        for (var item : items) until = Math.min(until, item.untilClock());
+        headlines = new Headlines(clock, until, items);
+        return items;
+    }
+
     private boolean clockPublishing;
     private int nextClockTick;
     private int nextTick;
@@ -59,13 +80,16 @@ public final class StockService {
                 || server.getTickCount() < nextTick
                 || database.state() != DatabaseState.AVAILABLE
                 || !RuleManager.historyReady()) return;
-        ticking = true;
         nextTick = server.getTickCount() + 20;
         long clock = server.overworld().getOverworldClockTime();
         long today = RuleManager.day(server);
         int time = (int) Math.floorMod(clock, 24000);
-        refreshOnlinePlayers(server);
-        List<StockSwanService.Player> online = onlinePlayers.players();
+        // The separate heartbeat stays at 20 ticks. No settlement transaction between boundaries.
+        if (coverageChecked
+                && settledDay == today
+                && (time < 8000 || retirementClosed >= today)
+                && clock < legacyDue) return;
+        ticking = true;
         boolean repairCoverage = !coverageChecked;
         database.transaction(
                         connection -> {
@@ -90,7 +114,8 @@ public final class StockService {
                             }
                             if (storedDay > today)
                                 throw new SQLException("Market clock is ahead of the main world");
-                            StockSwanService.advance(connection, clock, online, swanRandom);
+                            long pending =
+                                    StockSwanService.finishLegacy(connection, clock, swanRandom);
                             if (storedDay >= 0 && storedDay < today && closedDay < storedDay) {
                                 StockSettlement.closeRetirements(connection, storedDay);
                                 closedDay = storedDay;
@@ -103,8 +128,7 @@ public final class StockService {
                                 if (target >= 2
                                         && !existingWorldFirstRun
                                         && !StockSettlement.industryReady(connection, target - 1))
-                                    return new TickResult(
-                                            0, StockSwanService.news(connection, clock));
+                                    return new TickResult(0, storedDay, closedDay, pending);
                                 if (target >= 2) {
                                     if (existingWorldFirstRun)
                                         StockSettlement.initialize(connection, target);
@@ -130,7 +154,7 @@ public final class StockService {
                                 update.executeUpdate();
                             }
                             return new TickResult(
-                                    transitioned ? 2 : 1, StockSwanService.news(connection, clock));
+                                    transitioned ? 2 : 1, storedDay, closedDay, pending);
                         })
                 .whenComplete(
                         (done, error) ->
@@ -160,6 +184,10 @@ public final class StockService {
                                                 }
                                             } else {
                                                 coverageChecked = true;
+                                                settledDay = done.day();
+                                                retirementClosed = done.closed();
+                                                legacyDue = done.legacyDue();
+                                                headlines = null;
                                                 if (done.state() == 2)
                                                     server.getPlayerList()
                                                             .getPlayers()
@@ -174,7 +202,7 @@ public final class StockService {
                                         }));
     }
 
-    private record TickResult(int state, List<StockView.News> news) {}
+    private record TickResult(int state, long day, long closed, long legacyDue) {}
 
     /** Heartbeats do not inherit settlement readiness, rollback or retry delays. */
     private void publishClock(MinecraftServer server) {
@@ -190,7 +218,7 @@ public final class StockService {
         database.transaction(
                         connection -> {
                             StockMarketClock.publish(connection, serverId, clock);
-                            return StockSwanService.news(connection, clock);
+                            return clockNews(connection, clock);
                         })
                 .whenComplete(
                         (news, error) ->
@@ -239,8 +267,7 @@ public final class StockService {
                                         time,
                                         day < 0
                                                 ? List.of()
-                                                : StockSwanService.news(
-                                                        connection, day * 24_000 + time));
+                                                : clockNews(connection, day * 24_000 + time));
                             }
                         })
                 .whenComplete(
@@ -278,6 +305,7 @@ public final class StockService {
     }
 
     public void requestRecovery() {
+        coverageChecked = false;
         nextTick = 0;
         nextClockTick = 0;
         nextReplicaClockTick = 0;
@@ -363,26 +391,151 @@ public final class StockService {
         return database.transaction(connection -> loadMarket(connection, player));
     }
 
-    private static StockView.Market loadMarket(Connection connection, UUID player)
-            throws SQLException {
-        long day;
-        int time;
-        long clockDay;
-        int clockTime;
-        boolean clockFresh;
+    private record MarketClock(long day, long clockDay, int time, boolean fresh) {}
+
+    private static MarketClock marketClock(Connection connection) throws SQLException {
         try (PreparedStatement query =
                         connection.prepareStatement(
-                                "SELECT game_day, day_time, observed_day, observed_time,"
-                                    + " observed_at > CURRENT_TIMESTAMP(6) - INTERVAL '5' SECOND"
-                                    + " FROM stock_market_state WHERE singleton_id = 1");
+                                "SELECT game_day, observed_day, observed_time, observed_at >"
+                                        + " CURRENT_TIMESTAMP(6) - INTERVAL '5' SECOND FROM"
+                                        + " stock_market_state WHERE singleton_id = 1");
                 ResultSet rows = query.executeQuery()) {
             rows.next();
-            day = rows.getLong(1);
-            time = rows.getInt(2);
-            clockDay = rows.getLong(3);
-            clockTime = rows.getInt(4);
-            clockFresh = rows.getBoolean(5);
+            return new MarketClock(
+                    rows.getLong(1), rows.getLong(2), rows.getInt(3), rows.getBoolean(4));
         }
+    }
+
+    private record QuoteState(
+            StockView.PriceRange range,
+            String industryId,
+            int boughtToday,
+            boolean bought,
+            boolean sold) {
+        StockOrder quote(StockOrder.Window window, StockView.Listing listing, long industryValue) {
+            return window.quote(listing, industryValue, boughtToday, bought, sold);
+        }
+    }
+
+    // Extend the existing price-range read with the position and two unique daily action keys.
+    // No trade-history pass, even when the position was sold down to zero.
+    private static Map<Long, QuoteState> quoteStates(
+            Connection connection, UUID player, long day, List<Long> ids) throws SQLException {
+        var states = new HashMap<Long, QuoteState>();
+        if (ids.isEmpty()) return states;
+        String sql =
+                "SELECT"
+                    + " s.stock_id,s.high_price,s.low_price,s.industry_id,p.bought_day,p.bought_quantity,"
+                    + " b.stock_id IS NOT NULL,d.stock_id IS NOT NULL FROM stock_listing s LEFT"
+                    + " JOIN stock_position p ON p.player_uuid=? AND p.stock_id=s.stock_id LEFT"
+                    + " JOIN stock_trade b ON b.player_uuid=? AND b.stock_id=s.stock_id AND"
+                    + " b.game_day=? AND b.side='BUY' LEFT JOIN stock_trade d ON d.player_uuid=?"
+                    + " AND d.stock_id=s.stock_id AND d.game_day=? AND d.side='SELL' WHERE"
+                    + " s.stock_id IN ("
+                        + String.join(",", java.util.Collections.nCopies(ids.size(), "?"))
+                        + ")";
+        try (var query = connection.prepareStatement(sql)) {
+            var id = uuidBytes(player);
+            query.setBytes(1, id);
+            query.setBytes(2, id);
+            query.setLong(3, day);
+            query.setBytes(4, id);
+            query.setLong(5, day);
+            for (int i = 0; i < ids.size(); i++) query.setLong(i + 6, ids.get(i));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    states.put(
+                            rows.getLong(1),
+                            new QuoteState(
+                                    new StockView.PriceRange(rows.getInt(2), rows.getInt(3)),
+                                    rows.getString(4),
+                                    rows.getLong(5) == day ? rows.getInt(6) : 0,
+                                    rows.getBoolean(7),
+                                    rows.getBoolean(8)));
+                }
+            }
+        }
+        return states;
+    }
+
+    private static Integer balance(Connection connection, UUID player) throws SQLException {
+        try (var query =
+                connection.prepareStatement(
+                        "SELECT balance FROM contribution_account WHERE player_uuid = ?")) {
+            query.setBytes(1, uuidBytes(player));
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? rows.getInt(1) : null;
+            }
+        }
+    }
+
+    private static Map<Long, StockOrder> orders(
+            StockView.Market market, Integer balance, Map<Long, QuoteState> states) {
+        long total = 0;
+        var industries = new HashMap<String, Long>();
+        for (var listing : market.listings()) {
+            if (listing.owned() <= 0) continue;
+            long value = (long) listing.price() * listing.owned();
+            total += value;
+            industries.merge(states.get(listing.id()).industryId(), value, Long::sum);
+        }
+        var window =
+                new StockOrder.Window(
+                        market.day(),
+                        market.clockDay(),
+                        market.clockTime(),
+                        market.clockFresh(),
+                        balance,
+                        market.remainingBuy(),
+                        total);
+        var orders = new HashMap<Long, StockOrder>();
+        for (var listing : market.listings()) {
+            var state = states.get(listing.id());
+            orders.put(
+                    listing.id(),
+                    state.quote(window, listing, industries.getOrDefault(state.industryId(), 0L)));
+        }
+        return orders;
+    }
+
+    // A direct detail request needs only this player's open positions, not the whole dashboard.
+    private static StockOrder detailOrder(
+            Connection connection,
+            UUID player,
+            MarketClock clock,
+            StockView.Listing listing,
+            QuoteState state)
+            throws SQLException {
+        long total = 0, industryValue = 0;
+        try (var query =
+                connection.prepareStatement(
+                        "SELECT s.industry_id,s.price,p.quantity FROM stock_position p JOIN"
+                            + " stock_listing s ON s.stock_id=p.stock_id WHERE p.player_uuid=? AND"
+                            + " p.quantity>0 AND s.status<>'DELISTED'")) {
+            query.setBytes(1, uuidBytes(player));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    long value = rows.getLong(2) * rows.getLong(3);
+                    total += value;
+                    if (state.industryId().equals(rows.getString(1))) industryValue += value;
+                }
+            }
+        }
+        var window =
+                new StockOrder.Window(
+                        clock.day(),
+                        clock.clockDay(),
+                        clock.time(),
+                        clock.fresh(),
+                        balance(connection, player),
+                        StockTrading.remaining(connection, player),
+                        total);
+        return state.quote(window, listing, industryValue);
+    }
+
+    private static StockView.Market loadMarket(Connection connection, UUID player)
+            throws SQLException {
+        var clock = marketClock(connection);
         List<StockView.Listing> listings = new ArrayList<>();
         try (PreparedStatement query =
                 connection.prepareStatement(
@@ -397,28 +550,33 @@ public final class StockService {
             }
         }
         return new StockView.Market(
-                day, time, List.copyOf(listings), clockDay, clockTime, clockFresh);
+                clock.day(),
+                clock.time(),
+                List.copyOf(listings),
+                clock.clockDay(),
+                clock.time(),
+                clock.fresh(),
+                StockTrading.remaining(connection, player),
+                StockSignal.board(connection, clock.day()));
     }
 
     public CompletableFuture<StockView.Dashboard> dashboard(UUID player) {
         return database.transaction(
                 connection -> {
                     StockView.Market market = loadMarket(connection, player);
-                    java.util.Map<Long, List<StockView.PricePoint>> curves =
-                            new java.util.HashMap<>();
-                    java.util.Map<Long, StockView.PriceRange> ranges = new java.util.HashMap<>();
-                    for (StockView.Listing listing : market.listings())
-                        curves.put(listing.id(), new ArrayList<>());
-                    try (PreparedStatement query =
-                                    connection.prepareStatement(
-                                            "SELECT stock_id, high_price, low_price FROM"
-                                                    + " stock_listing WHERE status <> 'DELISTED'");
-                            ResultSet rows = query.executeQuery()) {
-                        while (rows.next())
-                            ranges.put(
-                                    rows.getLong(1),
-                                    new StockView.PriceRange(rows.getInt(2), rows.getInt(3)));
-                    }
+                    var states =
+                            quoteStates(
+                                    connection,
+                                    player,
+                                    market.day(),
+                                    market.listings().stream().map(StockView.Listing::id).toList());
+                    Map<Long, List<StockView.PricePoint>> curves = new HashMap<>();
+                    var ranges = new HashMap<Long, StockView.PriceRange>();
+                    states.forEach(
+                            (id, state) -> {
+                                curves.put(id, new ArrayList<>());
+                                ranges.put(id, state.range());
+                            });
                     try (PreparedStatement query =
                             connection.prepareStatement(
                                     "SELECT p.stock_id, p.game_day, p.price FROM stock_daily_price"
@@ -436,26 +594,27 @@ public final class StockService {
                             }
                         }
                     }
-                    java.util.Map<Long, Integer> directions = new java.util.HashMap<>();
-                    for (StockView.Listing listing : market.listings()) {
+                    var directions = new HashMap<Long, Integer>();
+                    var flat = new ArrayList<Long>();
+                    for (var listing : market.listings()) {
                         int direction = StockChart.lastMovement(curves.get(listing.id()));
-                        if (direction == 0)
-                            direction =
-                                    lastMovementDirection(
-                                            connection, listing.id(), listing.price());
                         directions.put(listing.id(), direction);
+                        if (direction == 0) flat.add(listing.id());
                     }
+                    if (!flat.isEmpty()) earlierDirections(connection, flat, directions);
+                    var balance = balance(connection, player);
                     return new StockView.Dashboard(
                             market,
                             curves,
                             ranges,
-                            portfolio(connection, player, market),
+                            portfolio(connection, player, market, balance),
                             directions,
                             market.clockFresh()
                                     ? StockSwanService.news(
                                             connection,
                                             market.clockDay() * 24_000 + market.clockTime())
-                                    : List.of());
+                                    : List.of(),
+                            orders(market, balance, states));
                 });
     }
 
@@ -467,17 +626,11 @@ public final class StockService {
                 connection -> {
                     StockView.Listing listing = findListing(connection, player, symbol, false);
                     if (listing == null) return null;
-                    StockView.PriceRange range;
-                    try (PreparedStatement query =
-                            connection.prepareStatement(
-                                    "SELECT high_price, low_price FROM stock_listing WHERE stock_id"
-                                            + " = ?")) {
-                        query.setLong(1, listing.id());
-                        try (ResultSet row = query.executeQuery()) {
-                            row.next();
-                            range = new StockView.PriceRange(row.getInt(1), row.getInt(2));
-                        }
-                    }
+                    var clock = marketClock(connection);
+                    var state =
+                            quoteStates(connection, player, clock.day(), List.of(listing.id()))
+                                    .get(listing.id());
+                    var order = detailOrder(connection, player, clock, listing, state);
                     List<StockView.PricePoint> prices = new ArrayList<>();
                     try (PreparedStatement query =
                             connection.prepareStatement(
@@ -520,11 +673,12 @@ public final class StockService {
                             listing,
                             displayed,
                             days,
-                            range,
+                            state.range(),
                             positionInfo(connection, player, listing.id()),
                             java.util.Map.copyOf(trends),
                             direction,
-                            previousPrice);
+                            previousPrice,
+                            order);
                 });
     }
 
@@ -554,6 +708,28 @@ public final class StockService {
         return sample.finish();
     }
 
+    /** One round trip for all flat sparklines. Each correlated lookup stops at the first change. */
+    private static void earlierDirections(
+            Connection connection, List<Long> ids, Map<Long, Integer> directions)
+            throws SQLException {
+        String sql =
+                "SELECT s.stock_id,s.price,(SELECT p.price FROM stock_daily_price p WHERE"
+                    + " p.stock_id=s.stock_id AND p.price<>s.price ORDER BY p.game_day DESC LIMIT"
+                    + " 1) FROM stock_listing s WHERE s.stock_id IN ("
+                        + String.join(",", java.util.Collections.nCopies(ids.size(), "?"))
+                        + ")";
+        try (var query = connection.prepareStatement(sql)) {
+            for (int i = 0; i < ids.size(); i++) query.setLong(i + 1, ids.get(i));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    int previous = rows.getInt(3);
+                    if (!rows.wasNull())
+                        directions.put(rows.getLong(1), Integer.compare(rows.getInt(2), previous));
+                }
+            }
+        }
+    }
+
     private static int lastMovementDirection(Connection connection, long stockId, int price)
             throws SQLException {
         try (PreparedStatement query =
@@ -569,28 +745,21 @@ public final class StockService {
     }
 
     private static StockView.Portfolio portfolio(
-            Connection connection, UUID player, StockView.Market market) throws SQLException {
+            Connection connection, UUID player, StockView.Market market, Integer balance)
+            throws SQLException {
         java.util.Map<Long, StockView.PositionInfo> positions = loadBasis(connection, player, null);
         long value = 0;
         long cost = 0;
         for (StockView.Listing listing : market.listings()) {
             StockView.PositionInfo position = positions.get(listing.id());
-            if (position == null || listing.owned() == 0) continue;
+            if (listing.owned() == 0) continue;
             value += (long) listing.price() * listing.owned();
-            cost += position.costBasis();
-        }
-        int balance = 0;
-        try (PreparedStatement query =
-                connection.prepareStatement(
-                        "SELECT balance FROM contribution_account WHERE player_uuid = ?")) {
-            query.setBytes(1, uuidBytes(player));
-            try (ResultSet rows = query.executeQuery()) {
-                if (rows.next()) balance = rows.getInt(1);
-            }
+            if (position != null) cost += position.costBasis();
         }
         long realized =
                 positions.values().stream().mapToLong(StockView.PositionInfo::realizedProfit).sum();
-        return new StockView.Portfolio(balance, value, cost, value - cost, realized, positions);
+        return new StockView.Portfolio(
+                balance == null ? 0 : balance, value, cost, value - cost, realized, positions);
     }
 
     private static StockView.PositionInfo positionInfo(
@@ -678,15 +847,44 @@ public final class StockService {
         long realizedProfit;
     }
 
+    private record ExpectedQuote(int price, long day) {}
+
     public CompletableFuture<StockView.TradeResult> trade(
             UUID player, String symbol, int quantity, boolean buy, UUID idempotency) {
+        return submit(player, symbol, quantity, buy, idempotency, null);
+    }
+
+    public CompletableFuture<StockView.TradeResult> tradeAt(
+            UUID player,
+            String symbol,
+            int quantity,
+            boolean buy,
+            UUID requestId,
+            int expectedPrice,
+            long expectedDay) {
+        return submit(
+                player,
+                symbol,
+                quantity,
+                buy,
+                requestId,
+                new ExpectedQuote(expectedPrice, expectedDay));
+    }
+
+    private CompletableFuture<StockView.TradeResult> submit(
+            UUID player,
+            String symbol,
+            int quantity,
+            boolean buy,
+            UUID idempotency,
+            ExpectedQuote expected) {
         if (player == null
                 || idempotency == null
                 || symbol == null
                 || symbol.isBlank()
                 || symbol.length() > 128
                 || quantity < 1
-                || quantity > 10000)
+                || quantity > StockTrading.MAX_SHARES)
             return CompletableFuture.completedFuture(fail("股票、数量或请求 ID 无效"));
         byte[] hash = hash(player + "|" + symbol + "|" + quantity + "|" + buy);
         return database.transaction(
@@ -698,7 +896,8 @@ public final class StockService {
                                         quantity,
                                         buy,
                                         idempotency,
-                                        hash))
+                                        hash,
+                                        expected))
                 .exceptionallyCompose(
                         error ->
                                 database.transaction(
@@ -754,11 +953,11 @@ public final class StockService {
             int quantity,
             boolean buy,
             UUID requestId,
-            byte[] hash)
+            byte[] hash,
+            ExpectedQuote expected)
             throws SQLException {
-        StockView.TradeResult replay = replay(connection, requestId, hash);
-        if (replay != null) return replay;
-        if (accountRequestExists(connection, requestId)) return fail("请求 ID 已用于其他账户操作");
+        // Lock first. An earlier consistent read would pin a stale MySQL snapshot while
+        // waiting for a concurrent purchase on another server, bypassing rolling limits.
         long day;
         int time;
         long clockDay;
@@ -775,16 +974,22 @@ public final class StockService {
             clockDay = rows.getLong(3);
             fresh = rows.getBoolean(4);
         }
+        StockView.TradeResult replay = replay(connection, requestId, hash);
+        if (replay != null) return replay;
+        if (accountRequestExists(connection, requestId)) return fail("请求 ID 已用于其他账户操作");
         if (!fresh) return fail("主服务器市场时钟暂不可用，交易已暂停");
         long accountingDay = time < 2000 ? clockDay - 1 : clockDay;
         if (day != accountingDay) return fail("当前游戏日的行业与股价核算尚未完成，交易已暂停");
         if (day < 2) return fail("股市尚未开放，将在第 3 个游戏日上市");
-        if (time < 4000 || time >= 8000) return fail("仅在游戏时间 10:00—14:00 可交易");
         Account account = lockAccount(connection, player);
         if (account == null) return fail("未找到玩家账户，请重新进入服务器");
         StockView.Listing stock = findListing(connection, player, symbol, true);
         if (stock == null) return fail("未找到这支股票");
+        if (expected != null && (expected.day() != day || expected.price() != stock.price()))
+            return fail("报价已变，请刷新后重试");
         if (buy && !stock.status().equals("ACTIVE")) return fail("退市当日只允许卖出");
+        if (!StockTrading.canTrade(stock.status(), time))
+            return fail("待退市股票仅可在退市日 08:00 至 14:00 前卖出");
         try (PreparedStatement query =
                 connection.prepareStatement(
                         "SELECT 1 FROM stock_trade WHERE player_uuid = ? AND stock_id = ? AND"
@@ -801,10 +1006,11 @@ public final class StockService {
         int owned = position == null ? 0 : position.quantity;
         int boughtToday =
                 position == null || position.boughtDay != day ? 0 : position.boughtQuantity;
-        if (buy && owned + quantity > 10000) return fail("每支股票最多持有 10000 股");
+        if (buy && owned + quantity > StockTrading.MAX_SHARES)
+            return fail("每支股票最多持有 " + StockTrading.MAX_SHARES + " 股");
         if (!buy && quantity > owned - boughtToday) return fail("可卖持仓不足；当日买入的股票当天不能卖出");
         long gross = (long) quantity * stock.price();
-        long fee = (gross * 2 + 50) / 100;
+        long fee = StockTrading.fee(buy, gross);
         long delta = buy ? -gross - fee : gross - fee;
         if (delta < Integer.MIN_VALUE || delta > Integer.MAX_VALUE) return fail("交易金额超过单次变动范围");
         long nextBalance = account.balance + delta;
@@ -812,6 +1018,10 @@ public final class StockService {
         if (nextBalance < 0) return fail("余额不足，本次交易未发起");
         if (nextBalance > Integer.MAX_VALUE || nextIncome > Integer.MAX_VALUE)
             return fail("余额或历史总收入超过上限");
+        if (buy) {
+            String reason = StockTrading.buyFailure(connection, player, stock.id(), gross);
+            if (reason != null) return fail(reason);
+        }
         if (buy && position == null) {
             try (PreparedStatement insert =
                     connection.prepareStatement(
@@ -867,19 +1077,22 @@ public final class StockService {
             insert.setInt(12, (int) delta);
             insert.executeUpdate();
         }
-        accountTransaction(
-                connection,
-                tradeId,
-                requestId,
-                hash,
-                player,
-                account.name,
-                (int) delta,
-                0,
-                account.balance,
-                (int) nextBalance,
-                buy ? "SPEND" : "STOCK",
-                (buy ? "买入 " : "卖出 ") + stock.name() + " × " + quantity);
+        // A one-point sale is fully consumed by the fee. The stock trade remains replayable;
+        // the account ledger requires a real, nonzero balance movement.
+        if (delta != 0)
+            accountTransaction(
+                    connection,
+                    tradeId,
+                    requestId,
+                    hash,
+                    player,
+                    account.name,
+                    (int) delta,
+                    0,
+                    account.balance,
+                    (int) nextBalance,
+                    buy ? "SPEND" : "STOCK",
+                    (buy ? "买入 " : "卖出 ") + stock.name() + " × " + quantity);
         return new StockView.TradeResult(
                 true,
                 buy ? "买入成功" : "卖出成功",

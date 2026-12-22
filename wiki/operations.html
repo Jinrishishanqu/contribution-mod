@@ -1,203 +1,203 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="服务器运维包括群组服配置、数据库备份、状态诊断和故障恢复。主服务器负责全服结算。"><title>服务器维护 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="operations"><a class="skip-link" href="#operations">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 服务器维护</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="operations" data-page-title="服务器维护">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">服务器维护</h1>
-<p class="page-summary">服务器运维包括群组服配置、数据库备份、状态诊断和故障恢复。主服务器负责全服结算。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-operations" checked><label class="toc-head" for="toc-operations">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#operations-主服务器与统计服务器">主服务器与统计服务器</a></li><li><a href="#operations-备份与升级">备份与升级</a></li><li><a href="#operations-数据库不可用时">数据库不可用时</a></li><li><a href="#operations-管理员自动诊断">管理员自动诊断</a></li><li><a href="#operations-日志与审计">日志与审计</a></li><li><a href="#operations-公开排行榜">公开排行榜</a></li><li><a href="#operations-全服级定时任务">全服级定时任务</a></li><li><a href="#operations-统计批次的可靠性">统计批次的可靠性</a></li><li><a href="#operations-原子事务与幂等">原子事务与幂等</a></li><li><a href="#operations-线程与队列">线程与队列</a></li><li><a href="#operations-已知边界与风险">运行观察</a></li></ol></div>
-<section class="wiki-section" id="operations-主服务器与统计服务器">
-<h2>主服务器与统计服务器</h2>
-<ul><li>群组服不设置大厅服：生存服是主服务器，并承担原本大厅服的作用。</li><li>群组服所有子服必须连接同一个 MySQL，账户表与流水表都使用 <code>InnoDB</code>。</li><li>建设度与玩家统计只在 <code>statisticsServers</code> 列出的服务器采集，默认只包含生存服。</li><li>子服每 100 游戏刻同步主服发布的核算日与规则。相同规则的日期推进不等待全部缓冲清空；真正改规则仍需完整排空。旧日关账只等待该日及更早批次，主服等待全部指定服务器确认后结算。</li><li>无论配置多少个统计服务器，每日结算仍只由生存服执行。</li></ul>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="故障发生时，先记录时间、节点、玩家和请求编号，再执行 /contribution diagnose。如果只有一笔交易结果不明，先核对流水，避免重复扣款或发奖。"><title>服务器维护 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="operations"><a class="skip-link" href="#operations">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="operations" data-page-title="服务器维护">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器管理</div>
+        <h1>服务器维护</h1>
+        <div class="prose">
+          <p class="lead">故障发生时，先记录时间、节点、玩家和请求编号，再执行 <code>/contribution diagnose</code>。如果只有一笔交易结果不明，先核对流水，避免重复扣款或发奖。</p>
+          <dl class="facts"><div><dt>诊断</dt><dd><code>/contribution diagnose</code></dd></div><div><dt>权限</dt><dd>等级 3 或服务器控制台</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a></details>
+
+          <section class="wiki-section" id="operations-主服务器与统计服务器">
+<h2>先判断该查哪台服务器</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">玩家遇到的问题</th><th scope="col">先在哪里查</th><th scope="col">应看到什么</th></tr></thead>
+<tbody>
+<tr><td>只有一台服的行为分不增长</td><td>玩家实际操作所在的服务器</td><td>本机 <code>serverId</code> 在 <code>statisticsServers</code> 内。玩家处于生存或冒险模式，完成了<a class="wikilink" href="rewards.html#rewards">可计分的活动</a>。</td></tr>
+<tr><td>多台服都显示等待核算</td><td>主服，然后是报告里缺少关账的节点</td><td>主世界时钟推进，各统计服提交上一日批次和关账确认，主服据此结算。</td></tr>
+<tr><td>只在某台服无法签到或购物</td><td>异常节点与主服</td><td>连接同一数据库，模组内的行为计分规则和<a class="wikilink" href="config.html#config">奖励配置</a>一致。</td></tr>
+<tr><td>跨服后余额或持仓完全不同</td><td>两台服的运行配置</td><td>数据库地址、库名和玩家身份一致。排除一台仍使用本地 H2 的情况。</td></tr>
+</tbody>
+</table></div>
+<p>群组服以生存服作为唯一主服，其他节点不自动接管。<code>statisticsServers</code> 决定哪些节点参与统计和每日关账。将不常在线的测试服加入名单，会让全组等待它的确认。</p>
 </section>
 <section class="wiki-section" id="operations-备份与升级">
-<h2>备份与升级</h2>
-<p>正常停服后，单服备份世界的 <code>contribution/</code> 目录；群组服另行备份共享 MySQL 和各服统计恢复日志。群组服统一升级所有节点，先启动主服务器完成迁移，再启动其他节点。</p>
-<p>数据库结构随新版本迁移更新，已升级的数据库应与对应版本节点配套运行。数据位置与迁移执行方式见<a class="wikilink" href="data.html#data">数据存储</a>。</p>
-<details class="source-details"><summary>0.2.3 排行榜汇总迁移</summary><p>V21 从历史统计回填个人总建设度汇总，保留原统计记录；之后由统计事务维护该汇总。</p></details>
-<details class="source-details"><summary>旧版市场与皮肤物品</summary><p>旧版 30 支股票升级后，多出的股票在下一次 8:00 进入退市状态，并在当天 14:00 完成退市。旧木质皮肤成品保留原物品，新原初物品定型生成金质成品。</p></details>
-<details class="source-details"><summary>0.2.4 建设驱动股票迁移</summary><p>V22保留股价、交易、持仓、建设度及原指数移动平均，修正当前繁荣度并保存自适应幅度。旧每日快照换算读取，末名连续天数归零，旧在途黑天鹅按旧规则完成，新事件两人四行业及下跌25%。</p></details>
+<h2>维护窗口的停服与启动顺序</h2>
+<ul><li>暂停玩家进入并等待在途交易结束。记录最后核算日、统计节点名单和未确认的请求。正常停止各节点，保留停服日志。</li><li>按<a class="wikilink" href="data.html#data">存档清单</a>备份世界、配置、统计恢复日志和共享数据库。确认可以恢复后再替换模组文件。</li><li>在所有节点放入同一版模组，核对各自的 <code>serverId</code> 和 <code>mainServer</code>。先启动主服，等待数据库迁移和奖励配置初始化完成，再启动其余节点。</li><li>在主服执行诊断并等待复查。抽查一个账户的余额、近期流水、持仓和外观，跨服核对同一账户。若有历史积压，观察关账日与市场核算日是否继续推进。</li></ul>
+<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">需要回退时</span><span class="msgbox-text">先停下所有写入。数据库结构可能已经迁移，直接换回旧模组会使代码和结构不匹配。保留故障现场，使用同一次备份中的数据库、各服世界、配置及相配的模组版本做恢复演练。</span></div></div>
 </section>
 <section class="wiki-section" id="operations-数据库不可用时">
-<h2>数据库不可用时</h2>
-<p>数据库不可用时拒绝以下经济写入：代币增减、签到、股票交易、商店交易与建设度奖励发放。玩家会收到：</p>
+<h2>数据服务不可用时</h2>
 <pre class="code" data-language="text"><code>[贡献值] 数据服务暂时不可用，请稍后重试</code></pre>
-<ul><li>数据库连接失效后每 600 游戏刻尝试重建；恢复后经济功能自动恢复。</li><li>确认未执行的拒绝请求不会自动补录。</li><li>若提交时连接中断，模组先用原幂等标识符查询已提交流水；仍不能确认时，调用方必须使用原请求与幂等标识符重试，不能直接认定未扣款。</li><li>图形界面对嵌入式数据库与共享 MySQL 的不可用状态显示不同的排查提示。</li></ul>
-<p>出现「数据服务暂时不可用」时：单服检查世界目录下 <code>contribution/</code> 是否可写；群组服检查主服在线、MySQL 可达与凭据是否正确。余额不会被缓存显示，界面会明确报错而不是显示旧值。</p>
+<p>数据服务断开期间，余额变更、签到发奖、股票成交、商店购买和活跃分奖励等写入会被拒绝。连接失败后，运行中的服务约每 600 游戏刻重试一次，正常速度下约 30 秒。已明确拒绝的交易不会自动补办。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">检查点</th><th scope="col">处理办法</th></tr></thead>
+<tbody>
+<tr><td>嵌入式 H2</td><td>核对实际世界路径、磁盘空间、服务进程对 <code>contribution/</code> 的写权限，以及是否有另一个实例打开同一数据库。先正常关闭冲突实例。</td></tr>
+<tr><td>共享 MySQL</td><td>从故障节点核对服务器地址、库名、端口和账户权限。检查环境变量是否覆盖了配置中的口令，主服是否已完成迁移。</td></tr>
+<tr><td>配置或结构错误</td><td>若日志显示配置解析失败、迁移校验失败或新旧日志目录冲突，先修正对应问题。等待重连无法解决文件或结构冲突。</td></tr>
+<tr><td>提交期间断线</td><td>先核对请求编号、玩家流水、订单或持仓。结果不明时按下文的原请求重试办法处理。</td></tr>
+</tbody>
+</table></div>
+<p>恢复后先执行 <code>/contribution query</code> 验证账户读取，再核对待处理业务。页面报错时不应把未显示的余额当作 0。</p>
 </section>
 <section class="wiki-section" id="operations-管理员自动诊断">
-<h2>管理员自动诊断</h2>
+<h2>读懂诊断报告</h2>
 <pre class="code" data-language="text"><code>/contribution diagnose</code></pre>
-<p>管理员（管理员等级 2）或控制台执行；原版客户端也能在聊天栏收到报告。异步检查数据库、主服时钟归属/新鲜度、规则、统计缓冲、关账与核算进度，触发正常服务的恢复请求。每实例一个会话，15 秒冷却；初次报告后 100 游戏刻（正常约 5 秒）复查，游戏或空服暂停时等待恢复运行。</p>
-<p>仅重连、提交缓冲与重试规则/时钟/核算；不删除数据、不跳过关账、不改写历史、不强制解锁。主服配置冲突、日期回退、缺失节点、哈希不符或历史快照缺失会明确报告，需人工处理。仍遵守 8:00—18:00 核算窗口，不等同于界面或网络故障测试。</p>
+<p>管理员可在聊天栏执行，控制台执行时省略开头的斜杠。权限标准见<a class="wikilink" href="permissions.html#permissions">操作权限</a>。每台实例同时只接受一次诊断，冷却 15 秒。初次报告后等待 100 游戏刻复查，通常约 5 秒。空服暂停或游戏暂停时，复查也会等待。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">报告中的线索</th><th scope="col">怎么处理</th><th scope="col">何时算恢复</th></tr></thead>
+<tbody>
+<tr><td>主服时钟超过 5 秒未更新</td><td>查看主服是否暂停、离线或存在数据库延迟。恢复主世界运行。</td><td>复查时钟持续更新，交易页面不再提示时钟不可用。</td></tr>
+<tr><td>时钟归属异常</td><td>核对各节点身份和数据库地址。确认只有生存服作为主服，修正冲突配置后重启相关实例。</td><td>数据库记录的主服与实际主服相符。</td></tr>
+<tr><td>某节点缺少关账</td><td>让报告点名的服务器按原身份上线，检查版本、连接和统计缓冲。</td><td>该节点关账日推进，随后主服行业日结继续。</td></tr>
+<tr><td>市场落后若干日</td><td>先看行业结算是否追平，再观察后续报告。不要反复提交交易。</td><td>市场核算日逐步追上观察时钟所对应的核算日。</td></tr>
+<tr><td>规则哈希不一致、快照缺失或数据库日期超前</td><td>保留日志和备份，核对主世界是否回档、节点是否使用同一批规则及数据库。</td><td>核实同一时间点的数据并恢复一致性后，诊断不再报告冲突。</td></tr>
+<tr><td>统计服务未启动</td><td>检查启动日志中的规则加载、日志容量、文件损坏和新旧目录冲突。</td><td>保留原件并修复原因，重启后统计服务能读取待处理批次。</td></tr>
+</tbody>
+</table></div>
+<p>诊断会尝试重连、提交缓冲、同步规则和重试结算。它沿用正常的时段与一致性检查，不能代替缺失节点关账、重造历史股价、清除冲突或强制解锁。</p>
 </section>
 <section class="wiki-section" id="operations-日志与审计">
-<h2>日志与审计</h2>
-<div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">级别</th><th scope="col">内容</th></tr></thead>
-<tbody>
-<tr><td><code>INFO</code></td><td>启动版本、配置摘要、迁移结果、数据库状态切换、每日结算和统计批次汇总</td></tr>
-<tr><td><code>WARN</code></td><td>重试、队列接近上限、恢复日志增长、非法配置和可降级故障</td></tr>
-<tr><td><code>ERROR</code></td><td>迁移失败、数据一致性失败、恢复日志损坏和无法回滚的异常</td></tr>
-<tr><td><code>DEBUG</code></td><td>开发环境中的请求路径和性能数据，默认关闭</td></tr>
-</tbody>
-</table></div>
-<ul><li>账户流水是权威审计记录；日志只记录流水标识符、幂等标识符、操作类型、来源、服务器标识符、耗时和结果状态。</li><li>数据库口令、完整连接串、聊天备注和其他可能含敏感信息的文本不得进入普通日志。</li><li>普通成功事件不逐条写日志，批次汇总、状态切换和异常使用限频日志，避免玩家活动放大磁盘写入。</li></ul>
+<h2>调查一笔争议交易</h2>
+<ul><li>先记录玩家身份、所在服务器、操作时间、请求编号和服务端反馈。按 UTC 日期查账户流水，跨午夜时一并查相邻日期。</li><li>对照交易前后余额、类型、来源和原因，再查对应的订单、持仓或领取记录。服务器日志适合追踪错误与重试，账户流水用于确认已提交的金额。</li><li>对外提供日志前去除数据库凭据、连接串和玩家隐私信息。保留与问题有关的时间、服务器编号、记录编号及错误摘要。</li></ul>
+<details class="source-details"><summary>已扣款但没有收到物品</summary><p>先区分外观解锁和实物交付。查已购外观、背包和待发队列，腾出空间后用 <code>/shop claim</code> 领取。若故障发生在背包写入和数据库确认之间，先核对实际物品与交付记录，再决定是否补发。</p></details>
 </section>
 <section class="wiki-section" id="operations-公开排行榜">
-<h2>公开排行榜</h2>
+<h2>排行榜没有立即变化</h2>
 <pre class="code" data-language="text"><code>/contribution leaderboard</code></pre>
-<p>贡献首页的排行榜入口默认展示富豪榜（当前贡献余额）。可切换历史贡献（历史总收入）、总建设度与九行业建设度。客户端界面和原版对话界面都可用，玩家公开查看名次、玩家名称与数值，不包含他人唯一标识符或私有账户详情。</p>
-<p>每榜前 100 名、每页 8 名，15 秒共享缓存；同值按唯一标识符稳定排序，名次为顺序序号。建设度只统计九行业已入库的正值，零值、未知行业和 <code>bot_</code> 账户不参建设度榜；贡献榜包含零余额/收入账户。总建设度精确求和，不发生 <code>long</code> 溢出。缓存期内刷新不会重新读库。</p>
-<p>富豪榜 <code>Esc</code> 返回首页，其他综合榜返回默认富豪榜，行业榜返回行业列表；翻页不成为返回上级的目标。所有榜页保留显式关闭与类别切换。</p>
+<p>默认展示当前余额。历史贡献对应历史总收入，建设度榜用已入库的总建设度或所选行业数值。每榜最多 100 名，每页 8 名，结果共享缓存 15 秒。同值时按玩家唯一标识稳定排序，各占一个名次。</p>
+<p>玩家刚完成活动时，先等统计批次提交，再等榜单缓存到期。若查的是余额榜，还要等实际发奖。建设度榜只统计九个内置行业的正值，贡献榜可包含零余额或零收入账户。名称以 <code>bot_</code> 开头的账户不参与排名。</p>
 </section>
 <section class="wiki-section" id="operations-全服级定时任务">
-<h2>全服级定时任务</h2>
-<ul><li>全服级定时任务只在生存服运行：其他子服不执行建设度日结算、股价更新和建设度奖励全服扫描，也不参与定时任务选主。</li><li>所有基于游戏日的全服核算统一在主世界游戏时间早上 8 点执行。</li><li>生存服不使用分布式选主。</li><li>每个任务记录任务日期、状态和唯一任务标识，防止重启后重复执行；同时保存尝试次数、更新时间、租约截止时间、完成时间和失败代码。</li><li>重启后只接管租约已经过期的 <code>RUNNING</code> 任务，并在同一记录上增加尝试次数，不新建第二条同日同任务记录。</li><li>当前结算事务失败时整体回滚，保留 <code>RUNNING</code> 记录，等待 5 分钟租约过期后接管重试。</li><li>未收到全部子服关日确认时不创建结算任务。</li><li>现实日在线签到不属于全服核算任务：每台玩家所在服务器只累计本服玩家在线时间，汇总到共享数据库，由唯一日期键和事务阻止重复发奖。</li></ul>
-</section>
-<section class="wiki-section" id="operations-统计批次的可靠性">
-<h2>统计批次的可靠性</h2>
-<ul><li>高频统计先在执行操作的服务器内存中聚合，再通过带全局唯一批次标识符的批次写入数据库。</li><li>已捕获积压批次在提交回调后继续处理下一批，不在批次之间额外等待五秒；回调不捕获当天新缓冲，仍保持单个在途任务。旧日关账每事务最多 32 日，行业和股票按日追赶。</li><li>恢复保留原日志、批次标识符与日期，不重算已完成流水，也不能恢复采集暂停期间从未记录的行为。群组服需要全部统计节点升级并提交关账；缺失节点、规则哈希不符和快照缺失仍安全阻塞。</li><li>每个批次同时保存规范化内容的 <code>SHA-256</code> <code>payload_hash</code>；重试必须继续使用原批次标识符与原哈希。</li><li>同一批次标识符携带不同哈希时拒绝处理并记录错误，不能当作成功重试。</li><li>统计批次与代币交易相互独立：数据库不可用时代币交易必须拒绝，而建设度统计进入有界内存缓冲并同步写入本地恢复日志。</li></ul>
-</section>
-<section class="wiki-section" id="operations-原子事务与幂等">
-<h2>原子事务与幂等</h2>
-<p>每次代币操作必须在同一个数据库事务中完成账户更新与流水写入，任意一步失败则整个事务回滚。修改账户前使用 <code>SELECT ... FOR UPDATE</code> 对目标账户加行锁，在持有行锁期间完成余额校验、账户更新与流水写入。</p>
-<p>以下操作全部遵守幂等规则：管理员命令、签到、建设度奖励与商店订单、股票交易、外部接口。一次操作发生重试时必须继续使用原幂等标识符。</p>
-</section>
-<section class="wiki-section" id="operations-线程与队列">
-<h2>线程与队列</h2>
+<h2>到了早上 08:00 还没结算</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">参数</th><th scope="col">默认值</th></tr></thead>
+<thead><tr><th scope="col">阶段</th><th scope="col">继续推进需要什么</th></tr></thead>
 <tbody>
-<tr><td>数据库工作线程</td><td>2</td></tr>
-<tr><td>有界排队位置</td><td>1024</td></tr>
-<tr><td>每实例数据库连接上限 / 最小空闲</td><td>4 / 1</td></tr>
-<tr><td>连接等待超时 / 验证超时</td><td>3 秒 / 1 秒</td></tr>
-<tr><td>连接最长存活 / 保活间隔</td><td>25 分钟 / 2 分钟</td></tr>
-<tr><td>统计聚合键上限</td><td>50,000</td></tr>
-<tr><td>本地恢复日志上限</td><td>64 MiB</td></tr>
-<tr><td>批次触发</td><td>100 游戏刻或 500 个脏键</td></tr>
-<tr><td>短时去重缓存</td><td>50,000 键，每 20 游戏刻清理</td></tr>
+<tr><td>确定核算日</td><td>主世界游戏时间 08:00 切日。主服行业结算窗口为 08:00 起至 18:00 前，即 <code>2000 ≤ time &lt; 12000</code>。错过窗口时等下一次窗口追赶。</td></tr>
+<tr><td>各服关账</td><td>每个统计节点排空该日及之前的批次，按当天规则摘要提交确认。主服未收齐确认前不会创建该日结算任务。</td></tr>
+<tr><td>行业日结</td><td>主服在 <code>scheduled_task_run</code> 中记录日期、状态、尝试次数与租约。事务失败时回滚，仍在运行状态的任务要等 5 分钟租约到期后再接管。</td></tr>
+<tr><td>更新股价</td><td>行业日结完成后，股票系统才有完整的当日输入。时钟已有更新也可能仍在等待核算，详见<a class="wikilink" href="stock-mechanics.html#stock-mechanics">行情与结算</a>。</td></tr>
 </tbody>
 </table></div>
-<ul><li>队列已满时：新的经济写入立即失败并返回系统繁忙；查询返回稍后重试；高频统计继续在聚合器中合并，不为每个游戏事件创建独立数据库任务。</li><li>回调到游戏对象、发送反馈或访问世界状态时必须重新调度到服务器主线程；数据库线程只处理不可变请求、数据库语句和纯数据结果。</li><li>正常关闭先最多等待 5 秒让日志线程退出，再保存未落盘批次；下次启动按原顺序、原标识符重放。</li><li>损坏、超过 64 MiB 或超过 50,000 个恢复键的日志会使统计暂停，原文件保留。</li></ul>
+<p>现实签到按 <code>rewards.timeZone</code> 切日，玩家所在节点累计在线秒数。行为奖励扫描按 <code>developmentIntervalSeconds</code> 安排。这两项不以游戏内早上 08:00 作为领取时间。</p>
+</section>
+<section class="wiki-section" id="operations-统计批次的可靠性">
+<h2>统计积压与恢复日志</h2>
+<p>统计先在本节点内存合并。达到 500 个待写入的键，或距上次提交已过 100 游戏刻时触发批次处理。每批先保存本地恢复日志，再提交数据库。一个批次确认后继续处理已捕获的积压，旧日关账每次事务最多处理 32 日。</p>
+<ul><li>日志暂时增长时，先恢复数据库连接和规则同步。检查诊断中的积压是否下降，避免重复重启打断追赶。</li><li>每个批次有唯一编号和 <code>SHA-256</code> 内容摘要。编号相同、内容一致的重放不会累加两次。编号相同但摘要不同需要人工核实原件。</li><li>日志损坏、超出容量或恢复键过多时，保留整个 <code>statistics-journal/</code> 并查看启动错误。不要删除文件来换取正常启动。</li><li>正常停服时，服务最多先等日志线程 5 秒，再保存尚未写出的批次。突然崩溃前仍在内存中的动作、暂停采集期间从未记录的行为，无法靠日志补回。</li></ul>
+</section>
+<section class="wiki-section" id="operations-原子事务与幂等">
+<h2>避免把重试变成第二笔交易</h2>
+<p>账户更新和对应流水在同一事务中提交，修改前会锁定账户。请求编号标识一笔业务，流水编号标识已提交的结果。重新输入普通加款命令会创建新的请求。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">操作</th><th scope="col">原结果不明时</th></tr></thead>
+<tbody>
+<tr><td>管理员增减余额</td><td>找到原消息中的“保留原请求重试”，核对预填的 <code>/contribution retry</code> 命令，保留原编号、对象、带符号数量、原因、收入开关和备注。</td></tr>
+<tr><td>商店订单</td><td>检查流水和已购内容，按<a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a>中的重试方式处理原订单。缺少实物时先排查待发队列。</td></tr>
+<tr><td>股票批量买卖</td><td>逐只查回执、持仓与交易记录。部分成交时只处理未成交的股票。若核算日或价格已改变，刷新后重新核对。</td></tr>
+<tr><td>其他模组发奖</td><td>用原编号和原请求核对。详见<a class="wikilink" href="api.html#api">公共接口</a>中的超时与重试流程。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="operations-线程与队列">
+<h2>连接与队列达到上限时</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">每台实例的默认值或上限</th><th scope="col">达到上限后先查什么</th></tr></thead>
+<tbody>
+<tr><td>数据库线程 2，排队位置 1,024</td><td>请求持续排队先看数据库延迟、慢查询和连接占用。经济请求被拒绝时，避免连续点击。</td></tr>
+<tr><td>最多 4 个连接，至少 1 个空闲连接</td><td>按所有实例合计检查数据库可用连接数。连接等待默认 3 秒，验证超时 1 秒。</td></tr>
+<tr><td>连接寿命 25 分钟，保活间隔 2 分钟</td><td>若总在空闲后出现断连，核对数据库及网络的空闲超时设置。</td></tr>
+<tr><td>统计聚合键最多 50,000，恢复日志上限 64 MiB</td><td>排查连接、磁盘与历史批次。触顶会影响继续采集，扩大数据库队列不能补回遗漏的活动。</td></tr>
+<tr><td>位置去重缓存各最多 50,000 键</td><td>旧建设度和个人奖励分别使用 20、1,200 游戏刻窗口。同一位置反复操作可能被去重。</td></tr>
+</tbody>
+</table></div>
+<p>线程、队列和连接池参数见<a class="wikilink" href="config.html#config">服务器配置</a>。高频游戏动作经过聚合才会进入数据库，排查时应同时看待提交的统计键和排队任务数。</p>
 </section>
 <section class="wiki-section" id="operations-已知边界与风险">
-<h2>运行观察</h2>
-<p>运行评估记录在线人数、数据库延迟和慢查询、队列拒绝、统计日志增长，以及客户端和服务端同期异常。当前验证覆盖计数、事务和恢复规则，实际服务器的每秒游戏刻数、处理器占用和每刻耗时需通过部署测量。</p>
-<details class="source-details"><summary>负载来源与交付限制</summary><p>持仓加权成本按历史交易重放，开销随记录数增长。市场时钟每秒发布和跨服读取产生持续数据库负载。游戏背包交付与数据库语句确认分开完成，崩溃窗口可能重复交付。连接超时与页面卡顿需结合双端日志定位。</p></details>
+<h2>在生电服上观察实际负载</h2>
+<p>选两段在线人数和机器运行情况相近的时段，记录每秒游戏刻数、每刻耗时、处理器占用、数据库请求耗时与恢复日志大小。把批次提交、08:00 日结、重启追赶和市场查询的时间标出来，比较空闲、普通生产和集中开机时的差异。</p>
+<p>若只有客户端打开行情时卡顿，另查客户端帧率和界面日志。若所有玩家同时感到延迟，再对照服务端每刻耗时、数据库队列和磁盘状态。自动回归可以验证计数与事务，实际负载以本服观测为准。</p>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>诊断</th><td><code>/contribution diagnose</code></td></tr>
-<tr><th>权限</th><td>管理员等级 2 或控制台</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">服务器管理</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="installation.html#installation">安装</a></li><li><a href="config.html#config">服务器配置</a></li><li><a href="data.html#data">数据与存档</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>服务器管理</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="data.html#data"><small>上一篇</small>数据与存档</a><a href="api.html#api"><small>下一篇</small>公共接口</a></footer>
+      </article>
+      <nav class="toc" id="toc-operations" aria-label="本页目录"><strong>本页目录</strong><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a><a class="to-top" href="#operations">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

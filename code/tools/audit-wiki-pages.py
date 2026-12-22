@@ -4,12 +4,13 @@ Audit every generated wiki page for layout defects.
 Two points that matter:
   * each page is shown in isolation before measuring, because hiding/showing
     pages changes the layout and would corrupt the numbers;
-  * the two-column area is the article plus the page-info column, so a block
+  * the two-column area is the article plus the chapter navigation, so a block
     ending at the article's right edge is CORRECT, not "short".
 
 Run:  python code/tools/audit-wiki-pages.py
 """
 import io
+from pathlib import Path
 import os
 import subprocess
 import sys
@@ -17,7 +18,10 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 WIKI = os.path.join(ROOT, 'documentation', 'wiki.html')
 PREVIEW = os.path.join(ROOT, 'code', 'build', 'documentation', 'previews')
-CHROME = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
+CHROME = os.getenv('WIKI_BROWSER') or next((str(p) for p in [
+    Path('C:/Program Files/Google/Chrome/Application/chrome.exe'),
+    Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),
+] if p.exists()), 'chromium')
 
 PROBE = r"""
 <style>#audit{position:fixed;left:0;top:0;z-index:99999;background:#fff;color:#000;
@@ -34,13 +38,12 @@ window.addEventListener('load', function(){
       var r = function(n){ return n.getBoundingClientRect(); };
       var issues = [];
 
-      var panel = pg.querySelector('.content-panel');
+      document.body.dataset.currentPage = pg.id;
       var article = pg.querySelector('.article');
-      var info = pg.querySelector('.page-info-inner');
-      var contentR = Math.round(r(panel).right) - 24;   // panel padding
+      var info = pg.querySelector('.toc');
       var articleR = Math.round(r(article).right);
       var articleL = Math.round(r(article).left);
-      var infoL = Math.round(r(info).left);
+      var infoL = info ? Math.round(r(info).left) : articleR;
 
       // 1. no content block may overflow horizontally
       var overflow = [];
@@ -104,10 +107,9 @@ window.addEventListener('load', function(){
         if (hi2 - lo2 > 3) issues.push('MEASURE[p ' + lo2 + '..' + hi2 + ']');
       }
 
-      // 7. toc must match the article column
-      var toc = pg.querySelector('.toc');
-      if (!toc) issues.push('NO-TOC');
-      else if (Math.round(r(toc).right) !== articleR) issues.push('TOC[right ' + Math.round(r(toc).right) + '!=' + articleR + ']');
+      // 7. The desktop contents column should sit beside the text.
+      if (pg.id !== 'home' && !info) issues.push('NO-TOC');
+      if (info && infoL <= articleR) issues.push('TOC overlaps article');
 
       // 8. no empty headings
       pg.querySelectorAll('h2,h3,h4').forEach(function(h){ if (!h.textContent.trim()) issues.push('EMPTY-H'); });
@@ -122,6 +124,7 @@ window.addEventListener('load', function(){
     });
 
     pages.forEach(function(q){ q.hidden = q.id !== 'home'; });
+    document.body.dataset.currentPage = 'home';
     var head = 'page               | widths          | blocks | issues\n';
     var tail = '\nworst table row-height spread: '
       + (worst['rowSpread'] ? worst['rowSpread'].page + ' = ' + worst['rowSpread'].v + 'px' : 'none');
@@ -138,6 +141,7 @@ window.addEventListener('load', function(){
 
 def main() -> int:
     html = io.open(WIKI, encoding='utf-8').read()
+    html = html.replace('../wiki/assets/', (Path(ROOT) / 'wiki/assets').as_uri() + '/')
     os.makedirs(PREVIEW, exist_ok=True)
     probe_path = os.path.join(PREVIEW, '_audit.html')
     io.open(probe_path, 'w', encoding='utf-8', newline='\n').write(html.replace('</body>', PROBE))
@@ -145,7 +149,7 @@ def main() -> int:
         CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
         '--virtual-time-budget=15000', '--window-size=1400,2200',
         '--screenshot=' + os.path.join(PREVIEW, 'audit.png'),
-        'file:///' + probe_path.replace('\\', '/'),
+        Path(probe_path).as_uri(),
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print('report written to', os.path.join(PREVIEW, 'audit.png'))
     return 0

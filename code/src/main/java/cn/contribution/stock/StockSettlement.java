@@ -52,29 +52,24 @@ final class StockSettlement {
     }
 
     static void run(Connection connection, long day, Random random) throws SQLException {
-        Map<BuiltInIndustry, IndustryValue> industries = loadIndustries(connection, day - 1);
-        Map<BuiltInIndustry, BigDecimal> scales =
-                StockSignal.advance(connection, day - 1, industries);
-        BuiltInIndustry bottom = decliningBottom(industries);
-        updateBottomStreak(connection, day, bottom);
-
+        // Refuse an incomplete legacy close, but never turn its prosperity or machinery into
+        // prices.
+        loadIndustries(connection, day - 1);
+        var signals = StockSignal.read(connection, day - 1);
+        boolean active = !signals.isEmpty();
         List<Row> rows = loadListings(connection);
+        long rotation = active ? unheldLegacy(connection, day) : -1;
         List<StockSwanService.Effect> swanEffects =
                 StockSwanService.pendingEffects(connection, day);
         for (Row row : rows) {
             if (row.status.equals("DELISTED")) continue;
             if (row.lastPriceDay >= day) continue;
-            int price;
-            double noise = row.noise;
-            double base = row.base;
-            noise = random.nextGaussian();
-            price =
-                    StockPricing.ordinaryPrice(
-                            row.price,
-                            row.initial,
-                            industries.get(row.industry).prosperity().doubleValue(),
-                            scales.get(row.industry).doubleValue(),
-                            noise);
+            double noise = active ? random.nextGaussian() : 0;
+            int price =
+                    active
+                            ? StockPricing.ordinaryPrice(
+                                    row.price, row.initial, signals.get(row.industry), noise)
+                            : row.price;
             for (StockSwanService.Effect effect : swanEffects)
                 if (effect.industry() == row.industry
                         && (effect.good()
@@ -83,20 +78,21 @@ final class StockSettlement {
                     price =
                             StockPricing.swanPrice(
                                     row.price, row.initial, effect.good(), effect.ruleVersion());
-            base = .9 * base + .1 * (.1 * price);
+
             String status = row.status;
             Long retirement = row.retirementDay;
             if (status.equals("ACTIVE")
                     && day - row.listedDay >= 3
-                    && price <= retirementThreshold(row.initial, Math.max(price, row.high))
+                    && (row.id == rotation
+                            || price <= retirementThreshold(row.initial, Math.max(price, row.high)))
                     && canRetire(connection, row.industry)) {
                 status = "RETIRING";
                 retirement = day;
             }
-            updateListing(connection, row, day, price, base, noise, status, retirement);
+            updateListing(connection, row, day, price, row.base, noise, status, retirement);
             dailyPrice(connection, row.id, day, price, status);
             int threshold = retirementThreshold(row.initial, Math.max(price, row.high));
-            if (price <= threshold * 1.25)
+            if (price != row.price && price <= threshold * 1.25 && status.equals("ACTIVE"))
                 noticeHolders(
                         connection,
                         row.id,
@@ -117,7 +113,6 @@ final class StockSettlement {
                         "RETIRING",
                         "[股票] " + row.itemId + " 今日退市，14:00 前可按正常股价手动卖出");
         }
-        if (bottom != null) triggerBottomRetirement(connection, day, bottom);
         trimExcess(connection, day);
         fillVacancies(connection, day, random);
         trimExcess(connection, day);
@@ -197,95 +192,19 @@ final class StockSettlement {
         return result;
     }
 
-    static BuiltInIndustry decliningBottom(Map<BuiltInIndustry, IndustryValue> industries) {
-        BigDecimal lowest =
-                industries.values().stream()
-                        .map(IndustryValue::prosperity)
-                        .min(BigDecimal::compareTo)
-                        .orElse(BigDecimal.ZERO);
-        if (lowest.signum() >= 0) return null;
-        List<BuiltInIndustry> bottom =
-                industries.entrySet().stream()
-                        .filter(entry -> entry.getValue().prosperity().compareTo(lowest) == 0)
-                        .map(Map.Entry::getKey)
-                        .toList();
-        return bottom.size() == 1 ? bottom.getFirst() : null;
-    }
-
-    private static void updateBottomStreak(Connection connection, long day, BuiltInIndustry bottom)
-            throws SQLException {
-        for (BuiltInIndustry industry : BuiltInIndustry.values()) {
-            String id = "contribution:" + industry.path();
-            try (PreparedStatement insert =
-                    connection.prepareStatement(
-                            "INSERT IGNORE INTO stock_industry_streak (industry_id, bottom_streak,"
-                                    + " last_bottom_retirement_day) VALUES (?, 0, -100)")) {
-                insert.setString(1, id);
-                insert.executeUpdate();
-            }
-            try (PreparedStatement update =
-                    connection.prepareStatement(
-                            "UPDATE stock_industry_streak SET bottom_streak = CASE WHEN ? THEN"
-                                    + " bottom_streak + 1 ELSE 0 END WHERE industry_id = ?")) {
-                update.setBoolean(1, industry == bottom);
-                update.setString(2, id);
-                update.executeUpdate();
+    /** Phase in affordable shares without changing the contract of any existing holder. */
+    private static long unheldLegacy(Connection c, long day) throws SQLException {
+        try (var query =
+                c.prepareStatement(
+                        "SELECT s.stock_id FROM stock_listing s WHERE s.status='ACTIVE' AND"
+                            + " s.initial_price>40 AND s.listed_day<=? AND NOT EXISTS(SELECT 1 FROM"
+                            + " stock_position p WHERE p.stock_id=s.stock_id AND p.quantity>0)"
+                            + " ORDER BY s.listed_day,s.stock_id LIMIT 1")) {
+            query.setLong(1, day - 3);
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? rows.getLong(1) : -1;
             }
         }
-    }
-
-    private static void triggerBottomRetirement(
-            Connection connection, long day, BuiltInIndustry bottom) throws SQLException {
-        String industryId = "contribution:" + bottom.path();
-        try (PreparedStatement query =
-                connection.prepareStatement(
-                        "SELECT bottom_streak, last_bottom_retirement_day FROM"
-                                + " stock_industry_streak WHERE industry_id = ?")) {
-            query.setString(1, industryId);
-            try (ResultSet rows = query.executeQuery()) {
-                if (!rows.next() || rows.getInt(1) < 7 || day - rows.getLong(2) < 7) return;
-            }
-        }
-        Row candidate = null;
-        for (Row row : loadListings(connection)) {
-            if (row.status.equals("ACTIVE")
-                    && row.industry == bottom
-                    && day - row.listedDay >= 3
-                    && (candidate == null
-                            || (long) row.price * candidate.initial
-                                    < (long) candidate.price * row.initial)) candidate = row;
-        }
-        if (candidate == null || !canRetire(connection, bottom)) return;
-        try (PreparedStatement update =
-                connection.prepareStatement(
-                        "UPDATE stock_listing SET status = 'RETIRING', retirement_day = ? WHERE"
-                                + " stock_id = ?")) {
-            update.setLong(1, day);
-            update.setLong(2, candidate.id);
-            update.executeUpdate();
-        }
-        try (PreparedStatement update =
-                connection.prepareStatement(
-                        "UPDATE stock_daily_price SET status = 'RETIRING' WHERE stock_id = ? AND"
-                                + " game_day = ?")) {
-            update.setLong(1, candidate.id);
-            update.setLong(2, day);
-            update.executeUpdate();
-        }
-        try (PreparedStatement update =
-                connection.prepareStatement(
-                        "UPDATE stock_industry_streak SET last_bottom_retirement_day = ? WHERE"
-                                + " industry_id = ?")) {
-            update.setLong(1, day);
-            update.setString(2, industryId);
-            update.executeUpdate();
-        }
-        noticeHolders(
-                connection,
-                candidate.id,
-                day,
-                "RETIRING",
-                "[股票] " + candidate.itemId + " 今日退市，14:00 前可按正常股价手动卖出");
     }
 
     /** Keep the last buyable stock until a distinct replacement symbol is available. */
@@ -471,7 +390,7 @@ final class StockSettlement {
             StockCatalog.Candidate choice =
                     selectCandidate(listed, recent, covered, activeCount < 20, random);
             if (choice == null) break;
-            int price = 100 + random.nextInt(301);
+            int price = 20 + random.nextInt(21);
             long id;
             try (PreparedStatement insert =
                     connection.prepareStatement(

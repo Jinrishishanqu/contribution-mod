@@ -1,971 +1,1030 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="命令用于打开界面、查询数据和执行交易或管理操作，按贡献值、账户、签到、股票与商店分类。"><title>命令速查 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="commands"><a class="skip-link" href="#commands">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 命令速查</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="commands" data-page-title="命令速查">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">命令速查</h1>
-<p class="page-summary">命令用于打开界面、查询数据和执行交易或管理操作，按贡献值、账户、签到、股票与商店分类。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-commands" checked><label class="toc-head" for="toc-commands">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#commands-语法">语法</a></li><li><a href="#commands-modules">模块一览</a></li><li><a href="#commands-all">全部命令路径</a></li><li><a href="#commands-参见">参见</a></li></ol></div>
-<h2 id="commands-语法">语法</h2>
-<p>命令以 <code>/</code> 开头。尖括号 <code>&lt;&gt;</code> 表示必填参数，方括号 <code>[]</code> 表示可选参数。使用时将参数占位替换为实际值；含空格的名称用引号包围。可选尾部参数的每条执行路径分别列出。</p>
-<p>普通玩家可查询本人数据、领取奖励和交易。管理命令通常要求管理员等级 2；账户迁移等命令另有主服务器或控制台要求，见各命令的权限栏。</p>
-<h2 id="commands-modules">模块一览</h2>
-<div class="cards" data-columns="3">
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-contribution.html#commands-contribution">贡献值命令</a></div><p>贡献值命令用于打开主界面、查询账户与流水、查看统计和排行榜，以及诊断服务状态。</p></div></div>
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-account.html#commands-account">账户管理命令</a></div><p>账户管理命令用于增减余额、创建账户、迁移唯一标识符和清理假人账户，需要管理员权限。</p></div></div>
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a></div><p>签到命令用于查询每日状态、浏览和领取活动奖励，以及由管理员创建活动。</p></div></div>
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a></div><p>股票命令用于查询市场和持仓、买卖股票、查看历史价格，以及领取退市返还。</p></div></div>
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a></div><p>商店命令用于浏览商品、购买指定份数、领取待发物品和查询原订单的执行结果。</p></div></div>
-<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a></div><p>商店管理命令用于创建商品、修改商品信息和上下架，也可打开完整的管理表单。</p></div></div>
-</div>
-<div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">模块</th><th scope="col">命令根</th><th scope="col">路径数</th></tr></thead>
-<tbody>
-<tr><td>贡献值</td><td><code>/contribution</code>、<code>/contribution accounts</code>、<code>/contribution bot_check</code>、<code>/contribution diagnose</code>、<code>/contribution history</code>、<code>/contribution leaderboard</code>、<code>/contribution query</code>、<code>/contribution stats</code>、<code>/contribution ui</code>、<code>/contribution ui_vanilla</code></td><td>19</td></tr>
-<tr><td>账户管理</td><td><code>/contribution account</code>、<code>/contribution add</code>、<code>/contribution remove</code>、<code>/contribution retry</code></td><td>12</td></tr>
-<tr><td>签到</td><td><code>/contribution checkin</code></td><td>6</td></tr>
-<tr><td>商店</td><td><code>/shop</code>、<code>/shop back</code>、<code>/shop buy</code>、<code>/shop claim</code>、<code>/shop page</code>、<code>/shop refresh</code>、<code>/shop retry</code>、<code>/shop ui_vanilla</code></td><td>9</td></tr>
-<tr><td>商店管理</td><td><code>/shop admin</code>、<code>/shop modify</code>、<code>/shop put_on</code>、<code>/shop take_off</code></td><td>18</td></tr>
-<tr><td>股票</td><td><code>/stock</code>、<code>/stock batch</code>、<code>/stock browse</code>、<code>/stock buy</code>、<code>/stock check</code>、<code>/stock claim</code>、<code>/stock portfolio</code>、<code>/stock retry</code>、<code>/stock sell</code>、<code>/stock ui_vanilla</code></td><td>13</td></tr>
-<tr><td>武器皮肤</td><td><code>/weapon_skin page</code>、<code>/weapon_skin preview</code>、<code>/weapon_skin select</code></td><td>3</td></tr>
-</tbody>
-</table></div>
-<h2 id="commands-all">全部命令路径</h2>
-<div class="toolbar"><label for="search">筛选命令</label><input id="search" placeholder="例如 shop、管理员、签到、retry" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>
-<h3 class="cmd-group">贡献值<span class="cmd-group-count">19 条</span></h3>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用功能、命令片段或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载[命令工作簿](file:commands.xlsx)。"><title>命令速查 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands"><a class="skip-link" href="#commands">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands" data-page-title="命令速查">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>命令速查</h1>
+        <div class="prose">
+          <p class="lead">用功能、命令片段或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载<a class="wikilink" href="commands.xlsx">命令工作簿</a>。</p>
+          <dl class="facts"><div><dt>查自己</dt><dd><code>/contribution query</code></dd></div><div><dt>查市场</dt><dd><code>/stock</code></dd></div><div><dt>查商品</dt><dd><code>/shop</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-all">全部命令路径</a><a href="#commands-modules">按用途查阅</a><a href="#commands-语法">怎样读懂参数</a><a href="#commands-参见">权限不足或执行失败</a></details>
+
+          <section class="wiki-section" id="commands-all"><h2>全部命令路径</h2>
+<nav class="families" aria-label="分组命令"><a href="commands-contribution.html#commands-contribution">贡献值命令</a><a href="commands-account.html#commands-account">账户管理命令</a><a href="commands-checkin.html#commands-checkin">签到命令</a><a href="commands-stock.html#commands-stock">股票命令</a><a href="commands-shop.html#commands-shop">商店命令</a><a href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a></nav><div class="toolbar"><label for="search">筛选命令</label><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>
+<h3 class="cmd-group">贡献值<span class="cmd-group-count">20 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="贡献值 /contribution 打开首页；已安装客户端模组使用专用界面，否则使用原版对话界面。 玩家 /contribution 经济数据存于服务端。 无参数">
+<article class="cmd" id="cmd-contribution" data-search="贡献值 /contribution 打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。 玩家 /contribution 按客户端能力自动选择原版对话框或专用界面。管理员另有管理入口。经济数据存于服务端。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开首页；已安装客户端模组使用专用界面，否则使用原版对话界面。</dd>
+<dt>功能</dt><dd>打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/contribution</code></dd>
-<dt>参数与限制</dt><dd>经济数据存于服务端。</dd>
+<dt>示例</dt><dd><code class="example">/contribution</code></dd>
+<dt>使用说明</dt><dd>按客户端能力自动选择原版对话框或专用界面。管理员另有管理入口。经济数据存于服务端。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution accounts 按唯一标识符游标分页列出账户。 管理员 /contribution accounts 账户列表支持点击查看账户与统计。 无参数">
+<article class="cmd" id="cmd-contribution-accounts" data-search="贡献值 /contribution accounts 按唯一标识符游标分页列出账户。 管理员 /contribution accounts 账户列表支持点击查看账户与统计。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按唯一标识符游标分页列出账户。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution accounts</code></dd>
-<dt>参数与限制</dt><dd>账户列表支持点击查看账户与统计。</dd>
+<dt>示例</dt><dd><code class="example">/contribution accounts</code></dd>
+<dt>使用说明</dt><dd>账户列表支持点击查看账户与统计。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution accounts-next &lt;cursor&gt; 从指定唯一标识符游标继续账户列表。 管理员 /contribution accounts-next &lt;上一页返回的唯一标识符&gt; 内部翻页命令；使用真实游标。 cursor: 单词（不能含空格）;">
+<article class="cmd" id="cmd-contribution-accounts-next-cursor" data-search="贡献值 /contribution accounts-next &lt;cursor&gt; 从指定唯一标识符游标继续账户列表。 管理员 /contribution accounts-next &lt;上一页返回的唯一标识符&gt; 内部翻页命令。使用真实游标。 cursor: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts-next &lt;cursor&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>从指定唯一标识符游标继续账户列表。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution accounts-next &lt;上一页返回的唯一标识符&gt;</code></dd>
-<dt>参数与限制</dt><dd>内部翻页命令；使用真实游标。</dd>
+<dt>模板</dt><dd><code class="example">/contribution accounts-next &lt;上一页返回的唯一标识符&gt;</code></dd>
+<dt>使用说明</dt><dd>内部翻页命令。使用真实游标。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution bot_check 清理 bot_ 前缀机器人账户及关联数据。 管理员 /contribution bot_check 破坏性清理：执行前备份数据库。 无参数">
+<article class="cmd" id="cmd-contribution-activity" data-search="贡献值 /contribution activity 查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。 玩家 /contribution activity 含已发放的行为奖励，不含旧建设度和签到。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution activity</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution activity</code></dd>
+<dt>使用说明</dt><dd>含已发放的行为奖励，不含旧建设度和签到。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-contribution-bot_check" data-search="贡献值 /contribution bot_check 清理 bot_ 前缀机器人账户及关联数据。 管理员 /contribution bot_check 清理会删除账户及关联数据。请先备份数据库。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution bot_check</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>清理 bot_ 前缀机器人账户及关联数据。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution bot_check</code></dd>
-<dt>参数与限制</dt><dd>破坏性清理：执行前备份数据库。</dd>
+<dt>示例</dt><dd><code class="example">/contribution bot_check</code></dd>
+<dt>使用说明</dt><dd>清理会删除账户及关联数据。请先备份数据库。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution diagnose 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。 管理员（管理员等级 2）或控制台 /contribution diagnose 每实例一个会话、15 秒冷却；异步查询，约 100tick 后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁；配置冲突等需人工处理。 无参数">
+<article class="cmd" id="cmd-contribution-diagnose" data-search="贡献值 /contribution diagnose 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。 原版管理员等级 3或控制台 /contribution diagnose 每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution diagnose</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。</dd>
-<dt>权限</dt><dd>管理员（管理员等级 2）或控制台</dd>
-<dt>示例</dt><dd><code>/contribution diagnose</code></dd>
-<dt>参数与限制</dt><dd>每实例一个会话、15 秒冷却；异步查询，约 100tick 后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁；配置冲突等需人工处理。</dd>
+<dt>权限</dt><dd>原版管理员等级 3或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution diagnose</code></dd>
+<dt>使用说明</dt><dd>每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution history 查看自身或指定账户流水。 自己：玩家；他人或全服：管理员 /contribution history 普通玩家查询窗口 90 天；管理员最长 365 天。 无参数">
+<article class="cmd" id="cmd-contribution-history" data-search="贡献值 /contribution history 查看自身或指定账户流水。 玩家 /contribution history 普通玩家查询窗口 90 天。管理员最长 365 天。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看自身或指定账户流水。</dd>
-<dt>权限</dt><dd>自己：玩家；他人或全服：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history</code></dd>
-<dt>参数与限制</dt><dd>普通玩家查询窗口 90 天；管理员最长 365 天。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution history</code></dd>
+<dt>使用说明</dt><dd>普通玩家查询窗口 90 天。管理员最长 365 天。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution history &lt;target&gt; 查看自身或指定账户流水。 自己：玩家；他人或全服：管理员 /contribution history 普通玩家查询窗口 90 天；管理员最长 365 天。 target: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-history-target" data-search="贡献值 /contribution history &lt;target&gt; 查看自身或指定账户流水。 管理员 /contribution history steve 指定目标时需要管理员权限。普通玩家查询窗口 90 天。管理员最长 365 天。 target: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history &lt;target&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看自身或指定账户流水。</dd>
-<dt>权限</dt><dd>自己：玩家；他人或全服：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history</code></dd>
-<dt>参数与限制</dt><dd>普通玩家查询窗口 90 天；管理员最长 365 天。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution history Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。普通玩家查询窗口 90 天。管理员最长 365 天。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution history-next &lt;cursor&gt; 按流水游标继续查询，不使用 offset 扫描。 自己：玩家；指定目标：管理员 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）;">
+<article class="cmd" id="cmd-contribution-history-next-cursor" data-search="贡献值 /contribution history-next &lt;cursor&gt; 用上一页返回的游标继续查流水。 玩家 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按流水游标继续查询，不使用 OFFSET 扫描。</dd>
-<dt>权限</dt><dd>自己：玩家；指定目标：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history-next &lt;游标&gt;</code></dd>
-<dt>参数与限制</dt><dd>游标由上一页提供。</dd>
+<dt>功能</dt><dd>用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt;</code></dd>
+<dt>使用说明</dt><dd>游标由上一页提供。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution history-next &lt;cursor&gt; &lt;target&gt; 按流水游标继续查询，不使用 offset 扫描。 自己：玩家；指定目标：管理员 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-history-next-cursor-target" data-search="贡献值 /contribution history-next &lt;cursor&gt; &lt;target&gt; 用上一页返回的游标继续查流水。 管理员 /contribution history-next &lt;游标&gt; steve 指定目标时需要管理员权限。游标由上一页提供。 cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt; &lt;target&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按流水游标继续查询，不使用 OFFSET 扫描。</dd>
-<dt>权限</dt><dd>自己：玩家；指定目标：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history-next &lt;游标&gt;</code></dd>
-<dt>参数与限制</dt><dd>游标由上一页提供。</dd>
+<dt>功能</dt><dd>用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt; Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。游标由上一页提供。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution history-search &lt;request&gt; 按范围、类型和时间筛选流水。 自己：玩家；他人/全服：管理员 /contribution history-search self type=shop_buy 范围 self、玩家名称/唯一标识符或管理员全服 *；条件 type/source/server/from/to=值。日期 yyyy-mm-dd 按 utc，显示按配置时区。 request: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-history-search-request" data-search="贡献值 /contribution history-search &lt;request&gt; 按范围、类型和时间筛选流水。 玩家可查自己，管理员可查他人或全服 /contribution history-search self type=shop_buy 范围 self、玩家名称/唯一标识符或管理员全服 *。条件 type/source/server/from/to=值。日期 yyyy-mm-dd 按 utc，显示按配置时区。 request: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search &lt;request&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按范围、类型和时间筛选流水。</dd>
-<dt>权限</dt><dd>自己：玩家；他人/全服：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history-search self type=SHOP_BUY</code></dd>
-<dt>参数与限制</dt><dd>范围 self、玩家名称/唯一标识符或管理员全服 *；条件 type/source/server/from/to=值。日期 YYYY-MM-DD 按 UTC，显示按配置时区。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>示例</dt><dd><code class="example">/contribution history-search self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>范围 self、玩家名称/唯一标识符或管理员全服 *。条件 type/source/server/from/to=值。日期 YYYY-MM-DD 按 UTC，显示按配置时区。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>request: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution history-search-next &lt;cursor&gt; &lt;request&gt; 在相同筛选条件下继续游标分页。 自己：玩家；他人/全服：管理员 /contribution history-search-next &lt;游标&gt; self type=shop_buy 保留原查询条件。 cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-history-search-next-cursor-request" data-search="贡献值 /contribution history-search-next &lt;cursor&gt; &lt;request&gt; 在相同筛选条件下继续游标分页。 玩家可查自己，管理员可查他人或全服 /contribution history-search-next &lt;游标&gt; self type=shop_buy 保留原查询条件。 cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search-next &lt;cursor&gt; &lt;request&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>在相同筛选条件下继续游标分页。</dd>
-<dt>权限</dt><dd>自己：玩家；他人/全服：管理员</dd>
-<dt>示例</dt><dd><code>/contribution history-search-next &lt;游标&gt; self type=SHOP_BUY</code></dd>
-<dt>参数与限制</dt><dd>保留原查询条件。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-search-next &lt;游标&gt; self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>保留原查询条件。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution leaderboard 打开排行榜，默认展示按当前贡献余额排序的富豪榜。 玩家 /contribution leaderboard 首页也有入口；可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒；未提交的建设度暂不计入。 无参数">
+<article class="cmd" id="cmd-contribution-leaderboard" data-search="贡献值 /contribution leaderboard 打开排行榜，默认展示按当前贡献余额排序的富豪榜。 玩家 /contribution leaderboard 首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution leaderboard</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开排行榜，默认展示按当前贡献余额排序的富豪榜。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/contribution leaderboard</code></dd>
-<dt>参数与限制</dt><dd>首页也有入口；可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒；未提交的建设度暂不计入。</dd>
+<dt>示例</dt><dd><code class="example">/contribution leaderboard</code></dd>
+<dt>使用说明</dt><dd>首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution query 查看自身或指定玩家余额、历史总收入。 自己：玩家；指定目标：管理员 /contribution query caozei 目标可为名称或唯一标识符。 无参数">
+<article class="cmd" id="cmd-contribution-query" data-search="贡献值 /contribution query 查看当前可用余额和累计收入。 玩家 /contribution query 省略目标时查询自己。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution query</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看自身或指定玩家余额、历史总收入。</dd>
-<dt>权限</dt><dd>自己：玩家；指定目标：管理员</dd>
-<dt>示例</dt><dd><code>/contribution query CaoZei</code></dd>
-<dt>参数与限制</dt><dd>目标可为名称或唯一标识符。</dd>
+<dt>功能</dt><dd>查看当前可用余额和累计收入。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution query</code></dd>
+<dt>使用说明</dt><dd>省略目标时查询自己。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution query &lt;target&gt; 查看自身或指定玩家余额、历史总收入。 自己：玩家；指定目标：管理员 /contribution query caozei 目标可为名称或唯一标识符。 target: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-query-target" data-search="贡献值 /contribution query &lt;target&gt; 查看当前可用余额和累计收入。 管理员 /contribution query steve 指定目标时需要管理员权限。目标可用玩家名或唯一标识符。 target: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution query &lt;target&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看自身或指定玩家余额、历史总收入。</dd>
-<dt>权限</dt><dd>自己：玩家；指定目标：管理员</dd>
-<dt>示例</dt><dd><code>/contribution query CaoZei</code></dd>
-<dt>参数与限制</dt><dd>目标可为名称或唯一标识符。</dd>
+<dt>功能</dt><dd>查看当前可用余额和累计收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution query Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。目标可用玩家名或唯一标识符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution stats 查看原始放置/挖掘次数与九行业累计建设度。 自己：玩家；他人：管理员 /contribution stats 界面已合并账户与统计；命令仍保留。 无参数">
+<article class="cmd" id="cmd-contribution-stats" data-search="贡献值 /contribution stats 查看原始放置/挖掘次数与九行业累计建设度。 玩家 /contribution stats 界面已合并账户与统计。命令仍保留。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution stats</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看原始放置/挖掘次数与九行业累计建设度。</dd>
-<dt>权限</dt><dd>自己：玩家；他人：管理员</dd>
-<dt>示例</dt><dd><code>/contribution stats</code></dd>
-<dt>参数与限制</dt><dd>界面已合并账户与统计；命令仍保留。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution stats</code></dd>
+<dt>使用说明</dt><dd>界面已合并账户与统计。命令仍保留。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution stats &lt;target&gt; 查看原始放置/挖掘次数与九行业累计建设度。 自己：玩家；他人：管理员 /contribution stats 界面已合并账户与统计；命令仍保留。 target: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-stats-target" data-search="贡献值 /contribution stats &lt;target&gt; 查看原始放置/挖掘次数与九行业累计建设度。 管理员 /contribution stats steve 指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。 target: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution stats &lt;target&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看原始放置/挖掘次数与九行业累计建设度。</dd>
-<dt>权限</dt><dd>自己：玩家；他人：管理员</dd>
-<dt>示例</dt><dd><code>/contribution stats</code></dd>
-<dt>参数与限制</dt><dd>界面已合并账户与统计；命令仍保留。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution stats Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution ui 打开指定页面或执行导航；主要供界面按钮使用。 玩家；管理页仍校验管理员权限 /contribution ui home 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 无参数">
+<article class="cmd" id="cmd-contribution-ui" data-search="贡献值 /contribution ui 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution ui</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开指定页面或执行导航；主要供界面按钮使用。</dd>
-<dt>权限</dt><dd>玩家；管理页仍校验管理员权限</dd>
-<dt>示例</dt><dd><code>/contribution ui home</code></dd>
-<dt>参数与限制</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
+<dt>功能</dt><dd>打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui</code></dd>
+<dt>使用说明</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution ui &lt;page&gt; 打开指定页面或执行导航；主要供界面按钮使用。 玩家；管理页仍校验管理员权限 /contribution ui home 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 page: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-ui-page" data-search="贡献值 /contribution ui &lt;page&gt; 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui home 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 page: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution ui &lt;page&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开指定页面或执行导航；主要供界面按钮使用。</dd>
-<dt>权限</dt><dd>玩家；管理页仍校验管理员权限</dd>
-<dt>示例</dt><dd><code>/contribution ui home</code></dd>
-<dt>参数与限制</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
+<dt>功能</dt><dd>打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui home</code></dd>
+<dt>使用说明</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>page: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution ui_vanilla 强制使用原版对话界面，方便调试兼容性。 玩家 /contribution ui_vanilla 重新 /contribution 恢复自动选择。 无参数">
+<article class="cmd" id="cmd-contribution-ui_vanilla" data-search="贡献值 /contribution ui_vanilla 在原版对话框打开贡献值首页。 玩家 /contribution ui_vanilla 重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution ui_vanilla</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>强制使用原版对话界面，方便调试兼容性。</dd>
+<dt>功能</dt><dd>在原版对话框打开贡献值首页。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/contribution ui_vanilla</code></dd>
-<dt>参数与限制</dt><dd>重新 /contribution 恢复自动选择。</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。</dd>
 </dl>
 
 </article>
 </div>
 <h3 class="cmd-group">账户管理<span class="cmd-group-count">12 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="账户管理 /contribution account create &lt;uuid&gt; &lt;name&gt; 创建账户；安全迁移唯一标识符身份及关联数据。 管理员；migrate 仅主服控制台且没有在线玩家 /contribution account create &lt;唯一标识符&gt; playername migrate 必须 confirm，源/目标身份及目标数据均校验；先备份。 uuid: 单词（不能含空格）; name: 单词（不能含空格）;">
+<article class="cmd" id="cmd-contribution-account-create-uuid-name" data-search="账户管理 /contribution account create &lt;uuid&gt; &lt;name&gt; 用玩家的唯一标识符和名称创建账户。 管理员 /contribution account create &lt;唯一标识符&gt; playername 先核对玩家身份。迁移已有数据请查阅 account migrate。 uuid: 单词（不能含空格）; name: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution account create &lt;uuid&gt; &lt;name&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>创建账户；安全迁移唯一标识符身份及关联数据。</dd>
-<dt>权限</dt><dd>管理员；migrate 仅主服控制台且没有在线玩家</dd>
-<dt>示例</dt><dd><code>/contribution account create &lt;唯一标识符&gt; PlayerName</code></dd>
-<dt>参数与限制</dt><dd>migrate 必须 confirm，源/目标身份及目标数据均校验；先备份。</dd>
+<dt>功能</dt><dd>用玩家的唯一标识符和名称创建账户。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution account create &lt;唯一标识符&gt; PlayerName</code></dd>
+<dt>使用说明</dt><dd>先核对玩家身份。迁移已有数据请查阅 account migrate。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>uuid: 单词（不能含空格）; name: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution account migrate &lt;sourceuuid&gt; &lt;targetuuid&gt; confirm 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。 主服务器控制台管理员；无在线玩家 /contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm 执行前备份；目标须满足空账户/身份约束，不是合并余额。 sourceuuid: 单词（不能含空格）; targetuuid: 单词（不能含空格）;">
+<article class="cmd" id="cmd-contribution-account-migrate-sourceuuid-targetuuid-confirm" data-search="账户管理 /contribution account migrate &lt;sourceuuid&gt; &lt;targetuuid&gt; confirm 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。 仅主服控制台，须无人在线 /contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm 执行前备份。目标须满足空账户/身份约束，不是合并余额。 sourceuuid: 单词（不能含空格）; targetuuid: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>把源唯一标识符的账户及关联数据迁移到目标唯一标识符。</dd>
-<dt>权限</dt><dd>主服务器控制台管理员；无在线玩家</dd>
-<dt>示例</dt><dd><code>/contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm</code></dd>
-<dt>参数与限制</dt><dd>执行前备份；目标须满足空账户/身份约束，不是合并余额。</dd>
+<dt>权限</dt><dd>仅主服控制台，须无人在线</dd>
+<dt>模板</dt><dd><code class="example">/contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm</code></dd>
+<dt>使用说明</dt><dd>执行前备份。目标须满足空账户/身份约束，不是合并余额。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>sourceUuid: 单词（不能含空格）; targetUuid: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<article class="cmd" id="cmd-contribution-add-selected-amount-reason-affecttotalincome" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add @p 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>增加贡献值，可指定是否增加历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。</dd>
+<dt>示例</dt><dd><code class="example">/contribution add @p 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-add-selected-amount-reason-affecttotalincome-note" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add @p 100 &quot;活动奖励&quot; true 例行核对 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>增加贡献值，可指定是否增加历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。</dd>
+<dt>示例</dt><dd><code class="example">/contribution add @p 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<article class="cmd" id="cmd-contribution-add-target-amount-reason-affecttotalincome" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>增加贡献值，可指定是否增加历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。</dd>
+<dt>示例</dt><dd><code class="example">/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-add-target-amount-reason-affecttotalincome-note" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add steve 100 &quot;活动奖励&quot; true 例行核对 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>增加贡献值，可指定是否增加历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483647；原因及备注最多 64 字符；目标支持名称、唯一标识符或玩家选择器。</dd>
+<dt>示例</dt><dd><code class="example">/contribution add Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<article class="cmd" id="cmd-contribution-remove-selected-amount-reason-affecttotalincome" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove @p 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>扣除贡献值，可指定是否减少历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove @p 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-remove-selected-amount-reason-affecttotalincome-note" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove @p 50 &quot;管理扣款&quot; false 例行核对 金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>扣除贡献值，可指定是否减少历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove @p 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<article class="cmd" id="cmd-contribution-remove-target-amount-reason-affecttotalincome" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>扣除贡献值，可指定是否减少历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-remove-target-amount-reason-affecttotalincome-note" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove steve 50 &quot;管理扣款&quot; false 例行核对 金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>扣除贡献值，可指定是否减少历史总收入。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
-<dt>参数与限制</dt><dd>金额≥1 且≤2147483648；余额不可为负；选取多目标逐人处理。</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove Steve 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; caozei 100 &quot;活动奖励&quot; true 金额带符号；目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<article class="cmd" id="cmd-contribution-retry-id-target-amount-reason-affecttotalincome" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; caozei 100 &quot;活动奖励&quot; true 金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution retry &lt;唯一标识符&gt; CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额带符号；目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+<dt>模板</dt><dd><code class="example">/contribution retry &lt;唯一标识符&gt; CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
 </article>
-<article class="cmd" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; caozei 100 &quot;活动奖励&quot; true 金额带符号；目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-contribution-retry-id-target-amount-reason-affecttotalincome-note" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; steve 100 &quot;活动奖励&quot; true 例行核对 金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/contribution retry &lt;唯一标识符&gt; CaoZei 100 &quot;活动奖励&quot; true</code></dd>
-<dt>参数与限制</dt><dd>金额带符号；目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+<dt>模板</dt><dd><code class="example">/contribution retry &lt;唯一标识符&gt; Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
 </article>
 </div>
 <h3 class="cmd-group">签到<span class="cmd-group-count">6 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="签到 /contribution checkin 查看在线签到状态、活动；管理活动创建与领取。 查看/领取：玩家；event 子命令：管理员且主服 /contribution checkin claim festival create 日期为 yyyy-mm-dd，首尾日期均包含；每日签到自动发放。create-extension 需要已注册提供者。 无参数">
+<article class="cmd" id="cmd-contribution-checkin" data-search="签到 /contribution checkin 查看今天的在线时长和签到进度。 玩家 /contribution checkin 每日达到在线时长后自动签到。活动需在期限内另行领取。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看在线签到状态、活动；管理活动创建与领取。</dd>
-<dt>权限</dt><dd>查看/领取：玩家；event 子命令：管理员且主服</dd>
-<dt>示例</dt><dd><code>/contribution checkin claim festival</code></dd>
-<dt>参数与限制</dt><dd>create 日期为 YYYY-MM-DD，首尾日期均包含；每日签到自动发放。create-extension 需要已注册提供者。</dd>
+<dt>功能</dt><dd>查看今天的在线时长和签到进度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin</code></dd>
+<dt>使用说明</dt><dd>每日达到在线时长后自动签到。活动需在期限内另行领取。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="签到 /contribution checkin claim &lt;eventid&gt; 领取指定活动奖励，每名玩家每活动最多一次。 玩家 /contribution checkin claim festival 只可在活动日期内领取，日期按配置时区。 eventid: 单词（不能含空格）;">
+<article class="cmd" id="cmd-contribution-checkin-claim-eventid" data-search="签到 /contribution checkin claim &lt;eventid&gt; 领取指定活动奖励，每名玩家每活动最多一次。 玩家 /contribution checkin claim festival 只可在活动日期内领取，日期按配置时区。 eventid: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin claim &lt;eventId&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>领取指定活动奖励，每名玩家每活动最多一次。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/contribution checkin claim festival</code></dd>
-<dt>参数与限制</dt><dd>只可在活动日期内领取，日期按配置时区。</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin claim festival</code></dd>
+<dt>使用说明</dt><dd>只可在活动日期内领取，日期按配置时区。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>eventId: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; 创建仅贡献值奖励的活动签到。 管理员；只允许主服务器创建 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 日期首尾包含；金额可为 0；标识符不可重复。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);">
+<article class="cmd" id="cmd-contribution-checkin-event-create-id-title-start-end-contribution" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; 创建仅贡献值奖励的活动签到。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 日期首尾包含。金额可为 0。标识符不可重复。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>创建仅贡献值奖励的活动签到。</dd>
-<dt>权限</dt><dd>管理员；只允许主服务器创建</dd>
-<dt>示例</dt><dd><code>/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100</code></dd>
-<dt>参数与限制</dt><dd>日期首尾包含；金额可为 0；标识符不可重复。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100</code></dd>
+<dt>使用说明</dt><dd>日期首尾包含。金额可为 0。标识符不可重复。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);</code></details>
 </article>
-<article class="cmd" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt; 创建贡献值与物品混合奖励的活动。 管理员；只允许主服务器创建 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2 此 item 是普通物品标识符，不是商店的组件物品参数；数量 1—2304。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 单词（不能含空格）; count: integer(1, 2304);">
+<article class="cmd" id="cmd-contribution-checkin-event-create-id-title-start-end-contribution-item-count" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt; 创建贡献值与物品混合奖励的活动。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2 此 item 是普通物品标识符，不是商店的组件物品参数。数量 1—2304。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 单词（不能含空格）; count: integer(1, 2304);">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>创建贡献值与物品混合奖励的活动。</dd>
-<dt>权限</dt><dd>管理员；只允许主服务器创建</dd>
-<dt>示例</dt><dd><code>/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2</code></dd>
-<dt>参数与限制</dt><dd>此 item 是普通物品标识符，不是商店的组件物品参数；数量 1—2304。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2</code></dd>
+<dt>使用说明</dt><dd>此 item 是普通物品标识符，不是商店的组件物品参数。数量 1—2304。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 单词（不能含空格）; count: integer(1, 2304);</code></details>
 </article>
-<article class="cmd" data-search="签到 /contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt; 使用已注册扩展奖励提供者创建签到活动。 管理员；只允许主服务器创建 /contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot; 提供者须由其他模组注册；处理器只用领取事务的数据库连接，不能任意执行命令。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 单词（不能含空格）; data: 字符串（空格需引号）;">
+<article class="cmd" id="cmd-contribution-checkin-event-create-extension-id-title-start-end-provider-data" data-search="签到 /contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt; 使用已注册扩展奖励提供者创建签到活动。 仅主服务器管理员 /contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot; 提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 单词（不能含空格）; data: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>使用已注册扩展奖励提供者创建签到活动。</dd>
-<dt>权限</dt><dd>管理员；只允许主服务器创建</dd>
-<dt>示例</dt><dd><code>/contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot;</code></dd>
-<dt>参数与限制</dt><dd>提供者须由其他模组注册；处理器只用领取事务的数据库连接，不能任意执行命令。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot;</code></dd>
+<dt>使用说明</dt><dd>提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 单词（不能含空格）; data: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="签到 /contribution checkin events 列出可领取的活动签到。 玩家 /contribution checkin events 与每日在线签到独立。 无参数">
+<article class="cmd" id="cmd-contribution-checkin-events" data-search="签到 /contribution checkin events 列出可领取的活动签到。 玩家 /contribution checkin events 与每日在线签到独立。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin events</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>列出可领取的活动签到。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/contribution checkin events</code></dd>
-<dt>参数与限制</dt><dd>与每日在线签到独立。</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin events</code></dd>
+<dt>使用说明</dt><dd>与每日在线签到独立。</dd>
 </dl>
 
 </article>
 </div>
-<h3 class="cmd-group">商店<span class="cmd-group-count">9 条</span></h3>
+<h3 class="cmd-group">商店<span class="cmd-group-count">15 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="商店 /shop 打开服务器共享商品目录。 玩家 /shop 已安装模组使用客户端界面，未安装也可用原版对话界面。 无参数">
+<article class="cmd" id="cmd-shop" data-search="商店 /shop 打开共享目录，查看商品价格、预览皮肤与展示小物。 玩家 /shop 原版对话框悬停可看编号与说明，点击实物直接买一份。专用界面可按分类、名称和已拥有状态筛选。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开服务器共享商品目录。</dd>
+<dt>功能</dt><dd>打开共享目录，查看商品价格、预览皮肤与展示小物。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop</code></dd>
-<dt>参数与限制</dt><dd>已安装模组使用客户端界面，未安装也可用原版对话界面。</dd>
+<dt>示例</dt><dd><code class="example">/shop</code></dd>
+<dt>使用说明</dt><dd>原版对话框悬停可看编号与说明，点击实物直接买一份。专用界面可按分类、名称和已拥有状态筛选。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店 /shop back 返回商店上级页面。 玩家 /shop back 导航用途。 无参数">
+<article class="cmd" id="cmd-shop-back" data-search="商店 /shop back 返回商店上级页面。 玩家 /shop back 导航用途。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop back</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>返回商店上级页面。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop back</code></dd>
-<dt>参数与限制</dt><dd>导航用途。</dd>
+<dt>示例</dt><dd><code class="example">/shop back</code></dd>
+<dt>使用说明</dt><dd>导航用途。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店 /shop buy &lt;offer&gt; &lt;quantity&gt; 按商品编号购买指定份数。 玩家 /shop buy 1 2 份数 1—64；可附带商品 revision 防止按过期价格下单；最多 2304 个物品。 offer: 单词（不能含空格）; quantity: integer(1, 64);">
+<article class="cmd" id="cmd-shop-buy-offer-quantity" data-search="商店 /shop buy &lt;offer&gt; &lt;quantity&gt; 按商品编号购买指定份数。 玩家 /shop buy 1 1 外观每款永久解锁一次。实物支持 1 至 64 份，最多 2304 个物品。可附带商品版本以防过期购买。 offer: 单词（不能含空格）; quantity: integer(1, 64);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop buy &lt;offer&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按商品编号购买指定份数。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop buy 1 2</code></dd>
-<dt>参数与限制</dt><dd>份数 1—64；可附带商品 revision 防止按过期价格下单；最多 2304 个物品。</dd>
+<dt>示例</dt><dd><code class="example">/shop buy 1 1</code></dd>
+<dt>使用说明</dt><dd>外观每款永久解锁一次。实物支持 1 至 64 份，最多 2304 个物品。可附带商品版本以防过期购买。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>offer: 单词（不能含空格）; quantity: integer(1, 64);</code></details>
 </article>
-<article class="cmd" data-search="商店 /shop buy &lt;offer&gt; &lt;quantity&gt; &lt;revision&gt; 按商品编号购买指定份数。 玩家 /shop buy 1 2 份数 1—64；可附带商品 revision 防止按过期价格下单；最多 2304 个物品。 offer: 单词（不能含空格）; quantity: integer(1, 64); revision: longarg(0);">
+<article class="cmd" id="cmd-shop-buy-offer-quantity-revision" data-search="商店 /shop buy &lt;offer&gt; &lt;quantity&gt; &lt;revision&gt; 按商品编号购买指定份数。 玩家 /shop buy 1 1 0 外观每款永久解锁一次。实物支持 1 至 64 份，最多 2304 个物品。可附带商品版本以防过期购买。 offer: 单词（不能含空格）; quantity: integer(1, 64); revision: longarg(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop buy &lt;offer&gt; &lt;quantity&gt; &lt;revision&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按商品编号购买指定份数。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop buy 1 2</code></dd>
-<dt>参数与限制</dt><dd>份数 1—64；可附带商品 revision 防止按过期价格下单；最多 2304 个物品。</dd>
+<dt>示例</dt><dd><code class="example">/shop buy 1 1 0</code></dd>
+<dt>使用说明</dt><dd>外观每款永久解锁一次。实物支持 1 至 64 份，最多 2304 个物品。可附带商品版本以防过期购买。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>offer: 单词（不能含空格）; quantity: integer(1, 64); revision: longArg(0);</code></details>
 </article>
-<article class="cmd" data-search="商店 /shop claim 领取商店/活动待发物品。 玩家 /shop claim 背包放不下的物品掉落附近；崩溃窗口不保证跨数据库语句与背包严格一次交付。 无参数">
+<article class="cmd" id="cmd-shop-claim" data-search="商店 /shop claim 领取商店/活动待发物品。 玩家 /shop claim 背包放不下的物品掉落附近。崩溃窗口不保证跨数据库语句与背包严格一次交付。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop claim</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>领取商店/活动待发物品。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop claim</code></dd>
-<dt>参数与限制</dt><dd>背包放不下的物品掉落附近；崩溃窗口不保证跨数据库语句与背包严格一次交付。</dd>
+<dt>示例</dt><dd><code class="example">/shop claim</code></dd>
+<dt>使用说明</dt><dd>背包放不下的物品掉落附近。崩溃窗口不保证跨数据库语句与背包严格一次交付。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店 /shop page &lt;page&gt; 打开原版商品目录指定页。 玩家 /shop page 0 页码从 0 开始；每页最多 8 件商品。 page: integer(0);">
+<article class="cmd" id="cmd-shop-equip-id" data-search="商店 /shop equip &lt;id&gt; 装备已购外观或展示小物。 玩家 /shop equip 1 武器皮肤需主手持有同类工具。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop equip &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>装备已购外观或展示小物。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop equip 1</code></dd>
+<dt>使用说明</dt><dd>武器皮肤需主手持有同类工具。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" id="cmd-shop-hide-id" data-search="商店 /shop hide &lt;id&gt; 取消展示指定小物。 玩家 /shop hide 1 不影响收藏。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop hide &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>取消展示指定小物。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop hide 1</code></dd>
+<dt>使用说明</dt><dd>不影响收藏。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" id="cmd-shop-page-page" data-search="商店 /shop page &lt;page&gt; 打开原版商品目录指定页。 玩家 /shop page 0 页码从 0 开始。每页最多 8 件商品。 page: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop page &lt;page&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开原版商品目录指定页。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop page 0</code></dd>
-<dt>参数与限制</dt><dd>页码从 0 开始；每页最多 8 件商品。</dd>
+<dt>示例</dt><dd><code class="example">/shop page 0</code></dd>
+<dt>使用说明</dt><dd>页码从 0 开始。每页最多 8 件商品。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>page: integer(0);</code></details>
 </article>
-<article class="cmd" data-search="商店 /shop refresh 重新读取商品列表，保留当前会话筛选。 玩家 /shop refresh 不重建商品数据。 无参数">
+<article class="cmd" id="cmd-shop-preview-id" data-search="商店 /shop preview &lt;id&gt; 查看某款外观和价格。 玩家 /shop preview 1 按当前服务器的实际商品编号选择。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop preview &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>查看某款外观和价格。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop preview 1</code></dd>
+<dt>使用说明</dt><dd>按当前服务器的实际商品编号选择。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" id="cmd-shop-refresh" data-search="商店 /shop refresh 重新读取商品列表，保留当前会话筛选。 玩家 /shop refresh 不重建商品数据。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop refresh</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>重新读取商品列表，保留当前会话筛选。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop refresh</code></dd>
-<dt>参数与限制</dt><dd>不重建商品数据。</dd>
+<dt>示例</dt><dd><code class="example">/shop refresh</code></dd>
+<dt>使用说明</dt><dd>不重建商品数据。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店 /shop retry &lt;orderid&gt; &lt;offer&gt; &lt;quantity&gt; 沿用原订单唯一标识符重试购买。 玩家 /shop retry &lt;唯一标识符&gt; 1 2 商品和份数不得改变；旧字符串别名也兼容。 orderid: 单词（不能含空格）; offer: 单词（不能含空格）; quantity: integer(1, 64);">
+<article class="cmd" id="cmd-shop-restore" data-search="商店 /shop restore 还原当前主手物品的外观。 玩家 /shop restore 保留已购权益。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop restore</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>还原当前主手物品的外观。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop restore</code></dd>
+<dt>使用说明</dt><dd>保留已购权益。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-shop-retry-orderid-offer-quantity" data-search="商店 /shop retry &lt;orderid&gt; &lt;offer&gt; &lt;quantity&gt; 沿用原订单唯一标识符重试购买。 玩家 /shop retry &lt;唯一标识符&gt; 1 1 商品和份数不得改变。旧字符串别名也兼容。 orderid: 单词（不能含空格）; offer: 单词（不能含空格）; quantity: integer(1, 64);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop retry &lt;orderId&gt; &lt;offer&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>沿用原订单唯一标识符重试购买。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop retry &lt;唯一标识符&gt; 1 2</code></dd>
-<dt>参数与限制</dt><dd>商品和份数不得改变；旧字符串别名也兼容。</dd>
+<dt>模板</dt><dd><code class="example">/shop retry &lt;唯一标识符&gt; 1 1</code></dd>
+<dt>使用说明</dt><dd>商品和份数不得改变。旧字符串别名也兼容。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>orderId: 单词（不能含空格）; offer: 单词（不能含空格）; quantity: integer(1, 64);</code></details>
 </article>
-<article class="cmd" data-search="商店 /shop ui_vanilla 强制原版商店及管理界面。 玩家 /shop ui_vanilla 导航保持原版模式，重新 /shop 恢复自动选择。 无参数">
+<article class="cmd" id="cmd-shop-showcase" data-search="商店 /shop showcase 打开自己或在线玩家的外观展柜。 玩家 /shop showcase 可追加在线玩家名。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop showcase</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>打开自己或在线玩家的外观展柜。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop showcase</code></dd>
+<dt>使用说明</dt><dd>可追加在线玩家名。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-shop-showcase-player" data-search="商店 /shop showcase &lt;player&gt; 打开自己或在线玩家的外观展柜。 玩家 /shop showcase steve 可追加在线玩家名。 player: 玩家选择器;">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop showcase &lt;player&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>打开自己或在线玩家的外观展柜。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop showcase Steve</code></dd>
+<dt>使用说明</dt><dd>可追加在线玩家名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 玩家选择器;</code></details>
+</article>
+<article class="cmd" id="cmd-shop-ui_vanilla" data-search="商店 /shop ui_vanilla 强制原版商店及管理界面。 玩家 /shop ui_vanilla 导航保持原版模式，重新 /shop 恢复自动选择。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop ui_vanilla</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>强制原版商店及管理界面。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/shop ui_vanilla</code></dd>
-<dt>参数与限制</dt><dd>导航保持原版模式，重新 /shop 恢复自动选择。</dd>
+<dt>示例</dt><dd><code class="example">/shop ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>导航保持原版模式，重新 /shop 恢复自动选择。</dd>
 </dl>
 
 </article>
 </div>
 <h3 class="cmd-group">商店管理<span class="cmd-group-count">18 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="商店管理 /shop admin 管理目录、创建、编辑、保存或发布商品。 管理员 /shop admin publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。 无参数">
+<article class="cmd" id="cmd-shop-admin" data-search="商店管理 /shop admin 打开商品管理目录，查看已上架和已下架商品。 管理员 /shop admin 专用编辑页可预览物品，内置外观的预览物品和数量只读。publish/save 是表单提交入口，save 必须携带 revision，完整字段包含排序与上架状态。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理目录、创建、编辑、保存或发布商品。</dd>
+<dt>功能</dt><dd>打开商品管理目录，查看已上架和已下架商品。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin</code></dd>
-<dt>参数与限制</dt><dd>publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin</code></dd>
+<dt>使用说明</dt><dd>专用编辑页可预览物品，内置外观的预览物品和数量只读。publish/save 是表单提交入口，save 必须携带 revision，完整字段包含排序与上架状态。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店管理 /shop admin create 管理目录、创建、编辑、保存或发布商品。 管理员 /shop admin publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。 无参数">
+<article class="cmd" id="cmd-shop-admin-create" data-search="商店管理 /shop admin create 打开新建商品表单。 管理员 /shop admin create 提交前核对物品、数量、售价和上架状态。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin create</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理目录、创建、编辑、保存或发布商品。</dd>
+<dt>功能</dt><dd>打开新建商品表单。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin</code></dd>
-<dt>参数与限制</dt><dd>publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin create</code></dd>
+<dt>使用说明</dt><dd>提交前核对物品、数量、售价和上架状态。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="商店管理 /shop admin edit &lt;id&gt; 管理目录、创建、编辑、保存或发布商品。 管理员 /shop admin publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-admin-edit-id" data-search="商店管理 /shop admin edit &lt;id&gt; 打开指定商品的编辑表单。 管理员 /shop admin edit 1 提交前核对物品、数量、售价和上架状态。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin edit &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理目录、创建、编辑、保存或发布商品。</dd>
+<dt>功能</dt><dd>打开指定商品的编辑表单。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin</code></dd>
-<dt>参数与限制</dt><dd>publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin edit 1</code></dd>
+<dt>使用说明</dt><dd>提交前核对物品、数量、售价和上架状态。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop admin page &lt;page&gt; 管理目录、创建、编辑、保存或发布商品。 管理员 /shop admin publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。 page: integer(0);">
+<article class="cmd" id="cmd-shop-admin-page-page" data-search="商店管理 /shop admin page &lt;page&gt; 切换到管理目录的指定页。 管理员 /shop admin page 0 页码从 0 开始。 page: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin page &lt;page&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理目录、创建、编辑、保存或发布商品。</dd>
+<dt>功能</dt><dd>切换到管理目录的指定页。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin</code></dd>
-<dt>参数与限制</dt><dd>publish/save 是表单提交入口；save 必须携带 revision；完整字段包含排序与上架状态。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin page 0</code></dd>
+<dt>使用说明</dt><dd>页码从 0 开始。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>page: integer(0);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop admin publish &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt; 提交完整新商品表单，设置物品、排序、状态和描述。 管理员 /shop admin publish minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot; 物品可带组件；数量 1—64、售价≥1，排序为整数，上架状态：`true` 为上架，`false` 为下架。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;">
+<article class="cmd" id="cmd-shop-admin-publish-item-name-count-price-order-listed-description" data-search="商店管理 /shop admin publish &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt; 提交完整新商品表单，设置物品、排序、状态和描述。 管理员 /shop admin publish minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot; 物品可带组件。数量 1—64、售价≥1，排序为整数，上架状态：`true` 为上架，`false` 为下架。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin publish &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>提交完整新商品表单，设置物品、排序、状态和描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin publish minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot;</code></dd>
-<dt>参数与限制</dt><dd>物品可带组件；数量 1—64、售价≥1，排序为整数，上架状态：<code>true</code> 为上架，<code>false</code> 为下架。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin publish minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot;</code></dd>
+<dt>使用说明</dt><dd>物品可带组件。数量 1—64、售价≥1，排序为整数，上架状态：<code>true</code> 为上架，<code>false</code> 为下架。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop admin save &lt;id&gt; &lt;revision&gt; &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt; 保存已有商品完整字段，拒绝过期编辑版本。 管理员 /shop admin save 1 0 minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot; revision 必须使用编辑页加载的实际版本；此例 0 只适用于版本 0 商品。 id: longarg(1); revision: longarg(0); item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;">
+<article class="cmd" id="cmd-shop-admin-save-id-revision-item-name-count-price-order-listed-description" data-search="商店管理 /shop admin save &lt;id&gt; &lt;revision&gt; &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt; 保存已有商品完整字段，拒绝过期编辑版本。 管理员 /shop admin save 1 0 minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot; revision 必须使用编辑页加载的实际版本。此例 0 只适用于版本 0 商品。 id: longarg(1); revision: longarg(0); item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop admin save &lt;id&gt; &lt;revision&gt; &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;order&gt; &lt;listed&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>保存已有商品完整字段，拒绝过期编辑版本。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop admin save 1 0 minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot;</code></dd>
-<dt>参数与限制</dt><dd>revision 必须使用编辑页加载的实际版本；此例 0 只适用于版本 0 商品。</dd>
+<dt>示例</dt><dd><code class="example">/shop admin save 1 0 minecraft:torch &quot;火把&quot; 16 20 0 true &quot;照明&quot;</code></dd>
+<dt>使用说明</dt><dd>revision 必须使用编辑页加载的实际版本。此例 0 只适用于版本 0 商品。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(0); item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); order: integer(); listed: true|false; description: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop modify &lt;id&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-modify-id" data-search="商店管理 /shop modify &lt;id&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop modify &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开编辑页或按顺序修改名称、数量、售价、描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop modify 1 - - 35</code></dd>
-<dt>参数与限制</dt><dd>- 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。</dd>
+<dt>示例</dt><dd><code class="example">/shop modify 1</code></dd>
+<dt>使用说明</dt><dd>- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）;">
+<article class="cmd" id="cmd-shop-modify-id-name" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 &quot;纪念火把&quot; - 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop modify &lt;id&gt; &lt;name&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开编辑页或按顺序修改名称、数量、售价、描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop modify 1 - - 35</code></dd>
-<dt>参数与限制</dt><dd>- 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。</dd>
+<dt>示例</dt><dd><code class="example">/shop modify 1 &quot;纪念火把&quot;</code></dd>
+<dt>使用说明</dt><dd>- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); name: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）;">
+<article class="cmd" id="cmd-shop-modify-id-name-count" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - 16 - 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开编辑页或按顺序修改名称、数量、售价、描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop modify 1 - - 35</code></dd>
-<dt>参数与限制</dt><dd>- 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。</dd>
+<dt>示例</dt><dd><code class="example">/shop modify 1 - 16</code></dd>
+<dt>使用说明</dt><dd>- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）;">
+<article class="cmd" id="cmd-shop-modify-id-name-count-price" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开编辑页或按顺序修改名称、数量、售价、描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop modify 1 - - 35</code></dd>
-<dt>参数与限制</dt><dd>- 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。</dd>
+<dt>示例</dt><dd><code class="example">/shop modify 1 - - 35</code></dd>
+<dt>使用说明</dt><dd>- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 - 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）; description: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-shop-modify-id-name-count-price-description" data-search="商店管理 /shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 打开编辑页或按顺序修改名称、数量、售价、描述。 管理员 /shop modify 1 - - 35 照明用品 - 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。 id: longarg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）; description: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop modify &lt;id&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>打开编辑页或按顺序修改名称、数量、售价、描述。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop modify 1 - - 35</code></dd>
-<dt>参数与限制</dt><dd>- 保留对应字段，省略尾部保持不变；物品、排序、状态通过完整管理表单修改。</dd>
+<dt>示例</dt><dd><code class="example">/shop modify 1 - - 35 照明用品</code></dd>
+<dt>使用说明</dt><dd>- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); name: 字符串（空格需引号）; count: 单词（不能含空格）; price: 单词（不能含空格）; description: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
+<article class="cmd" id="cmd-shop-put_on-legacy_item-name-count-price" data-search="商店管理 /shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on minecraft:torch &quot;火把&quot; 16 20</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-shop-put_on-legacy_item-name-count-price-description" data-search="商店管理 /shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on &lt;legacy_item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>legacy_item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
+<article class="cmd" id="cmd-shop-put_on-hand_item-name-count-price" data-search="商店管理 /shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on hand_item &quot;火把&quot; 16 20 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on hand_item &quot;火把&quot; 16 20</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-shop-put_on-hand_item-name-count-price-description" data-search="商店管理 /shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on hand_item &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on hand_item &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on hand_item &quot;火把&quot; 16 20 照明用品</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
+<article class="cmd" id="cmd-shop-put_on-item-item-name-count-price" data-search="商店管理 /shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on item minecraft:torch &quot;火把&quot; 16 20 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on item minecraft:torch &quot;火把&quot; 16 20</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1);</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-shop-put_on-item-item-name-count-price-description" data-search="商店管理 /shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt; 上架商品，自动分配不可复用编号。 管理员 /shop put_on item minecraft:torch &quot;火把&quot; 16 20 照明用品 支持 item &lt;物品及组件&gt;或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。 item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop put_on item &lt;item&gt; &lt;name&gt; &lt;count&gt; &lt;price&gt; &lt;description&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>上架商品，自动分配不可复用编号。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop put_on minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
-<dt>参数与限制</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）；旧直接物品语法兼容。每份数量 1—64，与手持数量独立；售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
+<dt>示例</dt><dd><code class="example">/shop put_on item minecraft:torch &quot;火把&quot; 16 20 照明用品</code></dd>
+<dt>使用说明</dt><dd>支持 item &lt;物品及组件&gt;或 <code>hand_item</code>（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>item: 原版物品[数据组件]; name: 字符串（空格需引号）; count: integer(1, 64); price: integer(1); description: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="商店管理 /shop take_off &lt;id&gt; 按编号下架，保留历史与待发订单。 管理员 /shop take_off 1 不会删除记录。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-take_off-id" data-search="商店管理 /shop take_off &lt;id&gt; 按编号下架，保留历史与待发订单。 管理员 /shop take_off 1 不会删除记录。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop take_off &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按编号下架，保留历史与待发订单。</dd>
 <dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code>/shop take_off 1</code></dd>
-<dt>参数与限制</dt><dd>不会删除记录。</dd>
+<dt>示例</dt><dd><code class="example">/shop take_off 1</code></dd>
+<dt>使用说明</dt><dd>不会删除记录。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
 </div>
-<h3 class="cmd-group">股票<span class="cmd-group-count">13 条</span></h3>
+<h3 class="cmd-group">股票<span class="cmd-group-count">16 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="股票 /stock 打开股市首页；专用客户端与原版后备界面自动选择。 玩家 /stock 第 3 游戏日起开放，10:00—14:00 交易，8:00 结算。 无参数">
+<article class="cmd" id="cmd-stock" data-search="股票 /stock 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 第三个游戏日起开放，08:00 核算。正常股票全天可交易，待退市仅在当天 14:00 前可卖。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开股市首页；专用客户端与原版后备界面自动选择。</dd>
+<dt>功能</dt><dd>打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock</code></dd>
-<dt>参数与限制</dt><dd>第 3 游戏日起开放，10:00—14:00 交易，8:00 结算。</dd>
+<dt>示例</dt><dd><code class="example">/stock</code></dd>
+<dt>使用说明</dt><dd>第三个游戏日起开放，08:00 核算。正常股票全天可交易，待退市仅在当天 14:00 前可卖。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 100 16,25,54 最多 20 只、编号不可重复；逐只成交，不是全批原子事务。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-stock-batch-side-quantity-stockids" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 1 16,25,54 每只股票使用相同股数，最多 20 只，编号不可重复。逐笔成交，已成功的交易保留。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>逐只执行批量买入或卖出并返回批次唯一标识符。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock batch buy 100 16,25,54</code></dd>
-<dt>参数与限制</dt><dd>最多 20 只、编号不可重复；逐只成交，不是全批原子事务。</dd>
+<dt>示例</dt><dd><code class="example">/stock batch buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>每只股票使用相同股数，最多 20 只，编号不可重复。逐笔成交，已成功的交易保留。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 100 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-stock-batch-retry-id-side-quantity-stockids" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>用原批次唯一标识符重试未完成股票交易。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock batch-retry &lt;唯一标识符&gt; buy 100 16,25,54</code></dd>
-<dt>参数与限制</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
+<dt>模板</dt><dd><code class="example">/stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort：name、price、change、risk、owned；此入口使用原版对话界面。 sort: 单词（不能含空格）;">
+<article class="cmd" id="cmd-stock-browse-sort" data-search="股票 /stock browse &lt;sort&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort 可用 name、price、change、risk、owned。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。 sort: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按排序与筛选打开原版市场列表。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock browse price</code></dd>
-<dt>参数与限制</dt><dd>sort：name、price、change、risk、owned；此入口使用原版对话界面。</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price</code></dd>
+<dt>使用说明</dt><dd>sort 可用 name、price、change、risk、owned。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort：name、price、change、risk、owned；此入口使用原版对话界面。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
+<article class="cmd" id="cmd-stock-browse-sort-filter" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 按指定排序和关键词打开原版分页市场。 玩家 /stock browse price 采矿冶金 排序可用 name、price、change、risk、owned。筛选词最多 64 个字符，可填写股票编号、名称、物品 id 或行业，all 表示不筛选。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt; &lt;filter&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按排序与筛选打开原版市场列表。</dd>
+<dt>功能</dt><dd>按指定排序和关键词打开原版分页市场。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock browse price</code></dd>
-<dt>参数与限制</dt><dd>sort：name、price、change、risk、owned；此入口使用原版对话界面。</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price 采矿冶金</code></dd>
+<dt>使用说明</dt><dd>排序可用 name、price、change、risk、owned。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 按当前当日股价买入。 玩家 /stock buy 54 100 数量 1—10000；symbol 为股票编号，不是商品编号；主服时钟必须新鲜可用。 symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" id="cmd-stock-buy-symbol-quantity" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 按当日股价买入，免手续费。 玩家 /stock buy 54 2 每单 1 到 10000 股。滚动 24 小时买入额上限 300，买后总市值上限 600，同业上限 200。每人每股每核算日限买一次。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock buy &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按当前当日股价买入。</dd>
+<dt>功能</dt><dd>按当日股价买入，免手续费。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock buy 54 100</code></dd>
-<dt>参数与限制</dt><dd>数量 1—10000；symbol 为股票编号，不是商品编号；主服时钟必须新鲜可用。</dd>
+<dt>示例</dt><dd><code class="example">/stock buy 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。滚动 24 小时买入额上限 300，买后总市值上限 600，同业上限 200。每人每股每核算日限买一次。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; 查看股票详情和历史走势。 玩家 /stock check 54 all range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。 symbol: 单词（不能含空格）;">
+<article class="cmd" id="cmd-stock-check-symbol" data-search="股票 /stock check &lt;symbol&gt; 查看股票详情和最近 360 日的价格走势。 玩家 /stock check 54 建议填写股票编号，也可填写省略 minecraft: 的原版物品路径。中文名称和完整物品 id 可在市场中搜索。 symbol: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看股票详情和历史走势。</dd>
+<dt>功能</dt><dd>查看股票详情和最近 360 日的价格走势。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock check 54 all</code></dd>
-<dt>参数与限制</dt><dd>range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54</code></dd>
+<dt>使用说明</dt><dd>建议填写股票编号，也可填写省略 minecraft: 的原版物品路径。中文名称和完整物品 ID 可在市场中搜索。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）;</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 查看股票详情和历史走势。 玩家 /stock check 54 all range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。 symbol: 单词（不能含空格）; range: 单词（不能含空格）;">
+<article class="cmd" id="cmd-stock-check-symbol-range" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 查看股票详情、股价走势和当前可买卖股数。 玩家 /stock check 54 all range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。 symbol: 字符串（空格需引号）; range: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt; &lt;range&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看股票详情和历史走势。</dd>
+<dt>功能</dt><dd>查看股票详情、股价走势和当前可买卖股数。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock check 54 all</code></dd>
-<dt>参数与限制</dt><dd>range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54 all</code></dd>
+<dt>使用说明</dt><dd>range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; range: 单词（不能含空格）;</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; range: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock claim 领取退市退款等待发贡献值。 玩家 /stock claim 退市退款不计入历史总收入。 无参数">
+<article class="cmd" id="cmd-stock-claim" data-search="股票 /stock claim 领取因余额上限暂未到账的退市返还。 玩家 /stock claim 退市退款不计入历史总收入。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock claim</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>领取退市退款等待发贡献值。</dd>
+<dt>功能</dt><dd>领取因余额上限暂未到账的退市返还。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock claim</code></dd>
-<dt>参数与限制</dt><dd>退市退款不计入历史总收入。</dd>
+<dt>示例</dt><dd><code class="example">/stock claim</code></dd>
+<dt>使用说明</dt><dd>退市退款不计入历史总收入。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock portfolio 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 无参数">
+<article class="cmd" id="cmd-stock-order-ticket" data-search="股票 /stock order &lt;ticket&gt; 提交已核对的界面订单，并显示成交回执或失败原因。 玩家（界面内部） /stock order &lt;ticket&gt; 由确认按钮生成，包含买卖方向、股票编号、每只股数、各股单价和核算日。服务端逐只校验并成交，单价或核算日变化时拒绝该笔。请勿手动重发。 ticket: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock order &lt;ticket&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>提交已核对的界面订单，并显示成交回执或失败原因。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock order &lt;ticket&gt;</code></dd>
+<dt>使用说明</dt><dd>由确认按钮生成，包含买卖方向、股票编号、每只股数、各股单价和核算日。服务端逐只校验并成交，单价或核算日变化时拒绝该笔。请勿手动重发。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>ticket: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-portfolio" data-search="股票 /stock portfolio 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock portfolio</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看个人持仓、成本及盈亏。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock portfolio</code></dd>
-<dt>参数与限制</dt><dd>不修改账户。</dd>
+<dt>示例</dt><dd><code class="example">/stock portfolio</code></dd>
+<dt>使用说明</dt><dd>不修改账户。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 100 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" id="cmd-stock-retry-id-side-symbol-quantity" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 2 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>用原交易唯一标识符重试单只股票交易。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock retry &lt;唯一标识符&gt; buy 54 100</code></dd>
-<dt>参数与限制</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
+<dt>模板</dt><dd><code class="example">/stock retry &lt;唯一标识符&gt; buy 54 2</code></dd>
+<dt>使用说明</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 按当前当日股价卖出持仓。 玩家 /stock sell 54 100 数量 1—10000；持仓与账户在事务中更新。 symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" id="cmd-stock-sectors" data-search="股票 /stock sectors 查看最近活跃日的行业有效分、参与人数、六日均分、今日扶持和买入额度。 玩家 /stock sectors 满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock sectors</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>查看最近活跃日的行业有效分、参与人数、六日均分、今日扶持和买入额度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock sectors</code></dd>
+<dt>使用说明</dt><dd>满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-sell-symbol-quantity" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 按当日股价卖出持仓。 玩家 /stock sell 54 2 每单 1 到 10000 股。每人每股每核算日限卖一次，当日新买次日可卖。卖出收取 2%，四舍五入且至少 1 点。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock sell &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按当前当日股价卖出持仓。</dd>
+<dt>功能</dt><dd>按当日股价卖出持仓。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock sell 54 100</code></dd>
-<dt>参数与限制</dt><dd>数量 1—10000；持仓与账户在事务中更新。</dd>
+<dt>示例</dt><dd><code class="example">/stock sell 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。每人每股每核算日限卖一次，当日新买次日可卖。卖出收取 2%，四舍五入且至少 1 点。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock ui_vanilla 强制原版股票原版对话界面。 玩家 /stock ui_vanilla 重新 /stock 恢复自动选择。 无参数">
+<article class="cmd" id="cmd-stock-ui-action" data-search="股票 /stock ui &lt;action&gt; 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。 玩家（界面内部） /stock ui &lt;action&gt; 按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。 action: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock ui &lt;action&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock ui &lt;action&gt;</code></dd>
+<dt>使用说明</dt><dd>按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>action: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-ui_vanilla" data-search="股票 /stock ui_vanilla 用原版对话界面打开股票市场。 玩家 /stock ui_vanilla 重新 /stock 恢复自动选择。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock ui_vanilla</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>强制原版股票原版对话界面。</dd>
+<dt>功能</dt><dd>用原版对话界面打开股票市场。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock ui_vanilla</code></dd>
-<dt>参数与限制</dt><dd>重新 /stock 恢复自动选择。</dd>
+<dt>示例</dt><dd><code class="example">/stock ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>重新 /stock 恢复自动选择。</dd>
 </dl>
 
 </article>
 </div>
 <h3 class="cmd-group">武器皮肤<span class="cmd-group-count">3 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" data-search="武器皮肤 /weapon_skin page &lt;token&gt; &lt;index&gt; 原版对话界面内部翻页和一次性外观确认。 玩家；必须有右键创建的有效令牌会话 右键主手原初物品，通过界面选择 token 由服务端发放，index 为零起始页号或当前类别外观序号；校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
+<article class="cmd" id="cmd-weapon_skin-page-token-index" data-search="武器皮肤 /weapon_skin page &lt;token&gt; &lt;index&gt; 旧原初物品的原版选款列表内部翻页。 玩家，需先右键旧原初物品打开界面 /weapon_skin page &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为零起始页号或当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin page &lt;token&gt; &lt;index&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>原版对话界面内部翻页和一次性外观确认。</dd>
-<dt>权限</dt><dd>玩家；必须有右键创建的有效令牌会话</dd>
-<dt>示例</dt><dd><code>右键主手原初物品，通过界面选择</code></dd>
-<dt>参数与限制</dt><dd>token 由服务端发放，index 为零起始页号或当前类别外观序号；校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
+<dt>功能</dt><dd>旧原初物品的原版选款列表内部翻页。</dd>
+<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
+<dt>模板</dt><dd><code class="example">/weapon_skin page &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
+<dt>使用说明</dt><dd>token 由服务端发放，index 为零起始页号或当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
 </article>
-<article class="cmd" data-search="武器皮肤 /weapon_skin preview &lt;token&gt; &lt;index&gt; 原版对话界面内部显示真实成品图标预览，不消耗原初物品。 玩家；必须有右键创建的有效令牌会话 右键主手原初物品，点击外观名称预览，再确认定型 token 由服务端发放，index 为当前类别外观序号；校验完整主手组件。预览 `esc` 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。 token: 单词（不能含空格）; index: integer(0);">
+<article class="cmd" id="cmd-weapon_skin-preview-token-index" data-search="武器皮肤 /weapon_skin preview &lt;token&gt; &lt;index&gt; 原版对话界面内部显示真实成品图标预览，不消耗原初物品。 玩家，需先右键旧原初物品打开界面 /weapon_skin preview &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为当前类别外观序号。校验完整主手组件。预览 `esc` 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。 token: 单词（不能含空格）; index: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin preview &lt;token&gt; &lt;index&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>原版对话界面内部显示真实成品图标预览，不消耗原初物品。</dd>
-<dt>权限</dt><dd>玩家；必须有右键创建的有效令牌会话</dd>
-<dt>示例</dt><dd><code>右键主手原初物品，点击外观名称预览，再确认定型</code></dd>
-<dt>参数与限制</dt><dd>token 由服务端发放，index 为当前类别外观序号；校验完整主手组件。预览 <code>Esc</code> 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。</dd>
+<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
+<dt>模板</dt><dd><code class="example">/weapon_skin preview &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
+<dt>使用说明</dt><dd>token 由服务端发放，index 为当前类别外观序号。校验完整主手组件。预览 <code>Esc</code> 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
 </article>
-<article class="cmd" data-search="武器皮肤 /weapon_skin select &lt;token&gt; &lt;index&gt; 原版对话界面内部一次性外观确认。 玩家；必须有右键创建的有效令牌会话 右键主手原初物品，通过界面选择 token 由服务端发放，index 为当前类别外观序号；校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
+<article class="cmd" id="cmd-weapon_skin-select-token-index" data-search="武器皮肤 /weapon_skin select &lt;token&gt; &lt;index&gt; 确认旧原初物品的一次性外观选择，原版和专用界面均使用此入口。 玩家，需先右键旧原初物品打开界面 /weapon_skin select &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
 <h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin select &lt;token&gt; &lt;index&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>原版对话界面内部一次性外观确认。</dd>
-<dt>权限</dt><dd>玩家；必须有右键创建的有效令牌会话</dd>
-<dt>示例</dt><dd><code>右键主手原初物品，通过界面选择</code></dd>
-<dt>参数与限制</dt><dd>token 由服务端发放，index 为当前类别外观序号；校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
+<dt>功能</dt><dd>确认旧原初物品的一次性外观选择，原版和专用界面均使用此入口。</dd>
+<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
+<dt>模板</dt><dd><code class="example">/weapon_skin select &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
+<dt>使用说明</dt><dd>token 由服务端发放，index 为当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
 </article>
-</div>
-<h2 id="commands-参见">参见</h2>
-<ul><li><a class="wikilink" href="permissions.html#permissions">权限与限流</a> —— 谁能执行哪些操作，以及服务端如何重新校验。</li><li><a class="wikilink" href="interface.html#interface">界面操作</a> —— <code>/contribution ui</code> 的页面标识与导航语义。</li><li><a class="wikilink" href="account.html#account">贡献值账户</a> —— <code>add</code> / <code>remove</code> / <code>retry</code> 的数值与幂等约束。</li><li><a class="wikilink" href="stock.html#stock">股票市场</a> —— <code>buy</code> / <code>sell</code> / <code>batch</code> / <code>retry</code> 的交易规则与重试方式。</li><li><a class="wikilink" href="shop.html#shop">系统商店</a> —— <code>put_on</code> / <code>modify</code> / <code>admin</code> 的目录管理流程与版本校验。</li></ul>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>命令根</th><td><code>/contribution · /stock · /shop</code></td></tr>
-<tr><th>权限</th><td>见各命令权限栏</td></tr>
-<tr><th>命令路径</th><td>80 条</td></tr>
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">操作与命令</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="interface.html#interface">界面操作</a></li><li><a href="commands-contribution.html#commands-contribution">贡献值命令</a></li><li><a href="commands-checkin.html#commands-checkin">签到命令</a></li><li><a href="commands-stock.html#commands-stock">股票命令</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>操作与命令</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+</div></section>
+<section class="wiki-section" id="commands-modules"><h2>按用途查阅</h2>
+<div class="cards" data-columns="3">
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-contribution.html#commands-contribution">贡献值命令</a></div><p>查余额、查某笔消费，或分清挖掘次数与活跃分。操作自己的账户可省略玩家名。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-account.html#commands-account">账户管理命令</a></div><p>为一个账户补发或扣回贡献值，核对流水。迁移身份与清理假人账户各有额外风险。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a></div><p>日常签到达到在线时长后自动完成。节日活动有各自的领取期限和活动编号。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a></div><p>想看价格，用 <code>check</code>。想知道手里的股票能卖多少，先查持仓。要核对成本再成交，请从市场页面下单。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a></div><p>逛商店、预览外观，给主手工具换皮肤，或补领已付款的实物。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a></div><p>管理员可新建商品、调整价格和上下架。表单还支持设置排序与完整的物品组件。</p></div></div>
+</div></section>
+<section class="wiki-section" id="commands-语法"><h2>怎样读懂参数</h2>
+<p>把 <code>/stock check &lt;symbol&gt; &lt;range&gt;</code> 中的 <code>&lt;symbol&gt;</code> 换成市场上显示的编号，把 <code>&lt;range&gt;</code> 换成 <code>month</code>。假设编号是 54，输入下面这条就能查询近 30 日走势。</p>
+<pre class="code" data-language="mcfunction"><code>/stock check 54 month</code></pre>
+<ul><li>不要保留尖括号。同一命令有多种写法时，每一条都列出了那种写法需要的全部参数。</li><li>示例里的编号、玩家名和日期仅供演示。游标、版本号、重试编号要从自己的页面或回执取得。</li><li>带空格的短语通常需要英文双引号。展开“原版参数类型”可核对参数是否允许空格、是否有数值上下限。</li></ul></section>
+<section class="wiki-section" id="commands-参见"><h2>权限不足或执行失败</h2>
+<p>先核对<a class="wikilink" href="permissions.html#permissions">命令权限</a>和所在服务器。普通玩家可查自己的记录，创建活动必须由主服管理员操作。遇到扣款结果不明，保留原始回执，按<a class="wikilink" href="operations.html#operations">故障排查</a>核对。</p></section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="recipes-special.html#recipes-special"><small>上一篇</small>特殊道具配方</a><a href="commands-contribution.html#commands-contribution"><small>下一篇</small>贡献值命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-all">全部命令路径</a><a href="#commands-modules">按用途查阅</a><a href="#commands-语法">怎样读懂参数</a><a href="#commands-参见">权限不足或执行失败</a><a class="to-top" href="#commands">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

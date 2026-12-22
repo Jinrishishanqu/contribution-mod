@@ -1,149 +1,121 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="权限决定玩家可以查询的数据和执行的操作。管理功能使用原版管理员权限，并由服务端校验请求。"><title>操作权限 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="permissions"><a class="skip-link" href="#permissions">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 操作权限</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="permissions" data-page-title="操作权限">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">操作权限</h1>
-<p class="page-summary">权限决定玩家可以查询的数据和执行的操作。管理功能使用原版管理员权限，并由服务端校验请求。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-permissions" checked><label class="toc-head" for="toc-permissions">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#permissions-权限矩阵">权限矩阵</a></li><li><a href="#permissions-服务端校验边界">请求校验</a></li></ol></div>
-<section class="wiki-section" id="permissions-权限矩阵">
-<h2>权限矩阵</h2>
-<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/icons/minecraft-paper.png" alt="玩家请求" width="128" height="128" loading="lazy" decoding="async"><strong>玩家请求</strong><span>命令或界面操作</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-shield.png" alt="权限与参数" width="128" height="128" loading="lazy" decoding="async"><strong>权限与参数</strong><span>由服务端校验</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-book.png" alt="执行操作" width="128" height="128" loading="lazy" decoding="async"><strong>执行操作</strong><span>按权限读取或变更</span></li></ol><figcaption class="media-caption">物品图标用于示意操作顺序</figcaption></figure>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="先看操作对象是谁，再看从哪台服务器、用玩家还是控制台执行。即使拥有管理员权限，账户迁移和活动创建仍有额外条件。"><title>操作权限 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="permissions"><a class="skip-link" href="#permissions">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="permissions" data-page-title="操作权限">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器管理</div>
+        <h1>操作权限</h1>
+        <div class="prose">
+          <p class="lead">先看操作对象是谁，再看从哪台服务器、用玩家还是控制台执行。即使拥有管理员权限，账户迁移和活动创建仍有额外条件。</p>
+          <dl class="facts"><div><dt>普通玩家</dt><dd>本人查询与交易</dd></div><div><dt>管理操作</dt><dd>原版管理员等级 3</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#permissions-权限矩阵">按操作查所需权限</a><a href="#permissions-服务端校验边界">遇到拒绝时逐项检查</a></details>
+
+          <section class="wiki-section" id="permissions-权限矩阵">
+<h2>按操作查所需权限</h2>
+<p>贡献值管理、商店管理和签到活动创建使用原版 <code>Commands.LEVEL_ADMINS</code> 检查。在 Minecraft 26.3 的原版权限等级中对应 <code>admins</code>，即等级 3。若服务器另有权限管理模组，请用实际账号验证命令能否执行。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">能力</th><th scope="col">普通玩家</th><th scope="col">管理员</th><th scope="col">控制台 / 主服要求</th></tr></thead>
+<thead><tr><th scope="col">要做的事</th><th scope="col">谁可以做</th><th scope="col">入口与额外条件</th></tr></thead>
 <tbody>
-<tr><td>查询自己的余额与流水</td><td>✔</td><td>✔</td><td>—</td></tr>
-<tr><td>查询他人余额与流水</td><td>✘</td><td>✔</td><td>—</td></tr>
-<tr><td>查询全服流水</td><td>✘</td><td>✔</td><td>—</td></tr>
-<tr><td>查看账户列表</td><td>✘</td><td>✔</td><td>—</td></tr>
-<tr><td>增加 / 扣除余额</td><td>✘</td><td>✔</td><td>—</td></tr>
-<tr><td>创建与迁移账户</td><td>✘</td><td>✔</td><td><code>migrate</code> 仅主服控制台且无在线玩家</td></tr>
-<tr><td>清理假人账户</td><td>✘</td><td>✔</td><td>破坏性，先备份</td></tr>
-<tr><td>每日签到</td><td>自动</td><td>自动</td><td>—</td></tr>
-<tr><td>创建活动签到</td><td>✘</td><td>✔</td><td>只允许主服务器</td></tr>
-<tr><td>领取活动奖励</td><td>✔</td><td>✔</td><td>—</td></tr>
-<tr><td>浏览与购买商店商品</td><td>✔</td><td>✔</td><td>—</td></tr>
-<tr><td>管理商店目录</td><td>✘</td><td>✔（管理员等级 2）</td><td>—</td></tr>
-<tr><td>股票浏览、交易与查询</td><td>✔</td><td>✔</td><td>—</td></tr>
+<tr><td>查余额、流水和统计</td><td>玩家本人</td><td><code>/contribution query</code>、<code>/contribution history</code>、<code>/contribution stats</code>。普通玩家可查本人最近 90 天流水。</td></tr>
+<tr><td>查看公开排名</td><td>所有玩家</td><td><code>/contribution leaderboard</code> 显示名次、名称和榜单对应的数值，不开放他人流水。</td></tr>
+<tr><td>查其他玩家或全服记录</td><td>管理员</td><td>可在查询命令后指定目标。<code>/contribution accounts</code> 列出账户，<code>/contribution history *</code> 查全服流水。流水查询最多 365 天。</td></tr>
+<tr><td>每日签到与活动领取</td><td>玩家本人</td><td>每日签到自动累计在线时长。<code>/contribution checkin events</code> 查看活动，<code>/contribution checkin claim &lt;eventId&gt;</code> 领取。</td></tr>
+<tr><td>创建签到活动</td><td>主服管理员</td><td>从主服执行 <code>/contribution checkin event create</code> 或 <code>create-extension</code> 对应的完整命令，见<a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a>。</td></tr>
+<tr><td>买商品、领取待发物品</td><td>玩家本人</td><td><code>/shop</code> 浏览购买，<code>/shop claim</code> 领取。账户、背包及已购外观都按当前玩家处理。</td></tr>
+<tr><td>上架、下架和改价</td><td>管理员</td><td><code>/shop admin</code> 或<a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a>。涉及手持物品的操作需要玩家在游戏中执行。</td></tr>
+<tr><td>买卖股票</td><td>玩家本人</td><td><code>/stock</code> 查看市场，<code>/stock portfolio</code> 查自己的持仓。管理员也受时段、持仓与额度约束。</td></tr>
+<tr><td>调整余额、创建账户</td><td>管理员</td><td>使用 <code>/contribution add</code>、<code>remove</code> 或 <code>account create</code> 的完整命令。管理页面可查账，增减余额须用命令。</td></tr>
+<tr><td>诊断异常</td><td>管理员或控制台</td><td><code>/contribution diagnose</code> 检查当前实例并尝试恢复。见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</td></tr>
+<tr><td>迁移账户</td><td>主服本机控制台</td><td>要求主服没有在线玩家，群组服先停其他节点。见下节。</td></tr>
+<tr><td>清理假人账户</td><td>管理员</td><td><code>/contribution bot_check</code> 会直接删除符合条件的账户和关联记录。</td></tr>
 </tbody>
 </table></div>
-<p>管理员功能使用原版管理员权限，通常要求等级 2。服务端校验命令和界面请求的权限。</p>
+<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">名称含 bot_ 前缀时先核对</span><span class="msgbox-text"><code>/contribution bot_check</code> 没有预览和二次确认步骤。它按已存名称是否以 <code>bot_</code> 开头来筛选，忽略大小写。先核对账户列表并<a class="wikilink" href="data.html#data">备份数据</a>，确认没有真实玩家使用这个前缀。</span></div></div>
 </section>
 <section class="wiki-section" id="permissions-服务端校验边界">
-<h2>请求校验</h2>
-<ul><li>图形界面只负责展示与发起请求；数量、布尔值、原因与备注的限制仍由服务端强制。</li><li>管理员同样不能绕过余额范围、数量范围与幂等规则。</li><li>纯页面导航不占用交易限流配额，但页面读取本身有间隔与在途限制。</li><li>账户增减通过 增加与扣除余额命令提交，图形页面用于查询。</li></ul>
+<h2>遇到拒绝时逐项检查</h2>
+<ul><li>先用普通玩家执行 <code>/contribution query</code>，再用管理员账号检查 <code>/contribution accounts</code>。如果只有管理分支不可见，检查命令来源的有效权限。两者都不可用时，先查<a class="wikilink" href="installation.html#installation">安装和连接</a>。</li><li>命令要求玩家本人时，在游戏内用该玩家执行。控制台没有个人背包或当前玩家身份。涉及其他账户时使用明确的目标参数，见<a class="wikilink" href="commands-account.html#commands-account">账户命令</a>。</li><li>出现“操作过快”时，等待当前请求结束再试。旧股票按钮可能因页面刷新失效，重新打开页面核对价格。若上笔交易结果未确认，先查流水和回执。</li><li>余额不足、历史总收入不足、商品已变更或持仓超限都属于业务校验。调整权限不会改变这些结果。</li></ul>
+<details class="source-details"><summary>需要把同一玩家的记录迁到新身份时</summary><p>确认源和目标是同一玩家的两个不同 <code>UUID</code>。先停其他节点、备份数据库和日志，再让主服单独运行并保持无人在线。以下为主服本机控制台语法，请替换两个占位符。</p>
+<pre class="code" data-language="text"><code>contribution account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></pre>
+<p>源账户必须存在。若目标已有余额、历史总收入或关联记录，服务会拒绝覆盖。出现拒绝时核对两个账户，勿靠删除流水强行合并。成功后核对新身份的余额、流水、统计和持仓，再开放其他节点。</p></details>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>普通玩家</th><td>本人查询与交易</td></tr>
-<tr><th>管理操作</th><td>通常需管理员等级 2</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">操作与命令</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="interface.html#interface">界面操作</a></li><li><a href="commands.html#commands">命令速查</a></li><li><a href="commands-contribution.html#commands-contribution">贡献值命令</a></li><li><a href="commands-checkin.html#commands-checkin">签到命令</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>操作与命令</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="installation.html#installation"><small>上一篇</small>安装</a><a href="config.html#config"><small>下一篇</small>服务器配置</a></footer>
+      </article>
+      <nav class="toc" id="toc-permissions" aria-label="本页目录"><strong>本页目录</strong><a href="#permissions-权限矩阵">按操作查所需权限</a><a href="#permissions-服务端校验边界">遇到拒绝时逐项检查</a><a class="to-top" href="#permissions">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

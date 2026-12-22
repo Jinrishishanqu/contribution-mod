@@ -1,5 +1,7 @@
 package cn.contribution.items;
 
+import cn.contribution.client.ShopLayout;
+import cn.contribution.client.WeaponSkinLayout;
 import cn.contribution.shop.ItemStackSpec;
 
 import com.google.gson.JsonParser;
@@ -43,6 +45,88 @@ public final class WeaponSkinChecks {
         net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.bootstrap();
         verifyAssetReferences();
         var ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
+        for (var cosmetic : cn.contribution.shop.Cosmetic.catalog().values()) {
+            var preview = ItemStackSpec.parse(lookup, cosmetic.previewSpec());
+            var listing =
+                    new cn.contribution.shop.ShopOffer(
+                            1L,
+                            cosmetic.name(),
+                            cosmetic.icon(),
+                            1,
+                            cosmetic.price(),
+                            cosmetic.description(),
+                            true,
+                            1,
+                            0L,
+                            cosmetic.previewSpec(),
+                            cosmetic.key(),
+                            false,
+                            false);
+            var dialog = cn.contribution.ui.ShopDialogs.previewDialog(listing, preview);
+            var encoded =
+                    net.minecraft.server.dialog.Dialog.DIRECT_CODEC
+                            .encodeStart(ops, dialog)
+                            .getOrThrow();
+            net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, encoded).getOrThrow();
+            var body =
+                    (net.minecraft.server.dialog.body.ItemBody) dialog.common().body().getFirst();
+            int expectedSize = cosmetic.skin() ? 96 : 16;
+            check(
+                    body.width() == expectedSize && body.height() == expectedSize,
+                    "native preview bounds");
+            if (!cosmetic.skin()) continue;
+            var sample = body.item().create();
+            check(
+                    sample.get(DataComponents.ITEM_MODEL)
+                                    .getPath()
+                                    .equals("weapon_skin/preview/" + cosmetic.family())
+                            && sample.get(DataComponents.ITEM_NAME)
+                                    .getString()
+                                    .equals(cosmetic.name()),
+                    "Shop uses a centered isolated skin preview " + cosmetic.key());
+            var file =
+                    Path.of(
+                            "src/main/resources/assets/contribution/items/wardrobe/"
+                                    + cosmetic.key()
+                                    + ".json");
+            var content = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, content).getOrThrow();
+            var legacy =
+                    JsonParser.parseString(
+                                    Files.readString(
+                                            Path.of(
+                                                    "src/main/resources/assets/contribution/items/weapon_skin/"
+                                                            + cosmetic.family()
+                                                            + ".json")))
+                            .getAsJsonObject()
+                            .getAsJsonObject("model")
+                            .getAsJsonArray("cases");
+            boolean matched = false;
+            for (var choice : legacy) {
+                var entry = choice.getAsJsonObject();
+                if (entry.get("when").getAsString().equals(cosmetic.name())
+                        && entry.get("model").equals(content.get("model"))) matched = true;
+            }
+            check(matched, "direct sale matches existing artwork " + cosmetic.key());
+            var base = new ItemStack(preview.getItem());
+            var applied = cn.contribution.shop.Wardrobe.apply(base, cosmetic);
+            check(
+                    ItemStack.matches(applied, preview)
+                            && ItemStack.matches(
+                                    cn.contribution.shop.Wardrobe.restore(applied), base),
+                    "unchanged tool after model roundtrip " + cosmetic.key());
+        }
+        var cabinet =
+                cn.contribution.ui.ShopDialogs.showcaseDialog(
+                        "Test",
+                        cn.contribution.shop.Cosmetic.catalog().values().stream()
+                                .filter(c -> !c.skin())
+                                .toList());
+        var cabinetJson =
+                net.minecraft.server.dialog.Dialog.DIRECT_CODEC
+                        .encodeStart(ops, cabinet)
+                        .getOrThrow();
+        net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, cabinetJson).getOrThrow();
         boolean emptyRejected = false;
         try {
             new WeaponSkinPayload("test", "test", List.of());
@@ -94,9 +178,58 @@ public final class WeaponSkinChecks {
                     actual.equals(entry.getValue().getAsString()),
                     "approved user asset changed " + entry.getKey());
         }
+        for (int w : new int[] {320, 426, 480, 640, 854, 960, 1920}) {
+            for (int h : new int[] {240, 250, 270, 360, 480, 1080}) {
+                String size = w + "x" + h;
+                var shop = ShopLayout.of(w, h);
+                check(
+                        shop.columns() >= 2
+                                && shop.rows() >= 2
+                                && shop.cardWidth() >= 80
+                                && shop.cardHeight() >= 60
+                                && shop.left() >= 8
+                                && shop.right() <= w - 8
+                                && shop.gridRight() + 10 <= shop.detailLeft()
+                                && shop.gridBottom() <= shop.bottom() - 16,
+                        "catalog grid, scrollbar and status " + size);
+                int last = shop.capacity() - 1;
+                check(
+                        shop.columnX(last) + shop.cardWidth() == shop.gridRight()
+                                && shop.rowY(last) + shop.cardHeight() == shop.gridBottom(),
+                        "last visible product slot " + size);
+                check(
+                        shop.descriptionRows() >= 2
+                                && shop.descriptionY() + shop.descriptionRows() * 11
+                                        < shop.actionY()
+                                && shop.actionY() + 19 <= shop.bottom() - 6
+                                && shop.bottom() + 26 <= h - 8
+                                && shop.detailWidth() - 65 >= 56,
+                        "detail lines, quantity, purchase and footer " + size);
+                var editor = ShopLayout.editor(w, h);
+                check(
+                        editor.top() >= 36
+                                && editor.stride() >= 36
+                                && editor.left() + editor.preview() < editor.wideX()
+                                && editor.wideX() + editor.wideWidth() == editor.right()
+                                && editor.top() + editor.preview() < editor.row(2)
+                                && editor.third() >= 88
+                                && editor.row(3) + 31 < editor.footer() - 15
+                                && editor.footer() + 20 <= h - 8,
+                        "editor preview, inputs, status and save " + size);
+                var skins = WeaponSkinLayout.of(w, h);
+                check(
+                        skins.columns() >= 3
+                                && skins.rows() >= 2
+                                && skins.cardHeight() >= 79
+                                && skins.top() >= 34
+                                && skins.bottom() < h - 30
+                                && skins.right() + 6 < w,
+                        "skin cards between title and footer " + size);
+            }
+        }
         for (int w : new int[] {160, 240, 320, 640, 960, 1920})
             for (int h : new int[] {120, 180, 240, 480, 1080}) {
-                var l = cn.contribution.client.WeaponSkinLayout.of(w, h);
+                var l = WeaponSkinLayout.of(w, h);
                 check(
                         l.capacity() > 0
                                 && l.left() >= 0
@@ -104,14 +237,10 @@ public final class WeaponSkinChecks {
                                 && l.top() + l.rows() * l.cardHeight() <= h - 28,
                         "responsive skin grid bounds " + w + "x" + h);
             }
+        check(WeaponSkinLayout.of(480, 250).rows() >= 2, "normal GUI uses multiple rows");
+        check(WeaponSkinLayout.of(480, 120).rows() == 1, "short GUI uses one row");
         check(
-                cn.contribution.client.WeaponSkinLayout.of(480, 250).rows() >= 2,
-                "normal GUI uses multiple rows");
-        check(
-                cn.contribution.client.WeaponSkinLayout.of(480, 120).rows() == 1,
-                "short GUI uses one row");
-        check(
-                cn.contribution.client.WeaponSkinLayout.of(1920, 1080).cardHeight() <= 120,
+                WeaponSkinLayout.of(1920, 1080).cardHeight() <= 120,
                 "cards never stretch vertically");
         for (String type : new String[] {"sword", "axe", "pickaxe", "hoe", "shovel", "spear"}) {
             Path definition =

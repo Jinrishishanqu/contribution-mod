@@ -1,158 +1,181 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="服务器配置保存在 config/contribution/server.json，包含数据库、服务器身份、统计范围和奖励设置。"><title>服务器配置 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="config"><a class="skip-link" href="#config">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 服务器配置</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="config" data-page-title="服务器配置">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">服务器配置</h1>
-<p class="page-summary">服务器配置保存在 config/contribution/server.json，包含数据库、服务器身份、统计范围和奖励设置。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-config" checked><label class="toc-head" for="toc-config">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#config-文件位置与格式">文件位置与格式</a></li><li><a href="#config-字段分组">字段分组</a></li><li><a href="#config-热重载能改什么">修改与生效</a></li><li><a href="#config-奖励配置指纹">奖励配置指纹</a></li></ol></div>
-<section class="wiki-section" id="config-文件位置与格式">
-<h2>文件位置与格式</h2>
-<ul><li>运行配置使用 UTF-8 编码的数据定义，默认路径为 <code>config/contribution/server.json</code>。</li><li>该文件已被 <code>.gitignore</code> 排除，不要提交含口令的副本。</li><li>数据库口令可以写入仅服务器可读的配置文件，也可以由环境变量 <code>CONTRIBUTION_DB_PASSWORD</code> 覆盖。</li><li>日志与错误反馈使用隐去凭据的连接摘要。</li></ul>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="单服可直接用默认配置。群组服先确定共享数据库、唯一主服和参与统计的节点，再统一奖励参数。所有字段都在服务端的 config/contribution/server.json 中。"><title>服务器配置 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="config"><a class="skip-link" href="#config">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="config" data-page-title="服务器配置">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器管理</div>
+        <h1>服务器配置</h1>
+        <div class="prose">
+          <p class="lead">单服可直接用默认配置。群组服先确定共享数据库、唯一主服和参与统计的节点，再统一奖励参数。所有字段都在服务端的 <code>config/contribution/server.json</code> 中。</p>
+          <dl class="facts"><div><dt>配置文件</dt><dd><code>config/contribution/server.json</code></dd></div><div><dt>生效</dt><dd>同步配置并重启</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#config-文件位置与格式">找到配置文件并选择运行方式</a><a href="#config-字段分组">对照默认值检查参数</a><a href="#config-热重载能改什么">哪些改动需要重启</a><a href="#config-奖励配置指纹">排查奖励配置不一致</a></details>
+
+          <section class="wiki-section" id="config-文件位置与格式">
+<h2>找到配置文件并选择运行方式</h2>
+<p>第一次启动时，若配置文件不存在，模组会用 UTF-8 写出默认文件。它位于当前 Fabric 实例的 <code>config/</code> 下，和世界目录分开。修改前先停服并留存副本。单人游戏和独立服务器用 <code>embedded</code> 即可。</p>
+<p>下面以两个参与统计的节点为例。数据库名为 <code>contribution</code>，示例主机名 <code>db.example.net</code> 需换成实际地址。保留原文件的 <code>rewards</code> 等其余字段。</p>
+<pre class="code" data-language="json"><code>{
+  &quot;serverId&quot;: &quot;survival&quot;,
+  &quot;mainServer&quot;: true,
+  &quot;statisticsServers&quot;: [
+    &quot;survival&quot;,
+    &quot;creative&quot;
+  ],
+  &quot;database&quot;: {
+    &quot;mode&quot;: &quot;mysql&quot;,
+    &quot;jdbcUrl&quot;: &quot;jdbc:mysql://db.example.net:3306/contribution?serverTimezone=UTC&quot;,
+    &quot;username&quot;: &quot;contribution&quot;,
+    &quot;password&quot;: &quot;&quot;
+  }
+}</code></pre>
+<p>在第二台服务器上把 <code>serverId</code> 改为 <code>creative</code>，把 <code>mainServer</code> 改为 <code>false</code>，数据库和统计名单保持一致。若创造服只共用账户、无需参与统计，在两份配置中都把 <code>statisticsServers</code> 设为 <code>[&quot;survival&quot;]</code>。</p>
+<div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">配置中的口令</span><span class="msgbox-text">可通过启动服务器进程的环境变量 <code>CONTRIBUTION_DB_PASSWORD</code> 提供口令。非空且不全为空白的环境值会覆盖 <code>database.password</code>。修改文件后仍报登录失败时，也检查服务管理器给进程设置的环境值。避免在日志、截图或版本库里公开凭据。</span></div></div>
 </section>
 <section class="wiki-section" id="config-字段分组">
-<h2>字段分组</h2>
+<h2>对照默认值检查参数</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">分组</th><th scope="col">关键字段</th><th scope="col">生效方式</th></tr></thead>
+<thead><tr><th scope="col">顶层字段</th><th scope="col">默认值</th><th scope="col">要求与用途</th></tr></thead>
 <tbody>
-<tr><td>数据库</td><td><code>database.mode</code>（<code>embedded</code> / <code>mysql</code>）、地址、凭据、连接池大小、工作线程数</td><td>启动时读取，修改需重启</td></tr>
-<tr><td>服务器身份</td><td><code>serverId</code>、<code>mainServer</code>、<code>statisticsServers</code></td><td>启动时读取，修改需重启</td></tr>
-<tr><td>奖励与签到</td><td><code>rewards.developmentWeights</code>、扫描间隔、<code>rewards.timeZone</code>、<code>dailyRequiredSeconds</code>、<code>dailyCycleRewards</code></td><td>启动时读取，且写入共享数据库指纹，各服必须一致</td></tr>
-<tr><td>商店初始目录</td><td><code>rewards.shopOffers</code></td><td>只在首次创建数据库时导入，之后以共享目录表为准</td></tr>
+<tr><td><code>serverId</code></td><td><code>&quot;survival&quot;</code></td><td>节点唯一名称，匹配 <code>[A-Za-z0-9_.-]{1,64}</code>。统计名单中要使用相同大小写。</td></tr>
+<tr><td><code>mainServer</code></td><td><code>true</code></td><td>群组仅一台主服。主服执行迁移、发布规则和市场时钟、安排结算。</td></tr>
+<tr><td><code>statisticsServers</code></td><td><code>[&quot;survival&quot;]</code></td><td>至少一个，名称不得重复，必须包含主服。每个成员都要提交每日关账确认。</td></tr>
+<tr><td><code>databaseThreads</code></td><td><code>2</code></td><td>每实例数据库工作线程数，1 至 16。</td></tr>
+<tr><td><code>databaseQueueCapacity</code></td><td><code>1024</code></td><td>每实例待执行任务容量，64 至 65,536。</td></tr>
 </tbody>
 </table></div>
-<p>旧配置没有 <code>mode</code> 字段时：<code>enabled=true</code> 自动按 MySQL 读取，<code>enabled=false</code> 自动按嵌入式模式读取。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col"><code>database</code> 内字段</th><th scope="col">默认值</th><th scope="col">说明</th></tr></thead>
+<tbody>
+<tr><td><code>mode</code></td><td><code>&quot;embedded&quot;</code></td><td>也可选 <code>&quot;mysql&quot;</code>。嵌入式模式要求本机为主服，统计名单只有自己。</td></tr>
+<tr><td><code>jdbcUrl</code></td><td>本机 3306 端口的 <code>contribution</code> 库</td><td>MySQL 地址必须以 <code>jdbc:mysql:</code> 开头。各节点须指向同一库。</td></tr>
+<tr><td><code>username</code>、<code>password</code></td><td><code>&quot;contribution&quot;</code>、<code>&quot;&quot;</code></td><td>共享库账号和密码，嵌入式模式不使用这两项。</td></tr>
+<tr><td><code>maximumPoolSize</code>、<code>minimumIdle</code></td><td><code>4</code>、<code>1</code></td><td>连接上限 1 至 32，最小空闲 0 至连接上限。按所有实例合计估算连接预算。</td></tr>
+<tr><td><code>connectionTimeoutMs</code>、<code>validationTimeoutMs</code></td><td><code>3000</code>、<code>1000</code></td><td>从连接池取连接的等待时间和连接验证超时，单位均为毫秒。</td></tr>
+<tr><td><code>maxLifetimeMs</code>、<code>keepaliveTimeMs</code></td><td><code>1500000</code>、<code>120000</code></td><td>连接最长存活时间与空闲连接保活间隔，单位均为毫秒。</td></tr>
+</tbody>
+</table></div>
+<details class="source-details"><summary>已有配置缺少数据库模式时</summary><p>只有未写 <code>database.mode</code> 才读取旧开关。<code>enabled=true</code> 选 MySQL，<code>enabled=false</code> 或缺省选嵌入式。先核实原数据库位置，再明确填入模式。切换模式不会搬迁数据。</p>
+<pre class="code" data-language="text"><code>jdbc:mysql://127.0.0.1:3306/contribution?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=UTC</code></pre></details>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col"><code>rewards</code> 内字段</th><th scope="col">默认值</th><th scope="col">边界和含义</th></tr></thead>
+<tbody>
+<tr><td><code>timeZone</code></td><td><code>&quot;Asia/Shanghai&quot;</code></td><td>现实签到日界线，必须能由 Java 的 <code>ZoneId.of</code> 解析。</td></tr>
+<tr><td><code>dailyRequiredSeconds</code></td><td><code>600</code></td><td>每日累计在线秒数，60 至 86,400。</td></tr>
+<tr><td><code>dailyCycleRewards</code></td><td><code>[10,10,10,10,15,25,25]</code></td><td>周期含 1 至 366 项，每项 0 至 1,000,000 点。</td></tr>
+<tr><td><code>developmentIntervalSeconds</code></td><td><code>300</code></td><td>主服完成一轮奖励扫描后等待的秒数，30 至 86,400。</td></tr>
+<tr><td><code>developmentWeights</code></td><td>九项均为 <code>&quot;0.004&quot;</code></td><td>必须恰好包含九个内置行业，每项 0 至 1。用于旧建设度部分，个人行为分另算。</td></tr>
+<tr><td><code>shopOffers</code></td><td><code>[]</code></td><td>首次建立商店目录时导入，最多 128 项。已有目录请用<a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a>编辑。</td></tr>
+</tbody>
+</table></div>
+<details class="source-details"><summary>九个行业键与初始商品格式</summary><pre class="code" data-language="json"><code>{
+  &quot;construction_landscaping&quot;: &quot;0.004&quot;,
+  &quot;mining_metallurgy&quot;: &quot;0.004&quot;,
+  &quot;energy_chemical&quot;: &quot;0.004&quot;,
+  &quot;processing_manufacturing&quot;: &quot;0.004&quot;,
+  &quot;technology_magic&quot;: &quot;0.004&quot;,
+  &quot;agriculture_forestry_livestock_fishery&quot;: &quot;0.004&quot;,
+  &quot;military_food_medicine&quot;: &quot;0.004&quot;,
+  &quot;circulation_services&quot;: &quot;0.004&quot;,
+  &quot;culture_education_livelihood&quot;: &quot;0.004&quot;
+}</code></pre>
+<p>若文件中恰好九项全部等于 <code>0.0001</code> 或全部等于 <code>0.001</code>，启动时会识别为旧默认值并统一写回 <code>0.004</code>。单独调整过的组合会按各项数值读取。</p>
+<p><code>shopOffers</code> 中每项需有唯一的 <code>id</code>（<code>[a-z0-9_-]{1,64}</code>）、非空白的 <code>name</code>（最多 64 个码点）、带命名空间的 <code>itemId</code>、1 至 64 的 <code>itemCount</code> 和至少为 1 的整数 <code>price</code>。即使目录已经建好，配置中的商品格式仍会在启动时检查。</p></details>
 </section>
 <section class="wiki-section" id="config-热重载能改什么">
-<h2>修改与生效</h2>
-<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/icons/minecraft-writable_book.png" alt="编辑配置" width="128" height="128" loading="lazy" decoding="async"><strong>编辑配置</strong><span>server.json</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-chest.png" alt="同步节点" width="128" height="128" loading="lazy" decoding="async"><strong>同步节点</strong><span>数据库、身份和奖励设置</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-clock.png" alt="重启生效" width="128" height="128" loading="lazy" decoding="async"><strong>重启生效</strong><span>启动时读取</span></li></ol><figcaption class="media-caption">物品图标用于示意操作顺序</figcaption></figure>
+<h2>哪些改动需要重启</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">内容</th><th scope="col">是否可热重载</th><th scope="col">说明</th></tr></thead>
+<thead><tr><th scope="col">修改位置</th><th scope="col">生效办法</th><th scope="col">验证方法</th></tr></thead>
 <tbody>
-<tr><td>内置行业标签与事件映射</td><td>✔（主服 <code>/reload</code>）</td><td>校验通过后在下一游戏日 8 点切换</td></tr>
-<tr><td>统计批次的服务器集合</td><td>✘</td><td>启动时读取</td></tr>
-<tr><td>数据库地址、凭据、身份</td><td>✘</td><td>启动时读取</td></tr>
-<tr><td>奖励权重、时区、签到参数</td><td>✘</td><td>启动时读取，并受指纹一致性约束</td></tr>
-<tr><td>商店目录</td><td>✘（但可用管理界面随时修改）</td><td>目录以共享数据库为准</td></tr>
+<tr><td><code>server.json</code> 的任意字段</td><td>重启相关实例。身份和奖励变更建议先停全组，再启动主服和其余节点。</td><td>执行 <code>/contribution diagnose</code>，检查主服归属和缺失的统计节点。</td></tr>
+<tr><td>内置行业统计标签与事件映射</td><td>在主服执行 <code>/reload</code>。通过校验后等下一个游戏日 08:00 切换。</td><td>检查规则发布日、各统计服关账和规则校验结果。</td></tr>
+<tr><td>个人行为分的内置规则</td><td>各服部署包含同一规则的模组并重启。</td><td>核对模组版本和下节的奖励配置检查。</td></tr>
+<tr><td>已初始化的商品目录</td><td>用管理员页面或命令修改共享目录。</td><td>在另一节点重新打开 <code>/shop</code> 核对名称、价格和上下架状态。</td></tr>
 </tbody>
 </table></div>
+<p>启动提示 <code>statisticsServers contains duplicate server IDs</code> 时删除重复项。提示 <code>The main server must be included in statisticsServers</code> 时对照主服名称修正名单。若嵌入式配置中出现多节点，回到单服配置或规划<a class="wikilink" href="data.html#data">数据库迁移</a>。</p>
 </section>
 <section class="wiki-section" id="config-奖励配置指纹">
-<h2>奖励配置指纹</h2>
-<p>主服务器把奖励相关配置的规范化 <code>SHA-256</code> 指纹写入共享数据库的 <code>reward_configuration</code> 表；每笔发放和购买都会核对指纹，不一致时拒绝操作。修改这些配置后应同步所有子服并重启。</p>
-<ul><li>纳入指纹：建设度权重与扫描间隔、现实日时区、签到秒数与周期奖励。</li><li>不纳入指纹：商店商品目录（价格与商品以共享数据库为准）。</li><li>纳入指纹的配置改变后，各服不一致会导致购买与发放被拒绝。</li></ul>
+<h2>排查奖励配置不一致</h2>
+<p>主服将规范化配置的 <code>SHA-256</code> 指纹写入 <code>reward_configuration</code>。参与校验的内容包括个人行为规则摘要、时区、签到秒数、周期奖励、建设度扫描间隔和九行业权重。各节点的身份、连接池参数和商品目录不参与这项计算。</p>
+<ul><li>出现 <code>Reward configuration differs from the main server</code> 时，先确认主服已完成数据库初始化，子服连接的是同一库。</li><li>逐项对照 <code>rewards</code>，尤其是时区名称和周期数组顺序。再核对每台服务器实际加载的模组文件，排除个人行为规则差异。</li><li>统一配置和模组，按主服、子服的顺序重启。检查签到、统计批次和正常购物能否提交。不要手动改指纹来跳过检查。</li></ul>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>配置文件</th><td><code>config/contribution/server.json</code></td></tr>
-<tr><th>生效</th><td>同步配置并重启</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">服务器管理</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="installation.html#installation">安装</a></li><li><a href="data.html#data">数据与存档</a></li><li><a href="operations.html#operations">服务器维护</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>服务器管理</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="permissions.html#permissions"><small>上一篇</small>操作权限</a><a href="data.html#data"><small>下一篇</small>数据与存档</a></footer>
+      </article>
+      <nav class="toc" id="toc-config" aria-label="本页目录"><strong>本页目录</strong><a href="#config-文件位置与格式">找到配置文件并选择运行方式</a><a href="#config-字段分组">对照默认值检查参数</a><a href="#config-热重载能改什么">哪些改动需要重启</a><a href="#config-奖励配置指纹">排查奖励配置不一致</a><a class="to-top" href="#config">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

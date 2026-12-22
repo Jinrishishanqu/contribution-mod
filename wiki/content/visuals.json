@@ -65,7 +65,7 @@
       {
         "key": "minecraft:emerald",
         "label": "贡献值奖励",
-        "text": "按个人建设度折算"
+        "text": "按个人活跃分折算"
       },
       {
         "key": "minecraft:chest",
@@ -81,7 +81,7 @@
       {
         "key": "minecraft:emerald",
         "label": "收入",
-        "text": "签到与建设度奖励"
+        "text": "签到与活跃分奖励"
       },
       {
         "key": "minecraft:book",
@@ -164,12 +164,12 @@
     "items": [
       {
         "key": "minecraft:iron_pickaxe",
-        "label": "个人建设度",
-        "text": "九行业累计量"
+        "label": "个人操作",
+        "text": "合并同类完成记录"
       },
       {
         "key": "minecraft:paper",
-        "label": "权重计算",
+        "label": "折算活跃分",
         "text": "应发总量减去已发量"
       },
       {
@@ -230,18 +230,18 @@
     "items": [
       {
         "key": "minecraft:clock",
-        "label": "8:00",
-        "text": "日核算与新股上市"
+        "label": "08:00",
+        "text": "股价核算与新股上市"
       },
       {
         "key": "minecraft:gold_ingot",
-        "label": "10:00—14:00",
-        "text": "按当日价格买卖"
+        "label": "全天交易",
+        "text": "正常股票按当日股价买卖"
       },
       {
         "key": "minecraft:emerald",
         "label": "14:00",
-        "text": "退市持股结算"
+        "text": "待退市股票自动返还"
       }
     ],
     "caption": "物品图标用于示意操作顺序"
@@ -251,18 +251,18 @@
     "items": [
       {
         "key": "minecraft:book",
-        "label": "繁荣度与尺度",
-        "text": "确定建设增长趋势"
+        "label": "行业活动",
+        "text": "与近期活跃日均分比较"
       },
       {
         "key": "minecraft:redstone",
-        "label": "价格计算",
-        "text": "独立噪声与自适应幅度"
+        "label": "个股波动",
+        "text": "按股票类型计算涨跌"
       },
       {
         "key": "minecraft:gold_ingot",
         "label": "当日股价",
-        "text": "应用价格边界"
+        "text": "按整数计价并限制涨跌"
       }
     ],
     "caption": "物品图标用于示意操作顺序"
@@ -272,18 +272,18 @@
     "items": [
       {
         "key": "minecraft:compass",
-        "label": "随机考察",
-        "text": "两名玩家、四个行业"
+        "label": "查看简报",
+        "text": "找出今天的扶持行业"
       },
       {
         "key": "minecraft:iron_pickaxe",
-        "label": "建设窗口",
-        "text": "比较个人建设度增量"
+        "label": "参与建设",
+        "text": "每行业前 400 分可获加分"
       },
       {
         "key": "minecraft:gold_ingot",
-        "label": "下次核算",
-        "text": "好天鹅 +40%，坏天鹅 −25%"
+        "label": "活跃日结算",
+        "text": "追加 25% 活跃分"
       }
     ],
     "caption": "物品图标用于示意操作顺序"
@@ -604,6 +604,10 @@
       {
         "key": "minecraft:gold_ingot",
         "label": "市场"
+      },
+      {
+        "key": "minecraft:compass",
+        "label": "行业简报"
       },
       {
         "key": "minecraft:book",

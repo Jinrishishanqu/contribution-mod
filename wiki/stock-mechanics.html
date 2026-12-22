@@ -1,154 +1,147 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="每日股价由繁荣度、自适应幅度与独立噪声计算，不设单日涨跌幅限制，保留最低价及上市初价十倍上限。"><title>股价计算 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="stock-mechanics"><a class="skip-link" href="#stock-mechanics">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 股价计算</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="stock-mechanics" data-page-title="股价计算">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">股价计算</h1>
-<p class="page-summary">每日股价由繁荣度、自适应幅度与独立噪声计算，不设单日涨跌幅限制，保留最低价及上市初价十倍上限。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-stock-mechanics" checked><label class="toc-head" for="toc-stock-mechanics">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#stock-mechanics-变量与参数">计算参数</a></li><li><a href="#stock-mechanics-行业排名修正">行业自适应尺度</a></li><li><a href="#stock-mechanics-每日更新公式">每日更新公式</a></li><li><a href="#stock-mechanics-价格边界速查">价格范围</a></li></ol></div>
-<section class="wiki-section" id="stock-mechanics-变量与参数">
-<h2>计算参数</h2>
-<p>繁荣度正值倾向上涨，负值倾向下跌，零为中性。每行业独立维护绝对繁荣度的指数移动平均，初始幅度0.5。</p>
-<div class="formula"><span class="math">s<sub>i,t</sub>=<span class="cs">clip</span>(A<sub>i,t-1</sub>,0.5,1.5)</span></div>
-<div class="formula"><span class="math">r<sub>i,t</sub>=0.05<span class="cs">tanh</span>(P<sub>i,t</sub>/s<sub>i,t</sub>)+0.04Z<sub>i,t</sub>,   Z<sub>i,t</sub>∼<span class="cs">N</span>(0,1)</span></div>
-<p>每只股票每日独立抽取标准正态噪声，前日噪声不延续。5%是趋势上限，4%是噪声标准差，普通日涨跌可超过5%。</p>
-</section>
-<section class="wiki-section" id="stock-mechanics-行业排名修正">
-<h2>行业自适应尺度</h2>
-<div class="formula"><span class="math">A<sub>i,t</sub>=0.95A<sub>i,t-1</sub>+0.05|P<sub>i,t</sub>|</span></div>
-<p>当天用更新前幅度，价格完成后每行业每日只吸收一次信号。幅度本身不裁剪，使用时限制0.5—1.5。未初始化信号不更新，真实零建设正常参与。幅度保留八位小数，与股价及市场核算日同一事务，失败回滚，重启继续。</p>
-<p>读取对应日期九行业快照，缺失时报错等待，不用最新状态替代历史。旧公式快照按当日建设度和原指数移动平均换算读取，原历史记录不重写。</p>
-</section>
-<section class="wiki-section" id="stock-mechanics-每日更新公式">
-<h2>每日更新公式</h2>
-<div class="formula"><span class="math">p<sub>t</sub>=<span class="cs">clip</span>(<span class="cs">round</span>(p<sub>t-1</sub>(1+r<sub>i,t</sub>)),1,10p<sub>0</sub>)</span></div>
-<p>整数股价最低1、最高上市初价十倍。没有单日涨跌幅限制。已提交股价不会因重启重新抽取；旧噪声及波动基准列保留兼容，不决定新行情。</p>
-</section>
-<section class="wiki-section" id="stock-mechanics-价格边界速查">
-<h2>价格范围</h2>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="每天 08:00，系统用上一核算日的行业有效分、个股波动和上市初价计算新价格，非活跃日普通股价保持不变。"><title>股价计算 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="stock-mechanics"><a class="skip-link" href="#stock-mechanics">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="stock-mechanics" data-page-title="股价计算">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>股价计算</h1>
+        <div class="prose">
+          <p class="lead">每天 08:00，系统用上一核算日的行业有效分、个股波动和上市初价计算新价格，非活跃日普通股价保持不变。</p>
+          <dl class="facts"><div><dt>核算</dt><dd>游戏时间 08:00</dd></div><div><dt>上市初价</dt><dd>20—40 点</dd></div><div><dt>价格上限</dt><dd>上市初价的 10 倍</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#stock-mechanics-变量与参数">刷铁机开了一晚，为什么股价没动</a><a href="#stock-mechanics-行业排名修正">今天做了 300 分，比平时多多少</a><a href="#stock-mechanics-每日更新公式">从行业变化算到一只股票的收盘价</a><a href="#stock-mechanics-价格边界速查">价格上下限和退市线</a></details>
+
+          <section class="wiki-section" id="stock-mechanics-变量与参数">
+<h2>刷铁机开了一晚，为什么股价没动</h2>
+<p>先输入 <code>/stock sectors</code> 看行业有效分。刷铁机能增加全服采矿冶金建设度，自动产出的铁锭却不会变成个人工作量。参与建造、采矿或调试的玩家才会留下用于定价的活动记录。</p>
+<p>当日只要有一个行业的有效分达到 100 分，全服就记一个活跃日，九个行业都留下记录，零分也算一个样本。若没有任何行业达到 100 分，普通股价保持昨收，最近六个活跃日的样本也不变。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">边界</th><th scope="col">取值</th></tr></thead>
+<thead><tr><th scope="col">活动</th><th scope="col">计入股价的方式</th></tr></thead>
 <tbody>
-<tr><td>上市初价</td><td>100—400等概率整数</td></tr>
-<tr><td>普通日涨跌幅</td><td>不限制</td></tr>
-<tr><td>价格上限</td><td>上市初价十倍</td></tr>
-<tr><td>最低价格</td><td>1</td></tr>
-<tr><td>退市阈值</td><td><span class="math">max(⌊ p<sub>0</sub>/2⌋,⌊ p<sub>h</sub>/4⌋)</span></td></tr>
+<tr><td>个人<a class="wikilink" href="rewards.html#rewards">活跃分</a></td><td>先按现实小时分组折算。每人每行业每个游戏核算日最多计入 1,000 分，多出的部分继续按个人规则积累奖励</td></tr>
+<tr><td>签到、<a class="wikilink" href="swan.html#swan">扶持加分</a>、买卖股票</td><td>均不计入行业有效分</td></tr>
+<tr><td>全服建设度和繁荣度</td><td>供行业看板和排行显示，计算股价时不使用这两项</td></tr>
 </tbody>
 </table></div>
+<p>举例说，三人在同一行业分别拿到 1,300、90 和 60 点折后分，这个行业用于股价的分数为 <span class="math">1000+90+60=1150</span>。换服后仍共用同一份个人额度。</p>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>更新</th><td>每日游戏时间 8:00</td></tr>
-<tr><th>上市初价</th><td>100—400</td></tr>
-<tr><th>价格上限</th><td>上市初价的 10 倍</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">经济交易</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="shop.html#shop">系统商店</a></li><li><a href="stock.html#stock">股票市场</a></li><li><a href="swan.html#swan">黑天鹅事件</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>经济交易</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+<section class="wiki-section" id="stock-mechanics-行业排名修正">
+<h2>今天做了 300 分，比平时多多少</h2>
+<p>每个行业只与自己的过去比较。设 <span class="math">x</span> 为本次结算的有效分，<span class="math">m</span> 为此前最近六个活跃日的行业均分。不满六次时取已有记录，第一次则把今天的分数也作为基准，所以首次变化值为 0。</p>
+<div class="formula"><span class="math">S=<span class="frac"><span class="num">x-m</span><span class="den">x+m+400</span></span></span></div>
+<p>如果往常平均 100 分，今天 300 分，行业变化值为 <span class="math">(300-100)/(300+100+400)=0.25</span>。同一行业的股票共用这个数值，但当天还会分别计算各自的波动，因此可能一只涨、一只跌。</p>
+<details class="source-details"><summary>简报上的均分为什么对不上公式</summary><p>计算本次变化时使用结算前的历史窗口和未取整的实际分数。结算后打开简报，新的活跃日已经进入窗口，展示的分数和日均值也会截去小数。非活跃日不会把零值插进这个窗口。</p></details>
+</section>
+<section class="wiki-section" id="stock-mechanics-每日更新公式">
+<h2>从行业变化算到一只股票的收盘价</h2>
+<p>设昨收为 <span class="math">p</span>，上市初价为 <span class="math">p<sub>0</sub></span>。先算出价格向初价回调的幅度 <span class="math">D</span>。价格低于初价时这一项为正，高于初价时为负，最大影响为 1 个百分点。</p>
+<div class="formula"><span class="math">D=<span class="cs">clip</span>(0.025<span class="cs">ln</span><span class="frac"><span class="num">p<sub>0</sub></span><span class="den">p</span></span>,-0.01,0.01)</span></div>
+<p>每个活跃日，每只股票独立抽取一个标准正态随机数 <span class="math">Z</span>。行业变化 <span class="math">S</span> 乘以行业系数 <span class="math">a</span>，再加上回调和个股波动。函数 <span class="math"><span class="cs">clip</span></span> 表示把结果限制在给定的上下界内。</p>
+<div class="formula"><span class="math">r=<span class="cs">clip</span>(aS+D+σ Z,-L,L)</span></div>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">类型</th><th scope="col">上市初价</th><th scope="col">行业系数 <span class="math">a</span></th><th scope="col">波动标准差 <span class="math">σ</span></th><th scope="col">幅度上限 <span class="math">L</span></th></tr></thead>
+<tbody>
+<tr><td>稳健型</td><td>20—29</td><td>2.5%</td><td>1.8%</td><td>5%</td></tr>
+<tr><td>成长型</td><td>30—40</td><td>4%</td><td>3.2%</td><td>8%</td></tr>
+<tr><td>旧版股</td><td>超过 40</td><td>4%</td><td>3.2%</td><td>8%</td></tr>
+</tbody>
+</table></div>
+<p>以行业变化值 0.25 为例，一只成长型股票的行业项为 <span class="math">0.04×0.25=0.01</span>，也就是正 1 个百分点。若个股波动为负，最后的涨幅仍可能小于零。</p>
+<p>股价按整点成交。先把涨跌额的绝对值四舍五入，再用允许的最大变动点数 <span class="math">B</span> 限制它。上限向下取整，最低留出 1 点的变动空间。</p>
+<div class="formula"><span class="math">B=max(1,⌊ pL⌋),   M=min(<span class="cs">round</span>(|pr|),B)</span></div>
+<div class="formula"><span class="math">p<sub>t</sub>=<span class="cs">clip</span>(p+<span class="cs">sgn</span>(r)M,1,10p<sub>0</sub>)</span></div>
+<p>假设一只成长型股票昨收 32 点，算出的涨幅为 6%。涨跌额 <span class="math">32×0.06=1.92</span>，取整为 2 点。当天最多能变动 <span class="math">⌊32×0.08⌋=2</span> 点，收盘价就是 34 点。</p>
+<p>若同一只股票算出的涨幅只有 1%，涨跌额为 0.32 点，取整后价格不动。即使全服达到了活跃日门槛，也可能出现这种情况。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-价格边界速查">
+<h2>价格上下限和退市线</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要找的数值</th><th scope="col">规则</th></tr></thead>
+<tbody>
+<tr><td>新股初价</td><td>20 到 40 点之间的整数，每个价格机会相同</td></tr>
+<tr><td>普通涨跌幅</td><td>稳健型 5%，成长型和旧版股 8%。低价时只变动 1 点，实际比例也可能超过这个数值</td></tr>
+<tr><td>最低价和最高价</td><td>最低 1 点，最高为上市初价的 10 倍</td></tr>
+<tr><td>退市阈值</td><td><span class="math">max(⌊ p<sub>0</sub>/2⌋,⌊ p<sub>h</sub>/4⌋)</span>，其中 <span class="math">p<sub>h</sub></span> 是历史最高价</td></tr>
+</tbody>
+</table></div>
+<p>一只股票上市价 30 点、曾涨到 80 点时，两条界线分别为 15 和 20，实际退市线取较高的 20 点。触发条件、旧版股轮换与返还时间见<a class="wikilink" href="stock.html#stock">股票市场</a>。升级前已开始的事件另按<a class="wikilink" href="swan.html#swan">旧事件规则</a>处理。</p>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="stock.html#stock"><small>上一篇</small>股票市场</a><a href="swan.html#swan"><small>下一篇</small>行业扶持</a></footer>
+      </article>
+      <nav class="toc" id="toc-stock-mechanics" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-mechanics-变量与参数">刷铁机开了一晚，为什么股价没动</a><a href="#stock-mechanics-行业排名修正">今天做了 300 分，比平时多多少</a><a href="#stock-mechanics-每日更新公式">从行业变化算到一只股票的收盘价</a><a href="#stock-mechanics-价格边界速查">价格上下限和退市线</a><a class="to-top" href="#stock-mechanics">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

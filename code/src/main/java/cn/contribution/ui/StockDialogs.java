@@ -1,331 +1,340 @@
 package cn.contribution.ui;
 
 import cn.contribution.runtime.ContributionRuntime;
-import cn.contribution.stock.StockChart;
-import cn.contribution.stock.StockPricing;
 import cn.contribution.stock.StockService;
+import cn.contribution.stock.StockUiNetwork;
 import cn.contribution.stock.StockView;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.ActionButton;
-import net.minecraft.server.dialog.CommonButtonData;
-import net.minecraft.server.dialog.action.StaticAction;
+import net.minecraft.server.dialog.Dialog;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
-/** Vanilla-client fallback; modded clients use the optional pixel-rendered screen. */
+/** Server-side vanilla stock navigation. Views are scoped to one player and one page revision. */
 public final class StockDialogs {
+    private static final Map<UUID, StockDialogSession> SESSIONS = new ConcurrentHashMap<>();
+
     private StockDialogs() {}
 
+    public static void forget(UUID id) {
+        SESSIONS.remove(id);
+    }
+
+    public static boolean active(UUID id) {
+        return version(id) != 0;
+    }
+
+    public static long version(UUID id) {
+        var s = SESSIONS.get(id);
+        return s == null || s.clientBrief ? 0 : s.version;
+    }
+
+    private static StockDialogSession start(CommandSourceStack source) {
+        if (source.getPlayer() == null) {
+            source.sendFailure(Component.literal("请在游戏内打开股市"));
+            return null;
+        }
+        var s = new StockDialogSession();
+        SESSIONS.put(source.getPlayer().getUUID(), s);
+        return s;
+    }
+
     public static void market(CommandSourceStack source, int page, String sort, String filter) {
-        StockService service = ContributionRuntime.stocks();
-        if (service == null) {
-            message(source, "股票数据服务尚未启动");
-            return;
-        }
-        query(
-                source,
-                service.dashboard(source.getPlayer().getUUID()),
-                dashboard -> {
-                    StockView.Market market = dashboard.market();
-                    List<StockView.Listing> stocks = new ArrayList<>(market.listings());
-                    if (!filter.equals("all"))
-                        stocks.removeIf(
-                                stock ->
-                                        !stock.name().contains(filter)
-                                                && !stock.industry().contains(filter)
-                                                && !stock.itemId().contains(filter));
-                    stocks.sort(
-                            switch (sort) {
-                                case "price" ->
-                                        Comparator.comparingInt(StockView.Listing::price)
-                                                .reversed();
-                                case "change" ->
-                                        Comparator.comparingDouble(
-                                                        (StockView.Listing value) ->
-                                                                change(dashboard, value))
-                                                .reversed();
-                                case "risk" ->
-                                        Comparator.comparingDouble(
-                                                (StockView.Listing value) ->
-                                                        risk(dashboard, value));
-                                case "owned" ->
-                                        Comparator.comparingInt(StockView.Listing::owned)
-                                                .reversed();
-                                default -> Comparator.comparing(StockView.Listing::name);
-                            });
-                    List<ActionButton> buttons = new ArrayList<>();
-                    for (StockView.Listing stock : stocks) {
-                        String change =
-                                String.format(
-                                        java.util.Locale.ROOT, "%+.1f%%", change(dashboard, stock));
-                        int high =
-                                dashboard.ranges().get(stock.id()) == null
-                                        ? stock.price()
-                                        : dashboard.ranges().get(stock.id()).high();
-                        int threshold =
-                                StockPricing.retirementThreshold(stock.initialPrice(), high);
-                        buttons.add(
-                                button(
-                                        stock.name()
-                                                + " #"
-                                                + stock.id()
-                                                + "  "
-                                                + stock.price()
-                                                + "  "
-                                                + change
-                                                + "  阈"
-                                                + threshold
-                                                + (stock.owned() > 0 ? "  持" + stock.owned() : ""),
-                                        "check " + stock.id() + " year"));
-                    }
-                    buttons.add(button("按名称排序", "browse name " + filter));
-                    buttons.add(button("按股价排序", "browse price " + filter));
-                    buttons.add(button("按涨跌排序", "browse change " + filter));
-                    buttons.add(button("按退市风险排序", "browse risk " + filter));
-                    buttons.add(button("按持仓排序", "browse owned " + filter));
-                    buttons.add(button("我的股票", "portfolio"));
-                    buttons.add(
-                            ContributionDialogs.template(
-                                    "筛选", "stock browse " + sort + " $(filter)"));
-                    List<String> lines = new ArrayList<>();
-                    boolean settled =
-                            market.day()
-                                    == (market.clockTime() < 2000
-                                            ? market.clockDay() - 1
-                                            : market.clockDay());
-                    lines.add(
-                            (market.clockFresh()
-                                            ? "主世界游戏日 "
-                                                    + market.clockDay()
-                                                    + " · 当前 "
-                                                    + timeText(market.clockTime())
-                                            : "主服务器时钟暂不可用")
-                                    + " · 市场核算日 "
-                                    + market.day()
-                                    + (settled ? "" : " · 正在等待日结")
-                                    + " · 交易时间 10:00—14:00 · 手续费 2%");
-                    for (StockView.News news : dashboard.news()) lines.add("【市场消息】" + news.text());
-                    lines.add(
-                            stocks.isEmpty()
-                                    ? "暂无符合条件的上市股票"
-                                    : "共 " + stocks.size() + " 支 · 每项依次为股价、当日涨跌、退市阈值及持仓；点击看详情");
-                    show(
-                            source,
-                            "股票市场",
-                            lines,
-                            List.of(
-                                    ContributionDialogs.input(
-                                            "filter", "股票名称、物品 ID 或行业；all 显示全部", filter, 64)),
-                            buttons);
-                });
-    }
-
-    private static double change(StockView.Dashboard dashboard, StockView.Listing stock) {
-        var points = dashboard.curves().get(stock.id());
-        int previous =
-                points == null || points.size() < 2
-                        ? stock.price()
-                        : points.get(points.size() - 2).price();
-        return previous == 0 ? 0 : (stock.price() - previous) * 100.0 / previous;
-    }
-
-    private static double risk(StockView.Dashboard dashboard, StockView.Listing stock) {
-        var range = dashboard.ranges().get(stock.id());
-        int high = range == null ? stock.price() : range.high();
-        return stock.price()
-                / (double) StockPricing.retirementThreshold(stock.initialPrice(), high);
-    }
-
-    public static void detail(CommandSourceStack source, String symbol, int days) {
-        StockService service = ContributionRuntime.stocks();
-        if (service == null) {
-            message(source, "股票数据服务尚未启动");
-            return;
-        }
-        query(
-                source,
-                service.detail(source.getPlayer().getUUID(), symbol, days),
-                detail -> {
-                    if (detail == null) {
-                        message(source, "未找到这支股票");
-                        return;
-                    }
-                    List<StockView.PricePoint> points = detail.prices();
-                    List<String> lines = new ArrayList<>();
-                    StockView.Listing stock = detail.listing();
-                    lines.add(stock.industry() + " · " + stock.itemId() + " · " + stock.status());
-                    lines.add(
-                            "现价 "
-                                    + stock.price()
-                                    + " · 初始价 "
-                                    + stock.initialPrice()
-                                    + " · 持有 "
-                                    + stock.owned());
-                    lines.add("历史最高 " + detail.range().high() + " · 历史最低 " + detail.range().low());
-                    int threshold =
-                            cn.contribution.stock.StockPricing.retirementThreshold(
-                                    stock.initialPrice(), detail.range().high());
-                    lines.add(
-                            "上市游戏日 "
-                                    + stock.listedDay()
-                                    + " · 退市阈值 "
-                                    + threshold
-                                    + " · 上限 "
-                                    + stock.initialPrice() * 10);
-                    if (points.size() >= 2) {
-                        int old = detail.previousPrice();
-                        lines.add(
-                                "当日涨跌 "
-                                        + String.format(
-                                                java.util.Locale.ROOT,
-                                                "%+.1f%%",
-                                                old == 0
-                                                        ? 0
-                                                        : (stock.price() - old) * 100.0 / old));
-                    }
-                    for (int span : new int[] {7, 30, 360}) {
-                        var trend = detail.trends().get(span);
-                        if (trend != null)
-                            lines.add(
-                                    "较前 "
-                                            + span
-                                            + " 日："
-                                            + (trend.change() >= 0 ? "+" : "")
-                                            + trend.change()
-                                            + "，"
-                                            + String.format(
-                                                    java.util.Locale.ROOT,
-                                                    "%+.1f%%",
-                                                    trend.percent()));
-                    }
-                    if (stock.owned() > 0 && detail.position() != null) {
-                        long gain =
-                                (long) stock.price() * stock.owned()
-                                        - detail.position().costBasis();
-                        lines.add(
-                                "持仓成本 "
-                                        + detail.position().costBasis()
-                                        + " · 未实现收益 "
-                                        + gain
-                                        + " · 最近买入游戏日 "
-                                        + detail.position().lastBuyDay()
-                                        + " · 最近买价 "
-                                        + detail.position().lastBuyPrice());
-                    }
-                    lines.add("以下为历史股价文字走势图，横轴为游戏日；安装客户端模组可查看像素曲线");
-                    lines.addAll(StockChart.draw(points));
-                    List<ActionButton> buttons = new ArrayList<>();
-                    buttons.add(button("近 7 日", "check " + stock.id() + " week"));
-                    buttons.add(button("近 30 日", "check " + stock.id() + " month"));
-                    buttons.add(button("近 360 日", "check " + stock.id() + " year"));
-                    buttons.add(button("全部", "check " + stock.id() + " all"));
-                    if (stock.status().equals("ACTIVE")) {
-                        buttons.add(
-                                ContributionDialogs.template(
-                                        "买入", "stock buy " + stock.id() + " $(quantity)"));
-                    }
-                    if (!stock.status().equals("DELISTED")) {
-                        buttons.add(
-                                ContributionDialogs.template(
-                                        "卖出", "stock sell " + stock.id() + " $(quantity)"));
-                    }
-                    buttons.add(button("返回市场", "browse name all"));
-                    show(
-                            source,
-                            stock.name() + " · 股价曲线",
-                            lines,
-                            List.of(ContributionDialogs.input("quantity", "交易股数（1—10000）", "1", 5)),
-                            buttons);
-                });
+        var s = start(source);
+        if (s == null) return;
+        s.search(filter);
+        s.page = page;
+        s.sort = sort;
+        home(source, s, true);
     }
 
     public static void portfolio(CommandSourceStack source) {
-        StockService service = ContributionRuntime.stocks();
-        if (service == null) {
-            message(source, "股票数据服务尚未启动");
+        var s = start(source);
+        if (s == null) return;
+        s.holdings = true;
+        home(source, s, true);
+    }
+
+    public static void detail(CommandSourceStack source, String symbol, int days) {
+        var s = start(source);
+        if (s == null) return;
+        s.range = days;
+        quote(source, s, symbol, days, "quote");
+    }
+
+    public static void sectors(CommandSourceStack source) {
+        var s = start(source);
+        if (s == null) return;
+        s.clientBrief = StockUiNetwork.clientUi(source.getPlayer());
+        var service = service(source, s);
+        if (service != null)
+            query(
+                    source,
+                    s,
+                    service.market(source.getPlayer().getUUID()),
+                    market -> show(source, sectorDialog(market, s.clientBrief)));
+    }
+
+    static Dialog sectorDialog(StockView.Market market, boolean clientUi) {
+        var back =
+                StockDialogSession.command(
+                        DialogStyle.action("返回市场"), clientUi ? "stock" : "stock browse name all");
+        return ContributionDialogs.cancelTo(
+                ContributionDialogs.create(
+                        "九行业简报",
+                        StockBriefing.sectors(market),
+                        List.of(),
+                        List.of(
+                                StockDialogSession.command(
+                                        DialogStyle.action("刷新简报"), "stock sectors"))),
+                back);
+    }
+
+    /**
+     * Public command dispatch owns rate limiting. Unknown, stale and cross-page actions never load
+     * data.
+     */
+    public static int ui(CommandSourceStack source, String raw) {
+        var player = source.getPlayer();
+        var s = player == null ? null : SESSIONS.get(player.getUUID());
+        var request = s == null ? null : s.parse(raw);
+        if (request == null) {
+            source.sendFailure(Component.literal("股票页面已更新或操作无效，请用 /stock 重新打开"));
+            return 0;
+        }
+        s.advance();
+        String arg = request.argument();
+        switch (request.verb()) {
+            case "find", "clear" -> {
+                s.search(arg);
+                home(source, s, false);
+            }
+            case "sorts" -> show(source, StockDialogLists.sort(s));
+            case "sort" -> {
+                s.sort = arg;
+                s.page = 0;
+                home(source, s, false);
+            }
+            case "page" -> {
+                if (s.holdings) s.portfolioPage = Integer.parseInt(arg);
+                else s.page = Integer.parseInt(arg);
+                home(source, s, false);
+            }
+            case "market", "holdings" -> {
+                s.holdings = request.verb().equals("holdings");
+                home(source, s, false);
+            }
+            case "home", "reload" -> home(source, s, request.verb().equals("reload"));
+            case "detail" -> {
+                s.quantity = 1;
+                s.range = 360;
+                quote(source, s, arg, s.range, "quote");
+            }
+            case "quote" -> quote(source, s, stockId(s), s.range, "quote");
+            case "chart" -> {
+                s.range = Integer.parseInt(arg);
+                if (s.detail.requestedDays() == s.range) show(source, StockDialogOrders.chart(s));
+                else quote(source, s, stockId(s), s.range, "chart");
+            }
+            case "metrics" -> show(source, StockDialogOrders.metrics(s));
+            case "rules" -> rules(source, s);
+            case "sectors" -> {
+                var service = service(source, s);
+                if (service != null)
+                    query(
+                            source,
+                            s,
+                            service.market(player.getUUID()),
+                            market ->
+                                    show(
+                                            source,
+                                            ContributionDialogs.cancelTo(
+                                                    ContributionDialogs.create(
+                                                            "九行业简报",
+                                                            StockBriefing.sectors(market),
+                                                            List.of(),
+                                                            List.of(s.button("刷新简报", "sectors"))),
+                                                    back(s))));
+            }
+            case "return" -> show(source, StockDialogOrders.detail(s, ""));
+            case "buy", "sell", "maxbuy", "maxsell" -> {
+                boolean buy = request.verb().endsWith("buy");
+                int quantity =
+                        request.verb().startsWith("max")
+                                ? (buy ? s.detail.order().maxBuy() : s.detail.order().maxSell())
+                                : StockDialogSession.shares(arg);
+                if (quantity == 0) {
+                    show(source, StockDialogOrders.detail(s, "股数应为 1—10000 的整数"));
+                    return 0;
+                }
+                s.quantity = quantity;
+                quote(source, s, stockId(s), 7, buy ? "buy" : "sell");
+            }
+            default -> {
+                return 0;
+            }
+        }
+        return 1;
+    }
+
+    private static String stockId(StockDialogSession s) {
+        return Long.toString(s.detail.listing().id());
+    }
+
+    private static void home(CommandSourceStack source, StockDialogSession s, boolean refresh) {
+        s.detail = null;
+        if (!refresh && s.dashboard != null) {
+            show(source, s.holdings ? StockDialogLists.holdings(s) : StockDialogLists.market(s));
             return;
         }
+        var service = service(source, s);
+        if (service != null)
+            query(
+                    source,
+                    s,
+                    service.dashboard(source.getPlayer().getUUID()),
+                    dashboard -> {
+                        s.dashboard = dashboard;
+                        show(
+                                source,
+                                s.holdings
+                                        ? StockDialogLists.holdings(s)
+                                        : StockDialogLists.market(s));
+                    });
+    }
+
+    private static void quote(
+            CommandSourceStack source,
+            StockDialogSession s,
+            String symbol,
+            int days,
+            String action) {
+        var service = service(source, s);
+        if (service == null) return;
         query(
                 source,
-                service.dashboard(source.getPlayer().getUUID()),
-                dashboard -> {
-                    var portfolio = dashboard.portfolio();
-                    List<String> lines = new ArrayList<>();
-                    lines.add(
-                            "余额 "
-                                    + portfolio.balance()
-                                    + " · 持仓市值 "
-                                    + portfolio.marketValue()
-                                    + " · 成本 "
-                                    + portfolio.costBasis());
-                    lines.add(
-                            "未实现盈亏 "
-                                    + portfolio.unrealizedProfit()
-                                    + " · 已实现盈亏 "
-                                    + portfolio.realizedProfit());
-                    List<ActionButton> buttons = new ArrayList<>();
-                    for (StockView.Listing stock : dashboard.market().listings())
-                        if (stock.owned() > 0) {
-                            var position = portfolio.positions().get(stock.id());
-                            long gain =
-                                    (long) stock.price() * stock.owned()
-                                            - (position == null ? 0 : position.costBasis());
-                            buttons.add(
-                                    button(
-                                            stock.name() + " ×" + stock.owned() + " · 盈亏 " + gain,
-                                            "check " + stock.id() + " year"));
-                        }
-                    buttons.add(button("返回市场", "browse name all"));
-                    show(source, "我的股票", lines, List.of(), buttons);
+                s,
+                service.detail(source.getPlayer().getUUID(), symbol, days),
+                detail -> {
+                    if (detail == null) {
+                        s.dashboard = null;
+                        message(source, s, "未找到这支股票，请刷新市场");
+                        return;
+                    }
+                    var old = s.detail;
+                    s.detail = detail;
+                    boolean changed =
+                            old != null
+                                    && (old.listing().price() != detail.listing().price()
+                                            || old.order() != null
+                                                    && detail.order() != null
+                                                    && old.order().day() != detail.order().day());
+                    if (changed
+                            || s.dashboard != null
+                                    && detail.order() != null
+                                    && s.dashboard.market().day() != detail.order().day())
+                        s.dashboard = null;
+                    show(
+                            source,
+                            switch (action) {
+                                case "chart" -> StockDialogOrders.chart(s);
+                                case "buy", "sell" ->
+                                        StockDialogOrders.review(s, action.equals("buy"), changed);
+                                default -> StockDialogOrders.detail(s, "");
+                            });
                 });
     }
 
-    private static void message(CommandSourceStack source, String text) {
-        show(source, "股票", List.of(text), List.of(), List.of(button("返回市场", "browse name all")));
+    public static void receipt(CommandSourceStack source, String message, boolean success) {
+        if (source.getPlayer() == null) return;
+        var s = SESSIONS.get(source.getPlayer().getUUID());
+        if (s == null || s.clientBrief) return;
+        s.advance();
+        s.dashboard = null;
+        if (success) s.quantity = 1;
+        List<ActionButton> buttons = new ArrayList<>();
+        if (s.detail != null) buttons.add(s.button("重新查看该股", "quote"));
+        buttons.add(s.button(s.holdings ? "返回市场" : "查看持仓", s.holdings ? "market" : "holdings"));
+        show(
+                source,
+                ContributionDialogs.cancelTo(
+                        ContributionDialogs.create(
+                                success ? "成交回执" : "未成交", List.of(message), List.of(), buttons),
+                        s.button(s.parent(), "home")));
     }
 
-    private static ActionButton button(String label, String command) {
-        return new ActionButton(
-                new CommonButtonData(Component.literal(label), 190),
-                Optional.of(new StaticAction(new ClickEvent.RunCommand("/stock " + command))));
+    private static ActionButton back(StockDialogSession s) {
+        return s.detail == null ? s.button(s.parent(), "home") : s.button("返回详情", "return");
     }
 
-    private static void show(
-            CommandSourceStack source,
-            String title,
-            List<String> lines,
-            List<net.minecraft.server.dialog.Input> inputs,
-            List<ActionButton> buttons) {
-        var dialog = ContributionDialogs.create(title, lines, inputs, buttons, false, 2);
-        if (!title.equals("股票市场"))
-            dialog = ContributionDialogs.cancelTo(dialog, button("返回市场", "browse name all"));
+    private static void rules(CommandSourceStack source, StockDialogSession s) {
+        var lines =
+                new ArrayList<>(
+                        List.of(StockBriefing.RULES, StockBriefing.HOLDING, StockBriefing.CAPS));
+        if (s.dashboard != null) {
+            String support =
+                    s.dashboard.market().sectors().entrySet().stream()
+                            .filter(e -> e.getValue().cold())
+                            .map(Map.Entry::getKey)
+                            .sorted()
+                            .collect(java.util.stream.Collectors.joining("、"));
+            lines.add("活跃日扶持 " + (support.isBlank() ? "暂无" : support));
+            for (var news : s.dashboard.news()) lines.add("【市场消息】" + news.text());
+        }
+        show(
+                source,
+                ContributionDialogs.cancelTo(
+                        ContributionDialogs.create(
+                                "交易规则与市场消息",
+                                lines,
+                                List.of(),
+                                List.of(s.button("九行业简报", "sectors"))),
+                        back(s)));
+    }
+
+    private static StockService service(CommandSourceStack source, StockDialogSession s) {
+        var service = ContributionRuntime.stocks();
+        if (service == null) message(source, s, "股票数据服务尚未启动");
+        return service;
+    }
+
+    private static void message(CommandSourceStack source, StockDialogSession s, String text) {
+        show(
+                source,
+                ContributionDialogs.create(
+                        "股票", List.of(text), List.of(), List.of(s.button(s.parent(), "reload"))));
+    }
+
+    private static void show(CommandSourceStack source, Dialog dialog) {
         source.getPlayer().openDialog(Holder.direct(dialog));
     }
 
-    private static String timeText(int ticks) {
-        int minute = Math.floorMod(ticks + 6000, 24000) * 1440 / 24000;
-        return "%02d:%02d".formatted(minute / 60, minute % 60);
-    }
-
     private static <T> void query(
-            CommandSourceStack source, CompletableFuture<T> task, Consumer<T> done) {
+            CommandSourceStack source,
+            StockDialogSession s,
+            CompletableFuture<T> task,
+            Consumer<T> done) {
+        long version = s.version;
+        var player = source.getPlayer();
         task.whenComplete(
                 (value, error) ->
                         source.getServer()
                                 .execute(
                                         () -> {
-                                            if (source.getPlayer() == null
-                                                    || source.getPlayer().hasDisconnected()) return;
-                                            if (error != null) message(source, "股票数据暂时不可用，请稍后重试");
+                                            if (player.hasDisconnected()
+                                                    || SESSIONS.get(player.getUUID()) != s
+                                                    || version != s.version) return;
+                                            if (error != null)
+                                                message(source, s, "股票数据暂时不可用，请稍后重试");
                                             else done.accept(value);
                                         }));
     }

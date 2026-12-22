@@ -3,6 +3,7 @@ package cn.contribution.command;
 import cn.contribution.runtime.ContributionRuntime;
 import cn.contribution.shop.ShopCatalog;
 import cn.contribution.shop.ShopUiNetwork;
+import cn.contribution.shop.Wardrobe;
 import cn.contribution.ui.ShopDialogs;
 
 import com.mojang.brigadier.StringReader;
@@ -18,10 +19,13 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -128,6 +132,47 @@ public final class ShopCommands {
                                                                                         registry,
                                                                                         true)))));
         return Commands.literal("shop")
+                .then(
+                        Commands.literal("preview")
+                                .then(
+                                        Commands.argument("id", LongArgumentType.longArg(1))
+                                                .executes(
+                                                        context ->
+                                                                ui(
+                                                                        context,
+                                                                        () ->
+                                                                                ShopDialogs.preview(
+                                                                                        context
+                                                                                                .getSource(),
+                                                                                        id(
+                                                                                                context))))))
+                .then(
+                        Commands.literal("equip")
+                                .then(
+                                        Commands.argument("id", LongArgumentType.longArg(1))
+                                                .executes(context -> equip(context, true))))
+                .then(
+                        Commands.literal("hide")
+                                .then(
+                                        Commands.argument("id", LongArgumentType.longArg(1))
+                                                .executes(context -> equip(context, false))))
+                .then(Commands.literal("restore").executes(ShopCommands::restore))
+                .then(
+                        Commands.literal("showcase")
+                                .executes(
+                                        context ->
+                                                showcase(
+                                                        context,
+                                                        context.getSource().getPlayerOrException()))
+                                .then(
+                                        Commands.argument("player", EntityArgument.player())
+                                                .executes(
+                                                        context ->
+                                                                showcase(
+                                                                        context,
+                                                                        EntityArgument.getPlayer(
+                                                                                context,
+                                                                                "player")))))
                 .executes(
                         context ->
                                 ui(context, () -> ShopUiNetwork.openDefault(context.getSource())))
@@ -469,6 +514,130 @@ public final class ShopCommands {
                                         }));
     }
 
+    private static int equip(CommandContext<CommandSourceStack> context, boolean show)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = source.getPlayerOrException();
+        if (!allow(context)) return 0;
+        ItemStack expected = player.getMainHandItem().copy();
+        ContributionRuntime.shop()
+                .equip(player.getUUID(), id(context), show)
+                .whenComplete(
+                        (item, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (player.hasDisconnected()) return;
+                                                    if (error != null) {
+                                                        fail(source, "外观数据暂时不可用");
+                                                        return;
+                                                    }
+                                                    if (item == null) {
+                                                        fail(source, "外观未解锁或操作不适用");
+                                                        return;
+                                                    }
+                                                    if (item.skin()) {
+                                                        ItemStack actual = player.getMainHandItem();
+                                                        if (!ItemStack.matches(expected, actual)) {
+                                                            fail(source, "主手物品已变更，请重新装备");
+                                                            return;
+                                                        }
+                                                        ItemStack updated =
+                                                                Wardrobe.apply(actual, item);
+                                                        if (updated.isEmpty()) {
+                                                            fail(
+                                                                    source,
+                                                                    "请在主手持有一件可用的"
+                                                                            + item.category());
+                                                            return;
+                                                        }
+                                                        player.setItemInHand(
+                                                                InteractionHand.MAIN_HAND, updated);
+                                                        player.containerMenu.broadcastChanges();
+                                                    }
+                                                    String message =
+                                                            (show ? "已装备" : "已隐藏")
+                                                                    + "「"
+                                                                    + item.name()
+                                                                    + "」";
+                                                    source.sendSuccess(
+                                                            () -> Component.literal(message),
+                                                            false);
+                                                    ShopUiNetwork.refresh(source);
+                                                }));
+        return 1;
+    }
+
+    private static int restore(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = source.getPlayerOrException();
+        if (!allow(context)) return 0;
+        var restored = Wardrobe.restore(player.getMainHandItem());
+        if (restored.isEmpty()) return fail(source, "主手没有可还原的商店皮肤");
+        player.setItemInHand(InteractionHand.MAIN_HAND, restored);
+        player.containerMenu.broadcastChanges();
+        source.sendSuccess(() -> Component.literal("已还原主手外观"), false);
+        ShopUiNetwork.feedback(source, "已还原主手外观");
+        return 1;
+    }
+
+    private static int showcase(
+            CommandContext<CommandSourceStack> context,
+            net.minecraft.server.level.ServerPlayer target) {
+        if (!allow(context)) return 0;
+        var source = context.getSource();
+        String name = target.getName().getString();
+        ContributionRuntime.shop()
+                .showcase(target.getUUID())
+                .whenComplete(
+                        (items, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (error != null) {
+                                                        fail(source, "展柜暂时不可用");
+                                                        return;
+                                                    }
+                                                    if (source.getPlayer() != null) {
+                                                        if (!source.getPlayer().hasDisconnected())
+                                                            source.getPlayer()
+                                                                    .openDialog(
+                                                                            net.minecraft.core
+                                                                                    .Holder.direct(
+                                                                                    ShopDialogs
+                                                                                            .showcaseDialog(
+                                                                                                    name,
+                                                                                                    items)));
+                                                        return;
+                                                    }
+                                                    String summary =
+                                                            items.isEmpty()
+                                                                    ? "未展示小物"
+                                                                    : items.stream()
+                                                                            .map(
+                                                                                    item ->
+                                                                                            item
+                                                                                                            .category()
+                                                                                                    + "「"
+                                                                                                    + item
+                                                                                                            .name()
+                                                                                                    + "」")
+                                                                            .collect(
+                                                                                    java.util.stream
+                                                                                            .Collectors
+                                                                                            .joining(
+                                                                                                    " · "));
+                                                    source.sendSuccess(
+                                                            () ->
+                                                                    Component.literal(
+                                                                            name + " 的展柜  "
+                                                                                    + summary),
+                                                            false);
+                                                }));
+        return 1;
+    }
+
     private static int buy(
             CommandContext<CommandSourceStack> context, boolean retry, boolean revision)
             throws CommandSyntaxException {
@@ -484,14 +653,14 @@ public final class ShopCommands {
         source.sendSuccess(
                 () -> Component.literal("订单请求 ID：" + order + "；结果不明时可用 /shop retry 重试"), false);
         ContributionRuntime.shop()
-                .buy(
+                .purchase(
                         player.getUUID(),
                         string(context, "offer"),
                         IntegerArgumentType.getInteger(context, "quantity"),
                         order,
                         revision ? LongArgumentType.getLong(context, "revision") : null)
                 .whenComplete(
-                        (message, error) ->
+                        (receipt, error) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
@@ -499,14 +668,15 @@ public final class ShopCommands {
                                                         fail(source, "商店数据暂时不可用，请稍后重试");
                                                         return;
                                                     }
-                                                    if (message.startsWith("购买成功")
-                                                            || message.startsWith("订单已提交")) {
+                                                    String message = receipt.message();
+                                                    if (receipt.success()) {
                                                         source.sendSuccess(
                                                                 () -> Component.literal(message),
                                                                 false);
                                                         if (!player.hasDisconnected()) {
-                                                            ContributionRuntime.deliveries()
-                                                                    .claim(player);
+                                                            if (receipt.physical())
+                                                                ContributionRuntime.deliveries()
+                                                                        .claim(player);
                                                             ShopUiNetwork.refresh(source);
                                                         }
                                                     } else fail(source, message);

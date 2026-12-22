@@ -1,8 +1,8 @@
-"""Snapshot selected pack/mod art into the standalone wiki; render model icons offline.
-Run manually after changing assets: python code/tools/import-wiki-media.py
+"""Copy Minecraft and mod textures unmodified. Only composite icons without a flat sprite.
+Run manually after changing assets: python code/tools/import-wiki-media.py --assets <extracted-assets-directory>
 Normal documentation builds read the snapshot and do not depend on pack/.
 """
-import hashlib,json,math,shutil
+import argparse,hashlib,json,math,shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageEnhance
@@ -10,7 +10,12 @@ from PIL import Image,ImageEnhance
 ROOT=Path(__file__).resolve().parents[2]
 DEST=ROOT/'wiki/assets/images'
 CONTENT=ROOT/'wiki/content'
-SOURCES={'minecraft':ROOT/'pack/assets/minecraft','contribution':ROOT/'code/src/main/resources/assets/contribution'}
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--assets',type=Path,required=True,help='Unpacked vanilla assets directory containing minecraft/')
+args=parser.parse_args()
+SOURCES={'minecraft':args.assets.resolve()/'minecraft','contribution':ROOT/'code/src/main/resources/assets/contribution'}
+if not (SOURCES['minecraft']/'items/emerald.json').is_file():
+ parser.error('Expected the extracted Java assets folder with minecraft/items/')
 RES=ROOT/'code/src/main/resources/data/contribution'
 DEST.mkdir(parents=True,exist_ok=True)
 provenance={};icons={};models={};missing={}
@@ -23,7 +28,8 @@ def copied(file):
  rel=file.relative_to(SOURCES[ns].resolve());out=DEST/'source'/ns/rel
  out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(file,out)
  key=out.relative_to(ROOT/'wiki').as_posix()
- provenance[key]={'source':file.relative_to(ROOT).as_posix(),'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
+ original='assets/minecraft/'+rel.as_posix() if ns=='minecraft' else file.relative_to(ROOT).as_posix()
+ provenance[key]={'source':original,'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
  return out
 
 def load(id):
@@ -35,13 +41,16 @@ def load(id):
  merged={**base,**data,'textures':{**base.get('textures',{}),**data.get('textures',{})},'display':{**base.get('display',{}),**data.get('display',{})}}
  models[id]=merged;return merged
 
-def texture(ref,textures):
+def texture_file(ref,textures):
  seen=set()
  while isinstance(ref,str) and ref.startswith('#'):
   if ref in seen:raise ValueError('Cyclic texture '+ref)
   seen.add(ref);ref=textures[ref[1:]]
  if isinstance(ref,dict):ref=ref['sprite']
- file=source(ref,'textures','.png');copied(file)
+ return source(ref,'textures','.png')
+
+def texture(ref,textures):
+ file=texture_file(ref,textures);copied(file)
  im=Image.open(file).convert('RGBA')
  # Animated textures show the first frame in the static article.
  meta=file.with_suffix('.png.mcmeta')
@@ -95,55 +104,90 @@ def geometry(data):
    # Preserve flipped UVs and face rotation.
    crop=im.crop((round(min(u,U)*im.width/16),round(min(v,V)*im.height/16),round(max(u,U)*im.width/16),round(max(v,V)*im.height/16)))
    if crop.width==0 or crop.height==0:continue
+   tints=data.get('tints',[])
+   if 'tintindex' in attrs and attrs['tintindex']<len(tints):
+    tint=tints[attrs['tintindex']]
+    if tint.get('type')=='minecraft:grass':
+     heat=tint['temperature'];rain=heat*tint['downfall']
+     rgb=texture('minecraft:colormap/grass',{}).getpixel((int((1-heat)*255),int((1-rain)*255)))[:3]
+     tinted=np.array(crop);tinted[:,:,:3]=(tinted[:,:,:3].astype(float)*rgb/255).astype('uint8')
+     crop=Image.fromarray(tinted)
    if u>U:crop=crop.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
    if v>V:crop=crop.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
    if attrs.get('rotation'):crop=crop.rotate(-attrs['rotation'],expand=True)
-   norm=normal/np.linalg.norm(normal);light=.64+.36*max(0,float(norm@np.array([-.35,.6,-.72])))
+   norm=normal/np.linalg.norm(normal);light=.66+.34*max(0,float(norm@np.array([-.28,-.74,-.58])))
    if elem.get('shade',True):crop=ImageEnhance.Brightness(crop).enhance(light)
-   polygons.append((float(pts[:,2].mean()),pts[:,[0,1]]*np.array([1,-1]),crop))
+   polygons.append((pts[:,2],pts[:,[0,1]]*np.array([1,-1]),crop))
  if not polygons:raise ValueError('Model has no visible faces')
  allpts=np.concatenate([p[1] for p in polygons]);low=allpts.min(axis=0);high=allpts.max(axis=0)
  scale=112/max(high-low);center=(low+high)/2
  canvas=Image.new('RGBA',(128,128))
- for _,pts,im in sorted(polygons,key=lambda p:p[0],reverse=True):
+ # Larger camera Z is closer. Resolve depth per pixel for intersecting boxes and sloped faces.
+ yy,xx=np.mgrid[0:128,0:128]+.5
+ depth=np.full((128,128),-np.inf)
+ for z,pts,im in sorted(polygons,key=lambda p:p[0].mean()):
   pts=(pts-center)*scale+64
   a=(pts[1]-pts[0])/im.width;b=(pts[3]-pts[0])/im.height
   M=np.column_stack([a,b]);inv=np.linalg.inv(M);off=-inv@pts[0]
   coeff=(inv[0,0],inv[0,1],off[0],inv[1,0],inv[1,1],off[1])
   layer=im.transform((128,128),Image.Transform.AFFINE,coeff,Image.Resampling.NEAREST)
-  canvas=Image.alpha_composite(canvas,layer)
+  dz=np.array([(z[1]-z[0])/im.width,(z[3]-z[0])/im.height])
+  slope=dz@inv;plane=slope[0]*xx+slope[1]*yy+(dz@off+z[0])
+  rgba=np.array(layer)
+  visible=(rgba[:,:,3]>0)&(plane>=depth-1e-6)
+  depth[visible]=plane[visible];rgba[~visible,3]=0
+  canvas=Image.alpha_composite(canvas,Image.fromarray(rgba))
  return canvas
 
 def special(node):
+ # Java 26.3 entity boxes. Atlas coordinates are pixels, block-model UVs use 16 units.
  t=node['model']['type'].removeprefix('minecraft:')
+ def box(ref,atlas,u,v,x,y,z,w,h,d):
+  W,H=atlas
+  uv={'north':(u+d,v+d,u+d+w,v+d+h),'south':(u+2*d+w,v+d,u+2*d+2*w,v+d+h),
+      'east':(u,v+d,u+d,v+d+h),'west':(u+d+w,v+d,u+2*d+w,v+d+h),
+      'up':(u+d,v,u+d+w,v+d)}
+  return {'from':[x,y,z],'to':[x+w,y+h,z+d],'faces':{face:{'texture':ref,'uv':[16*p/(W if i%2==0 else H) for i,p in enumerate(rect)]} for face,rect in uv.items()}}
  if t=='chest':
-  # Vanilla single chest atlas: lid, body and latch, excluding seasonal substitution.
-  textures={'atlas':'minecraft:entity/chest/normal'}
-  def box(lo,hi,uv):return {'from':lo,'to':hi,'faces':{f:{'texture':'#atlas','uv':[x/4 for x in u]} for f,u in uv.items()}}
-  return geometry({'textures':textures,'elements':[
-   box([1,0,1],[15,10,15],{'south':[14,33,28,43],'north':[42,33,56,43],'west':[0,33,14,43],'east':[28,33,42,43],'up':[14,19,28,33]}),
-   box([1,10,1],[15,14,15],{'south':[14,14,28,19],'north':[42,14,56,19],'west':[0,14,14,19],'east':[28,14,42,19],'up':[14,0,28,14]}),
-   box([7,8,15],[9,12,16],{'south':[1,1,3,5],'west':[0,1,1,5],'east':[3,1,4,5],'up':[1,0,3,1]})]})
+  # ChestModel uses increasing Y from the floor. Flip its side UVs into screen order.
+  def chest(u,v,x,y,z,w,h,d):
+   elem=box('minecraft:entity/chest/normal',(64,64),u,v,x,y,z,w,h,d)
+   for face,attrs in elem['faces'].items():
+    if face=='up':
+     attrs['uv']=[(u+d+w)/4,v/4,(u+d+2*w)/4,(v+d)/4]
+     continue
+    a,b,c,e=attrs['uv'];attrs['uv']=[a,e,c,b]
+   return elem
+  return geometry({'elements':[chest(0,19,1,0,1,14,10,14),chest(0,0,1,9,1,14,5,14),chest(0,0,7,7,0,2,4,1)]})
  if t=='shield':
-  atlas='minecraft:entity/shield/shield_base_nopattern'
-  texture(atlas,{})
-  faces={'north':[2,1,14,23],'south':[16,1,28,23],'west':[0,1,2,23],'east':[14,1,16,23],'up':[2,0,14,1]}
-  return geometry({'display':load(node['base']).get('display',{}),'textures':{'atlas':atlas},'elements':[{'from':[2,-3,7],'to':[14,19,9],'faces':{f:{'texture':'#atlas','uv':[v/4 for v in uv]} for f,uv in faces.items()}}]})
+  ref='minecraft:entity/shield/shield_base_nopattern'
+  # The shield item flips Z before display, placing the handle behind its face.
+  angles=load(node['base'])['display']['gui']['rotation'].copy();angles[1]+=180
+  return geometry({'display':{'gui':{'rotation':angles}},'elements':[
+   box(ref,(64,64),0,0,2,-3,6,12,22,1),box(ref,(64,64),26,0,7,5,7,2,6,6)]})
  if t=='decorated_pot':
   side='minecraft:entity/decorated_pot/decorated_pot_side';base='minecraft:entity/decorated_pot/decorated_pot_base'
-  return geometry({'textures':{'side':side,'base':base},'elements':[
-   {'from':[1,0,1],'to':[15,16,15],'faces':{f:{'texture':'#side','uv':[0,0,16,16]} for f in ['north','south','west','east']}},
-   {'from':[1,16,1],'to':[15,16.1,15],'faces':{'up':{'texture':'#base','uv':[0,0,7,7]}}},
-   {'from':[5,16,5],'to':[11,18,11],'faces':{f:{'texture':'#base','uv':[0,7,3,8]} for f in ['north','south','west','east']}},
-   {'from':[4,18,4],'to':[12,19,12],'faces':{f:{'texture':'#base','uv':[0,8,4,8.5]} for f in ['north','south','west','east']}},
-   {'from':[4,19,4],'to':[12,19.1,12],'faces':{'up':{'texture':'#base','uv':[0,8.5,4,12.5]}}}]})
+  body=box(side,(16,16),0,0,1,0,1,14,16,14)
+  for face in body['faces'].values():face['uv']=[1,0,15,16]
+  # The top plane uses the second tile of the base sheet. The neck is rotated around X.
+  body['faces']['up']={'texture':base,'uv':[7,6.5,14,13.5]}
+  return geometry({'elements':[body,box(base,(32,32),0,5,5,16,5,6,1,6),box(base,(32,32),0,0,4,17,4,8,3,8)]})
  if t in ('player_head','head'):
   kind=node['model'].get('kind','player')
   refs={'player':'entity/player/wide/steve','skeleton':'entity/skeleton/skeleton','wither_skeleton':'entity/skeleton/wither_skeleton','zombie':'entity/zombie/zombie','creeper':'entity/creeper/creeper','piglin':'entity/piglin/piglin','dragon':'entity/enderdragon/dragon'}
-  ref='minecraft:'+refs[kind];im=texture(ref,{})
-  w=im.width/16;h=im.height/16
-  uv={'south':[8/w,8/h,16/w,16/h],'north':[24/w,8/h,32/w,16/h],'west':[0,8/h,8/w,16/h],'east':[16/w,8/h,24/w,16/h],'up':[8/w,0,16/w,8/h]}
-  return geometry({'textures':{'head':ref},'elements':[{'from':[4,4,4],'to':[12,12,12],'faces':{f:{'texture':'#head','uv':u} for f,u in uv.items()}}]})
+  ref='minecraft:'+refs[kind]
+  if kind=='dragon':
+   # DragonHeadModel defines the muzzle, skull, paired horns/nostrils and hinged jaw on a 256² atlas.
+   def dragon(u,v,x,y,z,w,h,d):
+    return box(ref,(256,256),u,v,x,-y-h,z,w,h,d)
+   parts=[dragon(176,44,-6,-1,-24,12,5,16),dragon(112,30,-8,-8,-10,16,16,16)]
+   for x in (-5,3):
+    parts.extend([dragon(0,0,x,-12,-4,2,4,6),dragon(112,0,x,-3,-22,2,2,4)])
+   jaw=dragon(176,65,-6,4,-24,12,4,16)
+   jaw['rotation']={'axis':'x','angle':-math.degrees(.2),'origin':[0,-4,-8]}
+   parts.append(jaw)
+   return geometry({'elements':parts})
+  return geometry({'elements':[box(ref,texture(ref,{}).size,0,0,4,4,4,8,8,8)]})
  raise ValueError('Unsupported special renderer '+t)
 
 def render_node(node):
@@ -159,12 +203,18 @@ def render_node(node):
     a=np.array(im);a[:,:,:3]=(a[:,:,:3].astype(float)*np.array([tint>>16,(tint>>8)&255,tint&255])/255).astype('uint8');im=Image.fromarray(a)
    im=im.resize((112,112),Image.Resampling.NEAREST);canvas.alpha_composite(im,(8,8))
   return canvas,'sprite'
- return geometry(data),'model'
+ return geometry({**data,'tints':node.get('tints',[])}),'model'
 
 def stackkey(stack):
  if isinstance(stack,str):return 'minecraft:oak_log' if stack=='#minecraft:logs' else stack
  if isinstance(stack,list):return stackkey(stack[0])
  comp=stack.get('components',{});return 'model:'+comp['minecraft:item_model'] if comp.get('minecraft:item_model') else stackkey(stack.get('id',stack.get('item',stack.get('items',''))))
+
+def raw_icon(key,file):
+ # The browser scales the exact game pixels. Do not tint, crop, pad or re-encode them.
+ out=copied(file)
+ with Image.open(file) as im:
+  icons[key]={'src':out.relative_to(ROOT/'wiki').as_posix(),'kind':'original','width':im.width,'height':im.height}
 
 def register(key,node=None):
  if key in icons:return
@@ -172,7 +222,18 @@ def register(key,node=None):
   if node is None:
    itemkey=key.removeprefix('model:');file=source(itemkey,'items','.json');copied(file)
    node=json.loads(file.read_text(encoding='utf-8'))['model']
-  image,kind=render_node(node)
+  selected=choose(node)
+  if selected['type']=='minecraft:model' and not selected.get('tints'):
+   model=load(selected['model'])
+   layers=[v for k,v in model['textures'].items() if k.startswith('layer')]
+   if len(layers)==1 and not model.get('elements'):
+    file=texture_file(layers[0],model['textures'])
+    meta=file.with_suffix('.png.mcmeta')
+    if not meta.exists() or 'animation' not in json.loads(meta.read_text(encoding='utf-8')):
+     if meta.exists():copied(meta)
+     raw_icon(key,file)
+     return
+  image,kind=render_node(selected)
   name=key.replace(':','-').replace('/','-');out=DEST/'icons'/(name+'.png');out.parent.mkdir(parents=True,exist_ok=True);image.save(out)
   icons[key]={'src':out.relative_to(ROOT/'wiki').as_posix(),'kind':kind,'width':128,'height':128}
  except (KeyError,FileNotFoundError,ValueError) as e:missing[key]=str(e)
@@ -187,8 +248,14 @@ for file in (RES/'recipe/items').rglob('*.json'):
 for file in (RES/'advancement').rglob('*.json'):
  data=json.loads(file.read_text(encoding='utf-8'))
  if data.get('display'):requests.add(stackkey(data['display']['icon']))
-requests.update('minecraft:'+key for key in ['emerald','gold_ingot','diamond','paper','book','writable_book','clock','compass','chest','crafting_table','smithing_table','anvil','iron_pickaxe','diamond_pickaxe','wheat','redstone','bread','torch','ender_pearl','nether_star','experience_bottle','enchanted_book','barrier','recovery_compass','map','golden_spear','copper_ingot','brewing_stand','minecart','oak_boat'])
+requests.update('minecraft:'+key for key in ['bundle','knowledge_book','emerald','gold_ingot','diamond','paper','book','writable_book','clock','compass','chest','crafting_table','smithing_table','anvil','iron_pickaxe','diamond_pickaxe','wheat','redstone','bread','torch','ender_pearl','nether_star','experience_bottle','enchanted_book','barrier','recovery_compass','map','golden_spear','copper_ingot','brewing_stand','minecart','oak_boat'])
 for key in sorted(requests):register(key)
+for name,sprite in {
+ 'search':'gui/sprites/icon/search',
+ 'check':'gui/sprites/icon/checkmark',
+ 'moon':'item/clock_32',
+ 'sun':'item/clock_00',
+}.items():raw_icon('gui:'+name,source('minecraft:'+sprite,'textures','.png'))
 skins={}
 for family in ['sword','axe','pickaxe','hoe','shovel','spear']:
  file=SOURCES['contribution']/f'items/weapon_skin/{family}.json';copied(file)
@@ -199,6 +266,7 @@ for family in ['sword','axe','pickaxe','hoe','shovel','spear']:
   for label in entry['when'] if isinstance(entry['when'],list) else [entry['when']]:
    key='skin:'+family+'/'+label;register(key,entry['model']);skins[family].append({'key':key,'label':label})
 # Source inventory records exactly which originals were copied. Browser paths are wiki-local.
-manifest={'schemaVersion':1,'origin':'User-extracted Minecraft 26.3 pack and current contribution mod assets','icons':icons,'skins':skins,'sources':provenance,'unresolved':missing}
+if missing:raise SystemExit(f'Unresolved icons: {missing}')
+manifest={'schemaVersion':1,'origin':'Extracted Minecraft Java assets/minecraft and contribution mod assets','icons':icons,'skins':skins,'sources':provenance,'unresolved':missing}
 (CONTENT/'media.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'icons':len(icons),'sourceFiles':len(provenance),'unresolved':missing},ensure_ascii=False,indent=2))

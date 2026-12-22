@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -38,6 +39,31 @@ public final class CompletedPlayerEvents {
     public static void completed(ServerPlayer player, Stat<?> statistic, int amount) {
         var service = ContributionRuntime.statistics();
         if (service == null || amount <= 0) return;
+        Object value = statistic.getValue();
+        if (statistic.getType() == Stats.CUSTOM && value == Stats.EAT_CAKE_SLICE) {
+            service.activity(player, "contribution:food/cake", amount);
+            return;
+        }
+        if (statistic.getType() == Stats.ITEM_USED && value instanceof Item item) {
+            if (item == Items.TRIAL_KEY || item == Items.OMINOUS_TRIAL_KEY) {
+                service.activity(player, "contribution:explore/vault", amount);
+                return;
+            }
+            if (item instanceof BoatItem) {
+                service.activityAt(player, player.blockPosition(), "contribution:logistics/deploy");
+                return;
+            }
+            if (item == Items.SNOWBALL
+                    || item == Items.ENDER_PEARL
+                    || item == Items.WIND_CHARGE
+                    || item == Items.EXPERIENCE_BOTTLE
+                    || item == Items.EGG
+                    || item == Items.BLUE_EGG
+                    || item == Items.BROWN_EGG) {
+                service.usedItem(player, item.getDefaultInstance(), amount);
+                return;
+            }
+        }
         String event =
                 statistic.getType() == Stats.CUSTOM
                         ? CUSTOM.get(statistic.getValue())

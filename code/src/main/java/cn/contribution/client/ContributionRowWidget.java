@@ -26,7 +26,7 @@ final class ContributionRowWidget extends AbstractWidget {
     protected void extractWidgetRenderState(
             GuiGraphicsExtractor graphics, int x, int y, float delta) {
         if (isHoveredOrFocused()) {
-            graphics.outline(getX(), getY(), width, height, 0xFF6FC9DF);
+            graphics.outline(getX(), getY(), width, height, UiKit.JADE);
             graphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }

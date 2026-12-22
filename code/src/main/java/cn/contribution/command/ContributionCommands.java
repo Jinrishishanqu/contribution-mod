@@ -44,6 +44,25 @@ public final class ContributionCommands {
         dispatcher.register(
                 Commands.literal("contribution")
                         .then(
+                                Commands.literal("activity")
+                                        .executes(
+                                                context -> {
+                                                    CommandSourceStack source = context.getSource();
+                                                    if (!permit(source)) return 0;
+                                                    UUID player =
+                                                            source.getPlayerOrException().getUUID();
+                                                    var service = ContributionRuntime.statistics();
+                                                    if (service == null) {
+                                                        failure(source, "统计服务尚未启动");
+                                                        return 0;
+                                                    }
+                                                    dispatch(
+                                                            source,
+                                                            service.activitySummary(player),
+                                                            text -> success(source, text));
+                                                    return 1;
+                                                }))
+                        .then(
                                 Commands.literal("leaderboard")
                                         .executes(
                                                 context ->

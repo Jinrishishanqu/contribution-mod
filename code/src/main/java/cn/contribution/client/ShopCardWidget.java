@@ -7,78 +7,102 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
-import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
+import java.util.function.Consumer;
 
-/** Registered widget, not a painted hit region: uses the game's standard click dispatch. */
+/** The catalog rebinds the visible slots only when scrolling or changing the filter. */
 final class ShopCardWidget extends AbstractWidget {
     private final Font font;
-    private final Supplier<ShopOffer> offer;
-    private final BooleanSupplier selected;
-    private final Runnable select;
+    private final Consumer<ShopOffer> select;
+    private ShopOffer offer;
+    private ItemStack item = ItemStack.EMPTY;
+    private String status = "";
+    private int color;
+    private boolean selected;
 
-    ShopCardWidget(
-            Font font,
-            int x,
-            int y,
-            int width,
-            int height,
-            Supplier<ShopOffer> offer,
-            BooleanSupplier selected,
-            Runnable select) {
+    ShopCardWidget(Font font, int x, int y, int width, int height, Consumer<ShopOffer> select) {
         super(x, y, width, height, Component.empty());
         this.font = font;
-        this.offer = offer;
-        this.selected = selected;
         this.select = select;
+    }
+
+    void bind(ShopOffer next, long selectedId) {
+        selected = next != null && next.id() == selectedId;
+        visible = active = next != null;
+        if (offer == next) return;
+        offer = next;
+        item = next == null ? ItemStack.EMPTY : ShopScreen.preview(next);
+        if (next == null) {
+            setMessage(Component.empty());
+            setTooltip(null);
+            return;
+        }
+        status =
+                next.owned()
+                        ? (next.equipped() ? "展示中" : "已拥有")
+                        : !next.listed() ? "已下架" : next.price() + " 点";
+        color = next.owned() ? UiKit.JADE : next.listed() ? UiKit.GOLD : UiKit.RED;
+        setMessage(Component.literal(next.name() + " · " + status + "  #" + next.id()));
+        setTooltip(
+                font.width(next.name()) > width - 8 || font.width(status) > width - 8
+                        ? Tooltip.create(getMessage())
+                        : null);
     }
 
     @Override
     public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        select.run();
+        if (offer != null) select.accept(offer);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent key) {
+        if (!active || offer == null || !key.isSelection()) return super.keyPressed(key);
+        select.accept(offer);
+        return true;
     }
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
-        ShopOffer row = offer.get();
-        if (row == null) return;
-        g.fill(
+        if (offer == null) return;
+        boolean hover = isHoveredOrFocused();
+        if (hover) g.requestCursor(CursorTypes.POINTING_HAND);
+        UiKit.panel(
+                g,
                 getX(),
                 getY(),
-                getRight(),
-                getBottom(),
-                selected.getAsBoolean()
-                        ? 0xFF695331
-                        : isHoveredOrFocused() ? 0xFF514431 : 0xFF3B3428);
-        g.outline(getX(), getY(), width, height, selected.getAsBoolean() ? 0xFFFFD36C : 0xFF806A43);
-        if (isHoveredOrFocused()) g.requestCursor(CursorTypes.POINTING_HAND);
-        var item = ShopScreen.preview(row);
-        if (!item.isEmpty()) g.item(item, getX() + 5, getY() + 6);
-        g.text(
+                width,
+                height,
+                selected ? UiKit.SELECTED : hover ? UiKit.RAISED : UiKit.PANEL,
+                selected ? UiKit.JADE : hover ? UiKit.GOLD : UiKit.EDGE);
+        if (selected) {
+            g.fill(getX() + 4, getY() + 4, getX() + 11, getY() + 6, UiKit.JADE);
+            g.fill(getX() + 4, getY() + 6, getX() + 6, getY() + 11, UiKit.JADE);
+        }
+        int side = Math.min(height - 30, width - 12);
+        if (!item.isEmpty()) {
+            int ix = getX() + (width - side) / 2;
+            WeaponSkinScreen.largeItem(g, item, ix, getY() + 3, side);
+        }
+        center(g, offer.name(), getBottom() - 24, selected ? UiKit.JADE : UiKit.TEXT);
+        center(g, status, getBottom() - 12, color);
+    }
+
+    private void center(GuiGraphicsExtractor g, String text, int y, int color) {
+        int space = width - 8;
+        UiKit.label(
+                g,
                 font,
-                font.plainSubstrByWidth(row.name(), width - 31),
-                getX() + 26,
-                getY() + 5,
-                0xFFF4EBD5,
-                false);
-        g.text(
-                font,
-                "#" + row.id() + (row.listed() ? "" : " 下架"),
-                getX() + 26,
-                getY() + 16,
-                0xFFBAAB8B,
-                false);
-        g.text(
-                font,
-                font.plainSubstrByWidth(row.itemCount() + "个 · " + row.price() + "贡献值", width - 10),
-                getX() + 5,
-                getY() + 28,
-                0xFFBAAB8B,
-                false);
+                text,
+                getX() + (width - Math.min(font.width(text), space)) / 2,
+                y,
+                space,
+                color);
     }
 
     @Override

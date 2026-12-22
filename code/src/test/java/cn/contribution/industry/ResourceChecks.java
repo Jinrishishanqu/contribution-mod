@@ -120,6 +120,8 @@ public final class ResourceChecks {
         } catch (UnsupportedOperationException expected) {
             // External resource overlays are validated separately; this packaged map cannot change.
         }
+        cn.contribution.industry.activity.ActivityRuleChecks.main(args);
+        CaptureChecks.run();
         System.out.println(
                 "RESOURCES_PASS: "
                         + count

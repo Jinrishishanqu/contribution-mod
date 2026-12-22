@@ -1,190 +1,188 @@
 {
   "id": "data",
   "title": "数据与存档",
-  "summary": "单服数据保存在世界内的 H2 数据库，群组服数据保存在共享 MySQL；统计恢复日志保存在各服世界目录中。",
+  "summary": "备份要同时覆盖已入账的数据和尚未提交的统计。先从 `database.mode` 找到业务数据库，再逐台核对世界目录里的统计恢复日志。",
   "sections": [
     {
-      "title": "存储位置",
+      "title": "一次完整备份包含什么",
       "blocks": [
-        {
-          "type": "gallery",
-          "items": [
-            {
-              "key": "minecraft:chest",
-              "label": "单服 H2",
-              "text": "世界内数据库"
-            },
-            {
-              "key": "minecraft:book",
-              "label": "群组服 MySQL",
-              "text": "共享业务数据"
-            },
-            {
-              "key": "minecraft:paper",
-              "label": "恢复日志",
-              "text": "各服保存统计批次"
-            }
-          ]
-        },
         {
           "type": "table",
           "columns": [
-            "部署形态",
-            "权威数据",
-            "本地目录内容"
+            "部署方式",
+            "业务记录存放处",
+            "备份范围"
           ],
           "rows": [
             [
-              "单人 / 单服",
-              "世界目录 `contribution/contribution.mv.db`（嵌入式 H2）",
-              "账户、流水、建设度、恢复日志"
+              "单人或独立服务器",
+              "`embedded` 模式下使用当前世界内的 H2 文件。",
+              "正常退出世界或停服后，备份整个世界及实例配置。确认含数据库和统计日志。"
             ],
             [
               "群组服",
-              "共享 MySQL 8.4 中的业务表（全部 `InnoDB`）",
-              "仅本地统计恢复日志"
+              "`mysql` 模式下各服共用同一个 MySQL 数据库。",
+              "暂停交易并正常关闭各节点。备份共享库、每台服务器的世界、配置和统计日志，标明各自的 `serverId`。"
             ]
           ]
         },
         {
           "type": "callout",
-          "style": "warn",
-          "title": "备份方式不同",
-          "text": "单服可以整体备份世界目录下的 `contribution/` 文件夹；群组服必须另行备份 MySQL 数据库，只复制各子服的本地目录会丢失权威数据。备份前先停服，不要在运行时复制数据库文件，也不要手工编辑 `.mv.db`。"
+          "style": "danger",
+          "title": "先停服，再复制文件",
+          "text": "H2 打开时直接复制 `.mv.db` 可能取得不一致的文件。群组服只复制世界会遗漏共享账户和交易。只恢复数据库又可能遗漏尚未提交的统计批次。请把同一次维护的各份备份放在一起。"
+        },
+        {
+          "type": "p",
+          "text": "在备份清单中记录模组版本、数据库模式、主服和统计服名单、最后核算日及时间。抽查一个玩家的余额、最近一笔流水、持仓和已购外观，供恢复后比对。"
         }
       ],
       "id": "权威数据在哪里"
     },
     {
-      "title": "世界目录结构",
+      "title": "按路径检查备份",
       "blocks": [
+        {
+          "type": "p",
+          "text": "下表的 `<世界>` 是当前存档根目录。`<实例>` 是运行 Fabric 的目录。更换存档、运行目录或启动器实例时，这两个位置都要重新确认。"
+        },
         {
           "type": "table",
           "columns": [
-            "路径",
-            "内容"
+            "位置",
+            "用途",
+            "处理方式"
           ],
           "rows": [
             [
-              "`contribution/contribution.mv.db`",
-              "单机嵌入式数据库文件"
+              "`<世界>/contribution/contribution.mv.db`",
+              "H2 保存账户、流水、统计、奖励和交易。",
+              "嵌入式模式必须保留。MySQL 模式未生成该文件属正常情况。"
             ],
             [
-              "`contribution/statistics-journal/`",
-              "建设度与玩家统计的本地恢复日志"
+              "`<世界>/contribution/statistics-journal/`",
+              "本节点已写到文件、等待确认的统计批次。",
+              "保留原文件名、内容和归属节点。无待处理批次时目录可以为空。"
             ],
             [
-              "`contribution/resource-packs/`",
-              "启动时导出的内置外观资源包压缩包"
+              "`<世界>/contribution/resource-packs/`",
+              "启动时导出的 `CSU-YSU-items-<版本>.zip`。",
+              "同名文件存在时不会覆盖。若编辑过外观包，另存原件并记录分发版本。"
             ],
             [
-              "`config/contribution/server.json`",
-              "运行配置（数据库、身份、奖励）"
+              "`<实例>/config/contribution/server.json`",
+              "数据库、服务器身份、统计范围和奖励配置。",
+              "单独备份并限制访问。环境变量中的数据库口令需通过原部署方式恢复。"
             ]
           ]
         },
         {
-          "type": "p",
-          "text": "启动时会自动把旧的 `config/contribution/statistics-journal/` 迁移到世界目录下。两处目录同时存在时，模组保留原文件并停止初始化，由管理员核对后处理。"
+          "type": "details",
+          "title": "启动日志提示两处统计目录同时存在",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "旧路径为 `<实例>/config/contribution/statistics-journal/`。只有旧目录存在时，启动会把它迁入当前世界。两处都有文件时，初始化会停止以保护数据。先保留两份副本，核实原存档、节点及各批次所属日期，确认正确归属后再恢复。勿直接覆盖、拼接或任选一份删除。"
+            }
+          ]
         }
       ],
       "id": "世界目录结构"
     },
     {
-      "title": "主要数据表",
+      "title": "从异常现象定位业务记录",
       "blocks": [
+        {
+          "type": "p",
+          "text": "先用游戏内查询与[诊断报告](page:operations)确认范围。需要核对数据库时，以玩家 `UUID`、交易编号、核算日和服务器编号关联记录。以下是定位用的表名，正常维护无需直接写表。"
+        },
         {
           "type": "table",
           "columns": [
-            "表",
-            "用途"
+            "问题",
+            "先查哪些表",
+            "怎样理解结果"
           ],
           "rows": [
             [
-              "`contribution_account`",
-              "账户：唯一标识符、名称、名称规范值、余额、历史总收入、时间戳"
+              "余额为何改变",
+              "`contribution_account`、`contribution_transaction`、`contribution_transaction_archive`",
+              "账户存当前余额和历史总收入。流水存变动前后金额、请求编号、来源和服务器。旧流水按完整的 UTC 月份归档。"
             ],
             [
-              "`contribution_transaction`",
-              "账户流水：流水标识符、幂等标识符、请求哈希、变动前后余额、类型、来源、原因、操作者、子服、时间"
-            ],
-            [
-              "`contribution_transaction_archive`",
-              "超过一年的过期流水归档（MySQL 专有迁移）"
-            ],
-            [
-              "`industry_day_accumulator`",
-              "行业当日累加器，是当日建设度的唯一权威来源"
-            ],
-            [
-              "`industry_daily`",
-              "已结算日的九行业快照"
-            ],
-            [
-              "`industry_state`",
-              "总建设度、最后结算日、指数移动平均与繁荣度"
-            ],
-            [
-              "`player_activity_stats`",
-              "玩家原始放置、挖掘次数"
-            ],
-            [
-              "`player_industry_stats`",
-              "玩家各行业累计建设度"
-            ],
-            [
-              "`player_distance_remainder`",
-              "各移动方式的未折算距离余数"
-            ],
-            [
-              "`player_development_reward`",
-              "建设度奖励已发放贡献值"
-            ],
-            [
-              "`statistics_batch` / `statistics_day_close`",
-              "统计批次身份与内容哈希；每台统计服务器的关日确认"
-            ],
-            [
-              "`scheduled_task_run`",
-              "主服结算的幂等任务、租约与状态"
-            ],
-            [
-              "`contribution_rule_snapshot` / `contribution_rule_epoch`",
-              "规则数据定义的去重快照与「核算日 → 规则哈希」映射"
-            ],
-            [
-              "`checkin_daily` / `checkin_player` / `checkin_event` / `checkin_event_claim`",
-              "每日在线秒数与领取时间、连续周期状态、活动定义、活动领取唯一键"
-            ],
-            [
-              "`shop_offer` / `shop_order` / `reward_delivery`",
-              "共享商品目录、商店订单、待发物品队列"
-            ],
-            [
+              "换身份后记录在哪里",
               "`account_uuid_migration`",
-              "唯一标识符迁移审计行"
+              "核对源和目标身份及迁移审计记录，操作要求见[权限](page:permissions)。"
+            ],
+            [
+              "累计分数与账户余额不同",
+              "`player_activity_credit`、`player_development_reward`",
+              "前者是行为奖励进度，20,000 单位折合 1 点贡献值。行业扶持 `support_units` 已计入 `earned_units`。后者记录累计已发金额。"
+            ],
+            [
+              "个人统计或建设度榜单有差异",
+              "`player_activity_stats`、`player_industry_stats`、`player_development_total`、`player_distance_remainder`",
+              "分别追踪原始计数、分行业建设度、榜单汇总和移动余数。行为奖励有独立的折算口径。"
+            ],
+            [
+              "行业日结停在某一天",
+              "`industry_day_accumulator`、`industry_daily`、`industry_state`",
+              "当日累计、已结日快照和长期状态分开保存。用核算日区分正在累计与已经结算的值。"
+            ],
+            [
+              "某台统计服未关账",
+              "`statistics_batch`、`statistics_day_close`、`scheduled_task_run`",
+              "核对批次编号及内容摘要，再看各节点关账确认、任务状态与租约。"
+            ],
+            [
+              "节点使用了不同规则",
+              "`contribution_rule_epoch`、`contribution_rule_snapshot`、`reward_configuration`",
+              "前两表按核算日定位统计规则快照。奖励配置指纹另存，检查方法见[服务器配置](page:config)。"
+            ],
+            [
+              "签到是否重复领取",
+              "`checkin_daily`、`checkin_player`、`checkin_event`、`checkin_event_claim`",
+              "按配置时区的日期或活动编号核对在线时长、连续周期与领取记录。"
+            ],
+            [
+              "扣款后没收到商品",
+              "`shop_offer`、`shop_order`、`reward_delivery`、`player_cosmetic`",
+              "分清已成交的订单、待发物品与已解锁的外观。外观解锁可直接记录在玩家名下。"
+            ],
+            [
+              "股票持仓与回执不符",
+              "`stock_trade`、`stock_position`、`stock_refund`",
+              "逐笔核对成交、持仓和退市返还。批量交易可能只完成其中几笔。"
+            ],
+            [
+              "行情还未更新",
+              "`stock_market_state`、`stock_work`、`stock_sector_day`、`stock_daily_price`",
+              "分别存市场时钟、未结的个人行业有效分、行业日快照和日价。结算后会清理对应的临时有效分。详见[股票市场](page:stock)。"
             ]
           ]
         },
         {
           "type": "p",
-          "text": "股票相关表见[股票市场](page:stock)。数据库结构使用 Flyway 版本化数据库语句管理，迁移文件采用 `V<版本>__<说明>.sql` 命名；已发布的历史脚本不得修改，任何结构变化都通过新的递增版本脚本完成。"
+          "text": "主服每批最多归档 500 条流水，截止点为当前 UTC 日期往前一年所在月份的第一天零时。早于该时刻的流水转入归档表。查询不到更早记录时，还要检查查询权限和日期范围。"
         }
       ],
       "id": "主要数据表"
     },
     {
-      "title": "结构迁移",
+      "title": "从备份恢复并核对结构",
       "blocks": [
         {
           "type": "list",
           "items": [
-            "单机嵌入式库：首次启动自动创建数据库文件与业务表，之后每次启动执行迁移。",
-            "群组服：只有生存服或独立部署流程可以执行 MySQL 迁移，其他子服启动时仅执行 `validate`。",
-            "子服发现结构版本不匹配时会拒绝启用数据库功能，避免多个子服并发修改表结构。",
-            "迁移失败时经济与统计服务保持不可用，日志给出迁移版本与错误摘要（不含口令）。",
-            "破坏性迁移必须先备份，并在维护窗口由管理员显式执行。"
+            "在隔离实例先做一次恢复演练。用相同版本的模组，恢复世界和配置。群组服连接独立的恢复库，确认地址没有指回正在运行的正式库。",
+            "先启动主服。嵌入式库和共享库主服均执行 Flyway 迁移，其他节点只执行 `validate`。看到结构校验失败时，先比对数据库地址、模组版本和主服迁移日志。",
+            "按原身份启动其余统计节点，等日志重放。执行 `/contribution diagnose`，确认没有缺失关账或规则冲突。再核对备份清单里的余额、流水、持仓和外观。",
+            "若恢复失败，保留错误日志和原备份。混用不同时间点的世界和数据库可能造成日期回退或重复发放。返回同一批次的整套备份重新检查。"
           ]
+        },
+        {
+          "type": "p",
+          "text": "开发者修改表结构时，新建递增版本的 `V<版本>__<说明>.sql`，并核对 H2 与 MySQL 的差异脚本。已发布迁移的内容参与校验，不能用改写旧脚本或直接改历史记录的方式处理校验失败。"
         }
       ],
       "id": "迁移的执行者"

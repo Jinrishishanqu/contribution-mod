@@ -1,31 +1,37 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const output=path.join(root,'code/build/documentation/site-previews');
-const standalone=path.join(root,'code/build/documentation/standalone-wiki');
 await fs.mkdir(output,{recursive:true});
+const standalone=await fs.mkdtemp(path.join(root,'code/build/documentation/standalone-wiki-'));
 await fs.cp(path.join(root,'wiki'),standalone,{recursive:true});
 const pages=(await fs.readdir(standalone)).filter(f=>f.endsWith('.html')).sort();
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+const executablePath = process.env.WIKI_BROWSER || [
+ 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+ 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+].find(file=>existsSync(file));
+const browser=await chromium.launch({executablePath,headless:true});
+const widths = process.argv.includes('--desktop') ? [1280] : [1280,390];
 let images=0;
 try{
- for(const width of [1280,390]){
+ for(const width of widths){
   const context=await browser.newContext({viewport:{width,height:950}});const tab=await context.newPage();const errors=[];
   tab.on('pageerror',e=>errors.push(e.message));
   tab.on('requestfailed',request=>errors.push(`request: ${request.url()}`));
   for(const file of pages){
    await tab.goto(pathToFileURL(path.join(standalone,file)).href);
    await tab.evaluate(async()=>{await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode();}));});
-   const result=await tab.evaluate(()=>{
+   const result=await tab.evaluate(baseURL=>{
     const problems=[];
     if(document.documentElement.scrollWidth>innerWidth+2)problems.push('horizontal overflow');
     if(document.querySelector('.wiki-page').hidden)problems.push('hidden article');
     if(!document.querySelector('[aria-current="page"]'))problems.push('navigation');
     if(/(?:index|items|recipes|weapon-skins|advancement)/.test(location.pathname) && !document.images.length)problems.push('missing subject illustration');
     for(const img of document.images)if(!img.complete||!img.naturalWidth||!img.alt)problems.push('broken/inaccessible image');
-    for(const link of document.querySelectorAll('[src],a[href]')){const url=new URL(link.getAttribute('src')??link.getAttribute('href'),location.href);if(url.protocol==='file:'&&!decodeURI(url.pathname).includes('/standalone-wiki/'))problems.push('asset escapes site');}
+    for(const link of document.querySelectorAll('[src],a[href]')){const url=new URL(link.getAttribute('src')??link.getAttribute('href'),location.href);if(url.protocol==='file:'&&!url.href.startsWith(baseURL))problems.push('asset escapes site');}
     const search=document.getElementById('site-search');search.value='头颅';search.dispatchEvent(new Event('input'));
     if(![...document.querySelectorAll('#site-search-results a')].some(a=>a.textContent==='特殊道具'))problems.push('search');search.value='';search.dispatchEvent(new Event('input'));
     if(innerWidth<1024){document.getElementById('mobile-nav').click();if(!document.body.classList.contains('nav-open'))problems.push('mobile navigation');document.getElementById('mobile-nav').click();}
@@ -33,17 +39,50 @@ try{
     const article=document.querySelector('.article').cloneNode(true);article.querySelectorAll('details,pre,code').forEach(node=>node.remove());
     if(/\b(?:Dialog|dialog|UI|GUI|modifier|tick|EMA|true|false)\b|商城|指令/.test(article.textContent))problems.push('unified terminology');
     return {problems,images:document.images.length};
-   });
+   },pathToFileURL(standalone+path.sep).href);
    if(result.problems.length||errors.length)throw new Error(`${file} ${width}: ${JSON.stringify({result,errors})}`);
    images+=result.images;
-   if(['index.html','items.html','recipes-basics.html','recipes-wings.html','recipes-hats.html','weapon-skins.html','special-items.html','advancement-details.html','basics.html'].includes(file))await tab.screenshot({path:path.join(output,`${file.slice(0,-5)}-${width}.png`)});
+   if(['stock.html','commands.html','index.html','items.html','recipes-basics.html','recipes-wings.html','recipes-hats.html','weapon-skins.html','special-items.html','advancement-details.html','basics.html'].includes(file))await tab.screenshot({path:path.join(output,`${file.slice(0,-5)}-${width}.png`)});
    if(file==='recipes-basics.html'){await tab.locator('.recipe-figure').first().scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`recipe-detail-${width}.png`)});}
    if(file==='advancement-details.html'){await tab.locator('.wiki-section').nth(1).scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`advancement-detail-${width}.png`)});}
    if(file==='weapon-skins.html'){await tab.locator('.wiki-section').nth(1).scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`skin-gallery-${width}.png`)});}
   }
   await context.close();
  }
- const noScript=await browser.newContext({viewport:{width:390,height:950},javaScriptEnabled:false});const tab=await noScript.newPage();
+ const desktop = await browser.newPage({viewport:{width:1440,height:900}});
+ const visit = file => desktop.goto(pathToFileURL(path.join(standalone,file)).href);
+ await visit('index.html');
+ await desktop.evaluate(()=>{
+   if ([...document.images].some(i=>!i.src.includes('/source/minecraft/')&&!i.src.endsWith('/valley.png'))) throw new Error('Non-vanilla home icon');
+   // Keep the user's clipboard untouched.
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>window.lastCopied=value}});
+ });
+ await desktop.locator('.shortcuts .copy').first().click();
+ if (await desktop.evaluate(()=>window.lastCopied)!=='/contribution') throw new Error('Command copy failed');
+ await desktop.keyboard.press('/');
+ await desktop.keyboard.type('/stock portfolio');
+ await desktop.keyboard.press('Enter');
+ await desktop.waitForURL('**/commands.html#cmd-stock-portfolio');
+ if (!await desktop.locator('#cmd-stock-portfolio').isVisible()) throw new Error('Command search failed');
+ await desktop.fill('#search','/stock portfolio');
+ if (await desktop.locator('.cmd:visible').count()!==1) throw new Error('Ambiguous command filter');
+ await desktop.fill('#search','unknown-zzzz');
+ if (await desktop.locator('.cmd:visible').count()) throw new Error('Command zero matches');
+ for (const [file,selector] of [['weapon-skins','.gallery-item'],['recipes-reinforcement','.wiki-section'],['advancement-details','.wiki-section']]) {
+   await visit(file+'.html');
+   const input = desktop.locator('.entry-filter input');
+   const cards = desktop.locator(selector+':visible');
+   const before = await cards.count();
+   await input.fill('unknown-zzzz');
+   if (await cards.count()!==(file==='weapon-skins'?0:1)) throw new Error('Entry filter '+file);
+   await input.fill('');
+   if (await cards.count()!==before) throw new Error('Entry filter reset '+file);
+ }
+ await visit('stock.html');
+ await desktop.locator('#theme-toggle').click();
+ await desktop.screenshot({path:path.join(output,'stock-dark-1440.png')});
+ await desktop.close();
+ const noScript=await browser.newContext({viewport:{width:widths.at(-1),height:950},javaScriptEnabled:false});const tab=await noScript.newPage();
  await tab.goto(pathToFileURL(path.join(standalone,'index.html')).href);
  if(!await tab.locator('.wiki-page').isVisible()||!await tab.locator('.sidebar').isVisible())throw new Error('no-script navigation');
  await noScript.close();
@@ -51,7 +90,12 @@ try{
  await legacy.goto(pathToFileURL(path.join(root,'documentation/wiki.html')).href+'#recipes-basics');
  await legacy.waitForSelector('#recipes-basics:not([hidden])');
  await legacy.evaluate(async()=>{await Promise.all([...document.querySelectorAll('#recipes-basics img')].map(img=>{img.loading='eager';return img.decode();}));});
+ await legacy.fill('#site-search','/stock portfolio');
+ await legacy.locator('#site-search').press('Enter');
+ await legacy.waitForSelector('#commands:not([hidden]) #cmd-stock-portfolio');
+ await legacy.goBack();
+ await legacy.waitForSelector('#recipes-basics:not([hidden])');
  await legacy.close();
  if(!(await fs.stat(path.join(standalone,'commands.xlsx'))).size)throw new Error('missing workbook');
- console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × 2 viewports, ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);
+ console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × ${widths.length} viewport(s), ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);
 }finally{await browser.close();}

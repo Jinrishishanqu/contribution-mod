@@ -1,5 +1,7 @@
 # 玩家统计数据
 
+`/contribution activity` 展示已提交的九行业原始活跃分、折算后累计个人奖励进度和其中的扶持小计。`/stock sectors` 汇总已结算的行业有效分。它和本页原始操作量、建设度分开保存，详见[个人行为奖励](activity.md)。
+
 > 当前实现基线：0.1.8。完整指令与权限以[离线 Wiki](../../documentation/wiki.html)和[指令表](../../documentation/commands.xlsx)为准；功能变更须同步代码、本文及统一文档源。
 
 ## 系统定位

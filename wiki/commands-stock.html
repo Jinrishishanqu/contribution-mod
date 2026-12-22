@@ -1,269 +1,277 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="股票命令用于查询市场和持仓、买卖股票、查看历史价格，以及领取退市返还。"><title>股票命令 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="commands-stock"><a class="skip-link" href="#commands-stock">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 股票命令</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="commands-stock" data-page-title="股票命令">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">股票命令</h1>
-<p class="page-summary">股票命令用于查询市场和持仓、买卖股票、查看历史价格，以及领取退市返还。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-commands-stock" checked><label class="toc-head" for="toc-commands-stock">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#commands-stock-用途">使用</a></li><li><a href="#commands-stock-示例">示例</a></li><li><a href="#commands-stock-命令路径">本模块命令路径</a></li></ol></div>
-<section class="wiki-section" id="commands-stock-用途">
-<h2>使用</h2>
-<p>股票命令完全独立于 <code>/contribution</code>，使用 <code>/stock</code> 根命令。股票参数可以填写股票编号、中文名称、原版物品标识符或其不带 <code>minecraft:</code> 的路径。</p>
-<ul><li>交易只在每个游戏日 10:00—14:00 开放，对同一支股票每天最多买入一次、卖出一次。</li><li>单次数量为 1—10000；买卖均收取 2% 手续费。</li><li><code>batch</code> 逐只提交，最多 20 只，不是全批原子事务；编号以数值去重。</li><li><code>retry</code> 与 <code>batch-retry</code> 必须保持原请求的参数与顺序，仅重试原交易，不会产生第二笔扣款。</li><li><code>claim</code> 领取退市返还中因余额上限暂未入账的余款，退款不计入历史总收入。</li></ul>
-<p>主服务器发布的观察时钟超过 5 秒未更新，或所属核算日尚未完成股价更新时，所有服务器都会暂停交易并明确提示。</p>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="想看价格，用 check。想知道手里的股票能卖多少，先查持仓。要核对成本再成交，请从市场页面下单。"><title>股票命令 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-stock"><a class="skip-link" href="#commands-stock">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-stock" data-page-title="股票命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>股票命令</h1>
+        <div class="prose">
+          <p class="lead">想看价格，用 <code>check</code>。想知道手里的股票能卖多少，先查持仓。要核对成本再成交，请从市场页面下单。</p>
+          <dl class="facts"><div><dt>命令根</dt><dd><code>/stock</code></dd></div><div><dt>行业简报</dt><dd><code>/stock sectors</code></dd></div><div><dt>持仓</dt><dd><code>/stock portfolio</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-stock-用途">从行情查到可卖数量</a><a href="#commands-stock-示例">查编号 54 的月线</a><a href="#commands-stock-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-stock-用途">
+<h2>从行情查到可卖数量</h2>
+<ul><li><code>/stock</code> 打开市场，<code>/stock browse price</code> 按价格浏览。先记下股票编号，再按编号查询。</li><li><code>/stock sectors</code> 查看行业近况和<a class="wikilink" href="swan.html#swan">扶持行业</a>，<code>/stock portfolio</code> 查看个人持仓。</li><li>点开个股，分别核对持有数量和可卖数量。新买部分要等下一个核算日才能卖。正常交易的手续费与限额见<a class="wikilink" href="stock.html#stock">股票市场</a>。</li></ul>
+<div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">买卖命令会直接提交</span><span class="msgbox-text"><code>buy</code>、<code>sell</code>、<code>batch</code> 按服务器收到命令时的条件尝试成交。界面下单会先列出股数、手续费和预计余额，提交时价格或核算日变化需刷新。</span></div></div>
 </section>
 <section class="wiki-section" id="commands-stock-示例">
-<h2>示例</h2>
-<pre class="code" data-language="text"><code>/stock
-/stock portfolio
-/stock history 1 month</code></pre>
+<h2>查编号 54 的月线</h2>
+<pre class="code" data-language="mcfunction"><code>/stock check 54 month</code></pre>
+<p>把 54 换成实际编号。也可用物品路径，如 <code>stone</code>。中文名或含冒号的完整物品标识符请用英文双引号包住，如 <code>/stock check &quot;minecraft:stone&quot; month</code>。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">参数</th><th scope="col">走势范围</th></tr></thead>
+<tbody>
+<tr><td><code>week</code></td><td>近 7 日</td></tr>
+<tr><td><code>month</code></td><td>近 30 日，也是专用界面点进个股时的默认范围</td></tr>
+<tr><td><code>year</code></td><td>近 360 日，命令省略范围时采用这一项</td></tr>
+<tr><td><code>all</code></td><td>上市以来</td></tr>
+</tbody>
+</table></div>
+<p>批量交易按股票逐只结算，先查每只的回执。结果未知时，沿用原编号和原股票顺序重试。退市返还的领取命令是 <code>/stock claim</code>。</p>
 </section>
-<section class="wiki-section" id="commands-stock-命令路径"><h2>本模块命令路径</h2>
-<p>共 13 条命令路径，权限、示例与参数要求列在各条目中。</p>
+<section class="wiki-section" id="commands-stock-命令路径"><h2>命令一览</h2>
+<p>共 16 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-search="股票 /stock 打开股市首页；专用客户端与原版后备界面自动选择。 玩家 /stock 第 3 游戏日起开放，10:00—14:00 交易，8:00 结算。 无参数">
+<article class="cmd" data-search="股票 /stock 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 第三个游戏日起开放，08:00 核算。正常股票全天可交易，待退市仅在当天 14:00 前可卖。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开股市首页；专用客户端与原版后备界面自动选择。</dd>
+<dt>功能</dt><dd>打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock</code></dd>
-<dt>参数与限制</dt><dd>第 3 游戏日起开放，10:00—14:00 交易，8:00 结算。</dd>
+<dt>示例</dt><dd><code class="example">/stock</code></dd>
+<dt>使用说明</dt><dd>第三个游戏日起开放，08:00 核算。正常股票全天可交易，待退市仅在当天 14:00 前可卖。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 100 16,25,54 最多 20 只、编号不可重复；逐只成交，不是全批原子事务。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<article class="cmd" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 1 16,25,54 每只股票使用相同股数，最多 20 只，编号不可重复。逐笔成交，已成功的交易保留。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>逐只执行批量买入或卖出并返回批次唯一标识符。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock batch buy 100 16,25,54</code></dd>
-<dt>参数与限制</dt><dd>最多 20 只、编号不可重复；逐只成交，不是全批原子事务。</dd>
+<dt>示例</dt><dd><code class="example">/stock batch buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>每只股票使用相同股数，最多 20 只，编号不可重复。逐笔成交，已成功的交易保留。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 100 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<article class="cmd" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>用原批次唯一标识符重试未完成股票交易。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock batch-retry &lt;唯一标识符&gt; buy 100 16,25,54</code></dd>
-<dt>参数与限制</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
+<dt>模板</dt><dd><code class="example">/stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort：name、price、change、risk、owned；此入口使用原版对话界面。 sort: 单词（不能含空格）;">
+<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort 可用 name、price、change、risk、owned。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。 sort: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>按排序与筛选打开原版市场列表。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock browse price</code></dd>
-<dt>参数与限制</dt><dd>sort：name、price、change、risk、owned；此入口使用原版对话界面。</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price</code></dd>
+<dt>使用说明</dt><dd>sort 可用 name、price、change、risk、owned。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort：name、price、change、risk、owned；此入口使用原版对话界面。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
+<article class="cmd" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 按指定排序和关键词打开原版分页市场。 玩家 /stock browse price 采矿冶金 排序可用 name、price、change、risk、owned。筛选词最多 64 个字符，可填写股票编号、名称、物品 id 或行业，all 表示不筛选。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt; &lt;filter&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按排序与筛选打开原版市场列表。</dd>
+<dt>功能</dt><dd>按指定排序和关键词打开原版分页市场。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock browse price</code></dd>
-<dt>参数与限制</dt><dd>sort：name、price、change、risk、owned；此入口使用原版对话界面。</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price 采矿冶金</code></dd>
+<dt>使用说明</dt><dd>排序可用 name、price、change、risk、owned。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 按当前当日股价买入。 玩家 /stock buy 54 100 数量 1—10000；symbol 为股票编号，不是商品编号；主服时钟必须新鲜可用。 symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 按当日股价买入，免手续费。 玩家 /stock buy 54 2 每单 1 到 10000 股。滚动 24 小时买入额上限 300，买后总市值上限 600，同业上限 200。每人每股每核算日限买一次。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock buy &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按当前当日股价买入。</dd>
+<dt>功能</dt><dd>按当日股价买入，免手续费。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock buy 54 100</code></dd>
-<dt>参数与限制</dt><dd>数量 1—10000；symbol 为股票编号，不是商品编号；主服时钟必须新鲜可用。</dd>
+<dt>示例</dt><dd><code class="example">/stock buy 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。滚动 24 小时买入额上限 300，买后总市值上限 600，同业上限 200。每人每股每核算日限买一次。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; 查看股票详情和历史走势。 玩家 /stock check 54 all range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。 symbol: 单词（不能含空格）;">
+<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; 查看股票详情和最近 360 日的价格走势。 玩家 /stock check 54 建议填写股票编号，也可填写省略 minecraft: 的原版物品路径。中文名称和完整物品 id 可在市场中搜索。 symbol: 字符串（空格需引号）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看股票详情和历史走势。</dd>
+<dt>功能</dt><dd>查看股票详情和最近 360 日的价格走势。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock check 54 all</code></dd>
-<dt>参数与限制</dt><dd>range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54</code></dd>
+<dt>使用说明</dt><dd>建议填写股票编号，也可填写省略 minecraft: 的原版物品路径。中文名称和完整物品 ID 可在市场中搜索。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）;</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 查看股票详情和历史走势。 玩家 /stock check 54 all range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。 symbol: 单词（不能含空格）; range: 单词（不能含空格）;">
+<article class="cmd" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 查看股票详情、股价走势和当前可买卖股数。 玩家 /stock check 54 all range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。 symbol: 字符串（空格需引号）; range: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt; &lt;range&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看股票详情和历史走势。</dd>
+<dt>功能</dt><dd>查看股票详情、股价走势和当前可买卖股数。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock check 54 all</code></dd>
-<dt>参数与限制</dt><dd>range：week(7 日)、month(30 日)、year(360 日)、all(上市以来)；默认 360 日。</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54 all</code></dd>
+<dt>使用说明</dt><dd>range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; range: 单词（不能含空格）;</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; range: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock claim 领取退市退款等待发贡献值。 玩家 /stock claim 退市退款不计入历史总收入。 无参数">
+<article class="cmd" data-search="股票 /stock claim 领取因余额上限暂未到账的退市返还。 玩家 /stock claim 退市退款不计入历史总收入。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock claim</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>领取退市退款等待发贡献值。</dd>
+<dt>功能</dt><dd>领取因余额上限暂未到账的退市返还。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock claim</code></dd>
-<dt>参数与限制</dt><dd>退市退款不计入历史总收入。</dd>
+<dt>示例</dt><dd><code class="example">/stock claim</code></dd>
+<dt>使用说明</dt><dd>退市退款不计入历史总收入。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock portfolio 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 无参数">
+<article class="cmd" data-search="股票 /stock order &lt;ticket&gt; 提交已核对的界面订单，并显示成交回执或失败原因。 玩家（界面内部） /stock order &lt;ticket&gt; 由确认按钮生成，包含买卖方向、股票编号、每只股数、各股单价和核算日。服务端逐只校验并成交，单价或核算日变化时拒绝该笔。请勿手动重发。 ticket: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock order &lt;ticket&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>提交已核对的界面订单，并显示成交回执或失败原因。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock order &lt;ticket&gt;</code></dd>
+<dt>使用说明</dt><dd>由确认按钮生成，包含买卖方向、股票编号、每只股数、各股单价和核算日。服务端逐只校验并成交，单价或核算日变化时拒绝该笔。请勿手动重发。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>ticket: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-search="股票 /stock portfolio 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock portfolio</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>查看个人持仓、成本及盈亏。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock portfolio</code></dd>
-<dt>参数与限制</dt><dd>不修改账户。</dd>
+<dt>示例</dt><dd><code class="example">/stock portfolio</code></dd>
+<dt>使用说明</dt><dd>不修改账户。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 100 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 2 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>用原交易唯一标识符重试单只股票交易。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock retry &lt;唯一标识符&gt; buy 54 100</code></dd>
-<dt>参数与限制</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
+<dt>模板</dt><dd><code class="example">/stock retry &lt;唯一标识符&gt; buy 54 2</code></dd>
+<dt>使用说明</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 按当前当日股价卖出持仓。 玩家 /stock sell 54 100 数量 1—10000；持仓与账户在事务中更新。 symbol: 单词（不能含空格）; quantity: integer(1, 10000);">
+<article class="cmd" data-search="股票 /stock sectors 查看最近活跃日的行业有效分、参与人数、六日均分、今日扶持和买入额度。 玩家 /stock sectors 满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock sectors</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>查看最近活跃日的行业有效分、参与人数、六日均分、今日扶持和买入额度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock sectors</code></dd>
+<dt>使用说明</dt><dd>满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 按当日股价卖出持仓。 玩家 /stock sell 54 2 每单 1 到 10000 股。每人每股每核算日限卖一次，当日新买次日可卖。卖出收取 2%，四舍五入且至少 1 点。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock sell &lt;symbol&gt; &lt;quantity&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>按当前当日股价卖出持仓。</dd>
+<dt>功能</dt><dd>按当日股价卖出持仓。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock sell 54 100</code></dd>
-<dt>参数与限制</dt><dd>数量 1—10000；持仓与账户在事务中更新。</dd>
+<dt>示例</dt><dd><code class="example">/stock sell 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。每人每股每核算日限卖一次，当日新买次日可卖。卖出收取 2%，四舍五入且至少 1 点。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 单词（不能含空格）; quantity: integer(1, 10000);</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
 </article>
-<article class="cmd" data-search="股票 /stock ui_vanilla 强制原版股票原版对话界面。 玩家 /stock ui_vanilla 重新 /stock 恢复自动选择。 无参数">
+<article class="cmd" data-search="股票 /stock ui &lt;action&gt; 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。 玩家（界面内部） /stock ui &lt;action&gt; 按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。 action: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock ui &lt;action&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock ui &lt;action&gt;</code></dd>
+<dt>使用说明</dt><dd>按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>action: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-search="股票 /stock ui_vanilla 用原版对话界面打开股票市场。 玩家 /stock ui_vanilla 重新 /stock 恢复自动选择。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock ui_vanilla</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>强制原版股票原版对话界面。</dd>
+<dt>功能</dt><dd>用原版对话界面打开股票市场。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code>/stock ui_vanilla</code></dd>
-<dt>参数与限制</dt><dd>重新 /stock 恢复自动选择。</dd>
+<dt>示例</dt><dd><code class="example">/stock ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>重新 /stock 恢复自动选择。</dd>
 </dl>
 
 </article>
 </div>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>命令根</th><td><code>/stock</code></td></tr>
-<tr><th>权限</th><td>见各命令权限栏</td></tr>
-<tr><th>命令路径</th><td>13 条</td></tr>
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">操作与命令</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="interface.html#interface">界面操作</a></li><li><a href="commands.html#commands">命令速查</a></li><li><a href="commands-contribution.html#commands-contribution">贡献值命令</a></li><li><a href="commands-checkin.html#commands-checkin">签到命令</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>操作与命令</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-checkin.html#commands-checkin"><small>上一篇</small>签到命令</a><a href="commands-shop.html#commands-shop"><small>下一篇</small>商店命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-stock" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-stock-用途">从行情查到可卖数量</a><a href="#commands-stock-示例">查编号 54 的月线</a><a href="#commands-stock-命令路径">命令一览</a><a class="to-top" href="#commands-stock">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

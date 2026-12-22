@@ -1,144 +1,131 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="黑天鹅事件根据随机选中玩家的行业建设活动，在下一次股价核算中触发固定幅度的价格变化。"><title>黑天鹅事件 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="swan"><a class="skip-link" href="#swan">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 黑天鹅事件</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="swan" data-page-title="黑天鹅事件">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">黑天鹅事件</h1>
-<p class="page-summary">黑天鹅事件根据随机选中玩家的行业建设活动，在下一次股价核算中触发固定幅度的价格变化。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-swan" checked><label class="toc-head" for="toc-swan">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#swan-事件流程">事件流程</a></li><li><a href="#swan-影响哪些股票">作用范围</a></li><li><a href="#swan-固定修正公式">股价修正</a></li><li><a href="#swan-消息播报">事件消息</a></li></ol></div>
-<section class="wiki-section" id="swan-事件流程">
-<h2>事件流程</h2>
-<p>主服务器8:00—10:00随机选两名在线且名称无bot_前缀的玩家，再从九行业选四个不同候选行业；均不重复，机器人前缀大小写不敏感。不足两人则等待，启动时段结束顺延，不判坏事件。</p>
-<ol><li>窗口四个游戏小时（4000游戏刻），结束等待100刻供统计写入，以累计个人建设度差值判定，不严格截断行为时刻。</li><li>任一选中玩家在任一候选行业有个人建设增长即为好事件；无主机器及其他玩家不满足。</li><li>两人增量按行业合计，仅奖励合计最高的一个行业，并列按行业标识符排序。</li><li>没有合格建设时，从四候选行业随机选两个不同的行业发生坏事件。</li><li>判定后随机等待6—60游戏日，包含两端，下一轮仍在8:00—10:00启动。</li></ol>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用 /stock sectors 找到受扶持的行业，在全服活跃日参与该行业，每人每行业最多可多得 100 活跃分，无须持股。"><title>行业扶持 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="swan"><a class="skip-link" href="#swan">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="swan" data-page-title="行业扶持">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>行业扶持</h1>
+        <div class="prose">
+          <p class="lead">用 <code>/stock sectors</code> 找到受扶持的行业，在全服活跃日参与该行业，每人每行业最多可多得 100 活跃分，无须持股。</p>
+          <dl class="facts"><div><dt>行业简报</dt><dd><code>/stock sectors</code></dd></div><div><dt>观察期</dt><dd>最近 6 个活跃日</dd></div><div><dt>扶持加分</dt><dd>每人每个扶持行业前 400 分加 25%</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#swan-事件流程">今天去哪一行做事有加分</a><a href="#swan-影响哪些股票">为什么做了工作还没看到加分</a><a href="#swan-固定修正公式">老存档里的黑天鹅事件怎样处理</a><a href="#swan-消息播报">市场里为什么还能看到旧消息</a></details>
+
+          <section class="wiki-section" id="swan-事件流程">
+<h2>今天去哪一行做事有加分</h2>
+<ol><li>输入 <code>/stock sectors</code>，在九行业简报里找标有「扶持」的行。简报还列出最近一个活跃日的分数、参与人数和近期均分。</li><li>选一个本来就打算做的项目。例如农林牧渔受扶持时，可以采收成熟作物或繁殖牲畜。手动完成符合<a class="wikilink" href="rewards.html#rewards">活跃分规则</a>的操作，机器自行产出的物资不计入个人分数。</li><li>等下一次游戏时间 08:00 结算完成，再输入 <code>/contribution activity</code>。其中的扶持累计已经包含在奖励总进度里。</li></ol>
+<p>上榜要看此前最近六个活跃日的<strong>合计</strong>。某行业六日合计低于 100 分，就在当前核算日获得扶持。刚好 100 分不符合条件。简报中的均分只显示整数，临界值看「扶持」标记更准确。</p>
+<p>市场还没攒够六个活跃日时，不会出现扶持行业。全服低活跃的日子不占名额，因此开服六天不一定已经有六个样本。</p>
 </section>
 <section class="wiki-section" id="swan-影响哪些股票">
-<h2>作用范围</h2>
-<p>好事件影响获奖行业下一次结算时仍在市场的所有股票。坏事件每个受影响行业等概率选择1或2只股票，再无放回抽取；只有一只则选一只，没有股票不补抽行业。通常影响2—4只股票。</p>
-<p>玩家、候选、目标及结果固定保存，重启和重试不重选；结算前退市的目标跳过，不补选。</p>
+<h2>为什么做了工作还没看到加分</h2>
+<p>扶持名单看过去，能否拿到加分看今天。只要全服有一个行业达到 100 有效分，今天就是活跃日。达标的行业可以和你参与的扶持行业不同。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">今天的情况</th><th scope="col">本次额外活跃分</th></tr></thead>
+<tbody>
+<tr><td>你在扶持行业得 80 分，其他行业最高 90 分，该行业也没有其他玩家参与</td><td>全服没有一个行业达到 100 分，不加分。个人原有的 80 分保留</td></tr>
+<tr><td>你仍得 80 分，另一个行业达到了 100 分</td><td>加 20 分，个人合计 100 分</td></tr>
+<tr><td>你在扶持行业得 240 分</td><td>加 60 分，个人合计 300 分</td></tr>
+<tr><td>你在扶持行业得 500 分</td><td>只对前 400 分加成，额外 100 分，个人合计 600 分</td></tr>
+</tbody>
+</table></div>
+<p>表中使用个人按小时折算后的分数。每名玩家在每个扶持行业分别计算前 400 分的 25%。两个人在同一行业施工，各自都有一份额度。</p>
+<details class="source-details"><summary>小数、上限与股价</summary><p>系统以 0.05 活跃分为最小单位。扶持加成在这个单位上向下取整。每人每个行业每个核算日最多向股市贡献 1,000 有效分，扶持加分不会再计入<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价计算</a>。</p>
+<p>例如六天合计 99 分和 100 分，在简报中都可能显示日均 16 分。前者符合扶持条件，后者不符合。</p></details>
 </section>
 <section class="wiki-section" id="swan-固定修正公式">
-<h2>股价修正</h2>
-<p>下一次8:00以昨收为基准替代普通涨跌，仅生效一次：</p>
-<div class="formula"><span class="math">p<sub>t</sub>=<span class="cs">clip</span>(<span class="cs">round</span>(1.4p<sub>t-1</sub>),1,10p<sub>0</sub>) <span class="mtx">（好天鹅）</span></span></div>
-<div class="formula"><span class="math">p<sub>t</sub>=<span class="cs">clip</span>(<span class="cs">round</span>(0.75p<sub>t-1</sub>),1,10p<sub>0</sub>) <span class="mtx">（坏天鹅）</span></span></div>
-<p>整数取整及价格边界仍生效。升级前在途事件保留旧一人三行业、原期限、坏事件下跌40%及6—80日等待；新事件使用本页规则。</p>
+<h2>老存档里的黑天鹅事件怎样处理</h2>
+<p>当前市场不会开启新的黑天鹅事件。若升级时仍有未结束的事件，系统会按它开始时的版本完成最后一次结算。旧事件和现在的行业扶持无关。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">旧事件结果</th><th scope="col">对应股票这次怎样变价</th></tr></thead>
+<tbody>
+<tr><td>好事件</td><td>行业内目标股票上涨 40%</td></tr>
+<tr><td>坏事件，第一版规则</td><td>被选中的股票下跌 40%</td></tr>
+<tr><td>坏事件，第二版规则</td><td>被选中的股票下跌 25%</td></tr>
+</tbody>
+</table></div>
+<p>以昨收为基准计算，四舍五入到整数，最低为 1 点，最高为上市初价的 10 倍。目标股票本次跳过普通涨跌，已退市的目标不处理。</p>
 </section>
 <section class="wiki-section" id="swan-消息播报">
-<h2>事件消息</h2>
-<p>消息展示三个游戏日，显示两位玩家姓名及行业。好事件一条行业消息，坏事件两个受影响行业各一条。客户端股票页滚动播报，原版对话界面列为市场消息。</p>
+<h2>市场里为什么还能看到旧消息</h2>
+<p>旧事件在价格已经更新后才公布，消息会保留三个游戏日。可选客户端在市场页滚动显示，原版页面从「规则与市场消息」查看。看到消息时，这次变价已经完成。</p>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>候选</th><td>2 名玩家、4 个行业</td></tr>
-<tr><th>考察窗口</th><td>4 个游戏小时</td></tr>
-<tr><th>价格修正</th><td>上涨40%，下跌25%</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">经济交易</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="shop.html#shop">系统商店</a></li><li><a href="stock.html#stock">股票市场</a></li><li><a href="stock-mechanics.html#stock-mechanics">股价计算</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>经济交易</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="stock-mechanics.html#stock-mechanics"><small>上一篇</small>股价计算</a><a href="items.html#items"><small>下一篇</small>物品与装备</a></footer>
+      </article>
+      <nav class="toc" id="toc-swan" aria-label="本页目录"><strong>本页目录</strong><a href="#swan-事件流程">今天去哪一行做事有加分</a><a href="#swan-影响哪些股票">为什么做了工作还没看到加分</a><a href="#swan-固定修正公式">老存档里的黑天鹅事件怎样处理</a><a href="#swan-消息播报">市场里为什么还能看到旧消息</a><a class="to-top" href="#swan">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

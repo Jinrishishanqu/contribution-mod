@@ -4,20 +4,26 @@ package cn.contribution.stock;
 public final class StockPricing {
     private StockPricing() {}
 
-    static double dailyReturn(double prosperity, double magnitudeEma, double gaussian) {
-        double scale = Math.max(.5, Math.min(1.5, magnitudeEma));
-        return .05 * Math.tanh(prosperity / scale) + .04 * gaussian;
+    public static String style(int initialPrice) {
+        return initialPrice > 40 ? "旧版股" : initialPrice < 30 ? "稳健型" : "成长型";
     }
 
-    static int ordinaryPrice(
-            int currentPrice,
-            int initialPrice,
-            double prosperity,
-            double magnitudeEma,
-            double gaussian) {
-        long proposed =
-                Math.round(currentPrice * (1 + dailyReturn(prosperity, magnitudeEma, gaussian)));
-        return (int) Math.max(1, Math.min(priceCap(initialPrice), proposed));
+    /** Log-price reversion is intentionally weak. Noise is independent across listings. */
+    static double dailyReturn(int current, int initial, double signal, double gaussian) {
+        boolean defensive = initial < 30;
+        double correction = Math.clamp(.025 * Math.log((double) initial / current), -.01, .01);
+        double sector = (defensive ? .025 : .04) * Math.clamp(signal, -1, 1);
+        double risk = defensive ? .018 : .032;
+        double limit = defensive ? .05 : .08;
+        return Math.clamp(sector + correction + risk * gaussian, -limit, limit);
+    }
+
+    static int ordinaryPrice(int current, int initial, double signal, double gaussian) {
+        double change = dailyReturn(current, initial, signal, gaussian);
+        // Always allow a one-point tick, including sub-20 prices. Round ties symmetrically.
+        int limit = Math.max(1, current * (initial < 30 ? 5 : 8) / 100);
+        long move = (change < 0 ? -1 : 1) * Math.min(Math.round(Math.abs(current * change)), limit);
+        return (int) Math.clamp(current + move, 1L, (long) priceCap(initial));
     }
 
     /** The comparison price is floored because stock prices are whole contribution points. */

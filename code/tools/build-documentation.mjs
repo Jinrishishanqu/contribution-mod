@@ -4,7 +4,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
 import { gameContent } from './wiki-game-content.mjs';
-import { writeSite } from './wiki-site.mjs';
+import { layout } from './wiki-layout.mjs';
+import { writeSite, searchIndex } from './wiki-site.mjs';
 import { loadMedia, mediaRenderer } from './wiki-media.mjs';
 import { loadEditorial, verifyEditorial } from './wiki-editorial.mjs';
 
@@ -232,17 +233,18 @@ const renderBlock = (block) => {
  * Command reference data
  * ------------------------------------------------------------------ */
 
-const SOURCE_PREFIX = /^(\/[a-z_]+(?: [a-z_]+)?)/;
-
-const rows = exported.commands.map((route) => {
-  const family = route.syntax.split(' ').slice(0, route.syntax.includes(' ') ? 2 : 1).join(' ');
+const syntaxSet = new Set(exported.commands.map(route=>route.syntax));
+for (const syntax of [...Object.keys(catalog.overrides), ...Object.keys(catalog.examples)]) {
+  if (!syntaxSet.has(syntax)) throw new Error(`Stale command documentation: ${syntax}`);
+}
+const rows = exported.commands.map(({syntax, argumentTypes}) => {
+  const family = syntax.split(' ').slice(0,2).join(' ');
   const entry = catalog.groups[family];
   if (!entry) throw new Error(`Missing command documentation: ${family}`);
-  const [category, basePurpose, basePermission, baseExample, baseNotes] = entry;
-  const [purpose, permission, example, notes] = catalog.overrides?.[route.syntax] ?? [basePurpose, basePermission, baseExample, baseNotes];
-  const actualPermission = route.syntax.startsWith('/contribution checkin event ') ? '管理员；只允许主服务器创建' : permission;
-  const source = SOURCE_PREFIX.exec(route.syntax)?.[1] ?? route.syntax.split(' ')[0];
-  return { category, syntax: route.syntax, purpose, permission: actualPermission, example, notes, arguments: route.argumentTypes || '无参数', source };
+  const [category, ...defaults] = entry;
+  const [purpose, permission, sample, notes] = catalog.overrides[syntax] ?? defaults;
+  const example = catalog.examples[syntax] ?? sample;
+  return {category, syntax, purpose, permission, example, notes, arguments:argumentTypes};
 });
 
 const familyOrder = [];
@@ -255,60 +257,49 @@ rows.sort((a, b) => familyIndex.get(a.category) - familyIndex.get(b.category) ||
  * A wide table forces a horizontal scrollbar on every page; this reads better
  * and stays inside the content column at any width.
  */
-const commandEntry = (row, showModule) => {
+const commandEntry = (row, global) => {
+  const exampleLabel = row.example.includes('<') ? '模板' : '示例';
   const facts = [
-    ['功能', row.purpose],
-    ['权限', row.permission],
-    ['示例', row.example],
-    ['参数与限制', row.notes],
+    ['功能', inline(row.purpose)],
+    ['权限', inline(row.permission)],
+    [exampleLabel, `<code class="example">${escape(row.example)}</code>`],
+    ['使用说明', inline(row.notes)],
   ];
-
-  return `<article class="cmd" data-search="${escape([row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments].join(' ').toLowerCase())}">
-<h3 class="cmd-head"><code class="cmd-syntax">${escape(row.syntax)}</code>${showModule ? `<span class="cmd-module">${escape(row.category)}</span>` : ''}</h3>
+  const id = global ? ` id="cmd-${slug(row.syntax.replace(/[<>]/g,''))}"` : '';
+  return `<article class="cmd"${id} data-search="${escape([row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments].join(' ').toLowerCase())}">
+<h3 class="cmd-head"><code class="cmd-syntax">${escape(row.syntax)}</code></h3>
 <dl class="cmd-facts">
-${facts.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${label === '示例' ? `<code>${escape(value)}</code>` : inline(value)}</dd>`).join('\n')}
+${facts.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('\n')}
 </dl>
-${row.arguments && row.arguments !== '无参数' ? `<details class="source-details"><summary>原版参数类型</summary><code>${escape(row.arguments)}</code></details>` : ''}
+${row.arguments ? `<details class="source-details"><summary>原版参数类型</summary><code>${escape(row.arguments)}</code></details>` : ''}
 </article>`;
 };
 
-const commandList = (members, showModule) =>
-  `<div class="cmd-list">\n${members.map((row) => commandEntry(row, showModule)).join('\n')}\n</div>`;
+const commandList = (members, global) =>
+  `<div class="cmd-list">\n${members.map(row => commandEntry(row, global)).join('\n')}\n</div>`;
 
 const commandTable = () => {
-  const toolbar =
-    '<div class="toolbar"><label for="search">筛选命令</label><input id="search" placeholder="例如 shop、管理员、签到、retry" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>';
-  const categories = familyOrder
-    .map((category) => {
-      const members = rows.filter((row) => row.category === category);
-      return `<h3 class="cmd-group">${escape(category)}<span class="cmd-group-count">${members.length} 条</span></h3>\n${commandList(members, false)}`;
-    })
-    .join('\n');
-  return `${toolbar}\n${categories}`;
-};
-
-const familySummaryTable = () => {
-  const families = familyOrder.map((category) => {
-    const members = rows.filter((row) => row.category === category);
-    const roots = [...new Set(members.map((row) => row.source))].sort();
-    return [category, roots.map((root) => `\`${root}\``).join('、'), String(members.length)];
+  const toolbar = '<div class="toolbar"><label for="search">筛选命令</label><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>';
+  const categories = familyOrder.map(category => {
+    const members = rows.filter(row=>row.category===category);
+    return `<h3 class="cmd-group">${escape(category)}<span class="cmd-group-count">${members.length} 条</span></h3>\n${commandList(members, true)}`;
   });
-  return renderBlock({ type: 'table', columns: ['模块', '命令根', '路径数'], rows: families });
+  const shortcuts = Object.keys(editorial.commandCategories).map(id => `<a href="#${id}">${escape(pageTitles.get(id))}</a>`);
+  return `<nav class="families" aria-label="分组命令">${shortcuts.join('')}</nav>${toolbar}\n${categories.join('\n')}`;
 };
 
-/** Commands belonging to one wiki module page, matched through catalog.groups. */
-const rowsForModule = (pageId) => {
-  const page = pageById.get(pageId);
-  if (!page) throw new Error(`Unknown command module page: ${pageId}`);
-  const category = editorial.commandCategories[pageId];
-  if (!familyOrder.includes(category)) throw new Error(`Command module page ${pageId} has no matching catalog category: ${category}`);
-  return rows.filter((row) => row.category === category);
+const rowsForModule = pageId => {
+  const categories = [editorial.commandCategories[pageId]].flat();
+  for (const category of categories) {
+    if (!familyOrder.includes(category)) throw new Error(`Missing command category for ${pageId}: ${category}`);
+  }
+  return rows.filter(row=>categories.includes(row.category));
 };
 
 const moduleTable = (pageId) => {
   const members = rowsForModule(pageId);
   if (members.length === 0) return '';
-  return `<section class="wiki-section" id="${pageId}-命令路径"><h2>本模块命令路径</h2>\n<p>共 ${members.length} 条命令路径，权限、示例与参数要求列在各条目中。</p>\n${commandList(members, false)}\n</section>`;
+  return `<section class="wiki-section" id="${pageId}-命令路径"><h2>命令一览</h2>\n<p>共 ${members.length} 种写法。模板中的尖括号和参数名要一起替换。</p>\n${commandList(members, false)}\n</section>`;
 };
 
 const moduleCards = () =>
@@ -322,17 +313,12 @@ const moduleCards = () =>
 
 const commandPage = () => {
   const page = pageById.get('commands');
-  const generated = [
-    `<h2 id="commands-modules">模块一览</h2>\n${moduleCards()}\n${familySummaryTable()}`,
-    `<h2 id="commands-all">全部命令路径</h2>\n${commandTable()}`,
-  ];
-  const authored = (page.sections ?? []).map(
-    (section) => `<h2 id="commands-${section.id ?? slug(section.title)}">${inline(section.title)}</h2>\n${section.blocks.map(renderBlock).join('\n')}`
-  );
+  const authored = page.sections.map(section =>
+    `<section class="wiki-section" id="commands-${section.id ?? slug(section.title)}"><h2>${inline(section.title)}</h2>\n${section.blocks.map(renderBlock).join('\n')}</section>`);
   return [
-    ...authored.slice(0, 1),
-    ...generated,
-    ...authored.slice(1),
+    `<section class="wiki-section" id="commands-all"><h2>全部命令路径</h2>\n${commandTable()}</section>`,
+    `<section class="wiki-section" id="commands-modules"><h2>按用途查阅</h2>\n${moduleCards()}</section>`,
+    ...authored,
   ];
 };
 
@@ -360,362 +346,34 @@ const articleFor = (page) => {
     const parts = commandPage();
     const authoredToc = (page.sections ?? []).map(section => ({ id: `commands-${section.id ?? slug(section.title)}`, title: section.title }));
     const toc = [
-      ...authoredToc.slice(0, 1),
-      { id: 'commands-modules', title: '模块一览' },
       { id: 'commands-all', title: '全部命令路径' },
-      ...authoredToc.slice(1),
+      { id: 'commands-modules', title: '按用途查阅' },
+      ...authoredToc,
     ];
     return { html: parts.join('\n'), toc };
   }
   if (page.id.startsWith('commands-')) {
     const { html, toc } = sections(page);
     const table = moduleTable(page.id);
-    if (table) toc.push({ id: `${page.id}-命令路径`, title: '本模块命令路径' });
+    if (table) toc.push({ id: `${page.id}-命令路径`, title: '命令一览' });
     return { html: table ? `${html}\n${table}` : html, toc };
   }
   return sections(page);
 };
 
-const navGroup = (title, id, items, accessKey) =>
-  `<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="${id}"${accessKey ? ` accesskey="${accessKey}"` : ''}><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">${escape(title)}</span></button></h3>
-<ul id="${id}">
-${items}
-</ul>
-</div>`;
-
-const navSidebar = () => {
-  const groups = wiki.nav
-    .map((group, index) => {
-      const items = group.items
-        .map((item) => {
-          const title = item.label ?? pageTitles.get(item.page);
-          if (!title) throw new Error(`Navigation points at unknown page: ${item.page}`);
-          return `<li><a href="#${item.page}" data-nav="${item.page}">${escape(title)}</a></li>`;
-        })
-        .join('\n');
-      return navGroup(group.title, `nav-list-${index}`, items);
-    })
-    .join('\n');
-  const tools = [
-    '<li><a href="#commands" data-nav="commands">命令速查</a></li>',
-    '<li><a href="commands.xlsx">下载命令工作簿</a></li>',
-    '<li><a href="#documentation" data-nav="documentation">维基维护</a></li>',
-  ].join('\n');
-  return `<aside class="sidebar" aria-label="站点导航">
-<a class="brand" href="#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">${escape(wiki.brand.shortTitle)}</span><span class="brand-tagline">${escape(wiki.brand.tagline)}</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-${groups}
-${navGroup('工具', 'nav-list-tools', tools)}
-</div>
-<div class="sidebar-footer">版本 ${escape(exported.version)} · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside>`;
-};
-
-const pageInfo = (page) => {
-  const groups = wiki.nav.filter((group) => group.items.some((item) => item.page === page.id));
-  const siblings = groups.length ? groups[0].items.filter((item) => item.page !== page.id).slice(0,4) : [];
-  const navbox = siblings.length
-    ? `<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">${escape(groups[0].title)}</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist">${siblings.map((item) => `<li><a href="#${item.page}">${escape(item.label ?? pageTitles.get(item.page))}</a></li>`).join('')}</ul></td></tr>
-</tbody></table>`
-    : '';
-  const categories = groups.flatMap((group) => group.items.filter((item) => item.page === page.id).map(() => group.title));
-  return `<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-${editorial.facts[page.id].map(([label,value])=>`<tr><th>${escape(label)}</th><td>${inline(value)}</td></tr>`).join('\n')}
-${page.id === 'commands' || page.id.startsWith('commands-') ? `<tr><th>命令路径</th><td>${page.id === 'commands' ? rows.length : rowsForModule(page.id).length} 条</td></tr>` : ''}
-</table>
-</div>
-${navbox}
-<div class="catlinks"><span>分类：</span><ul>${categories.map((name) => `<li>${escape(name)}</li>`).join('')}</ul></div>
-</aside>`;
-};
-
-/* ------------------------------------------------------------------ *
- * Styles — Minecraft Wiki (MediaWiki Vector) visual language
- * ------------------------------------------------------------------ */
-
-const styles = await fs.readFile(path.join(root, 'wiki/assets/wiki.css'), 'utf8');
-
-/* ------------------------------------------------------------------ *
- * Client script
- * ------------------------------------------------------------------ */
-
-const searchIndex = wiki.pages.flatMap((page) => {
-  const entries = [{ page: page.id, title: page.title, section: null, summary: page.summary ?? '' }];
-  for (const section of page.sections ?? []) {
-    if (section.title) entries.push({ page: page.id, title: page.title, section: section.title, summary: '' });
-  }
-  if (page.id === 'commands') {
-    entries.push({ page: 'commands', title: page.title, section: '模块一览', summary: '' });
-    entries.push({ page: 'commands', title: page.title, section: '全部命令路径', summary: '' });
-    for (const section of page.sections ?? []) entries.push({ page: 'commands', title: page.title, section: section.title, summary: '' });
-  }
-  return entries;
+const {navigation: navSidebar, renderedPages} = layout({
+  wiki, version:exported.version, escape, inline, art, editorial, articleFor, commands:rows,
 });
-
-const clientScript = `
-(function(){
-  var PAGES = ${escapeJson(wiki.pages.map((page) => ({ id: page.id, title: page.title })))};
-  var INDEX = ${escapeJson(searchIndex)};
-  var NAV = ${escapeJson(wiki.nav)};
-  var BRAND = ${escapeJson(wiki.brand.title)};
-  var pageIds = PAGES.map(function(page){ return page.id; });
-
-  function byId(id){ return document.getElementById(id); }
-  function normalize(value){ return String(value).toLowerCase(); }
-
-  /* command filter: works over the definition blocks and their group headings */
-  var search = byId('search');
-  var entries = [].slice.call(document.querySelectorAll('.cmd'));
-  var groups = [].slice.call(document.querySelectorAll('.cmd-group'));
-  var count = byId('count');
-  function filterCommands(){
-    if(!search) return;
-    var value = search.value.trim().toLowerCase();
-    var visible = 0;
-    entries.forEach(function(entry){
-      var hit = value === '' || (entry.getAttribute('data-search') || '').indexOf(value) !== -1;
-      entry.hidden = !hit;
-      if(hit) visible++;
-    });
-    groups.forEach(function(heading){
-      var list = heading.nextElementSibling;
-      var any = false;
-      while(list && list.classList.contains('cmd')){
-        if(!list.hidden){ any = true; break; }
-        list = list.nextElementSibling;
-      }
-      heading.hidden = !any;
-    });
-    if(count) count.textContent = visible + ' / ' + entries.length + ' 条';
-  }
-  if(search) search.addEventListener('input', filterCommands);
-  filterCommands();
-
-  /* collapsible sidebar groups, like the Vector skin's portal panels */
-  var NAV_KEY = 'contribution-wiki-nav-collapsed';
-  var collapsed = [];
-  try { collapsed = JSON.parse(window.localStorage.getItem(NAV_KEY) || '[]') || []; } catch (error) { collapsed = []; }
-  function saveCollapsed(){
-    try { window.localStorage.setItem(NAV_KEY, JSON.stringify(collapsed)); } catch (error) {}
-  }
-  function setGroup(group, isCollapsed){
-    var toggle = group.querySelector('.nav-toggle');
-    group.classList.toggle('collapsed', isCollapsed);
-    if(toggle) toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
-  }
-  var groups = [].slice.call(document.querySelectorAll('[data-nav-group]'));
-  groups.forEach(function(group){
-    var toggle = group.querySelector('.nav-toggle');
-    if(!toggle) return;
-    var id = toggle.getAttribute('aria-controls');
-    setGroup(group, collapsed.indexOf(id) !== -1);
-    toggle.addEventListener('click', function(){
-      var next = !group.classList.contains('collapsed');
-      setGroup(group, next);
-      var at = collapsed.indexOf(id);
-      if(next && at === -1) collapsed.push(id);
-      if(!next && at !== -1) collapsed.splice(at, 1);
-      saveCollapsed();
-    });
-  });
-
-  /* keep the group holding the current page expanded */
-  var touched = false;
-  function revealGroup(id){
-    var link = document.querySelector('[data-nav="' + id + '"]');
-    if(!link) return;
-    var group = link.closest ? link.closest('[data-nav-group]') : null;
-    if(!group || !group.classList.contains('collapsed')) return;
-    var toggle = group.querySelector('.nav-toggle');
-    var key = toggle ? toggle.getAttribute('aria-controls') : null;
-    setGroup(group, false);
-    if(key){
-      var at = collapsed.indexOf(key);
-      if(at !== -1) collapsed.splice(at, 1);
-      touched = true;
-      saveCollapsed();
-    }
-  }
-
-  /* site search */
-  var siteSearch = byId('site-search');
-  var results = byId('site-search-results');
-  function runSiteSearch(){
-    if(!siteSearch || !results) return;
-    var value = normalize(siteSearch.value.trim());
-    if(value.length === 0){ results.hidden = true; results.innerHTML = ''; return; }
-    var hits = INDEX.filter(function(entry){
-      return normalize(entry.title).indexOf(value) !== -1
-        || normalize(entry.section || '').indexOf(value) !== -1
-        || normalize(entry.summary || '').indexOf(value) !== -1;
-    }).slice(0, 40);
-    if(hits.length === 0){ results.innerHTML = '<div class="empty">没有匹配的页面或章节</div>'; results.hidden = false; return; }
-    results.innerHTML = hits.map(function(hit){
-      var section = hit.section ? '<span class="sr-section">' + hit.section + '</span>' : '';
-      return '<a href="#' + hit.page + '"><span class="sr-page">' + hit.title + '</span> ' + section + '</a>';
-    }).join('');
-    results.hidden = false;
-  }
-  if(siteSearch){
-    siteSearch.addEventListener('input', runSiteSearch);
-    siteSearch.addEventListener('focus', runSiteSearch);
-    document.addEventListener('click', function(event){
-      if(results && !results.contains(event.target) && event.target !== siteSearch) results.hidden = true;
-    });
-    siteSearch.addEventListener('keydown', function(event){
-      if(event.key === 'Escape'){ siteSearch.value = ''; results.hidden = true; }
-      if(event.key === 'Enter' && results){
-        var first = results.querySelector('a');
-        if(first){ location.hash = first.getAttribute('href'); results.hidden = true; }
-      }
-    });
-  }
-
-  /* hash router */
-  function currentPage(){
-    var id = location.hash.replace(/^#/, '').split('#')[0];
-    return pageIds.indexOf(id) === -1 ? 'home' : id;
-  }
-  function render(){
-    var id = currentPage();
-    [].forEach.call(document.querySelectorAll('.wiki-page'), function(node){
-      node.hidden = node.id !== id;
-    });
-    var activeLink = null;
-    [].forEach.call(document.querySelectorAll('[data-nav]'), function(link){
-      var on = link.getAttribute('data-nav') === id;
-      link.classList.toggle('active', on);
-      if(on) activeLink = link;
-    });
-    var page = PAGES.filter(function(item){ return item.id === id; })[0];
-    var crumbs = byId('breadcrumb');
-    if(crumbs && page){
-      crumbs.innerHTML = page.id === 'home'
-        ? '<a href="#home">首页</a>'
-        : '<a href="#home">首页</a> <span aria-hidden="true">›</span> ' + page.title;
-    }
-    if(page) document.title = page.title + ' — ' + BRAND;
-    revealGroup(id);
-    if(activeLink && activeLink.scrollIntoView) activeLink.scrollIntoView({ block: 'nearest' });
-    /* Only follow a hash that points inside the visible page: a plain page hash
-       must not scroll, and a hidden page's section must not be targeted. */
-    var target = location.hash.split('#')[1];
-    var anchor = null;
-    while(target){
-      var candidate = document.getElementById(target);
-      if(candidate && candidate.offsetParent !== null){ anchor = candidate; break; }
-      var next = target.indexOf('-');
-      if(next === -1) break;
-      target = target.slice(next + 1);
-    }
-    if(anchor) window.scrollTo(0, Math.max(0, anchor.getBoundingClientRect().top + window.pageYOffset - 20));
-    else window.scrollTo(0, 0);
-  }
-  window.addEventListener('hashchange', render);
-  render();
-  /* Re-assert the scroll position after the browser has settled its own layout
-     and anchor handling, otherwise a deep link can leave the viewport past the
-     end of the newly shown page. */
-  window.addEventListener('load', function(){ setTimeout(render, 0); });
-  window.addEventListener('pageshow', function(){ setTimeout(render, 0); });
-
-  /* theme */
-  var THEME_KEY = 'contribution-wiki-theme';
-  function applyTheme(theme){
-    document.body.classList.toggle('dark', theme === 'dark');
-    var button = byId('theme-toggle');
-    if(button){
-      button.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
-      button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    }
-  }
-  var stored = null;
-  try { stored = window.localStorage.getItem(THEME_KEY); } catch (error) { stored = null; }
-  applyTheme(stored === 'dark' ? 'dark' : 'light');
-  var toggle = byId('theme-toggle');
-  if(toggle) toggle.addEventListener('click', function(){
-    var next = document.body.classList.contains('dark') ? 'light' : 'dark';
-    applyTheme(next);
-    try { window.localStorage.setItem(THEME_KEY, next); } catch (error) {}
-  });
-})();
-`;
-
-/* ------------------------------------------------------------------ *
- * Assemble the HTML
- * ------------------------------------------------------------------ */
-
-const renderedPages = new Map();
-const pagesHtml = wiki.pages
-  .map((page) => {
-    const { html, toc } = articleFor(page);
-    const tocHtml = toc.length && editorial.showContents?.[page.id] !== false
-      ? `<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-${page.id}" checked><label class="toc-head" for="toc-${page.id}">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol>${toc.map((item) => `<li><a href="#${item.id}">${escape(item.title)}</a></li>`).join('')}</ol></div>`
-      : '';
-    /* The initial page is baked in statically so the very first paint is correct
-       even before the router runs; JavaScript only handles later navigation. */
-    const rendered = `<div class="wiki-page" id="${page.id}" data-page-title="${escape(page.title)}"${page.id === 'home' ? '' : ' hidden'}>
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">${escape(page.title)}</h1>
-${page.summary ? `<p class="page-summary">${inline(page.summary)}</p>` : ''}
-</div>
-<div class="page-columns">
-<div class="article">
-${tocHtml}
-${html}
-<div class="page-footer">${escape(wiki.brand.title)} · ${escape(exported.version)} · <a href="#documentation">维基维护</a></div>
-</div>
-${pageInfo(page)}
-</div>
-</div>
-</div>`;
-    renderedPages.set(page.id, rendered);
-    return rendered;
-  })
-  .join('\n');
-
+const stylesheet = await fs.readFile(path.join(root, 'wiki/assets/wiki.css'), 'utf8');
+const script = await fs.readFile(path.join(root, 'wiki/assets/site.js'), 'utf8');
 const html = `<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="${escape(wiki.brand.description)}">
-<meta name="generator" content="build-documentation.mjs">
-<title>${escape(wiki.brand.title)} ${escape(exported.version)}</title>
-<style>${styles}</style>
-</head>
-<body>
-<div class="shell">
-${navSidebar()}
-<main class="main">
-<header class="topbar">
-<nav class="topbar-crumbs" id="breadcrumb" aria-label="面包屑"><a href="#home">首页</a></nav>
-<span class="topbar-spacer"></span>
-<div class="topbar-search">
-<label class="visually-hidden" for="topbar-search">搜索本维基</label>
-<input id="topbar-search" type="search" placeholder="搜索页面与章节…" autocomplete="off">
-</div>
-<button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">☾ 深色</button>
-</header>
-${pagesHtml}
-</main>
-</div>
-<noscript><p class="noscript">本维基 使用少量内联脚本在页面之间切换、提供搜索、侧栏分组折叠与主题切换。脚本被禁用时仍可阅读当前页面并展开全部分组，但命令表筛选不可用；可改用 <a href="commands.xlsx">命令工作簿</a> 离线检索命令。</p></noscript>
-<script>${clientScript}
-(function(){var box=document.getElementById('topbar-search'),side=document.getElementById('site-search');if(box&&side){box.addEventListener('input',function(){side.value=box.value;side.dispatchEvent(new Event('input'));});}})();</script>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escape(wiki.brand.title)}</title><style>${stylesheet}</style></head>
+<body data-current-page="home" data-bundle><a class="skip-link" href="#home">跳到正文</a>
+${navSidebar()}<main>${[...renderedPages.values()].join('\n')}</main></div>
+<script>window.WIKI_INDEX = ${escapeJson(searchIndex(wiki,renderedPages))};
+${script}</script>
+</body></html>
 `;
 
 await fs.mkdir(output, { recursive: true });
@@ -808,10 +466,10 @@ const workbook = Workbook.create();
 const sheet = workbook.worksheets.add('命令汇总');
 sheet.showGridLines = false;
 sheet.getRange('A2').values = [[`贡献值模组 ${exported.version} — 全部命令`]];
-sheet.getRange('A3').values = [[`共 ${rows.length} 条实际可执行路径；<> 为必填，多个尾部变体逐行列出。`]];
+sheet.getRange('A3').values = [[`共 ${rows.length} 条可执行命令。请把尖括号和其中的参数名一起替换为实际值。`]];
 const headers = ['模块', '完整用法', '功能', '权限', '示例', '参数与限制', '原版参数类型'];
 const workbookText = value => String(value).replace(/`([^`]+)`/g, '$1');
-const sheetRows = rows.map((row) => [row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments].map(workbookText));
+const sheetRows = rows.map((row) => [row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments || '无参数'].map(workbookText));
 sheet.getRange(`A5:G${rows.length + 5}`).values = [headers, ...sheetRows];
 sheet.getRange(`A1:G${rows.length + 5}`).format.font = { name: 'Arial', size: 10 };
 sheet.getRange('A2:G2').format.font = { name: 'Arial', size: 15, bold: true, color: '#153F55' };

@@ -1,5 +1,6 @@
 package cn.contribution.mixin;
 
+import cn.contribution.industry.CompletedBlockInteractions;
 import cn.contribution.runtime.ContributionRuntime;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -33,29 +34,34 @@ public abstract class BlockInteractionCompletionMixin {
             InteractionHand hand,
             BlockHitResult hit,
             Operation<InteractionResult> original) {
-        var before = level.getBlockState(hit.getBlockPos());
+        var service = ContributionRuntime.statistics();
+        if (service == null) return original.call(player, level, stack, hand, hit);
+        var pos = hit.getBlockPos();
+        var before = level.getBlockState(pos);
         int count = stack.getCount();
         var used = stack.getItem();
+        boolean placing = used instanceof BlockItem;
+        // Fast path for ordinary block placement. Some blocks also accept empty-hand
+        // controls when the player happens to be holding a block.
+        if (placing && !CompletedBlockInteractions.acceptsBlock(before))
+            return original.call(player, level, stack, hand, hit);
         boolean axe = stack.is(ItemTags.AXES);
-        boolean placing = stack.getItem() instanceof BlockItem;
         InteractionResult result = original.call(player, level, stack, hand, hit);
-        var after = level.getBlockState(hit.getBlockPos());
-        var service = ContributionRuntime.statistics();
-        if (service != null && !placing) {
+        if (!result.consumesAction()) return result;
+        var after = level.getBlockState(pos);
+        if (!placing) {
             String event = null;
             if (used == Items.BONE_MEAL && stack.getCount() < count) event = "modify/bone_meal";
             else if (before.is(BlockTags.BEEHIVES)
+                    && before.hasProperty(BeehiveBlock.HONEY_LEVEL)
                     && before.getValue(BeehiveBlock.HONEY_LEVEL) == 5
                     && after.is(BlockTags.BEEHIVES)
+                    && after.hasProperty(BeehiveBlock.HONEY_LEVEL)
                     && after.getValue(BeehiveBlock.HONEY_LEVEL) == 0) event = "entity/honey";
             else if (before.is(Blocks.COMPOSTER)
                     && after.is(Blocks.COMPOSTER)
                     && before.getValue(ComposterBlock.LEVEL) == 8
                     && after.getValue(ComposterBlock.LEVEL) == 0) event = "modify/compost";
-            else if (used == Items.BUCKET
-                    && before.is(Blocks.LAVA)
-                    && player.getItemInHand(hand).is(Items.LAVA_BUCKET))
-                event = "collect/lava_bucket";
             else if (axe
                     && before.getBlock() != after.getBlock()
                     && BuiltInRegistries.BLOCK
@@ -69,10 +75,11 @@ public abstract class BlockInteractionCompletionMixin {
             // These outcomes are counted by their successful vanilla statistic, not interaction.
             if (before.is(BlockTags.CAULDRONS) || after.is(BlockTags.FLOWER_POTS)) return result;
         }
-        if (!placing
-                && ContributionRuntime.statistics() != null
-                && (before != level.getBlockState(hit.getBlockPos()) || stack.getCount() < count))
-            ContributionRuntime.statistics().interacted(player, hit.getBlockPos(), before);
+        if (before != after || stack.getCount() < count) {
+            if (!placing) service.interacted(player, pos, before);
+            CompletedBlockInteractions.completed(
+                    service, player, pos, before, after, used, stack.getCount() < count, axe);
+        }
         return result;
     }
 }

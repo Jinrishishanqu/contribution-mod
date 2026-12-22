@@ -4,10 +4,14 @@ import cn.contribution.ContributionMod;
 import cn.contribution.account.AccountService;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
+import cn.contribution.industry.activity.ActivityRule;
+import cn.contribution.industry.activity.ActivityRules;
+import cn.contribution.reward.RewardConfigGuard;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -64,6 +68,11 @@ public final class StatisticsService {
     private final CounterBuffer<DistanceDayKey> distance = new CounterBuffer<>();
     private final CounterBuffer<MeasuredStatistics.Key> measured = new CounterBuffer<>();
     private final ExpiringDedup<DedupKey> recentBlocks = new ExpiringDedup<>(MAX_BUFFER_KEYS, 20);
+    private final ExpiringDedup<PositionKey> recentlyPaid =
+            new ExpiringDedup<>(MAX_BUFFER_KEYS, 1200);
+    private final CounterBuffer<ActivityLedger.Key> activityBuffer = new CounterBuffer<>();
+    private long firstBufferedActivityDay = Long.MAX_VALUE;
+    private final boolean enabledForStatistics;
     private final List<Batch> pending = new ArrayList<>();
     private final Set<UUID> journaled = new HashSet<>();
     private final ExecutorService journalExecutor =
@@ -106,6 +115,7 @@ public final class StatisticsService {
             RuleSnapshot snapshot) {
         this.database = database;
         this.config = config;
+        enabledForStatistics = Arrays.asList(config.statisticsServers).contains(config.serverId);
         this.configHash = snapshot.hash();
         activeRuleHash = configHash.clone();
         this.eventRules = new GameEventRules(snapshot.events);
@@ -174,19 +184,44 @@ public final class StatisticsService {
         DedupKey key =
                 new DedupKey(
                         config.serverId,
-                        actor.level().dimension().identifier().toString(),
+                        actor.level().dimension(),
                         who.uuid,
                         action,
                         pos.asLong(),
-                        BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+                        state.getBlock());
         if (!recentBlocks.accept(key, tick)) return;
         IndustryMatcher.match(action, null, state).ifPresent(found -> add(actor, found, 1));
+        if (!recentlyPaid.accept(
+                new PositionKey(key.dimension(), who.uuid, pos.asLong(), action), tick)) return;
+        ActivityRule rule;
+        if (action == IndustryMatcher.Action.MINE) {
+            rule = ActivityRules.premium(state);
+            if (rule == null || !actor.hasCorrectToolForDrops(state))
+                rule = ActivityRules.mine(state);
+        } else rule = ActivityRules.place(state);
+        recordActivity(actor, rule, 1);
     }
 
     public void craft(ServerPlayer actor, ItemStack produced) {
+        craft(actor, produced, null);
+    }
+
+    public void stonecut(ServerPlayer actor, ItemStack produced) {
+        if (!collecting(actor.level().getServer()) || !eligible(actor) || produced.isEmpty())
+            return;
+        recordActivity(actor, ActivityRules.craft(produced, null), produced.getCount());
+        gameEvent(
+                actor.level().getServer(),
+                "contribution:process/stonecutting",
+                produced.getCount(),
+                actor);
+    }
+
+    public void craft(ServerPlayer actor, ItemStack produced, Identifier recipe) {
         if (!collecting(actor.level().getServer()) || !eligible(actor) || produced.isEmpty()) {
             return;
         }
+        recordActivity(actor, ActivityRules.craft(produced, recipe), produced.getCount());
         IndustryMatcher.match(IndustryMatcher.Action.CRAFT, produced, null)
                 .ifPresent(
                         found -> {
@@ -206,6 +241,7 @@ public final class StatisticsService {
 
     public void usedItem(ServerPlayer actor, ItemStack before, long quantity) {
         if (!collecting(actor.level().getServer()) || !eligible(actor) || quantity <= 0) return;
+        recordActivity(actor, ActivityRules.use(before), quantity);
         IndustryMatcher.match(IndustryMatcher.Action.USE, before, null)
                 .ifPresent(found -> add(actor, found, quantity));
     }
@@ -216,14 +252,42 @@ public final class StatisticsService {
         DedupKey key =
                 new DedupKey(
                         config.serverId,
-                        actor.level().dimension().identifier().toString(),
+                        actor.level().dimension(),
                         actor.getUUID(),
                         IndustryMatcher.Action.INTERACT,
                         pos.asLong(),
-                        BuiltInRegistries.BLOCK.getKey(before.getBlock()).toString());
+                        before.getBlock());
         if (!recentBlocks.accept(key, tick)) return;
         IndustryMatcher.match(IndustryMatcher.Action.INTERACT, null, before)
                 .ifPresent(found -> add(actor, found, 1));
+    }
+
+    public void activity(ServerPlayer actor, String eventId, long quantity) {
+        if (quantity <= 0 || !collecting(actor.level().getServer()) || !eligible(actor)) return;
+        recordActivity(actor, ActivityRules.event(eventId), quantity);
+    }
+
+    public void activityAt(ServerPlayer actor, BlockPos pos, String eventId) {
+        var server = actor.level().getServer();
+        if (!collecting(server) || !eligible(actor)) return;
+        if (recentlyPaid.accept(
+                new PositionKey(actor.level().dimension(), actor.getUUID(), pos.asLong(), eventId),
+                server.getTickCount())) recordActivity(actor, ActivityRules.event(eventId), 1);
+    }
+
+    private void recordActivity(ServerPlayer actor, ActivityRule rule, long quantity) {
+        if (rule == null
+                || rule.unitValue() <= 0
+                || quantity <= 0
+                || actor.getGameProfile().name().regionMatches(true, 0, "bot_", 0, 4)) return;
+        MinecraftServer server = actor.level().getServer();
+        long day = RuleManager.day(server);
+        var key =
+                new ActivityLedger.Key(
+                        actor.getUUID(), System.currentTimeMillis() / 3_600_000L, rule, day);
+        if (!hasCapacity(server, activityBuffer.containsKey(key) ? 0 : 1)) return;
+        activityBuffer.add(key, quantity);
+        firstBufferedActivityDay = Math.min(firstBufferedActivityDay, day);
     }
 
     public void gameEvent(
@@ -244,6 +308,18 @@ public final class StatisticsService {
                         eventId);
         if (!hasCapacity(server, measured.containsKey(key) ? 0 : 1)) return;
         measured.add(key, quantity);
+        if (actor != null && !eventId.startsWith("contribution:craft/")) {
+            switch (eventId) {
+                case "contribution:entity/kill",
+                        "contribution:entity/kill_hostile",
+                        "contribution:modify/smithing",
+                        "contribution:modify/smithing_equipment",
+                        "contribution:process/stonecutting" -> {
+                    /* Classified at successful transfer/kill. */
+                }
+                default -> recordActivity(actor, ActivityRules.event(eventId), quantity);
+            }
+        }
     }
 
     /**
@@ -259,6 +335,7 @@ public final class StatisticsService {
         DistanceDayKey key = new DistanceDayKey(day, actor.getUUID(), mode);
         if (!hasCapacity(actor.level().getServer(), distance.containsKey(key) ? 0 : 1)) return;
         distance.add(key, microblocks);
+        recordActivity(actor, ActivityRules.distance(mode), microblocks);
     }
 
     private void add(ServerPlayer actor, BuiltInIndustry found, long amount) {
@@ -284,12 +361,15 @@ public final class StatisticsService {
 
     public void tick(MinecraftServer server) {
         int tick = server.getTickCount();
-        if (tick % 20 == 0) recentBlocks.expire(tick);
+        // Bound cleanup spikes after a burst; a key's timestamp is still checked on every hit.
+        recentBlocks.expire(tick, 256);
+        recentlyPaid.expire(tick, 256);
         if (tick - lastFlushTick >= 100
                 || industry.size()
                                 + player.size()
                                 + playerIndustry.size()
                                 + distance.size()
+                                + activityBuffer.size()
                                 + measured.size()
                         >= 500) {
             lastFlushTick = tick;
@@ -391,6 +471,7 @@ public final class StatisticsService {
                 || !player.isEmpty()
                 || !playerIndustry.isEmpty()
                 || !distance.isEmpty()
+                || !activityBuffer.isEmpty()
                 || !measured.isEmpty()) {
             Batch batch =
                     new Batch(
@@ -401,7 +482,9 @@ public final class StatisticsService {
                             copyPlayers(player),
                             new HashMap<>(playerIndustry),
                             distance.snapshot(),
-                            measured.snapshot());
+                            measured.snapshot(),
+                            activityBuffer.snapshot(),
+                            true);
             pending.add(batch);
             pendingKeyCount += batch.keyCount();
             industry.clear();
@@ -409,6 +492,8 @@ public final class StatisticsService {
             playerIndustry.clear();
             distance.clear();
             measured.clear();
+            activityBuffer.clear();
+            firstBufferedActivityDay = Long.MAX_VALUE;
         }
         pumpPending(server);
     }
@@ -507,17 +592,19 @@ public final class StatisticsService {
                 && player.isEmpty()
                 && playerIndustry.isEmpty()
                 && distance.isEmpty()
-                && measured.isEmpty();
+                && measured.isEmpty()
+                && activityBuffer.isEmpty();
     }
 
     /**
-     * Only dated industry/distance entries can change a closed day's industry result. In-flight
-     * batches stay in pending until the commit callback, so historical writes remain a barrier.
-     * Undated player totals do not participate in industry settlement. Called only on the server
-     * thread; rule changes still require the full isDrained barrier.
+     * Dated industry, distance, measured and player work entries block day close. In-flight batches
+     * stay in pending until the commit callback, so historical writes remain a barrier. Undated
+     * player totals do not participate in industry settlement. Called only on the server thread;
+     * rule changes still require the full isDrained barrier.
      */
     public boolean isDrainedThrough(long day) {
-        if (industry.keySet().stream().anyMatch(key -> key.day() <= day)
+        if (firstBufferedActivityDay <= day
+                || industry.keySet().stream().anyMatch(key -> key.day() <= day)
                 || distance.keySet().stream().anyMatch(key -> key.day() <= day)
                 || measured.keySet().stream().anyMatch(key -> key.day() <= day)) return false;
         return pending.stream().noneMatch(batch -> batch.affectsThrough(day));
@@ -533,6 +620,7 @@ public final class StatisticsService {
                 + " bufferedKeys="
                 + (industry.size()
                         + distance.size()
+                        + activityBuffer.size()
                         + measured.size()
                         + player.size()
                         + playerIndustry.size())
@@ -559,6 +647,7 @@ public final class StatisticsService {
                 || !player.isEmpty()
                 || !playerIndustry.isEmpty()
                 || !distance.isEmpty()
+                || !activityBuffer.isEmpty()
                 || !measured.isEmpty()) {
             pending.add(
                     new Batch(
@@ -569,7 +658,9 @@ public final class StatisticsService {
                             copyPlayers(player),
                             new HashMap<>(playerIndustry),
                             distance.snapshot(),
-                            measured.snapshot()));
+                            measured.snapshot(),
+                            activityBuffer.snapshot(),
+                            true));
         }
         for (Batch batch : pending) {
             if (!journaled.contains(batch.id)) {
@@ -588,6 +679,7 @@ public final class StatisticsService {
                 + player.size()
                 + playerIndustry.size()
                 + distance.size()
+                + activityBuffer.size()
                 + measured.size()
                 + pendingKeyCount;
     }
@@ -614,7 +706,7 @@ public final class StatisticsService {
         return journalDirectory.resolve(id + ".bin");
     }
 
-    private void writeJournal(Batch batch) throws IOException {
+    void writeJournal(Batch batch) throws IOException {
         Path temporary = journalDirectory.resolve(batch.id + ".tmp");
         try (FileChannel channel =
                         FileChannel.open(
@@ -625,7 +717,8 @@ public final class StatisticsService {
                 DataOutputStream output =
                         new DataOutputStream(
                                 new BufferedOutputStream(Channels.newOutputStream(channel)))) {
-            output.writeInt(0x43535535);
+            output.writeInt(
+                    !batch.modern ? 0x43535535 : batch.datedActivity() ? 0x43535537 : 0x43535536);
             output.writeLong(batch.id.getMostSignificantBits());
             output.writeLong(batch.id.getLeastSignificantBits());
             output.writeLong(batch.sequence);
@@ -663,6 +756,13 @@ public final class StatisticsService {
                 output.writeUTF(entry.getKey().event());
                 output.writeLong(entry.getValue());
             }
+            if (batch.modern) {
+                output.writeInt(batch.activity.size());
+                for (var entry : batch.activity.entrySet()) {
+                    entry.getKey().write(output);
+                    output.writeLong(entry.getValue());
+                }
+            }
             output.flush();
             channel.force(true);
         }
@@ -689,14 +789,16 @@ public final class StatisticsService {
         }
     }
 
-    private static Batch readJournal(Path path) throws IOException {
+    static Batch readJournal(Path path) throws IOException {
         try (DataInputStream input =
                 new DataInputStream(new BufferedInputStream(Files.newInputStream(path)))) {
             int format = input.readInt();
             if (format != 0x43535532
                     && format != 0x43535533
                     && format != 0x43535534
-                    && format != 0x43535535) {
+                    && format != 0x43535535
+                    && format != 0x43535536
+                    && format != 0x43535537) {
                 throw new IOException("Unsupported statistics journal version");
             }
             UUID id = new UUID(input.readLong(), input.readLong());
@@ -747,8 +849,30 @@ public final class StatisticsService {
                                     input.readLong(), readUuid(input), input.readUTF()),
                             input.readLong());
             }
+            Map<ActivityLedger.Key, Long> scores = new HashMap<>();
+            boolean modern = format >= 0x43535536;
+            if (modern) {
+                int count = boundedCount(input.readInt());
+                for (int i = 0; i < count; i++) {
+                    var key = ActivityLedger.Key.read(input, format >= 0x43535537);
+                    long quantity = input.readLong();
+                    if (quantity <= 0 || scores.put(key, quantity) != null)
+                        throw new IOException("Invalid activity journal quantity");
+                }
+                if (input.read() != -1) throw new IOException("Trailing statistics journal data");
+            }
             return new Batch(
-                    id, sequence, configHash, industry, player, playerIndustry, distance, measured);
+                    id,
+                    sequence,
+                    configHash,
+                    industry,
+                    player,
+                    playerIndustry,
+                    distance,
+                    measured,
+                    scores,
+                    modern,
+                    format >= 0x43535537 ? Long.MAX_VALUE : ActivityLedger.UNDATED);
         }
     }
 
@@ -787,6 +911,7 @@ public final class StatisticsService {
                                 .mapToLong(MeasuredStatistics.Key::day)
                                 .max()
                                 .orElse(0));
+        for (var key : batch.activity.keySet()) gameDay = Math.max(gameDay, key.gameDay());
         try (PreparedStatement insert =
                 connection.prepareStatement(
                         "INSERT IGNORE INTO statistics_batch (batch_id, server_id, game_day,"
@@ -913,19 +1038,26 @@ public final class StatisticsService {
         try (PreparedStatement statement =
                 connection.prepareStatement(
                         "INSERT INTO player_industry_stats (player_uuid, industry_id, development,"
-                            + " updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP(6)) ON DUPLICATE KEY"
-                            + " UPDATE development = LEAST(9223372036854775807, CAST(development AS"
-                            + " DECIMAL(30,0)) + VALUES(development)), updated_at ="
-                            + " CURRENT_TIMESTAMP(6)")) {
+                            + " activity_development, updated_at) VALUES (?, ?, ?, ?,"
+                            + " CURRENT_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE activity_development"
+                            + " = LEAST(9223372036854775807, CAST(activity_development AS"
+                            + " DECIMAL(30,0)) + VALUES(activity_development)), development ="
+                            + " LEAST(9223372036854775807, CAST(development AS DECIMAL(30,0)) +"
+                            + " VALUES(development)), updated_at = CURRENT_TIMESTAMP(6)")) {
             for (var entry : playerIndustryDeltas.entrySet()) {
                 statement.setBytes(1, AccountService.uuidBytes(entry.getKey().uuid));
                 statement.setString(2, "contribution:" + entry.getKey().industry);
                 statement.setLong(3, entry.getValue());
+                statement.setLong(4, batch.modern ? entry.getValue() : 0);
                 statement.addBatch();
             }
             statement.executeBatch();
         }
         PlayerDevelopmentTotals.refresh(connection, changedPlayers);
+        if (!batch.activity.isEmpty()) {
+            RewardConfigGuard.require(connection, config);
+            ActivityLedger.apply(connection, batch.activity, config.serverId);
+        }
     }
 
     private void convertDistance(
@@ -1023,6 +1155,10 @@ public final class StatisticsService {
         }
     }
 
+    public CompletableFuture<String> activitySummary(UUID uuid) {
+        return database.transaction(c -> ActivityLedger.summary(c, uuid));
+    }
+
     public CompletableFuture<String> playerSummary(UUID uuid) {
         return playerSummaryData(uuid).thenApply(PlayerSummary::description);
     }
@@ -1061,7 +1197,7 @@ public final class StatisticsService {
     }
 
     private boolean enabled() {
-        return Arrays.asList(config.statisticsServers).contains(config.serverId);
+        return enabledForStatistics;
     }
 
     private boolean collecting(MinecraftServer server) {
@@ -1210,13 +1346,15 @@ public final class StatisticsService {
 
     record DistanceDayKey(long day, UUID uuid, String mode) {}
 
+    private record PositionKey(Object dimension, UUID player, long pos, Object action) {}
+
     private record DedupKey(
             String server,
-            String dimension,
+            Object dimension,
             UUID player,
             IndustryMatcher.Action action,
             long pos,
-            String block) {}
+            net.minecraft.world.level.block.Block block) {}
 
     static final class PlayerCounts {
         long placed;
@@ -1231,7 +1369,79 @@ public final class StatisticsService {
             Map<PlayerKey, PlayerCounts> player,
             Map<PlayerIndustryKey, Long> playerIndustry,
             Map<DistanceDayKey, Long> distance,
-            Map<MeasuredStatistics.Key, Long> measured) {
+            Map<MeasuredStatistics.Key, Long> measured,
+            Map<ActivityLedger.Key, Long> activity,
+            boolean modern,
+            long firstActivityDay) {
+        Batch {
+            if (!modern && !activity.isEmpty())
+                throw new IllegalArgumentException("Legacy batch cannot carry activity");
+            // CSU6 keeps its undated marker even when it contains no scores.
+            // Cache the minimum so checking a pending batch does not scan every rule per tick.
+            boolean dated = firstActivityDay != ActivityLedger.UNDATED;
+            firstActivityDay = dated ? Long.MAX_VALUE : ActivityLedger.UNDATED;
+            for (var key : activity.keySet()) {
+                if (dated != (key.gameDay() >= 0))
+                    throw new IllegalArgumentException("Mixed activity journal versions");
+                firstActivityDay = Math.min(firstActivityDay, key.gameDay());
+            }
+        }
+
+        private boolean datedActivity() {
+            return firstActivityDay != ActivityLedger.UNDATED;
+        }
+
+        Batch(
+                UUID id,
+                long sequence,
+                byte[] configHash,
+                Map<IndustryDayKey, Long> industry,
+                Map<PlayerKey, PlayerCounts> player,
+                Map<PlayerIndustryKey, Long> playerIndustry,
+                Map<DistanceDayKey, Long> distance,
+                Map<MeasuredStatistics.Key, Long> measured,
+                Map<ActivityLedger.Key, Long> activity,
+                boolean modern) {
+            this(
+                    id,
+                    sequence,
+                    configHash,
+                    industry,
+                    player,
+                    playerIndustry,
+                    distance,
+                    measured,
+                    activity,
+                    modern,
+                    !modern
+                            ? ActivityLedger.UNDATED
+                            : activity.isEmpty()
+                                    ? Long.MAX_VALUE
+                                    : activity.keySet().iterator().next().gameDay());
+        }
+
+        Batch(
+                UUID id,
+                long sequence,
+                byte[] configHash,
+                Map<IndustryDayKey, Long> industry,
+                Map<PlayerKey, PlayerCounts> player,
+                Map<PlayerIndustryKey, Long> playerIndustry,
+                Map<DistanceDayKey, Long> distance,
+                Map<MeasuredStatistics.Key, Long> measured) {
+            this(
+                    id,
+                    sequence,
+                    configHash,
+                    industry,
+                    player,
+                    playerIndustry,
+                    distance,
+                    measured,
+                    Map.of(),
+                    false);
+        }
+
         Batch(
                 UUID id,
                 long sequence,
@@ -1244,7 +1454,8 @@ public final class StatisticsService {
         }
 
         boolean affectsThrough(long day) {
-            return industry.keySet().stream().anyMatch(key -> key.day() <= day)
+            return (datedActivity() && firstActivityDay <= day)
+                    || industry.keySet().stream().anyMatch(key -> key.day() <= day)
                     || distance.keySet().stream().anyMatch(key -> key.day() <= day)
                     || measured.keySet().stream().anyMatch(key -> key.day() <= day);
         }
@@ -1254,6 +1465,7 @@ public final class StatisticsService {
                     + player.size()
                     + playerIndustry.size()
                     + distance.size()
+                    + activity.size()
                     + measured.size();
         }
 
@@ -1266,6 +1478,10 @@ public final class StatisticsService {
             playerIndustry.forEach((key, value) -> entries.add("PI:" + key + ":" + value));
             distance.forEach((key, value) -> entries.add("D:" + key + ":" + value));
             measured.forEach((key, value) -> entries.add("M:" + key + ":" + value));
+            if (modern) {
+                entries.add(datedActivity() ? "ACTIVITY:2" : "ACTIVITY:1");
+                activity.forEach((key, value) -> entries.add("A:" + key.canonical() + ":" + value));
+            }
             entries.sort(String::compareTo);
             return String.join("\n", entries);
         }

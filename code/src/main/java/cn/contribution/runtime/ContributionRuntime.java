@@ -90,6 +90,7 @@ public final class ContributionRuntime {
             shop = new ShopService(database, config);
             ContributionApi.install(accounts);
             try {
+                cn.contribution.industry.activity.ActivityRules.bootstrap();
                 cn.contribution.industry.RuleManager.start(server, config);
                 statistics = new StatisticsService(database, config, journalDirectory);
                 settlement = config.mainServer ? new IndustrySettlement(database, config) : null;

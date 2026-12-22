@@ -12,7 +12,11 @@ import java.util.List;
 
 /** Shared authoritative metadata, independent of UI and purchase accounting. */
 public final class ShopCatalog {
-    public static final int MAX_PRODUCTS = 256;
+    private static final int MAX_CUSTOM_PRODUCTS = 256;
+    public static final int MAX_PRODUCTS = MAX_CUSTOM_PRODUCTS + Cosmetic.catalog().size();
+    private static final String COLUMNS =
+            "o.offer_id, o.name, o.item_id, o.item_count, o.price, o.description,"
+                    + " o.listed, o.sort_order, o.revision, o.item_spec, o.cosmetic_key";
 
     private ShopCatalog() {}
 
@@ -85,51 +89,126 @@ public final class ShopCatalog {
             if (!lock.next() || !lock.getBoolean(1))
                 throw new SQLException("Shop catalog not ready");
         }
-        int count;
-        try (var query = connection.prepareStatement("SELECT COUNT(*) FROM shop_offer");
-                var row = query.executeQuery()) {
-            row.next();
-            count = row.getInt(1);
+        retireDefaults(connection);
+        java.util.Set<String> existing = new java.util.HashSet<>();
+        try (var query =
+                        connection.prepareStatement(
+                                "SELECT cosmetic_key FROM shop_offer WHERE cosmetic_key IS NOT"
+                                        + " NULL");
+                var rows = query.executeQuery()) {
+            while (rows.next()) existing.add(rows.getString(1));
         }
         try (var insert =
                 connection.prepareStatement(
-                        "INSERT INTO shop_offer (legacy_id, name, item_id, item_count, price,"
-                            + " description, listed, sort_order, item_spec, updated_at) VALUES (?,"
-                            + " ?, 'minecraft:firework_star', 1, 100, ?, TRUE, ?, ?,"
-                            + " CURRENT_TIMESTAMP(6))")) {
+                        "INSERT INTO shop_offer (cosmetic_key, name, item_id, item_count, price,"
+                                + " description, listed, sort_order, item_spec, updated_at) VALUES"
+                                + " (?,?,?,1,?,?,TRUE,?,?,CURRENT_TIMESTAMP(6))")) {
             int order = 1000;
-            for (var starter : cn.contribution.items.WeaponSkins.starters()) {
-                String key = "weapon_skin_" + starter.type();
-                if (find(connection, key, false) != null) continue;
-                if (count >= MAX_PRODUCTS) {
-                    cn.contribution.ContributionMod.LOGGER.warn(
-                            "Cannot seed weapon skin {}: shop catalog full", key);
-                    continue;
-                }
-                insert.setString(1, key);
-                insert.setString(2, starter.name());
-                insert.setString(3, "主手右键选择一次外观；选后转换为对应木质武器或工具，不能重选。");
-                insert.setInt(4, order++);
-                insert.setString(5, starter.itemSpec());
-                insert.executeUpdate();
-                count++;
+            for (Cosmetic item : Cosmetic.catalog().values()) {
+                int position = order++;
+                if (existing.contains(item.key())) continue;
+                insert.setString(1, item.key());
+                insert.setString(2, item.name());
+                insert.setString(3, item.icon());
+                insert.setInt(4, item.price());
+                insert.setString(5, item.description());
+                insert.setInt(6, position);
+                insert.setString(7, item.previewSpec());
+                insert.addBatch();
             }
+            if (!existing.containsAll(Cosmetic.catalog().keySet())) insert.executeBatch();
         }
+    }
+
+    // Only untouched legacy entries match. Re-listing through the editor increases revision.
+    private static void retireDefaults(Connection connection) throws SQLException {
+        try (var retire =
+                connection.prepareStatement(
+                        "UPDATE shop_offer SET listed=FALSE, revision=revision+1,"
+                            + " updated_at=CURRENT_TIMESTAMP(6) WHERE legacy_id=? AND revision=0"
+                            + " AND listed=TRUE AND name=? AND item_id=? AND item_count=? AND"
+                            + " price=? AND (item_spec=? OR (item_spec IS NULL AND ?=1)) AND"
+                            + " description=?")) {
+            retire(retire, "bread", "面包", "minecraft:bread", 4, 20, "minecraft:bread", "");
+            retire(retire, "torch", "火把", "minecraft:torch", 16, 20, "minecraft:torch", "");
+            retire(
+                    retire,
+                    "iron_pickaxe",
+                    "铁镐",
+                    "minecraft:iron_pickaxe",
+                    1,
+                    80,
+                    "minecraft:iron_pickaxe",
+                    "");
+            for (var old : cn.contribution.items.WeaponSkins.starters()) {
+                retire(
+                        retire,
+                        "weapon_skin_" + old.type(),
+                        old.name(),
+                        "minecraft:firework_star",
+                        1,
+                        100,
+                        old.itemSpec(),
+                        "主手右键选择一次外观；选后转换为对应木质武器或工具，不能重选。");
+            }
+            retire.executeBatch();
+        }
+    }
+
+    private static void retire(
+            PreparedStatement stmt,
+            String id,
+            String name,
+            String item,
+            int count,
+            int price,
+            String spec,
+            String description)
+            throws SQLException {
+        stmt.setString(1, id);
+        stmt.setString(2, name);
+        stmt.setString(3, item);
+        stmt.setInt(4, count);
+        stmt.setInt(5, price);
+        stmt.setString(6, spec);
+        // The ID column is ASCII. Only plain legacy items may lack a component specification.
+        stmt.setInt(7, item.equals(spec) ? 1 : 0);
+        stmt.setString(8, description);
+        stmt.addBatch();
     }
 
     public static List<ShopOffer> list(Connection connection, boolean includeUnlisted)
             throws SQLException {
+        return list(connection, includeUnlisted, null);
+    }
+
+    static List<ShopOffer> list(
+            Connection connection, boolean includeUnlisted, java.util.UUID player)
+            throws SQLException {
         requireReady(connection);
         List<ShopOffer> result = new ArrayList<>();
-        try (var query =
-                        connection.prepareStatement(
-                                "SELECT offer_id, name, item_id, item_count, price, description,"
-                                    + " listed, sort_order, revision, item_spec FROM shop_offer "
-                                        + (includeUnlisted ? "" : "WHERE listed = TRUE ")
-                                        + "ORDER BY sort_order, offer_id LIMIT "
-                                        + MAX_PRODUCTS);
-                var rows = query.executeQuery()) {
-            while (rows.next()) result.add(read(rows));
+        String sql =
+                "SELECT "
+                        + COLUMNS
+                        + (player == null
+                                ? " FROM shop_offer o "
+                                        + (includeUnlisted ? "" : "WHERE o.listed = TRUE ")
+                                : ", p.equipped FROM shop_offer o LEFT JOIN player_cosmetic p ON"
+                                        + " o.cosmetic_key = p.cosmetic_key AND p.player_uuid = ?"
+                                        + " WHERE o.listed=TRUE OR p.cosmetic_key IS NOT NULL ")
+                        + "ORDER BY o.sort_order, o.offer_id LIMIT "
+                        + MAX_PRODUCTS;
+        try (var query = connection.prepareStatement(sql)) {
+            if (player != null)
+                query.setBytes(1, cn.contribution.account.AccountService.uuidBytes(player));
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ShopOffer row = read(rows);
+                    if (player != null && rows.getObject(12) != null)
+                        row = row.withOwnership(rows.getBoolean(12));
+                    result.add(row);
+                }
+            }
         }
         return List.copyOf(result);
     }
@@ -139,8 +218,9 @@ public final class ShopCatalog {
         Long numeric = number(identifier);
         try (var query =
                 connection.prepareStatement(
-                        "SELECT offer_id, name, item_id, item_count, price, description, listed,"
-                                + " sort_order, revision, item_spec FROM shop_offer WHERE "
+                        "SELECT "
+                                + COLUMNS
+                                + " FROM shop_offer o WHERE "
                                 + (numeric == null ? "legacy_id = ?" : "offer_id = ?")
                                 + (lock ? " FOR UPDATE" : ""))) {
             if (numeric == null) query.setString(1, identifier);
@@ -162,11 +242,13 @@ public final class ShopCatalog {
             if (!state.next() || !state.getBoolean(1))
                 throw new SQLException("Shop catalog is not ready");
         }
-        try (var count = connection.prepareStatement("SELECT COUNT(*) FROM shop_offer");
+        try (var count =
+                        connection.prepareStatement(
+                                "SELECT COUNT(*) FROM shop_offer WHERE cosmetic_key IS NULL");
                 var row = count.executeQuery()) {
             row.next();
-            if (row.getInt(1) >= MAX_PRODUCTS)
-                return new Result(false, "商品数量已达到 " + MAX_PRODUCTS + " 种", 0);
+            if (row.getInt(1) >= MAX_CUSTOM_PRODUCTS)
+                return new Result(false, "自定义商品数量已达到 " + MAX_CUSTOM_PRODUCTS + " 种", 0);
         }
         try (var insert =
                 connection.prepareStatement(
@@ -202,6 +284,11 @@ public final class ShopCatalog {
                         patch.itemSpec() != null
                                 ? patch.itemSpec()
                                 : patch.itemId() == null ? old.itemSpec() : patch.itemId());
+        if (old.cosmeticKey() != null
+                && (!updated.itemId().equals(old.itemId())
+                        || !updated.itemSpec().equals(old.itemSpec())
+                        || updated.itemCount() != 1))
+            return new Result(false, "外观商品的预览物品和每份数量不能修改", id);
         String invalid = validate(updated);
         if (invalid != null) return new Result(false, invalid, id);
         try (var update =
@@ -263,7 +350,10 @@ public final class ShopCatalog {
                 rows.getBoolean(7),
                 rows.getInt(8),
                 rows.getLong(9),
-                rows.getString(10));
+                rows.getString(10),
+                rows.getString(11),
+                false,
+                false);
     }
 
     private static void requireReady(Connection connection) throws SQLException {

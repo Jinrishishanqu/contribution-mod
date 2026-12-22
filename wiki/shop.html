@@ -1,194 +1,168 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="系统商店以贡献值出售物品。玩家浏览目录并购买，管理员设置商品、售价和上架状态。"><title>系统商店 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="shop"><a class="skip-link" href="#shop">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="rewards.html#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 系统商店</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="shop" data-page-title="系统商店">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">系统商店</h1>
-<p class="page-summary">系统商店以贡献值出售物品。玩家浏览目录并购买，管理员设置商品、售价和上架状态。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-shop" checked><label class="toc-head" for="toc-shop">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#shop-定位与范围">浏览商品</a></li><li><a href="#shop-两套界面">界面操作</a></li><li><a href="#shop-默认商品">默认商品</a></li><li><a href="#shop-购买与交付">购买与交付</a></li><li><a href="#shop-一次性武器皮肤">一次性武器皮肤</a></li><li><a href="#shop-补充资料">管理与数据</a></li></ol></div>
-<section class="wiki-section" id="shop-定位与范围">
-<h2>浏览商品</h2>
-<p>输入 <code>/shop</code> 打开商店，选择商品并填写购买份数。商品由系统供应，售价以目录显示的贡献值为单位。原版客户端使用原版对话界面，安装客户端模组后使用专用页面。</p>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="输入 /shop 打开商店。皮肤和展柜小物按款永久解锁。皮肤需要自备对应工具，小物只在展柜中展示。若服务器另有实物出售，点选前请先看清每份数量。"><title>系统商店 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="shop"><a class="skip-link" href="#shop">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="shop" data-page-title="系统商店">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>系统商店</h1>
+        <div class="prose">
+          <p class="lead">输入 <code>/shop</code> 打开商店。皮肤和展柜小物按款永久解锁。皮肤需要自备对应工具，小物只在展柜中展示。若服务器另有实物出售，点选前请先看清每份数量。</p>
+          <dl class="facts"><div><dt>支付</dt><dd>贡献值</dd></div><div><dt>入口</dt><dd><code>/shop</code></dd></div><div><dt>每笔</dt><dd>外观 1 款，实物 1 至 64 份</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#shop-定位与范围">第一次购买皮肤</a><a href="#shop-两套界面">查找商品与确认价格</a><a href="#shop-默认商品">皮肤怎么换，小物怎么展示</a><a href="#shop-购买与交付">实物到账与订单排错</a><a href="#shop-一次性武器皮肤">已有原初物品怎么办</a><a href="#shop-补充资料">商品信息与管理</a></details>
+
+          <section class="wiki-section" id="shop-定位与范围">
+<h2>第一次购买皮肤</h2>
+<ol><li>打开 <code>/shop</code>，选择一款喜欢的皮肤。先看类别和价格，再看大图。原版客户端需要启用<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a>才能看到配套模型。</li><li>确认款式后点击「永久解锁」。贡献值从当前余额扣除，历史总收入保持不变。已拥有的皮肤无需重复购买。</li><li>把对应类别的工具拿在主手，再次打开已解锁的款式，点击「应用到主手」。等服务器提示已装备，再切换手里的物品。</li><li>想换回原来的样子，主手拿着这件工具输入 <code>/shop restore</code>。还原后仍能再次应用。</li></ol>
+<p>例如，买了「龙霜骨血剑」后，可以拿自己的钻石剑应用这款皮肤。剑原来的附魔、耐久、名称和强化属性都保留。以后换了一把剑，也可以再用同一款皮肤。</p>
 </section>
 <section class="wiki-section" id="shop-两套界面">
-<h2>界面操作</h2>
+<h2>查找商品与确认价格</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">操作</th><th scope="col">方法</th></tr></thead>
+<thead><tr><th scope="col">操作</th><th scope="col">原版对话框</th><th scope="col">安装客户端模组</th></tr></thead>
 <tbody>
-<tr><td>查找</td><td>按名称、物品标识符或商品编号搜索，可按目录顺序、名称或价格排序</td></tr>
-<tr><td>查看</td><td>选择商品查看每份数量、售价和描述</td></tr>
-<tr><td>购买</td><td>填写份数后提交；原版对话界面可直接购买一份</td></tr>
-<tr><td>刷新</td><td>更新目录，同时保留本次搜索、排序、选择和滚动位置</td></tr>
-<tr><td>返回</td><td>按 <code>Esc</code> 返回上级或关闭商店</td></tr>
+<tr><td>浏览商品</td><td>每页最多 8 件。用上一页和下一页翻页，鼠标悬停可看编号、说明、数量和价格。</td><td>按分类切换武器皮肤、展示小物、普通实物和已拥有。可按名称、类别、物品标识符或编号搜索。</td></tr>
+<tr><td>查看外观</td><td>点皮肤或小物先进入预览，再决定是否解锁。</td><td>选择商品卡片，右侧显示大图、名称、编号、价格和说明。目录和长描述可以分别滚动。</td></tr>
+<tr><td>买实物</td><td>标有「购」的实物按钮会直接购买 1 份。购买多份用 <code>/shop buy &lt;商品编号&gt; &lt;份数&gt;</code>。</td><td>选中商品后填写份数，再点「购买」。数量按份计算。</td></tr>
+<tr><td>找回已购商品</td><td>找到标有「已拥有」或「展示中」的商品。知道编号时可用 <code>/shop preview &lt;商品编号&gt;</code>。</td><td>切换到「已拥有」分类或搜索「已拥有」。刷新时保留当前分类、搜索、排序、份数和滚动位置。</td></tr>
 </tbody>
 </table></div>
-<p>原版对话界面每页显示最多 8 件商品。购买多份可使用 <code>/shop buy &lt;商品编号&gt; &lt;份数&gt;</code>。</p>
-<details class="source-details"><summary>界面显示与控件</summary><div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">界面</th><th scope="col">形态与能力</th></tr></thead>
-<tbody>
-<tr><td>专用客户端面板</td><td>最大宽度 460 界面逻辑像素，左侧两列商品卡片，搜索框与目录共用边界；点击卡片更新右侧名称、编号、物品、数量、价格与描述；可滚轮滚动并显示只读滚动条；搜索支持名称、物品标识符与商品编号，可选择配置顺序、名称或价格排序</td></tr>
-<tr><td>原版对话界面</td><td>每页最多 8 件商品，显示编号、数量、售价及描述，可直接购买一份、分页、刷新、领取待发物品；购买更多用 <code>/shop buy &lt;编号&gt; &lt;份数&gt;</code>；管理员入口与表单不需要客户端模组</td></tr>
-</tbody>
-</table></div>
-<ul><li>刷新和购买后的自动刷新保留搜索、排序、选中商品、份数和滚动位置；退出后重新 <code>/shop</code> 打开则重置。</li><li>卡片作为真实控件注册，而不是仅绘制命中区域；管理员目录复用同一双列选择布局，编辑页独立且在返回时重新建立控件。</li><li>操作失败在专用界面显示提示，同时发送聊天反馈；专用页面不暂停单人世界。</li></ul></details>
+<p>报价以服务器目录为准。界面提示「商品信息已更新」时，本次购买没有成交。先刷新再核对价格。直接使用文字购买命令且省略版本参数时，按服务器收到请求时的商品信息成交。</p>
 </section>
 <section class="wiki-section" id="shop-默认商品">
-<h2>默认商品</h2>
-<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-bread.png" alt="面包" width="128" height="128" loading="lazy" decoding="async"><figcaption>面包<small>每份 4 个 · 20 贡献值</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-torch.png" alt="火把" width="128" height="128" loading="lazy" decoding="async"><figcaption>火把<small>每份 16 个 · 20 贡献值</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-iron_pickaxe.png" alt="铁镐" width="128" height="128" loading="lazy" decoding="async"><figcaption>铁镐<small>每份 1 个 · 80 贡献值</small></figcaption></figure></div></figure>
-<p>这些商品在首次创建商店目录时导入。管理员可以修改商品和售价，购买时以服务器目录为准。原初武器是独立的一组外观商品。</p>
-</section>
-<section class="wiki-section" id="shop-购买与交付">
-<h2>购买与交付</h2>
-<ol><li>选择商品并填写份数，核对每份数量与总价。</li><li>提交购买后，服务器检查商品状态和余额，成功时扣除贡献值并记录订单。</li><li>购买成功后自动尝试交付。待发物品可使用 <code>/shop claim</code> 领取，断线或跨服后仍可领取。</li></ol>
+<h2>皮肤怎么换，小物怎么展示</h2>
+<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/weapon_skin/sword/dragon_sword_ice.png" alt="龙霜骨血剑" width="28" height="28" loading="lazy" decoding="async"><figcaption>龙霜骨血剑<small>初始售价 100 贡献值</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/weapon_skin/pickaxe/crystyl_crusher.png" alt="终级碾碎器" width="35" height="35" loading="lazy" decoding="async"><figcaption>终级碾碎器<small>初始售价 100 贡献值</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/weapon_skin/spear/gui/day_break.png" alt="破晓之光" width="48" height="48" loading="lazy" decoding="async"><figcaption>破晓之光<small>初始售价 210 贡献值</small></figcaption></figure></div></figure>
+<p>默认目录有 <a class="wikilink" href="weapon-skins.html#weapon-skins">91 款武器与工具皮肤</a>，其中剑 44 款、斧 14 款、镐 5 款、锄 11 款、矛 16 款、铲 1 款。初始定价分为 10、35、100 和 210 贡献值四档。另有 14 款展柜小物，初始售价 10 至 70 贡献值。管理员可以调整商品和价格。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">项目</th><th scope="col">规则</th></tr></thead>
+<thead><tr><th scope="col">目的</th><th scope="col">操作</th></tr></thead>
 <tbody>
-<tr><td>单次份数</td><td>1—64 份</td></tr>
-<tr><td>单次物品总量</td><td>最多 2304 个</td></tr>
-<tr><td>总价</td><td>最多 2147483647 贡献值</td></tr>
-<tr><td>背包不足</td><td>物品掉落在玩家附近</td></tr>
-<tr><td>历史总收入</td><td>购买保持原累计收入</td></tr>
+<tr><td>给工具换装</td><td>主手拿 1 件对应类别的原版工具，输入 <code>/shop equip &lt;商品编号&gt;</code>。可直接换成另一款已拥有的同类皮肤。</td></tr>
+<tr><td>还原工具</td><td>输入 <code>/shop restore</code>。连续换过多款后，还原到第一次应用商店皮肤之前的模型。</td></tr>
+<tr><td>展示小物</td><td>用 <code>/shop equip &lt;商品编号&gt;</code> 选择小物。称号、名片、徽记、票根、贴纸、边框和收藏摆件每类各可展示 1 件。</td></tr>
+<tr><td>隐藏小物</td><td>输入 <code>/shop hide &lt;商品编号&gt;</code>。隐藏后保留解锁记录。</td></tr>
+<tr><td>参观展柜</td><td>输入 <code>/shop showcase</code> 查看自己的展柜，<code>/shop showcase &lt;玩家名&gt;</code> 查看其他在线玩家的展柜。</td></tr>
 </tbody>
 </table></div>
-<p>界面提示目录已更新时，先刷新再购买。余额不足或商品下架时，本次购买不扣款。订单结果暂时不明时，使用 <code>/shop retry</code> 沿用原订单，见<a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a>。</p>
-<details class="source-details"><summary>订单校验与交付恢复</summary><ul><li>购买使用共享数据库的当前商品记录；商品行锁保证与编辑同步。</li><li>客户端界面附带商品版本，目录过期时拒绝成交并提示刷新，不按玩家没看到的新价格扣款。</li><li>文字命令省略版本时，以服务器当时的商品价格成交。</li><li>余额不足或商品已下架时不扣款、不创建订单或流水。</li><li>单笔 1—64 份，最多 2304 个物品，总价不超过 <span class="math">2<sup>31</sup>-1</span>。</li><li>成功时在同一事务中锁账户、扣款、写 <code>SHOP_BUY</code> 流水、创建 <code>shop_order</code> 与 <code>reward_delivery</code>。购买不影响历史总收入。</li><li>订单有全局唯一标识符；结果不明时用 <code>/shop retry &lt;订单ID&gt; &lt;商品ID&gt; &lt;份数&gt;</code> 沿用原请求。即使之后商品改价或下架，已提交订单仍返回原结果，不重复扣款或创建待发记录。换玩家、商品或份数使用同一订单标识符会被拒绝。</li></ul>
-<details class="source-details"><summary>物品交付与故障恢复</summary><p>购买成功后，待发记录支持断线或跨服后领取。背包放不下的物品掉落在玩家附近。短租约协调各服交付；背包操作和数据库确认分开完成，交付后、确认前崩溃可能重复发物品。</p></details></details>
+<p>例如，选用称号「仓库管理员」和票根「空置域纪念票」后，两件可以同时展示。再选称号「下界交通局」，只会换掉原称号。展柜称号不会赋予权限，小物也不会发到背包。</p>
+<p>工具交给别人时，外观跟着物品走，永久解锁仍属于购买者的账号。工具丢失或商品下架后，你仍可把已购皮肤用在其他合适的工具上。</p>
+</section>
+<section class="wiki-section" id="shop-购买与交付">
+<h2>实物到账与订单排错</h2>
+<p>普通实物的总件数等于每份数量乘以购买份数。例如目录写着每份 16 个、售价 5 贡献值，购买 3 份会收到 48 个，花费 15 贡献值。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">限制</th><th scope="col">规则</th></tr></thead>
+<tbody>
+<tr><td>份数</td><td>外观每款限购 1 份，普通实物单笔 1 至 64 份。</td></tr>
+<tr><td>单笔上限</td><td>实物合计最多 2,304 个，总价最多 2,147,483,647 贡献值。</td></tr>
+<tr><td>交付</td><td>支付成功后自动尝试发放实物。背包装不下的部分会掉在玩家附近，购买和领取前先腾出空间。</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">遇到的问题</th><th scope="col">下一步</th></tr></thead>
+<tbody>
+<tr><td>买完皮肤或小物，背包里没有</td><td>打开已拥有的商品，点击应用或展示。只有实物需要领取。</td></tr>
+<tr><td>提示主手物品已变更</td><td>重新把对应类别的工具拿在主手。操作完成前不要切换工具或改变其耐久、名称和附魔。</td></tr>
+<tr><td>余额不足或商品已经下架</td><td>这次购买不会扣款。确认余额和商品状态后再决定是否购买。</td></tr>
+<tr><td>实物已付款，断线后没有收到</td><td>先看背包和脚边，再输入 <code>/shop claim</code> 领取待发物品。切换到共享同一商店的其他子服也可以领取。</td></tr>
+<tr><td>付款时连接中断，不清楚是否成交</td><td>先查「我的流水」和已拥有记录。把聊天中的订单请求编号留好，按下面的方法处理。</td></tr>
+</tbody>
+</table></div>
+<details class="source-details"><summary>如何重试原订单</summary><p>仍希望完成购买时，使用 <code>/shop retry &lt;订单ID&gt; &lt;商品编号&gt; &lt;份数&gt;</code>，保持原账号、原商品和原份数。已提交的订单返回原结果，不会再扣一笔。</p>
+<p>如果原请求没有成交记录，重试可能按当前目录完成购买。先确认现在的价格和商品内容。只想查账时请查看流水，或把订单编号交给管理员核对。参数见<a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a>。</p></details>
 </section>
 <section class="wiki-section" id="shop-一次性武器皮肤">
-<h2>一次性武器皮肤</h2>
-<figure class="media-figure single-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-contribution-weapon_skin-sword.png" alt="原初剑" width="128" height="128" loading="lazy" decoding="async"><figcaption>原初剑<small>右键选择外观</small></figcaption></figure></div></figure>
-<p>商店默认提供原初剑、斧、镐、锄、铲和矛，每份 1 件，初始售价 100 贡献值。原初物品是可选择外观的烟火之星；主手使用后打开皮肤列表，预览并确认即可获得对应的金质武器或工具。管理员可以调整商品价格及上下架状态。</p>
-<p>预览期间保留原初物品，确认后完成一次性定型。皮肤成品可以按对应金质装备配方强化。获取与使用见<a class="wikilink" href="special-items.html#special-items">特殊道具</a>，外观列表见<a class="wikilink" href="weapon-skins.html#weapon-skins">武器皮肤</a>。</p>
-<details class="source-details"><summary>原初商品的组件定义</summary><p>主服务器启动时补齐缺失的原初商品，保留已有商品设置。示例：<code>/shop put_on item minecraft:firework_star[max_stack_size=1,item_model=&#39;contribution:weapon_skin/sword&#39;,item_name=&#39;原初剑&#39;] &quot;原初剑&quot; 1 100 右键选择一次外观</code>。其他类别使用对应模型路径与名称。模型选择依据 <code>item_name</code>，铁砧命名使用 <code>custom_name</code>。</p></details>
+<h2>已有原初物品怎么办</h2>
+<figure class="media-figure single-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/weapon_skin/sword/static.png" alt="原初剑" width="16" height="16" loading="lazy" decoding="async"><figcaption>原初剑<small>右键选择外观</small></figcaption></figure></div></figure>
+<p>旧原初物品仍可使用，已付未领的订单可用 <code>/shop claim</code> 领取。把原初物品放在主手并使用，选择外观后先预览。关闭页面会保留原初物品。</p>
+<p>点击「确认定型」后，原初物品会换成一件金质成品。每件只可选择一次，账号不会因此解锁整款皮肤。定型、改名和强化见<a class="wikilink" href="special-items.html#special-items">特殊道具</a>。</p>
 </section>
 <section class="wiki-section" id="shop-补充资料">
-<h2>管理与数据</h2>
-<details class="source-details" id="shop-商品与目录"><summary>商品与目录</summary><ul><li>商品统一保存在数据库的 <code>shop_offer</code> 表中，群组服共享同一个目录。</li><li>每件商品自动分配稳定、不可复用的正整数编号。</li><li>商品字段包括：名称、物品标识符、完整物品定义 <code>item_spec</code>、每份数量、售价、描述、上架状态、排序值和编辑版本。</li><li>名称最多 64 字，描述最多 512 字，每份 1—64 个物品，售价 1—2147483647 贡献值。</li><li>物品必须存在于服务器注册表中；排序值越小越靠前，相同排序值按编号排列。</li><li>当前最多保留 256 件商品（包含已下架商品），以约束快照大小、查询和客户端筛选开销。</li></ul>
-<p>主服务器第一次升级或创建数据库时会自动从 <code>rewards.shopOffers</code> 导入初始商品，并保留旧字符串标识符（如 <code>bread</code>、<code>torch</code>）作为购买与旧订单重试的兼容别名；默认导入面包、火把、铁镐。导入只进行一次，之后重启或修改配置文件都不会覆盖目录。</p>
-<p><code>/shop take_off</code> 只把商品下架，不会删除商品、历史订单或待发物品，管理员可以再次上架。</p></details>
-<details class="source-details" id="shop-管理员操作"><summary>管理员操作</summary><p>管理员等级 2 的玩家可点击商店右上角「管理」，或执行 <code>/shop admin</code>。管理目录显示已上架及已下架商品，选中后点击「编辑商品」；「新建商品」打开完整表单。表单可修改名称、物品及组件、数量、价格、排序、描述及上架状态。</p>
-<pre class="code" data-language="text"><code>/shop put_on &lt;物品[组件]&gt; &lt;名称&gt; &lt;每份数量&gt; &lt;售价&gt; [描述]
-/shop take_off &lt;商品编号&gt;
-/shop modify &lt;商品编号&gt; [名称] [每份数量] [售价] [描述]</code></pre>
-<ul><li><code>put_on</code> 自动分配编号并上架，排序默认 0。</li><li><code>modify</code> 按名称、数量、售价、描述的顺序填写；只修改后面的字段时，前面填 <code>-</code> 保持不变，未填写的尾部字段不变；描述填 <code>&quot;&quot;</code> 清空。</li><li>中文名称或含空格的名称用引号；描述可直接填写多个词。</li><li>物品、状态和排序可以在完整管理表单中修改。</li><li>保存时校验编辑版本：其他管理员已经修改时拒绝覆盖，并保留输入供修改或重读。</li><li>原版对话界面的模板转义有限：名称和描述不要含双引号、反斜杠；复杂文字用正确转义的管理员命令填写。</li></ul>
-<pre class="code" data-language="text"><code>/shop modify 4 - - 35     # 只修改售价，其余保持不变</code></pre></details>
-<details class="source-details" id="shop-自定义物品组件"><summary>自定义物品组件</summary><p>上架及编辑物品使用 26.3 原版 <code>ItemArgument</code>/<code>ItemParser</code>，与 <code>/item ... with &lt;物品&gt;</code> 的物品参数相同，不自行拆分物品组件定义。支持附魔、自定义名称、属性、模型、药水、耐久、自定义数据以及 <code>!组件</code> 删除默认组件。<code>/shop put_on item &lt;物品及组件&gt; ...</code>手写定义；<code>/shop put_on hand_item &lt;名称&gt; &lt;数量&gt; &lt;售价&gt; [描述]</code>保存主手完整组件快照，不消耗原物品，仅玩家可用，超长或不能无损往返会拒绝。旧直接物品语法兼容。数量独立由「每份数量」字段定义，不要在物品定义中混入 <code>count</code>。</p>
-<pre class="code" data-language="text"><code>/shop put_on minecraft:diamond_sword[minecraft:custom_name={text:&#39;荣誉剑&#39;},minecraft:enchantments={&#39;minecraft:unbreaking&#39;:3}] &quot;荣誉剑&quot; 1 100 纪念装备</code></pre>
-<ul><li>完整定义最多 2048 个字符；未知组件、无效组件值及尾随内容会被原版解析器拒绝。</li><li>数据库仍保留纯注册表标识符用于查询，并另存完整定义。</li><li>购买时把完整定义拷贝到待发记录，与扣款在同一事务内完成；之后编辑或下架商品不会改变已付款的物品。</li><li>交付在服务器主线程用当前注册表解析一次，按组件指定的最大堆叠数拆分副本，保留全部组件。</li><li>解析失败不发出普通物品替代，也不丢弃待发记录，记录警告留待管理员排查。</li><li>跨服必须安装相同注册项、数据包与模组。旧活动奖励和旧待发记录仍支持普通物品标识符。</li></ul></details>
-<details class="source-details" id="shop-性能"><summary>查询与数据处理</summary><details class="source-details"><summary>目录读取、控件复用和缓存</summary><ul><li>目录、编辑、购买都在现有有界数据库线程池中执行，不阻塞游戏主线程。</li><li>服务器仅在玩家请求时读取商品快照；客户端搜索或排序变化时重建缓存，不逐帧访问数据库或重新排序。</li><li>每页只注册当前容量的卡片控件，滚动复用这些控件。</li><li>客户端商品图标按完整定义预览，最多缓存 512 个样品，离服清空。</li><li>文本快照最大长度提升至 1 MiB 以容纳目录中的组件信息；目录数量仍最多 256 件。</li></ul></details></details>
+<h2>商品信息与管理</h2>
+<details class="source-details" id="shop-商品与目录"><summary>商品编号、份数和排序</summary><p>商品编号由服务器分配，改名、改价或下架不会更换编号。名称最多 64 字，描述最多 512 字，实物每份 1 至 64 个，售价为正整数。默认按排序值从小到大排列，同值再按编号排列。</p>
+<p>目录可保留 256 件自定义商品，包括已下架的商品。另为内置外观保留 105 个名额。</p></details>
+<details class="source-details" id="shop-管理员操作"><summary>管理员如何改价和下架</summary><ol><li>管理员等级 3 的玩家可打开 <code>/shop admin</code>，选中商品进入编辑。需要新增实物时使用「新建商品」。</li><li>核对名称、价格、排序、描述和上下架状态。实物还可调整物品及每份数量。内置外观的预览物品和数量固定。</li><li>保存后重新打开目录核对。若另一位管理员已经修改商品，先记录自己的改动，重新读取后再编辑。</li></ol>
+<p>例如，只把编号 4 的售价改为 35 时使用 <code>/shop modify 4 - - 35</code>。下架使用 <code>/shop take_off &lt;商品编号&gt;</code>，保留原订单、待发物品和玩家已获得的权益。更多操作见<a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a>。</p></details>
+<details class="source-details" id="shop-自定义物品组件"><summary>如何上架带名称或附魔的实物</summary><p>最简单的方式是主手持有样品，使用 <code>/shop put_on hand_item &lt;名称&gt; &lt;每份数量&gt; &lt;售价&gt; [描述]</code>。系统保存手持物品的属性，不消耗样品。下面的例子会立即上架。</p>
+<pre class="code" data-language="text"><code>/shop put_on hand_item &quot;工程纪念品&quot; 1 35 服务器工程纪念</code></pre>
+<p>手写定义使用 <code>/shop put_on item &lt;物品及组件&gt; &lt;名称&gt; &lt;每份数量&gt; &lt;售价&gt; [描述]</code>。物品定义最长 2,048 个字符，每份数量单独填写。原版表单中的名称和描述应避开双引号和反斜杠。</p></details>
+<details class="source-details" id="shop-性能"><summary>目录刷新后，已付订单会受影响吗</summary><p>已付款的实物按下单时保存的内容交付。后续编辑或下架不会改变这笔订单。若商品在其他子服无法领取，保留订单编号，请管理员检查各服物品、数据包和模组版本是否一致。</p></details>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>货币</th><td>贡献值</td></tr>
-<tr><th>入口</th><td><code>/shop</code></td></tr>
-<tr><th>单笔购买</th><td>1—64 份</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">经济交易</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="stock.html#stock">股票市场</a></li><li><a href="stock-mechanics.html#stock-mechanics">股价计算</a></li><li><a href="swan.html#swan">黑天鹅事件</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>经济交易</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="checkin.html#checkin"><small>上一篇</small>签到与活动</a><a href="stock.html#stock"><small>下一篇</small>股票市场</a></footer>
+      </article>
+      <nav class="toc" id="toc-shop" aria-label="本页目录"><strong>本页目录</strong><a href="#shop-定位与范围">第一次购买皮肤</a><a href="#shop-两套界面">查找商品与确认价格</a><a href="#shop-默认商品">皮肤怎么换，小物怎么展示</a><a href="#shop-购买与交付">实物到账与订单排错</a><a href="#shop-一次性武器皮肤">已有原初物品怎么办</a><a href="#shop-补充资料">商品信息与管理</a><a class="to-top" href="#shop">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

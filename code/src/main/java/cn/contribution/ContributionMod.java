@@ -1,6 +1,7 @@
 package cn.contribution;
 
 import cn.contribution.command.ContributionCommands;
+import cn.contribution.industry.CompletedCombat;
 import cn.contribution.industry.IndustryMatcher;
 import cn.contribution.industry.IndustryRegistry;
 import cn.contribution.runtime.ContributionRuntime;
@@ -49,6 +50,7 @@ public final class ContributionMod implements ModInitializer {
                         cn.contribution.industry.RuleManager.stage(server);
                 });
         ServerLifecycleEvents.SERVER_STOPPING.register(ContributionRuntime::stop);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> CompletedCombat.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(
                 server -> cn.contribution.items.WeaponSkins.clear());
         ServerTickEvents.END_SERVER_TICK.register(ContributionRuntime::tick);
@@ -91,6 +93,7 @@ public final class ContributionMod implements ModInitializer {
                 });
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> {
+                    CompletedCombat.forget(handler.player.getUUID());
                     cn.contribution.items.WeaponSkins.forget(handler.player.getUUID());
                     if (ContributionRuntime.stocks() != null)
                         ContributionRuntime.stocks().invalidateOnlinePlayers();
@@ -112,11 +115,12 @@ public final class ContributionMod implements ModInitializer {
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(
                 (level, killer, victim, damage) -> {
                     if (killer instanceof ServerPlayer player
-                            && victim instanceof net.minecraft.world.entity.LivingEntity
                             && ContributionRuntime.statistics() != null) {
                         ContributionRuntime.statistics()
                                 .gameEvent(
                                         level.getServer(), "contribution:entity/kill", 1, player);
+                        CompletedCombat.killed(
+                                ContributionRuntime.statistics(), player, victim, damage);
                     }
                 });
         LOGGER.info(

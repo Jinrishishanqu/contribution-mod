@@ -1,140 +1,150 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="建设度奖励按个人各行业累计建设度和服务器设置的权重计算，定期将应发差额存入贡献值账户。"><title>建设度奖励 · 贡献值模组维基 0.2.6</title><link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head><body data-current-page="rewards"><a class="skip-link" href="#rewards">跳到正文</a><div class="shell"><aside id="site-navigation" class="sidebar" aria-label="站点导航">
-<a class="brand" href="index.html#home">
-<span class="brand-mark" aria-hidden="true"></span>
-<span class="brand-text"><span class="brand-title">贡献值维基</span><span class="brand-tagline">贡献值经济 · 行业建设度 · 股票市场 · 系统商店</span></span>
-</a>
-<div class="sidebar-search"><label class="visually-hidden" for="site-search">搜索本维基</label><input id="site-search" type="search" placeholder="搜索页面与章节…" autocomplete="off"><div id="site-search-results" class="search-results" hidden></div></div>
-<div class="nav">
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-0"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开始阅读</span></button></h3>
-<ul id="nav-list-0">
-<li><a href="index.html#home" data-nav="home">贡献值模组维基</a></li>
-<li><a href="basics.html#basics" data-nav="basics">玩法入门</a></li>
-<li><a href="features.html#features" data-nav="features">玩法总览</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-1"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">贡献值与建设</span></button></h3>
-<ul id="nav-list-1">
-<li><a href="account.html#account" data-nav="account">贡献值账户</a></li>
-<li><a href="development.html#development" data-nav="development">行业建设度</a></li>
-<li><a href="statistics.html#statistics" data-nav="statistics">玩家统计</a></li>
-<li><a href="#rewards" data-nav="rewards">建设度奖励</a></li>
-<li><a href="checkin.html#checkin" data-nav="checkin">签到与活动</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-2"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">经济交易</span></button></h3>
-<ul id="nav-list-2">
-<li><a href="shop.html#shop" data-nav="shop">系统商店</a></li>
-<li><a href="stock.html#stock" data-nav="stock">股票市场</a></li>
-<li><a href="stock-mechanics.html#stock-mechanics" data-nav="stock-mechanics">股价计算</a></li>
-<li><a href="swan.html#swan" data-nav="swan">黑天鹅事件</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-3"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">物品与进度</span></button></h3>
-<ul id="nav-list-3">
-<li><a href="items.html#items" data-nav="items">物品与装备</a></li>
-<li><a href="special-items.html#special-items" data-nav="special-items">特殊道具</a></li>
-<li><a href="recipes.html#recipes" data-nav="recipes">配方目录</a></li>
-<li><a href="recipes-basics.html#recipes-basics" data-nav="recipes-basics">基础配方</a></li>
-<li><a href="recipes-wings.html#recipes-wings" data-nav="recipes-wings">添翼配方</a></li>
-<li><a href="recipes-reinforcement.html#recipes-reinforcement" data-nav="recipes-reinforcement">强化配方</a></li>
-<li><a href="recipes-armor.html#recipes-armor" data-nav="recipes-armor">主题盔甲配方</a></li>
-<li><a href="recipes-hats.html#recipes-hats" data-nav="recipes-hats">帽子配方</a></li>
-<li><a href="recipes-special.html#recipes-special" data-nav="recipes-special">特殊道具配方</a></li>
-<li><a href="weapon-skins.html#weapon-skins" data-nav="weapon-skins">武器皮肤</a></li>
-<li><a href="advancements.html#advancements" data-nav="advancements">更多乐趣进度</a></li>
-<li><a href="advancement-details.html#advancement-details" data-nav="advancement-details">进度条件</a></li>
-<li><a href="resourcepack.html#resourcepack" data-nav="resourcepack">资源包与外观</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-4"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">操作与命令</span></button></h3>
-<ul id="nav-list-4">
-<li><a href="interface.html#interface" data-nav="interface">界面操作</a></li>
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands-contribution.html#commands-contribution" data-nav="commands-contribution">贡献值命令</a></li>
-<li><a href="commands-checkin.html#commands-checkin" data-nav="commands-checkin">签到命令</a></li>
-<li><a href="commands-stock.html#commands-stock" data-nav="commands-stock">股票命令</a></li>
-<li><a href="commands-shop.html#commands-shop" data-nav="commands-shop">商店命令</a></li>
-<li><a href="commands-account.html#commands-account" data-nav="commands-account">账户管理命令</a></li>
-<li><a href="commands-shop-admin.html#commands-shop-admin" data-nav="commands-shop-admin">商店管理命令</a></li>
-<li><a href="permissions.html#permissions" data-nav="permissions">操作权限</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-5"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">服务器管理</span></button></h3>
-<ul id="nav-list-5">
-<li><a href="installation.html#installation" data-nav="installation">安装</a></li>
-<li><a href="config.html#config" data-nav="config">服务器配置</a></li>
-<li><a href="data.html#data" data-nav="data">数据与存档</a></li>
-<li><a href="operations.html#operations" data-nav="operations">服务器维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-6"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">开发与维护</span></button></h3>
-<ul id="nav-list-6">
-<li><a href="api.html#api" data-nav="api">公共接口</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-<div class="nav-group" data-nav-group>
-<h3 class="nav-group-heading"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="nav-list-tools"><span class="nav-chevron" aria-hidden="true"></span><span class="nav-toggle-label">工具</span></button></h3>
-<ul id="nav-list-tools">
-<li><a href="commands.html#commands" data-nav="commands">命令速查</a></li>
-<li><a href="commands.xlsx">下载命令工作簿</a></li>
-<li><a href="documentation.html#documentation" data-nav="documentation">维基维护</a></li>
-</ul>
-</div>
-</div>
-<div class="sidebar-footer">版本 0.2.6 · Minecraft 26.3<br>Fabric Loader 0.19.5 · Java 25</div>
-</aside><main class="main"><header class="topbar"><nav class="topbar-crumbs" aria-label="面包屑"><a href="index.html">首页</a><span> / 建设度奖励</span></nav><span class="topbar-spacer"></span><button id="mobile-nav" type="button" aria-expanded="false" aria-controls="site-navigation">导航</button><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">切换主题</button></header><div class="wiki-page" id="rewards" data-page-title="建设度奖励">
-<div class="content-panel">
-<div class="page-head">
-<h1 class="page-title">建设度奖励</h1>
-<p class="page-summary">建设度奖励按个人各行业累计建设度和服务器设置的权重计算，定期将应发差额存入贡献值账户。</p>
-</div>
-<div class="page-columns">
-<div class="article">
-<div class="toc"><input class="toc-toggle" type="checkbox" id="toc-rewards" checked><label class="toc-head" for="toc-rewards">目录 <span class="toc-toggle-label"><span class="toc-show">[显示]</span><span class="toc-hide">[隐藏]</span></span></label><ol><li><a href="#rewards-发放">发放</a></li><li><a href="#rewards-计算公式">计算公式</a></li><li><a href="#rewards-调整权重">调整权重</a></li></ol></div>
-<section class="wiki-section" id="rewards-发放">
-<h2>发放</h2>
-<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/icons/minecraft-iron_pickaxe.png" alt="个人建设度" width="128" height="128" loading="lazy" decoding="async"><strong>个人建设度</strong><span>九行业累计量</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-paper.png" alt="权重计算" width="128" height="128" loading="lazy" decoding="async"><strong>权重计算</strong><span>应发总量减去已发量</span></li><li><img class="item-icon" src="assets/images/icons/minecraft-emerald.png" alt="自动入账" width="128" height="128" loading="lazy" decoding="async"><strong>自动入账</strong><span>默认每 300 秒扫描</span></li></ol><figcaption class="media-caption">物品图标用于示意操作顺序</figcaption></figure>
-<p>主服务器默认每 300 秒扫描一次个人建设度，按玩家唯一标识符每批处理 32 人。正数差额自动入账，增加余额和历史总收入，流水类型为 <code>DEVELOP</code>，原因显示为「服务器建设」。</p>
-<p>余额或历史总收入接近上限时，先发放仍可容纳的部分，其余应发量留待后续发放。调整权重后，已领取量继续作为计算基准；权重降低时保留已发奖励。</p>
-<p>个人奖励依据可明确归属玩家的建设活动。机器产量参与服务器繁荣度计算。</p>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="亲手采集、施工、调试或探索都能积累活跃分，每 1,000 点折后活跃分可获得 1 点贡献值。"><title>活跃分与贡献值奖励 · 贡献值维基 0.3.2</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="rewards"><a class="skip-link" href="#rewards">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin shop stock stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-stock commands-shop commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">玩法总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与签到<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="rewards" data-page-title="活跃分与贡献值奖励">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>贡献值与签到</div>
+        <h1>活跃分与贡献值奖励</h1>
+        <div class="prose">
+          <p class="lead">亲手采集、施工、调试或探索都能积累活跃分，每 1,000 点折后活跃分可获得 1 点贡献值。</p>
+          <dl class="facts"><div><dt>活跃分折算</dt><dd>1,000 分换 1 贡献值</dd></div><div><dt>发放扫描</dt><dd>默认每 300 秒</dd></div><div><dt>个人进度</dt><dd><code>/contribution activity</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#rewards-发放">挖了一条隧道，能拿到多少</a><a href="#rewards-计算公式">各类操作怎样计分</a><a href="#rewards-调整权重">为什么建设度和到账金额对不上</a></details>
+
+          <section class="wiki-section" id="rewards-发放">
+<h2>挖了一条隧道，能拿到多少</h2>
+<p>假设你从零开始，在同一个现实小时里亲手挖掉 2,000 块下界岩，并用合适的工具采到 4 块远古残骸。没有其他操作占用额度时，这一趟能增加 1.125 点贡献值进度。</p>
+<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/iron_pickaxe.png" alt="亲手掘进" width="16" height="16" loading="lazy" decoding="async"><strong>亲手掘进</strong><span>2,000 块下界岩得 125 分</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/paper.png" alt="正确采矿" width="16" height="16" loading="lazy" decoding="async"><strong>正确采矿</strong><span>4 分基础分加 996 分附加分</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="累计 1,125 分" width="16" height="16" loading="lazy" decoding="async"><strong>累计 1,125 分</strong><span>发 1 点，留下 125 分</span></li></ol></figure>
+<p>输入 <code>/contribution activity</code> 查看已经保存的累计进度。里面含已发奖励，扶持小计也已算入。后面列出的九行业分数是折算前的原始分，不能直接相加当作可领余额。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">想核对什么</th><th scope="col">输入命令</th></tr></thead>
+<tbody>
+<tr><td>行为奖励进度和其中的扶持部分</td><td><code>/contribution activity</code></td></tr>
+<tr><td>实际发放的每笔奖励</td><td><code>/contribution history-search self type=DEVELOP</code></td></tr>
+<tr><td>现在可用的贡献值</td><td><code>/contribution query</code></td></tr>
+</tbody>
+</table></div>
+<p>主服务器默认每 300 秒核对一次，每批处理 32 人。只把尚未发放的整数部分计入余额和历史总收入，流水原因是「服务器活跃贡献」。余额或历史总收入接近上限时，未发部分保留，后续核对再尝试。</p>
 </section>
 <section class="wiki-section" id="rewards-计算公式">
-<h2>计算公式</h2>
-<p>令 <span class="math">D<sub>i</sub></span> 为个人在行业 <span class="math">i</span> 的累计建设度，<span class="math">w<sub>i</sub></span> 为对应权重，<span class="math">E</span> 为按当前规则应获得的贡献值总量，<span class="math">P</span> 为已发放量。本次发放差额 <span class="math">G</span> 按下式计算：</p>
-<div class="formula"><span class="math">E=⌊∑<sub>i=1</sub><sup>9</sup> w<sub>i</sub>D<sub>i</sub>⌋,   G=max(0,E-P)</span></div>
-<p>九行业默认权重均为 <span class="math">1/250</span>。例如，个人累计建设度合计 1000 点，按默认权重应获得 4 贡献值；已经领取 3 贡献值时，下次发放 1 贡献值。小数部分留待后续建设度增长后累计。</p>
+<h2>各类操作怎样计分</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">你做的事</th><th scope="col">默认原始分或条件</th></tr></thead>
+<tbody>
+<tr><td>手挖石头、下界岩</td><td>石头每块 1 分。下界岩每 16 块 1 分，余量继续累计</td></tr>
+<tr><td>装分类机</td><td>合成一个漏斗 3 分，安装 8 分，拆除 2 分。漏斗自行搬运物品不发个人奖励</td></tr>
+<tr><td>调试红石</td><td>放置一个中继器 8 分，成功调整延时 3 分。自动脉冲不重复发奖</td></tr>
+<tr><td>采远古残骸</td><td>每块基础 1 分，正确开采后可再得至多 249 分，取决于同小时的人工掘进量</td></tr>
+</tbody>
+</table></div>
+<p>同一位置反复拆装时，个人计分会按玩家、维度、位置和动作检查最近 1,200 游戏刻，正常速度约 1 分钟。换一种方块也不会重置间隔。持续在原处重复，会从最近一次操作重新计时。放置和挖掘各自判断。</p>
+<details class="source-details"><summary>哪些岩层能给矿物提供附加分</summary><p>开采顺序不限，但掘进与采矿要在同一现实整点区间内完成。每类岩层能兑现的附加分，取人工掘进额度、矿物可得附加分和 6,000 分三者中的最小值。两类岩层共用探索组额度。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">手挖哪种方块</th><th scope="col">怎样增加掘进额度</th><th scope="col">可兑现的矿物</th></tr></thead>
+<tbody>
+<tr><td>下界岩</td><td>每 2 块支持 1 分</td><td>远古残骸、下界金矿石、下界石英矿石</td></tr>
+<tr><td>石头、深板岩、凝灰岩、花岗岩、闪长岩、安山岩</td><td>每块支持 1 分</td><td>钻石矿、绿宝石矿、铁矿等普通矿石</td></tr>
+</tbody>
+</table></div>
+<p>开头的例子中，2,000 块下界岩支持 1,000 分，4 块残骸最多提供 <span class="math">4×249=996</span> 分，所以实际加 996 分。若改用爆炸清场，炸掉的方块不会增加人工掘进额度。只摆矿再挖也不会增加额度。</p>
+<p>岩层按方块种类归类。系统不逐格追踪矿物来源，搬来的矿也能消耗已有掘进额度。若工具在最后一下损坏，可能只记基础分。</p></details>
+<p>个人奖励按现实整点分成四组。每名玩家在每组内先按全额计分，超出部分再乘以下表的比例。切服、换行业或睡觉跨过游戏日，都不会重开同一小时的额度。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">分组</th><th scope="col">每小时全额计分</th><th scope="col">超出部分保留</th><th scope="col">常见操作</th></tr></thead>
+<tbody>
+<tr><td>交互</td><td>1,000 分</td><td>10%</td><td>敲钟、消耗、移动</td></tr>
+<tr><td>批量</td><td>6,000 分</td><td>20%</td><td>挖掘、合成、普通战斗</td></tr>
+<tr><td>工程</td><td>12,000 分</td><td>25%</td><td>建造、装机、调试</td></tr>
+<tr><td>探索</td><td>6,000 分</td><td>25%</td><td>探索、考古、采矿附加分</td></tr>
+</tbody>
+</table></div>
+<p>例如一小时内手挖 16,000 块石头，前 6,000 分全额保留，后 10,000 分保留 2,000 分，合计 8 点贡献值进度。换成同样数量的下界岩，按每 16 块 1 分，只增加 1 点进度。若两项在同一小时完成，共享批量额度，合计 8.2 点进度。</p>
+<p>同组原始分为 <span class="math">S</span>，全额额度为 <span class="math">L</span>，超额保留比例为 <span class="math">r</span>。服务器每次只追加折算结果的新增部分。</p>
+<div class="formula"><span class="math">F(S)=min(S,L)+rmax(0,S-L)</span></div>
+<p>想拿额外奖励，先用 <code>/stock sectors</code> 查看<a class="wikilink" href="swan.html#swan">行业扶持</a>。全服达到活跃日门槛时，每个扶持行业的前 400 点个人折后分额外加 25%。每天每人每行业最多加 100 分，无须持股。</p>
 </section>
 <section class="wiki-section" id="rewards-调整权重">
-<h2>调整权重</h2>
-<p>管理员在 <code>rewards.developmentWeights</code> 设置九行业权重，在奖励配置中设置扫描间隔。配置在启动时读取；群组服同步配置并重启后生效。</p>
-<details class="source-details"><summary>配置一致性与旧配置升级</summary><p>主服务器将奖励配置指纹保存在 <code>reward_configuration</code>，发放与购买时核对。商店目录由共享数据库维护，单独于奖励指纹。九项权重统一为旧默认 1/1000 或 1/10000 时自动升级为 1/250；混合或自定义权重保留。</p></details>
+<h2>为什么建设度和到账金额对不上</h2>
+<p><a class="wikilink" href="development.html#development">行业建设度</a>用于统计和排行。玩家当前的奖励按活跃分折算，自动机器的产量只记在相应的服务器统计中。在线时间另按<a class="wikilink" href="checkin.html#checkin">签到</a>计算。</p>
+<details class="source-details"><summary>老存档的未发奖励与配置</summary><p>旧记录按 <code>rewards.developmentWeights</code> 计算原有建设度的历史应发额。服务器取历史应发额与升级前已付额中的较大值，加上新行为奖励累计进度，向下取整后扣除已经发放的总额，只发正差额。</p>
+<p>默认九项旧权重均为 1/250。仅当九项仍统一使用旧默认值 1/1,000 或 1/10,000 时才自动升级，混合值和自定义值保留。调整 <code>rewards.developmentIntervalSeconds</code> 可改变核对间隔。群组服各节点应使用一致的奖励配置。</p></details>
 </section>
-<div class="page-footer">贡献值模组维基 · 0.2.6 · <a href="documentation.html#documentation">维基维护</a></div>
-</div>
-<aside class="page-info">
-<div class="page-info-inner">
-<div class="page-info-head">条目概要</div>
-<table class="infobox">
-<tr><th>默认权重</th><td>每 250 点建设度折算 1 贡献值</td></tr>
-<tr><th>发放扫描</th><td>默认每 300 秒</td></tr>
-
-</table>
-</div>
-<table class="navbox"><tbody>
-<tr><th class="navbox-top" colspan="2"><span class="navbox-title">贡献值与建设</span></th></tr>
-<tr><th>相关页面</th><td><ul class="hlist"><li><a href="account.html#account">贡献值账户</a></li><li><a href="development.html#development">行业建设度</a></li><li><a href="statistics.html#statistics">玩家统计</a></li><li><a href="checkin.html#checkin">签到与活动</a></li></ul></td></tr>
-</tbody></table>
-<div class="catlinks"><span>分类：</span><ul><li>贡献值与建设</li></ul></div>
-</aside>
-</div>
-</div>
-</div></main></div></body></html>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="statistics.html#statistics"><small>上一篇</small>玩家统计</a><a href="checkin.html#checkin"><small>下一篇</small>签到与活动</a></footer>
+      </article>
+      <nav class="toc" id="toc-rewards" aria-label="本页目录"><strong>本页目录</strong><a href="#rewards-发放">挖了一条隧道，能拿到多少</a><a href="#rewards-计算公式">各类操作怎样计分</a><a href="#rewards-调整权重">为什么建设度和到账金额对不上</a><a class="to-top" href="#rewards">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

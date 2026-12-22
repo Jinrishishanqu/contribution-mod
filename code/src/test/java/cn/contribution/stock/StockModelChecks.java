@@ -9,16 +9,13 @@ import cn.contribution.industry.IndustryProsperity;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.EnumMap;
 
 /** Economic boundaries and transactional persistence in a fresh isolated world database. */
 public final class StockModelChecks {
     public static void main(String[] args) throws Exception {
         StockCatalogChecks.verify();
         verifyUpgrade();
-        check(
-                Math.abs(StockPricing.dailyReturn(.5, .5, 1) - (.05 * Math.tanh(1) + .04)) < 1e-12,
-                "five percent trend and four percent noise");
+        verifyScenarios();
         for (long stable : new long[] {0, 1, 100, 1000000}) {
             var baseline = BigDecimal.valueOf(stable);
             check(
@@ -35,87 +32,61 @@ public final class StockModelChecks {
                         < 0,
                 "construction decline is negative");
         check(
-                StockPricing.ordinaryPrice(100, 100, 0, .5, 3) == 112,
-                "ordinary days allow increases beyond six percent");
+                StockPricing.ordinaryPrice(40, 40, 1, 50) == 43
+                        && StockPricing.ordinaryPrice(40, 40, -1, -50) == 37,
+                "8 percent price band");
         check(
-                StockPricing.ordinaryPrice(100, 100, 0, .5, -3) == 88,
-                "ordinary days allow decreases beyond six percent");
+                StockPricing.ordinaryPrice(20, 20, 1, 50) == 21
+                        && StockPricing.ordinaryPrice(20, 20, -1, -50) == 19,
+                "5 percent price band");
+        check(StockPricing.ordinaryPrice(19, 20, 1, 50) == 20, "low stocks can still recover");
+        check(StockPricing.ordinaryPrice(400, 40, 1, 50) == 400, "listing cap");
         check(
-                StockPricing.ordinaryPrice(100, 100, 0, .5, -100) == 1,
-                "extreme noise cannot create a nonpositive price");
-        check(StockPricing.ordinaryPrice(1000, 100, 1, .5, 100) == 1000, "listing cap");
+                StockPricing.dailyReturn(30, 30, 0, 0) == 0
+                        && StockPricing.dailyReturn(30, 30, .5, 0) == .02
+                        && StockPricing.dailyReturn(30, 30, -.5, 0) == -.02,
+                "sector moves in both directions");
         check(
-                StockPricing.dailyReturn(.5, 0, 0) == StockPricing.dailyReturn(.5, .5, 0),
-                "scale floor");
+                StockPricing.dailyReturn(25, 25, 1, 0) < StockPricing.dailyReturn(35, 35, 1, 0),
+                "defensive listing is less sensitive");
         check(
-                StockPricing.dailyReturn(.5, 100, 0) == StockPricing.dailyReturn(.5, 1.5, 0),
-                "scale ceiling");
-        check(
-                StockPricing.dailyReturn(.5, 1, 0) > 0 && StockPricing.dailyReturn(-.5, 1, 0) < 0,
-                "prosperity determines the trend sign");
+                StockPricing.dailyReturn(65, 35, 0, 0) < 0
+                        && StockPricing.dailyReturn(12, 25, 0, 0) > 0,
+                "soft reversion");
         check(
                 StockPricing.swanPrice(100, 100, false, 1) == 60
                         && StockPricing.swanPrice(100, 100, false, 2) == 75
                         && StockPricing.swanPrice(102, 100, false) == 77,
                 "legacy swans preserved and new swans rounded");
-        var industries =
-                new EnumMap<BuiltInIndustry, StockSettlement.IndustryValue>(BuiltInIndustry.class);
-        for (var industry : BuiltInIndustry.values())
-            industries.put(industry, new StockSettlement.IndustryValue(0, BigDecimal.ZERO));
-        check(StockSettlement.decliningBottom(industries) == null, "neutral ties have no loser");
-        var first = BuiltInIndustry.values()[0];
-        var second = BuiltInIndustry.values()[1];
-        industries.put(first, new StockSettlement.IndustryValue(0, new BigDecimal("-0.5")));
-        check(StockSettlement.decliningBottom(industries) == first, "unique declining loser");
-        industries.put(second, new StockSettlement.IndustryValue(0, new BigDecimal("-0.50")));
-        check(
-                StockSettlement.decliningBottom(industries) == null,
-                "negative numeric ties have no loser");
-        industries.put(first, new StockSettlement.IndustryValue(0, BigDecimal.ONE));
-        industries.put(second, new StockSettlement.IndustryValue(0, BigDecimal.ZERO));
-        Path path =
-                Files.createTempDirectory(Path.of("build"), "stock-signal-")
-                        .resolve("contribution");
-        var config = new ServerConfig();
-        try (var db = new DatabaseService(config, path)) {
-            check(db.start().join() == DatabaseState.AVAILABLE, "signal migration");
-            db.transaction(
-                            c -> {
-                                var scale = StockSignal.advance(c, 10, industries);
-                                check(
-                                        scale.get(first).compareTo(new BigDecimal("0.5")) == 0,
-                                        "today uses the previous scale, not today's updated"
-                                                + " magnitude");
-                                return null;
-                            })
-                    .join();
-            try {
-                db.transaction(
-                                c -> {
-                                    StockSignal.advance(c, 11, industries);
-                                    throw new java.sql.SQLException("deliberate rollback");
-                                })
-                        .join();
-                throw new AssertionError("rollback accepted");
-            } catch (java.util.concurrent.CompletionException expected) {
+        System.out.println(
+                "STOCK_MODEL_PASS: sector changes, price bands, low prices, legacy migration");
+    }
+
+    /** Reproducible one-day distributions, using the actual integer prices and sale fee. */
+    private static void verifyScenarios() {
+        for (int first : new int[] {25, 35}) {
+            int shares = 5;
+            for (int work : new int[] {-1000, 0, 1000}) {
+                double signal = StockSignal.change(Math.max(0, work), Math.max(0, -work));
+                var rng = new java.util.Random(263);
+                int up = 0, down = 0, profit = 0;
+                for (int i = 0; i < 10000; i++) {
+                    int price =
+                            StockPricing.ordinaryPrice(first, first, signal, rng.nextGaussian());
+                    if (price > first) up++;
+                    if (price < first) down++;
+                    long gross = shares * price;
+                    if (gross - StockTrading.fee(false, gross) > first * shares) profit++;
+                }
+                check(up > 0 && down > 0, "no certain outcome even with a large project");
+                check(
+                        work == 0 ? Math.abs(up - down) < 300 : work > 0 ? up > down : down > up,
+                        "project signal direction");
+                System.out.printf(
+                        "STOCK_SCENARIO initial=%d work=%d up=%d down=%d flat=%d profit=%d%n",
+                        first, work, up, down, 10000 - up - down, profit);
             }
         }
-        try (var db = new DatabaseService(config, path)) {
-            check(db.start().join() == DatabaseState.AVAILABLE, "signal restart");
-            db.transaction(
-                            c -> {
-                                var scale = StockSignal.advance(c, 11, industries);
-                                check(
-                                        scale.get(first).compareTo(new BigDecimal("0.525")) == 0,
-                                        "EMA persisted through restart, rolled-back update did not"
-                                                + " survive");
-                                return null;
-                            })
-                    .join();
-        }
-        System.out.println(
-                "STOCK_MODEL_PASS: neutral prosperity, trend, unbounded daily return, scale limits,"
-                        + " beta, previous-day scale, rollback, restart, ties, legacy swans");
     }
 
     private static void verifyUpgrade() throws Exception {
@@ -223,11 +194,8 @@ public final class StockModelChecks {
                                                 "historical prosperity retained");
                                 }
                                 StockSettlement.initialize(c, 5);
-                                StockSwanService.advance(
-                                        c,
-                                        5 * 24000 + 4100,
-                                        java.util.List.of(),
-                                        new java.util.Random(7));
+                                StockSwanService.finishLegacy(
+                                        c, 5 * 24000 + 4100, new java.util.Random(7));
                                 var effects = StockSwanService.pendingEffects(c, 6);
                                 check(
                                         effects.size() == 3

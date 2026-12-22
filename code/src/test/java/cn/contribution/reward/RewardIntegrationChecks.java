@@ -8,9 +8,16 @@ import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
 import cn.contribution.industry.DevelopmentRewardService;
+import cn.contribution.shop.Cosmetic;
+import cn.contribution.shop.ShopCatalog;
 import cn.contribution.shop.ShopService;
+import cn.contribution.shop.Wardrobe;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -23,6 +30,14 @@ public final class RewardIntegrationChecks {
         checkClockAccounting();
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
+        var lookup =
+                net.minecraft.data.registries.VanillaRegistries.createReloadableLookup(
+                        net.minecraft.data.registries.VanillaRegistries.createWorldLookup());
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
+                .build(lookup)
+                .forEach(
+                        net.minecraft.core.component.DataComponentInitializers.PendingComponents
+                                ::apply);
         boolean mysql = args.length > 0 && args[0].equals("mysql");
         String schema =
                 "contribution_reward_test_"
@@ -192,44 +207,209 @@ public final class RewardIntegrationChecks {
     private static void checkWeaponSkinCatalog(DatabaseService db, ServerConfig config) {
         db.transaction(
                         connection -> {
-                            var before = cn.contribution.shop.ShopCatalog.list(connection, true);
+                            var fresh = ShopCatalog.list(connection, true);
+                            check(
+                                    fresh.size() == 105
+                                            && fresh.stream()
+                                                            .filter(o -> o.cosmetic().skin())
+                                                            .count()
+                                                    == 91,
+                                    "new worlds sell only cosmetics");
+                            check(
+                                    fresh.stream()
+                                            .allMatch(
+                                                    o ->
+                                                            o.listed()
+                                                                    && o.itemCount() == 1
+                                                                    && o.price()
+                                                                            == o.cosmetic().price()
+                                                                    && o.itemSpec()
+                                                                            .equals(
+                                                                                    o.cosmetic()
+                                                                                            .previewSpec())),
+                                    "correct preview and price");
+                            ShopCatalog.seedWeaponSkins(connection);
+                            check(
+                                    fresh.equals(ShopCatalog.list(connection, true)),
+                                    "cosmetic seeding idempotent");
+                            // Simulate a pre-V24 installation, including an administrator-edited
+                            // price.
+                            try (var insert =
+                                    connection.prepareStatement(
+                                            "INSERT INTO shop_offer"
+                                                + " (legacy_id,name,item_id,item_count,price,description,item_spec,updated_at)"
+                                                + " VALUES (?,?,?,?,?,?,?,CURRENT_TIMESTAMP(6))")) {
+                                for (var starter : cn.contribution.items.WeaponSkins.starters()) {
+                                    insert.setString(1, "weapon_skin_" + starter.type());
+                                    insert.setString(2, starter.name());
+                                    insert.setString(3, "minecraft:firework_star");
+                                    insert.setInt(4, 1);
+                                    insert.setInt(5, 100);
+                                    insert.setString(6, "主手右键选择一次外观；选后转换为对应木质武器或工具，不能重选。");
+                                    insert.setString(7, starter.itemSpec());
+                                    insert.executeUpdate();
+                                }
+                                for (String id : java.util.List.of("bread", "torch")) {
+                                    insert.setString(1, id);
+                                    insert.setString(2, id.equals("bread") ? "面包" : "火把");
+                                    insert.setString(3, "minecraft:" + id);
+                                    insert.setInt(4, id.equals("bread") ? 4 : 16);
+                                    insert.setInt(5, id.equals("bread") ? 20 : 27);
+                                    insert.setString(6, "");
+                                    insert.setString(7, null);
+                                    insert.executeUpdate();
+                                }
+                            }
+                            ShopCatalog.seedWeaponSkins(connection);
+                            var bread = ShopCatalog.find(connection, "bread", false);
+                            check(
+                                    !bread.listed()
+                                            && ShopCatalog.find(connection, "torch", false)
+                                                    .listed(),
+                                    "retire defaults only");
                             for (var starter : cn.contribution.items.WeaponSkins.starters()) {
-                                var offer =
-                                        cn.contribution.shop.ShopCatalog.find(
+                                var old =
+                                        ShopCatalog.find(
                                                 connection, "weapon_skin_" + starter.type(), false);
                                 check(
-                                        offer != null
-                                                && offer.itemId().equals("minecraft:firework_star")
-                                                && offer.name().equals(starter.name())
-                                                && offer.itemSpec().equals(starter.itemSpec())
-                                                && offer.itemCount() == 1
-                                                && offer.price() == 100,
-                                        "built-in starter " + starter.type());
+                                        !old.listed() && old.itemSpec().equals(starter.itemSpec()),
+                                        "old item preserved and unlisted");
                             }
-                            cn.contribution.shop.ShopCatalog.seedWeaponSkins(connection);
-                            check(
-                                    before.equals(
-                                            cn.contribution.shop.ShopCatalog.list(
-                                                    connection, true)),
-                                    "starter seeding idempotent");
-                            var sword =
-                                    cn.contribution.shop.ShopCatalog.find(
-                                            connection, "weapon_skin_sword", false);
-                            cn.contribution.shop.ShopCatalog.modify(
+                            ShopCatalog.modify(
                                     connection,
-                                    sword.id(),
-                                    new cn.contribution.shop.ShopCatalog.Change(
+                                    bread.id(),
+                                    new ShopCatalog.Change(
+                                            null, null, null, null, null, true, null),
+                                    null);
+                            var test = fresh.getFirst();
+                            ShopCatalog.modify(
+                                    connection,
+                                    test.id(),
+                                    new ShopCatalog.Change(
                                             null, null, null, 123, "管理员描述", false, null),
                                     null);
-                            var edited =
-                                    cn.contribution.shop.ShopCatalog.find(
-                                            connection, "weapon_skin_sword", false);
-                            cn.contribution.shop.ShopCatalog.seedWeaponSkins(connection);
+                            var edited = ShopCatalog.list(connection, true);
+                            ShopCatalog.seedWeaponSkins(connection);
                             check(
-                                    edited.equals(
-                                            cn.contribution.shop.ShopCatalog.find(
-                                                    connection, "weapon_skin_sword", false)),
-                                    "restart preserves price, description and delisting");
+                                    edited.equals(ShopCatalog.list(connection, true)),
+                                    "restart preserves edits and delisting");
+                            return null;
+                        })
+                .join();
+        var account = new AccountService(db, "cosmetic-test");
+        var shop = new ShopService(db, config);
+        UUID player = UUID.randomUUID();
+        account.registerPlayer(player, "WardrobeTester").join();
+        account.changeBalance(
+                        new BalanceChangeRequest(
+                                UUID.randomUUID(),
+                                AccountTarget.byUuid(player),
+                                500,
+                                BalanceChangeType.EXTERNAL,
+                                Identifier.parse("contribution:test"),
+                                "cosmetic-test",
+                                ""))
+                .join();
+        var listings = shop.offers(player).join();
+        var offer =
+                listings.stream()
+                        .filter(
+                                o ->
+                                        o.cosmeticKey() != null
+                                                && o.cosmetic().skin()
+                                                && o.cosmetic().family().equals("sword"))
+                        .findFirst()
+                        .orElseThrow();
+        var id = Long.toString(offer.id());
+        check(
+                !shop.buy(player, id, 2, UUID.randomUUID()).join().startsWith("购买成功"),
+                "one permanent purchase");
+        check(
+                !shop.modify(
+                                offer.id(),
+                                new ShopCatalog.Change(
+                                        null, "minecraft:diamond", null, null, null, null, null),
+                                null)
+                        .join()
+                        .success(),
+                "no cosmetic item substitution");
+        var order = UUID.randomUUID();
+        check(
+                shop.buy(player, id, 1, order, offer.revision()).join().startsWith("购买成功"),
+                "skin unlocked");
+        check(shop.buy(player, id, 1, order).join().contains("已提交"), "order replay");
+        check(
+                shop.buy(player, id, 1, UUID.randomUUID()).join().contains("已拥有"),
+                "second order no charge");
+        check(
+                balance(account, player) == 500 - offer.price()
+                        && count(db, player, "SHOP_BUY") == 1,
+                "one debit");
+        check(shop.equip(UUID.randomUUID(), offer.id(), true).join() == null, "no unowned skin");
+        check(
+                shop.modify(
+                                offer.id(),
+                                new ShopCatalog.Change(null, null, null, null, null, false, null),
+                                null)
+                        .join()
+                        .success(),
+                "delist");
+        check(
+                shop.offers(player).join().stream()
+                        .anyMatch(o -> o.id() == offer.id() && !o.listed() && o.owned()),
+                "retained wardrobe");
+        Cosmetic skin = shop.equip(player, offer.id(), true).join();
+        ItemStack original = new ItemStack(Items.DIAMOND_SWORD);
+        original.setDamageValue(32);
+        original.set(DataComponents.CUSTOM_NAME, Component.literal("不被覆盖"));
+        check(
+                Wardrobe.apply(new ItemStack(Items.DIAMOND_AXE), skin).isEmpty(),
+                "require matching family");
+        var applied = Wardrobe.apply(original, skin);
+        check(
+                applied.is(Items.DIAMOND_SWORD)
+                        && applied.getDamageValue() == 32
+                        && applied.get(DataComponents.CUSTOM_NAME)
+                                .equals(original.get(DataComponents.CUSTOM_NAME))
+                        && ItemStack.matches(original, Wardrobe.restore(applied)),
+                "round trip without ability changes");
+        original.set(DataComponents.ITEM_MODEL, Identifier.parse("contribution:weapon_skin/sword"));
+        check(
+                ItemStack.matches(
+                        original,
+                        Wardrobe.restore(Wardrobe.apply(Wardrobe.apply(original, skin), skin))),
+                "old model restored");
+        var vanity =
+                listings.stream()
+                        .filter(o -> o.cosmeticKey() != null && !o.cosmetic().skin())
+                        .findFirst()
+                        .orElseThrow();
+        var vanityId = Long.toString(vanity.id());
+        var a = shop.buy(player, vanityId, 1, UUID.randomUUID());
+        var b = shop.buy(player, vanityId, 1, UUID.randomUUID());
+        check(
+                a.join().startsWith("购买成功") != b.join().startsWith("购买成功")
+                        && balance(account, player) == 500 - offer.price() - vanity.price(),
+                "competing unlocks charge once");
+        shop.equip(player, vanity.id(), true).join();
+        check(
+                shop.showcase(player).join().equals(java.util.List.of(vanity.cosmetic())),
+                "vanity display");
+        shop.equip(player, vanity.id(), false).join();
+        check(shop.showcase(player).join().isEmpty(), "vanity hidden");
+        db.transaction(
+                        connection -> {
+                            try (var query =
+                                    connection.prepareStatement(
+                                            "SELECT COUNT(*) FROM reward_delivery WHERE"
+                                                    + " player_uuid=?")) {
+                                query.setBytes(1, AccountService.uuidBytes(player));
+                                try (var rows = query.executeQuery()) {
+                                    check(
+                                            rows.next() && rows.getInt(1) == 0,
+                                            "no physical item rewards");
+                                }
+                            }
                             return null;
                         })
                 .join();
@@ -264,7 +444,11 @@ public final class RewardIntegrationChecks {
                 shop.offers(false).join().getFirst().id() == created.id(),
                 "configured product order");
         ServerConfig other = new ServerConfig();
-        other.rewards.shopOffers[0].price = 999;
+        other.rewards.shopOffers =
+                new cn.contribution.config.RewardConfig.ShopOffer[] {
+                    new cn.contribution.config.RewardConfig.ShopOffer(
+                            "bread", "面包", "minecraft:bread", 4, 999)
+                };
         RewardConfigGuard.initialize(db, other).join();
         check(
                 new ShopService(db, other).offer(first.id()).join().equals(first),

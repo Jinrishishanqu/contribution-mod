@@ -21,8 +21,13 @@ final class ExpiringDedup<K> {
     }
 
     void expire(int tick) {
+        expire(tick, capacity);
+    }
+
+    void expire(int tick, int limit) {
+        if (seen.isEmpty()) return;
         var entries = seen.entrySet().iterator();
-        while (entries.hasNext()) {
+        while (limit-- > 0 && entries.hasNext()) {
             if (tick - entries.next().getValue() < window) break;
             entries.remove();
         }

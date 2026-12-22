@@ -236,7 +236,7 @@ Java 模组 API 的调用方与 Contribution 运行在同一个 JVM 中，属于
 
 ### 管理员命令
 
-管理员（OP 2）或服务器控制台可执行 `/contribution diagnose`，异步检查数据库、主服市场时钟、规则与关账/核算进度，并向聊天栏或控制台反馈报告。自动恢复只重试正常连接与后台任务，不删除数据或跳过校验；约100 tick后复查。每实例最多一个诊断会话，15秒冷却。详情见[运行时与性能架构](../infrastructure/runtime-architecture.md)。
+管理员（OP 3）或服务器控制台可执行 `/contribution diagnose`，异步检查数据库、主服市场时钟、规则与关账/核算进度，并向聊天栏或控制台反馈报告。自动恢复只重试正常连接与后台任务，不删除数据或跳过校验；约100 tick后复查。每实例最多一个诊断会话，15秒冷却。详情见[运行时与性能架构](../infrastructure/runtime-architecture.md)。
 
 管理员可以使用以下命令修改账户余额：
 

@@ -2,6 +2,7 @@ package cn.contribution.client;
 
 import cn.contribution.ui.ContributionActionLayout;
 import cn.contribution.ui.ContributionUiNetwork;
+import cn.contribution.ui.HomeLayout;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,12 +17,11 @@ import java.util.Map;
 
 /** Optional pixel-aligned account tables; commands and data remain server-authoritative. */
 final class ContributionScreen extends Screen {
-    private static final int BACKGROUND = 0xF01A2230;
-    private static final int PANEL = 0xFF263448;
-    private static final int PANEL_ALT = 0xFF203044;
-    private static final int TEXT = 0xFFE7EDF7;
-    private static final int MUTED = 0xFF9DAEC4;
-    private static final int ACCENT = 0xFF6FC9DF;
+    private static final int PANEL = UiKit.PANEL, PANEL_ALT = UiKit.ALT;
+    private static final int TEXT = UiKit.TEXT, MUTED = UiKit.MUTED, ACCENT = UiKit.JADE;
+    private HomeLayout homeLayout;
+    private int bodyBottom;
+    private int mouseX, mouseY;
     private ContributionUiNetwork.Snapshot snapshot;
     private long searchDue;
     private long lastNavigation;
@@ -58,14 +58,11 @@ final class ContributionScreen extends Screen {
     }
 
     private int top() {
-        return snapshot.fields().isEmpty() ? 68 : 114;
+        return snapshot.fields().isEmpty() ? 62 : 104;
     }
 
     private int bottom() {
-        int localCount =
-                (int) snapshot.actions().stream().filter(action -> !navigation(action)).count();
-        int buttonRows = 1 + (localCount + 3) / 4;
-        return height - 36 - (buttonRows - 1) * 24;
+        return bodyBottom;
     }
 
     private int rowHeight() {
@@ -115,10 +112,10 @@ final class ContributionScreen extends Screen {
                 var definition = snapshot.fields().get(i);
                 EditBox box =
                         addRenderableWidget(
-                                new EditBox(
+                                new UiKit.Field(
                                         font,
                                         18 + i * (fieldWidth + 8),
-                                        75,
+                                        66,
                                         fieldWidth,
                                         19,
                                         Component.literal(definition.label())));
@@ -134,13 +131,44 @@ final class ContributionScreen extends Screen {
         var localActions =
                 snapshot.actions().stream().filter(action -> !navigation(action)).toList();
         int count = localActions.size();
+        bodyBottom = height - 36 - ((count + 3) / 4) * 24;
+        if (home() && count > 0) {
+            homeLayout = HomeLayout.fit(width, height, count);
+            for (int i = 0; i < count; i++) {
+                var bounds = homeLayout.tile(i);
+                var action = localActions.get(i);
+                var destination = action.command().split(" ");
+                addRenderableWidget(
+                        new HomeTile(
+                                bounds.x(),
+                                bounds.y(),
+                                bounds.width(),
+                                bounds.height(),
+                                action.label(),
+                                destination.length > 2 ? destination[2] : "home",
+                                () -> run(action.command())));
+            }
+            addRenderableWidget(
+                    UiKit.button(Component.literal("关闭"), b -> closeAll())
+                            .bounds(
+                                    homeLayout.x() + homeLayout.width() - 70,
+                                    homeLayout.footer(),
+                                    70,
+                                    20)
+                            .build());
+            return;
+        }
         for (int i = 0; i < count; i++) {
             var action = localActions.get(i);
             var bounds = ContributionActionLayout.bounds(snapshot.view(), count, i, width, height);
             Button button =
-                    Button.builder(
-                                    Component.literal(action.label()),
-                                    ignored -> run(action.command()))
+                    (action.label().equals("刷新")
+                                    ? UiKit.primary(
+                                            Component.literal(action.label()),
+                                            ignored -> run(action.command()))
+                                    : UiKit.button(
+                                            Component.literal(action.label()),
+                                            ignored -> run(action.command())))
                             .bounds(bounds.x(), bounds.y(), bounds.width(), bounds.height())
                             .build();
             button.active = !action.command().isBlank();
@@ -148,19 +176,19 @@ final class ContributionScreen extends Screen {
         }
         int navWidth = Math.max(30, (width - 34) / 3);
         var parent =
-                Button.builder(Component.literal("返回上级"), ignored -> run("contribution ui back"))
+                UiKit.button(Component.literal("返回上级"), ignored -> run("contribution ui back"))
                         .bounds(12, height - 29, navWidth, 19)
                         .build();
         parent.active = !home();
         addRenderableWidget(parent);
         var root =
-                Button.builder(Component.literal("首页"), ignored -> run("contribution ui home"))
+                UiKit.button(Component.literal("首页"), ignored -> run("contribution ui home"))
                         .bounds(17 + navWidth, height - 29, navWidth, 19)
                         .build();
         root.active = !home();
         addRenderableWidget(root);
         addRenderableWidget(
-                Button.builder(Component.literal("关闭"), ignored -> closeAll())
+                UiKit.button(Component.literal("关闭"), ignored -> closeAll())
                         .bounds(22 + 2 * navWidth, height - 29, navWidth, 19)
                         .build());
         addRowWidgets();
@@ -312,9 +340,58 @@ final class ContributionScreen extends Screen {
         for (int column = 0; column < Math.min(values.size(), widths.length); column++) {
             String value = values.get(column);
             int max = Math.max(8, widths[column] - 7);
-            graphics.text(font, font.plainSubstrByWidth(value, max), x, y, color, false);
+            int tint = color;
+            if (color == TEXT) {
+                if (snapshot.view().equals("history") && column == 2)
+                    tint = value.startsWith("-") ? UiKit.RED : UiKit.GREEN;
+                if (snapshot.view().equals("ranking") && column == 0
+                        || profile() && column == 0 && values == snapshot.rows().getFirst())
+                    tint = UiKit.GOLD;
+            }
+            UiKit.label(graphics, font, value, x, y, max, tint);
+            if (mouseX >= x
+                    && mouseX < x + widths[column]
+                    && mouseY >= y - 4
+                    && mouseY < y + 11
+                    && mouseY >= top() - 13
+                    && mouseY < bottom()
+                    && font.width(value) > max)
+                graphics.setTooltipForNextFrame(font, Component.literal(value), mouseX, mouseY);
             x += widths[column];
         }
+    }
+
+    private void renderHome(GuiGraphicsExtractor g) {
+        var frame = homeLayout;
+        int x = frame.x(), y = frame.y(), w = frame.width(), h = frame.hero();
+        int mid = y + h / 2;
+        boolean full = w >= 390;
+        UiKit.panel(g, x, y, w, h, UiKit.RAISED, UiKit.EDGE);
+        g.fill(x + 2, y + 3, x + 4, y + h - 3, UiKit.JADE);
+        UiKit.icon(g, "home", x + 12, mid - 8);
+        int left = x + 34;
+        UiKit.label(g, font, snapshot.title(), left, mid - 11, w / 3, UiKit.GOLD);
+        var summary =
+                snapshot.rows().isEmpty() ? List.of("", "—", "—") : snapshot.rows().getFirst();
+        UiKit.label(g, font, summary.get(0), left, mid + 3, w / 3 - 28, UiKit.MUTED);
+        for (int i = 1; i <= 2; i++) {
+            int start = x + w * (i == 1 ? 40 : 70) / 100;
+            g.fill(start - 7, mid - 12, start - 6, mid + 12, UiKit.EDGE);
+            UiKit.label(g, font, i == 1 ? "可用贡献值" : "历史总收入", start, mid - 11, w / 4, UiKit.MUTED);
+            UiKit.label(
+                    g,
+                    font,
+                    summary.get(i),
+                    start,
+                    mid + 3,
+                    w / 4,
+                    i == 1 ? UiKit.JADE : UiKit.TEXT);
+        }
+        String message =
+                snapshot.note().isBlank()
+                        ? (full ? "CSU · YSU    /    贡献值系统" : "CSU · YSU")
+                        : snapshot.note();
+        UiKit.label(g, font, message, x, frame.footer() + 6, w - 78, UiKit.MUTED);
     }
 
     private void renderProfile(GuiGraphicsExtractor g) {
@@ -337,7 +414,7 @@ final class ContributionScreen extends Screen {
         }
         g.disableScissor();
         if (maxScroll() > 0) {
-            g.fill(width - 12, top(), width - 9, bottom(), 0xFF43546B);
+            g.fill(width - 12, top(), width - 9, bottom(), UiKit.EDGE);
             int thumb = Math.max(10, (bottom() - top()) * (bottom() - top()) / 172);
             int thumbY = top() + (bottom() - top() - thumb) * scroll / maxScroll();
             g.fill(width - 12, thumbY, width - 9, thumbY + thumb, ACCENT);
@@ -347,11 +424,28 @@ final class ContributionScreen extends Screen {
     @Override
     public void extractRenderState(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, width, height, BACKGROUND);
-        graphics.fill(8, 8, width - 8, 52, PANEL);
-        graphics.text(font, snapshot.title(), 18, 16, TEXT, true);
-        graphics.text(
-                font, font.plainSubstrByWidth(snapshot.note(), width - 36), 18, 34, MUTED, false);
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
+        UiKit.background(graphics, width, height);
+        if (home() && homeLayout != null) {
+            renderHome(graphics);
+            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            return;
+        }
+        String icon =
+                switch (snapshot.view()) {
+                    case "profile" -> "account";
+                    case "leaderboard_industries" -> "ranking";
+                    default -> snapshot.view();
+                };
+        UiKit.icon(graphics, icon, 12, 6);
+        UiKit.label(graphics, font, snapshot.title(), 34, 10, width - 48, UiKit.GOLD);
+        graphics.fill(8, 27, width - 8, 28, UiKit.EDGE);
+        String subtitle = error.isBlank() ? snapshot.note() : error;
+        UiKit.label(
+                graphics, font, subtitle, 14, 34, width - 28, error.isBlank() ? MUTED : UiKit.RED);
+        if (mouseY >= 29 && mouseY <= 45 && font.width(subtitle) > width - 28)
+            graphics.setTooltipForNextFrame(font, Component.literal(subtitle), mouseX, mouseY);
         for (int i = 0; i < snapshot.fields().size(); i++) {
             int fieldWidth =
                     (width - 36 - (snapshot.fields().size() - 1) * 8) / snapshot.fields().size();
@@ -359,7 +453,7 @@ final class ContributionScreen extends Screen {
                     font,
                     snapshot.fields().get(i).label(),
                     18 + i * (fieldWidth + 8),
-                    60,
+                    52,
                     MUTED,
                     false);
         }
@@ -368,7 +462,7 @@ final class ContributionScreen extends Screen {
         } else if (!home()) {
             int[] widths = widths();
             if (!snapshot.headers().isEmpty()) {
-                graphics.fill(12, top() - 14, width - 12, top() - 1, 0xFF30445C);
+                graphics.fill(12, top() - 14, width - 12, top() - 1, UiKit.RAISED);
                 cells(graphics, snapshot.headers(), top() - 11, widths, ACCENT);
             }
             int size = snapshot.rows().size();
@@ -383,7 +477,7 @@ final class ContributionScreen extends Screen {
             }
             if (size > capacity()) {
                 int trackTop = top(), trackBottom = bottom() - 2;
-                graphics.fill(width - 12, trackTop, width - 9, trackBottom, 0xFF43546B);
+                graphics.fill(width - 12, trackTop, width - 9, trackBottom, UiKit.EDGE);
                 int thumb = Math.max(10, (trackBottom - trackTop) * capacity() / size);
                 int thumbY =
                         trackTop
@@ -392,10 +486,8 @@ final class ContributionScreen extends Screen {
                                         / Math.max(1, size - capacity());
                 graphics.fill(width - 12, thumbY, width - 9, thumbY + thumb, ACCENT);
             }
-        } else {
-            graphics.text(font, "选择下方功能查看账户与服务器建设数据", 18, 78, TEXT, false);
         }
-        if (!error.isEmpty()) graphics.text(font, error, 18, bottom() + 3, 0xFFF07575, false);
+        graphics.fill(12, height - 33, width - 12, height - 32, UiKit.EDGE);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 }
