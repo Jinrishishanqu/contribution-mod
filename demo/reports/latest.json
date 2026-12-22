@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T12:21:17+08:00",
+  "elapsedSec": 4.43,
+  "settings": {
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505,
+      606,
+      707,
+      808,
+      909,
+      1010,
+      1111,
+      1212,
+      1313,
+      1414,
+      1515,
+      1616,
+      1717,
+      1818,
+      1919,
+      2020
+    ],
+    "days": 24,
+    "quick": false,
+    "stress": {
+      "seeds": [
+        101,
+        202,
+        303,
+        404,
+        505,
+        606,
+        707,
+        808
+      ],
+      "days": 60
+    }
+  },
+  "score": {
+    "total": 97.32,
+    "max": 100,
+    "grade": "A · 优秀（内部验收口径）",
+    "dimensions": [
+      {
+        "id": "structure",
+        "name": "结构契合度",
+        "weight": 25,
+        "score": 25.0,
+        "details": {
+          "pvpValueShare": 0.7048,
+          "targetPvp": 0.7,
+          "deviationPt": 0.48,
+          "shares": {
+            "arena": 0.40180971542007426,
+            "peer": 0.303031926111656,
+            "system": 0.2951583584682697
+          },
+          "rule": "PvP 价值占比在 70%±2pt 内满分，按偏离度线性衰减至 10pt 处 0 分"
+        }
+      },
+      {
+        "id": "participation",
+        "name": "参与度与流动性",
+        "weight": 15,
+        "score": 14.13,
+        "details": {
+          "coverageScore": 7.89,
+          "peerLiquidityScore": 3.71,
+          "systemDisciplineScore": 2.53,
+          "arenaActiveRate": 1.0,
+          "peerActiveRate": 0.9583,
+          "systemActiveRate": 1.0,
+          "avgArenaEntriesPerDay": 5.0,
+          "avgPeerTradesPerDay": 1.85,
+          "avgSystemFillsPerDay": 1.67,
+          "rule": "三类玩法覆盖率 8 分 + 玩家盘日均成交贴近 2 笔 4 分 + 系统盘日均成交克制 3 分"
+        }
+      },
+      {
+        "id": "health",
+        "name": "经济健康与公平",
+        "weight": 20,
+        "score": 18.19,
+        "details": {
+          "tailRiskScore": 4.98,
+          "severeLossScore": 4.0,
+          "giniScore": 3.21,
+          "solvencyScore": 3.0,
+          "invariantScore": 3.0,
+          "worstPlayerReturnPct": -14.27,
+          "severeLossPlayerRate": 0.0,
+          "giniMean": 0.0295,
+          "giniMax": 0.0493,
+          "insolventPlayers": 0,
+          "invariantFailureCount": 0,
+          "rule": "最差单人收益 6 分 + 严重亏损率 4 分 + 基尼 4 分 + 破产/不变量各 3 分"
+        }
+      },
+      {
+        "id": "experience",
+        "name": "信息透明与体验",
+        "weight": 15,
+        "score": 15.0,
+        "details": {
+          "actualRatioBar": true,
+          "ratioShares": true,
+          "roomListUi": true,
+          "modalA11y": 3.0,
+          "liveRegion": true,
+          "mobileActionBar": true,
+          "rule": "真实结构条 4 + 分模块占比 2 + 大厅公开房间列表 4 + 规则弹层焦点管理 2 + live region 1 + 手机粘性操作栏 2（共 15）"
+        }
+      },
+      {
+        "id": "engineering",
+        "name": "工程质量与健壮性",
+        "weight": 15,
+        "score": 15.0,
+        "details": {
+          "securityHeadersPassed": 5,
+          "securityHeadersScore": 4.0,
+          "roomListApi": true,
+          "pythonTests": true,
+          "docsLinks": true,
+          "apiBoundaries": true,
+          "rule": "安全响应头 4 + 脱敏房间列表 API 3 + Python 测试套件 3 + 文档链接 2 + API 错误边界 3"
+        }
+      },
+      {
+        "id": "reproducibility",
+        "name": "可复现与审计",
+        "weight": 10,
+        "score": 10.0,
+        "details": {
+          "evalHarness": true,
+          "baselineComparison": true,
+          "deterministicScenarios": true,
+          "validationComplete": true,
+          "rule": "自动评测脚本与报告 4 + 基线与机器可读输出 2 + 固定种子多场景 2 + 验证文档完整 2"
+        }
+      }
+    ]
+  },
+  "baseline": {
+    "label": "本轮优化前（4 种子 × 24 天原始模拟 + 改造前代码状态）",
+    "metrics": {
+      "pvpValueShare": 0.464,
+      "arenaActiveRate": 1.0,
+      "peerActiveRate": 0.96,
+      "systemActiveRate": 1.0,
+      "avgArenaEntriesPerDay": 5.0,
+      "avgPeerTradesPerDay": 2.3,
+      "avgSystemFillsPerDay": 5.0,
+      "giniMean": 0.026,
+      "worstPlayerReturnPct": -10.3,
+      "severeLossPlayerRate": 0.0,
+      "insolventPlayers": 0,
+      "invariantFailureCount": 0,
+      "shares": {
+        "arena": 0.267,
+        "peer": 0.197,
+        "system": 0.536
+      },
+      "mixDeviation": 0.236
+    },
+    "checks": {
+      "actualRatioBar": false,
+      "ratioShares": false,
+      "roomListUi": false,
+      "modalA11y": false,
+      "liveRegion": false,
+      "mobileActionBar": false,
+      "securityHeaders": 0,
+      "roomListApi": false,
+      "pythonTests": true,
+      "docsLinks": true,
+      "apiBoundaries": true,
+      "evalHarness": false,
+      "baselineComparison": false,
+      "deterministicScenarios": false,
+      "validationComplete": false
+    },
+    "score": {
+      "total": 38.52,
+      "max": 100,
+      "grade": "D · 待改进（内部验收口径）",
+      "dimensions": [
+        {
+          "id": "structure",
+          "name": "结构契合度",
+          "weight": 25,
+          "score": 0.0,
+          "details": {
+            "pvpValueShare": 0.464,
+            "targetPvp": 0.7,
+            "deviationPt": 23.6,
+            "shares": {
+              "arena": 0.267,
+              "peer": 0.197,
+              "system": 0.536
+            },
+            "rule": "PvP 价值占比在 70%±2pt 内满分，按偏离度线性衰减至 10pt 处 0 分"
+          }
+        },
+        {
+          "id": "participation",
+          "name": "参与度与流动性",
+          "weight": 15,
+          "score": 11.29,
+          "details": {
+            "coverageScore": 7.89,
+            "peerLiquidityScore": 3.4,
+            "systemDisciplineScore": 0.0,
+            "arenaActiveRate": 1.0,
+            "peerActiveRate": 0.96,
+            "systemActiveRate": 1.0,
+            "avgArenaEntriesPerDay": 5.0,
+            "avgPeerTradesPerDay": 2.3,
+            "avgSystemFillsPerDay": 5.0,
+            "rule": "三类玩法覆盖率 8 分 + 玩家盘日均成交贴近 2 笔 4 分 + 系统盘日均成交克制 3 分"
+          }
+        },
+        {
+          "id": "health",
+          "name": "经济健康与公平",
+          "weight": 20,
+          "score": 19.23,
+          "details": {
+            "tailRiskScore": 5.93,
+            "severeLossScore": 4.0,
+            "giniScore": 3.31,
+            "solvencyScore": 3.0,
+            "invariantScore": 3.0,
+            "worstPlayerReturnPct": -10.3,
+            "severeLossPlayerRate": 0.0,
+            "giniMean": 0.026,
+            "giniMax": 0.0,
+            "insolventPlayers": 0,
+            "invariantFailureCount": 0,
+            "rule": "最差单人收益 6 分 + 严重亏损率 4 分 + 基尼 4 分 + 破产/不变量各 3 分"
+          }
+        },
+        {
+          "id": "experience",
+          "name": "信息透明与体验",
+          "weight": 15,
+          "score": 0.0,
+          "details": {
+            "actualRatioBar": false,
+            "ratioShares": false,
+            "roomListUi": false,
+            "modalA11y": false,
+            "liveRegion": false,
+            "mobileActionBar": false,
+            "rule": "真实结构条 4 + 分模块占比 2 + 大厅公开房间列表 4 + 规则弹层焦点管理 2 + live region 1 + 手机粘性操作栏 2（共 15）"
+          }
+        },
+        {
+          "id": "engineering",
+          "name": "工程质量与健壮性",
+          "weight": 15,
+          "score": 8.0,
+          "details": {
+            "securityHeadersPassed": 0,
+            "securityHeadersScore": 0.0,
+            "roomListApi": false,
+            "pythonTests": true,
+            "docsLinks": true,
+            "apiBoundaries": true,
+            "rule": "安全响应头 4 + 脱敏房间列表 API 3 + Python 测试套件 3 + 文档链接 2 + API 错误边界 3"
+          }
+        },
+        {
+          "id": "reproducibility",
+          "name": "可复现与审计",
+          "weight": 10,
+          "score": 0.0,
+          "details": {
+            "evalHarness": false,
+            "baselineComparison": false,
+            "deterministicScenarios": false,
+            "validationComplete": false,
+            "rule": "自动评测脚本与报告 4 + 基线与机器可读输出 2 + 固定种子多场景 2 + 验证文档完整 2"
+          }
+        }
+      ]
+    }
+  },
+  "delta": {
+    "total": 58.8,
+    "dimensions": {
+      "structure": 25.0,
+      "participation": 2.84,
+      "health": -1.04,
+      "experience": 15.0,
+      "engineering": 7.0,
+      "reproducibility": 10.0
+    }
+  },
+  "simulation": {
+    "aggregate": {
+      "runs": 60,
+      "daysPerRun": 24,
+      "seeds": [
+        101,
+        202,
+        303,
+        404,
+        505,
+        606,
+        707,
+        808,
+        909,
+        1010,
+        1111,
+        1212,
+        1313,
+        1414,
+        1515,
+        1616,
+        1717,
+        1818,
+        1919,
+        2020
+      ],
+      "totals": {
+        "arena": 720174,
+        "peer": 543132,
+        "system": 529020
+      },
+      "shares": {
+        "arena": 0.40180971542007426,
+        "peer": 0.303031926111656,
+        "system": 0.2951583584682697
+      },
+      "weightedShares": {
+        "arena": 0.4018861351460063,
+        "peer": 0.30291838417207434,
+        "system": 0.2951954806819194,
+        "pvp": 0.7048045193180806
+      },
+      "pvpValueShare": 0.7048416415317302,
+      "targetMix": {
+        "arena": 0.4,
+        "peer": 0.3,
+        "system": 0.3
+      },
+      "mixDeviation": 0.0048416415317302786,
+      "arenaActiveRate": 1.0,
+      "peerActiveRate": 0.9583333333333334,
+      "systemActiveRate": 1.0,
+      "avgArenaEntriesPerDay": 5.0,
+      "avgPeerTradesPerDay": 1.8541666666666667,
+      "avgSystemFillsPerDay": 1.6666666666666667,
+      "giniMean": 0.029476260280933364,
+      "giniMax": 0.04926120209826613,
+      "worstPlayerReturnPct": -14.27,
+      "worstRunMedianReturnPct": -3.02,
+      "averageRunMedianReturnPct": 0.4425,
+      "severeLossPlayerRate": 0.0,
+      "insolventPlayers": 0,
+      "indexAbsDeviationMean": 0.015480000000000006,
+      "indexAbsDeviationMax": 0.0545,
+      "indexMaxDrawdownMax": 0.09061019243786862,
+      "feeTotal": 4308,
+      "feeBurdenPct": 0.1436,
+      "invariantFailureCount": 0,
+      "invariantFailures": []
+    },
+    "byScenario": {
+      "solo_sims": {
+        "label": "单人 + 4 位模拟陪练（默认单人调试）",
+        "weight": 0.45,
+        "shareArena": 0.40180971542007426,
+        "sharePeer": 0.303031926111656,
+        "shareSystem": 0.2951583584682697,
+        "pvpShare": 0.7048416415317302,
+        "avgPeerTradesPerDay": 1.8541666666666667,
+        "avgArenaEntriesPerDay": 5.0,
+        "avgSystemFillsPerDay": 1.6666666666666667,
+        "giniMean": 0.032666362431905675,
+        "worstPlayerReturnPct": -14.27
+      },
+      "duo_sims": {
+        "label": "2 位真人（托管）+ 3 位模拟陪练",
+        "weight": 0.35,
+        "shareArena": 0.40180971542007426,
+        "sharePeer": 0.303031926111656,
+        "shareSystem": 0.2951583584682697,
+        "pvpShare": 0.7048416415317302,
+        "avgPeerTradesPerDay": 1.8541666666666667,
+        "avgArenaEntriesPerDay": 5.0,
+        "avgSystemFillsPerDay": 1.6666666666666667,
+        "giniMean": 0.032666362431905675,
+        "worstPlayerReturnPct": -14.27
+      },
+      "five_humans": {
+        "label": "5 位真人（全部托管，无陪练）",
+        "weight": 0.2,
+        "shareArena": 0.40180971542007426,
+        "sharePeer": 0.303031926111656,
+        "shareSystem": 0.2951583584682697,
+        "pvpShare": 0.7048416415317302,
+        "avgPeerTradesPerDay": 1.8541666666666667,
+        "avgArenaEntriesPerDay": 5.0,
+        "avgSystemFillsPerDay": 1.6666666666666667,
+        "giniMean": 0.023096055978988738,
+        "worstPlayerReturnPct": -10.62
+      }
+    },
+    "stressAggregate": {
+      "runs": 24,
+      "daysPerRun": 60,
+      "seeds": [
+        101,
+        202,
+        303,
+        404,
+        505,
+        606,
+        707,
+        808
+      ],
+      "totals": {
+        "arena": 726015,
+        "peer": 669203,
+        "system": 557041
+      },
+      "shares": {
+        "arena": 0.3718845706435468,
+        "peer": 0.3427839236494748,
+        "system": 0.2853315057069784
+      },
+      "weightedShares": {
+        "arena": 0.3715058745972631,
+        "peer": 0.34254066094273594,
+        "system": 0.2859534644600009,
+        "pvp": 0.7140465355399993
+      },
+      "pvpValueShare": 0.7146684942930216,
+      "targetMix": {
+        "arena": 0.4,
+        "peer": 0.3,
+        "system": 0.3
+      },
+      "mixDeviation": 0.04278392364947481,
+      "arenaActiveRate": 1.0,
+      "peerActiveRate": 0.9833333333333333,
+      "systemActiveRate": 1.0,
+      "avgArenaEntriesPerDay": 5.0,
+      "avgPeerTradesPerDay": 2.2895833333333333,
+      "avgSystemFillsPerDay": 1.8354166666666667,
+      "giniMean": 0.05767373720902525,
+      "giniMax": 0.08887467775135395,
+      "worstPlayerReturnPct": -28.34,
+      "worstRunMedianReturnPct": -9.91,
+      "averageRunMedianReturnPct": 0.9941666666666666,
+      "severeLossPlayerRate": 0.0,
+      "insolventPlayers": 0,
+      "indexAbsDeviationMean": 0.02001249999999999,
+      "indexAbsDeviationMax": 0.0945,
+      "indexMaxDrawdownMax": 0.1676624689769281,
+      "feeTotal": 4587,
+      "feeBurdenPct": 0.38225,
+      "invariantFailureCount": 0,
+      "invariantFailures": []
+    },
+    "elapsedSec": 0.547
+  },
+  "checks": {
+    "actualRatioBar": true,
+    "ratioShares": true,
+    "roomListUi": true,
+    "modalA11y": 3.0,
+    "liveRegion": true,
+    "mobileActionBar": true,
+    "docsLinks": true,
+    "evalHarness": true,
+    "baselineComparison": true,
+    "deterministicScenarios": true,
+    "validationComplete": true
+  },
+  "docsLinks": {
+    "ok": true,
+    "checked": 63,
+    "broken": []
+  },
+  "runtime": {
+    "securityHeaders": 5,
+    "securityHeadersDetail": {
+      "pageStatus": 200,
+      "cacheControl": "no-store",
+      "passed": {
+        "content-security-policy": true,
+        "x-content-type-options": true,
+        "x-frame-options": true,
+        "referrer-policy": true,
+        "permissions-policy": true
+      }
+    },
+    "roomListApi": true,
+    "roomListDetail": {
+      "status": 200,
+      "roomCount": 1,
+      "foundCreatedRoom": true,
+      "summaryKeys": [
+        "autopilot",
+        "code",
+        "createdAt",
+        "day",
+        "hostName",
+        "humans",
+        "readyHumans",
+        "seats",
+        "simulated"
+      ],
+      "leakedSecrets": false
+    },
+    "apiBoundaries": true,
+    "apiBoundaryDetail": {
+      "getRoomWithoutAuth401": true,
+      "actionWithoutAuth401": true,
+      "badJson400": true,
+      "missingRoom404": true
+    },
+    "error": null
+  },
+  "tests": {
+    "python": {
+      "ok": true,
+      "command": [
+        "D:\\anaconda3\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_pvp*.py"
+      ],
+      "summary": "---------------------------------------------------------------------- | Ran 31 tests in 2.218s | OK",
+      "ran": "Ran 31 tests in 2.218s",
+      "returncode": 0
+    }
+  },
+  "limitations": [
+    "评分是项目自定的验收 rubric + 纯规则引擎模拟，不是实盘收益预测，也不是外部基准。",
+    "三个内置场景里，模拟陪练与开启托管的真人都由同一套自动策略驱动，因此三类市场的成交总额与占比相同；场景差异只体现在参与收益分布的真人席位数量与陪练风格上，不能代表真人手动交易行为，也不能代替真人多开测试。",
+    "体验与工程分包含源码/响应头/API 的自动检查；浏览器 E2E 由 tests/pvp-smoke.mjs 单独执行，本脚本不启动 Chromium。",
+    "房间只在本地进程内存中保存，不接入模组真实贡献值账户，不提供跨服匹配、持久化与反多开。"
+  ],
+  "reproduce": {
+    "command": "python tools/evaluate.py",
+    "tests": "python -m unittest discover -s tests -p 'test_pvp*.py'",
+    "browser": "node tests/pvp-smoke.mjs"
+  }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0a1310">
+    <title>方块交易所 · MC 服股市 Demo</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1310'/%3E%3Crect x='6' y='6' width='20' height='20' rx='4' fill='%23f2c15c'/%3E%3Cpath d='M11 23V11M16 23V9M21 23V13' stroke='%2317251f' stroke-width='2.4'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#market-card">跳到行情</a>
+
+    <div class="app-shell" id="app">
+        <header class="topbar">
+            <a class="brand" href="#top" aria-label="方块交易所首页">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="38" height="38">
+                        <rect x="3" y="3" width="26" height="26" rx="6" fill="#f2c15c"/>
+                        <rect x="6" y="6" width="20" height="3" fill="#ffe29a" opacity=".55"/>
+                        <rect x="9" y="14" width="3" height="9" fill="#17251f"/>
+                        <rect x="10" y="9" width="1" height="17" fill="#17251f"/>
+                        <rect x="15" y="10" width="3" height="8" fill="#17251f"/>
+                        <rect x="16" y="7" width="1" height="14" fill="#17251f"/>
+                        <rect x="21" y="13" width="3" height="10" fill="#17251f"/>
+                        <rect x="22" y="9" width="1" height="17" fill="#17251f"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="brand-name">方块交易所</span>
+                    <span class="brand-sub">BLOCK EXCHANGE · DEMO</span>
+                </span>
+            </a>
+            <div class="topbar-meta">
+                <span class="day-chip" id="topbar-day">D1</span>
+                <span class="save-state" id="save-state" title="进度只保存在当前浏览器">本地存档</span>
+                <button type="button" class="btn btn-small btn-ghost" data-action="open-rules">玩法说明</button>
+                <button type="button" class="btn btn-small btn-ghost" data-action="open-reset">重置演示</button>
+            </div>
+        </header>
+
+        <main id="top">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="hero-copy">
+                    <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>离线演示 · 你与 4 位模拟乡邻同场 · 货币：贡献值</div>
+                    <h1 id="hero-title">把服务器的烟火气，<span>变成一支支股票。</span></h1>
+                    <p class="hero-lead">看快讯、共建行业、提交今日单，设好防守线。每天收盘由系统商会统一成交，不预测涨跌。</p>
+                </div>
+                <div class="hero-panel">
+                    <div class="hero-stats" id="hero-stats"></div>
+                    <div class="hero-action" id="hero-action"></div>
+                </div>
+            </section>
+
+            <div class="long-run-strip" id="long-run-strip" aria-label="长期经营概览"></div>
+
+            <div class="guide-strip">
+                <div class="guide-steps" aria-label="每日流程">
+                    <span class="guide-step"><b>1</b>看快讯</span>
+                    <span class="guide-arrow" aria-hidden="true">›</span>
+                    <span class="guide-step"><b>2</b>建设行业</span>
+                    <span class="guide-arrow" aria-hidden="true">›</span>
+                    <span class="guide-step"><b>3</b>提交今日单</span>
+                    <span class="guide-arrow" aria-hidden="true">›</span>
+                    <span class="guide-step"><b>4</b>收盘结算</span>
+                </div>
+                <button type="button" class="link-btn" data-action="open-rules">查看完整规则</button>
+            </div>
+
+            <div class="dashboard">
+                <aside class="col-left" aria-label="市场信息">
+                    <section class="card news-card" id="news-card" aria-labelledby="news-heading"></section>
+                    <section class="card build-card" id="build-card" aria-labelledby="build-heading"></section>
+                    <section class="card leaderboard-card" id="leaderboard-card" aria-labelledby="leaderboard-heading"></section>
+                </aside>
+
+                <section class="col-center" aria-label="行情与持仓">
+                    <section class="card market-card" id="market-card" aria-labelledby="market-heading"></section>
+                    <section class="card chart-card" id="chart-card" aria-labelledby="chart-heading"></section>
+                    <section class="card portfolio-card" id="portfolio-card" aria-labelledby="portfolio-heading"></section>
+                </section>
+
+                <aside class="col-right" aria-label="交易">
+                    <section class="card trade-card" id="trade-card" aria-labelledby="trade-heading"></section>
+                    <section class="card orders-card" id="orders-card" aria-labelledby="orders-heading"></section>
+                    <section class="card guard-card" id="guard-card" aria-labelledby="guard-heading"></section>
+                </aside>
+
+                <section class="card activity-card" id="activity-card" aria-labelledby="activity-heading"></section>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>方块交易所 · 离线单机 Demo · 演示用贡献值不写入真实账户，与真实货币无关</span>
+            <span id="footer-meta">种子 20261217 · 进度保存在本机浏览器</span>
+        </footer>
+    </div>
+
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+
+    <script src="assets/engine.js"></script>
+    <script src="assets/app.js"></script>
+</body>
+</html>

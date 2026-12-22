@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="方块交易所 · 玩家盘：适合小服的 70% 玩家对玩家、30% 系统做市的长期股票博弈 Demo。">
+    <title>方块交易所 · 玩家盘（真人 PvP 房）</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f0c55f'/%3E%3Cpath d='M7 22V15M12 22V9M17 22V12M22 22V17' stroke='%23101d18' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/pvp.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="./" aria-label="方块交易所 · 玩家盘首页">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="32" height="32" role="img">
+                        <rect width="32" height="32" rx="8" fill="#f0c55f"/>
+                        <path d="M7 22V15M12 22V9M17 22V12M22 22V17" stroke="#101d18" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>方块交易所</strong>
+                    <small>BLOCK EXCHANGE · PVP ROOM</small>
+                </span>
+            </a>
+            <div id="topbar-right" class="topbar-right"></div>
+        </header>
+
+        <main id="main">
+            <section id="lobby-screen" class="lobby-screen"></section>
+            <section id="game-screen" class="game-screen" hidden tabindex="-1"></section>
+        </main>
+
+        <footer class="site-footer">
+            <span>方块交易所 · 玩家盘 Demo</span>
+            <span>房间状态只保存在本机服务器内存；重启服务即清空；不接入真实贡献值账户。</span>
+        </footer>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="modal-root"></div>
+    <script src="assets/pvp.js"></script>
+</body>
+</html>
