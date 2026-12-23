@@ -2,6 +2,7 @@ package cn.contribution.stock;
 
 import cn.contribution.runtime.ContributionRuntime;
 import cn.contribution.ui.StockDialogs;
+import cn.contribution.ui.UiPage;
 
 import com.google.gson.Gson;
 
@@ -172,6 +173,8 @@ public final class StockUiNetwork {
 
     private static void send(ServerPlayer player, Snapshot snapshot) {
         ServerPlayNetworking.send(player, new StockSnapshotPayload(JSON.toJson(snapshot)));
+        var page = UiPage.stock(snapshot.view());
+        if (page != null) page.sent(player.getUUID(), true);
     }
 
     public record Receipt(long tag, boolean success, String message) {}

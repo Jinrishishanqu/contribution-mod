@@ -8,7 +8,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "输入 `/contribution checkin`，或从 `/contribution` 首页打开「每日签到与活动」，查看今天记录了多少秒、是否已经签到。达到默认的 600 秒后，奖励自动入账并在聊天中提示。"
+          "text": "输入 `/contribution checkin`，或在 `/contribution help` 点「签到进度」，查看今天累计在线时长和签到状态。默认达到 600 秒后自动发奖，聊天中会显示到账提示。"
         },
         {
           "type": "table",
@@ -37,7 +37,7 @@
         },
         {
           "type": "p",
-          "text": "这里的一天按服务器配置的现实日期计算，默认北京时间。刚满 10 分钟时，显示值可能还没更新。等一次计时提交后再查，也可用 `/contribution history-search self type=CHECK_IN` 核对到账记录。"
+          "text": "这里的一天按服务器配置的现实日期计算，默认北京时间。刚满 10 分钟时，显示值可能还没更新。等一次计时提交后再查，也可用 `/contribution history type=CHECK_IN` 核对到账记录。"
         },
         {
           "type": "details",
@@ -45,7 +45,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "系统记录进服和离服时间，每现实分钟核对在线名单并批量提交。完整秒按日期拆分，不足 1 秒的余量保留。离服补计最后一段，正常停服时提交剩余记录。异常断电可能丢失最近不足一分钟的时长。"
+              "text": "系统记录进服和离服时间，每现实分钟核对在线名单并批量提交。数据库暂时忙时，未提交的时长会留在内存里，同一批次的记录按日期先后结算。完整秒按日期拆分，不足 1 秒的余量保留。离服补计最后一段，正常停服时提交剩余记录。异常断电可能丢失尚未提交的时长。"
             }
           ]
         }
@@ -115,16 +115,16 @@
         },
         {
           "type": "list",
+          "ordered": true,
           "items": [
-            "运行 `/contribution checkin events`，或打开「每日签到与活动」查看可领项目。",
-            "点活动的领取按钮。也可输入 `/contribution checkin claim <活动标识符>`。例如标识符为 `festival` 时，输入 `/contribution checkin claim festival`。",
-            "贡献值计入余额和历史总收入，流水类型为 `EVENT_CHECK_IN`。包含物品时，在线玩家会收到交付尝试。若背包已满，先腾出空位，再用 `/shop claim` 领取待发物品。"
-          ],
-          "ordered": true
+            "在签到进度回执中点「查看活动」，或输入 `/contribution checkin events`。先核对服务器日期、时区、活动起止日和奖励。",
+            "开放中的活动可以直接点「签到」。也可输入 `/contribution checkin claim festival`，把 `festival` 换成列表里的活动编号。按 `Tab` 可提示近期列出或创建、当前已开放的活动，已领过的活动也可能出现在提示中。",
+            "贡献值计入余额和历史总收入，流水类型为 `EVENT_CHECK_IN`。物品会自动尝试交付。若未收到，先看背包和脚边，腾出空间后用 `/shop claim` 领取待发物品。"
+          ]
         },
         {
           "type": "p",
-          "text": "活动的起始日和结束日都可领取，使用与每日签到相同的时区。每名玩家每个活动只能领一次，换服不会再次开放。"
+          "text": "活动的起始日和结束日都可领取，使用与每日签到相同的时区。每名玩家每个活动只能领一次，换服不会再次开放。若提示账户不存在或余额已达上限，本次不会占用领取资格。解决问题后可在活动期内重试。"
         }
       ],
       "id": "活动签到"
@@ -135,7 +135,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "在主服务器创建活动。发布后不能直接编辑，变更时使用新的活动标识符，并向玩家说明原活动与新活动的领取安排。"
+          "text": "在主服务器用 `/contribution admin event` 查看创建入口。需要原版管理员等级 3。活动编号用 1 至 64 位小写字母、数字、下划线或短横线，不能重复。标题不能为空，最多 64 个字符，中文或带空格时请加英文双引号。"
         },
         {
           "type": "table",
@@ -145,17 +145,40 @@
           ],
           "rows": [
             [
-              "仅贡献值，可为 0 点",
-              "`/contribution checkin event create <id> <标题> <开始> <结束> <贡献值>`"
+              "仅贡献值，填正整数",
+              "`/contribution admin event create <编号> <标题> <开始日> <结束日> <贡献值>`"
             ],
             [
-              "贡献值和原版物品，物品数量 1 至 2,304",
-              "`/contribution checkin event create <id> <标题> <开始> <结束> <贡献值> <物品> <数量>`"
+              "物品 1 至 2,304 个，可同时发贡献值",
+              "`/contribution admin event create <编号> <标题> <开始日> <结束日> <贡献值> <物品> <数量>`"
             ],
             [
-              "由扩展模组提供",
-              "`/contribution checkin event create-extension <id> <标题> <开始> <结束> <提供者> <数据>`"
+              "扩展奖励",
+              "`/contribution admin event create-extension <编号> <标题> <开始日> <结束日> <提供者> <数据>`"
             ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "日期写作 `YYYY-MM-DD`。结束日可以与开始日相同，不能更早。按 `Tab` 可查看建议日期、常用数量和物品。仅发物品时贡献值填 0，必须同时写可发放的物品和数量。"
+        },
+        {
+          "type": "code",
+          "language": "mcfunction",
+          "text": "/contribution admin event create harvest_27 \"丰收节礼物\" 2027-10-01 2027-10-07 0 minecraft:golden_apple 2"
+        },
+        {
+          "type": "p",
+          "text": "示例会发 2 个金苹果。先换成实际日期和未用过的编号。创建结果不明确时，先用 `/contribution checkin events` 核对开放中或即将开始的活动。发布后不能直接编辑，另建活动要向玩家说明两次领取安排。"
+        },
+        {
+          "type": "details",
+          "title": "沿用旧活动命令",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`/contribution checkin event create` 和 `/contribution checkin event create-extension` 仍可用，参数顺序与新写法相同。"
+            }
           ]
         },
         {
@@ -164,7 +187,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "扩展模组须在活动创建前通过 `EventRewardRegistry.register` 注册提供者，领取时也必须能找到该提供者。"
+              "text": "扩展模组须在活动创建前通过 `EventRewardRegistry.register` 注册提供者，领取时也必须能找到该提供者。 提供者标识符最长 128 个字符，数据最长 512 个 `UTF-16` 单元。"
             },
             {
               "type": "code",

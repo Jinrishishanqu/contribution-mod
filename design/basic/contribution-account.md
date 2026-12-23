@@ -1,10 +1,14 @@
 # 贡献值账户
 
+## 0.4.0 公司交易与账户
+
+成交以逐股合计金额入账。买入记 `SPEND`，卖出净额和每周实际到账的分红记 `STOCK`，旧股赎回和领取余款记 `REFUND`。均只改变余额。周分红或旧股返还超过余额上限的部分留在待领记录中。身份迁移随持仓转移分红资格，并归并未封账的公司小时分。清理机器人持仓要同步减去全服流通股数。切换快照保留原始身份作审计。
+
 ## 0.2.3 总建设度排行汇总
 
 总建设度榜从player_development_total读取九内置行业精确总和，V21从旧player_industry_stats一次性回填，后续仅在统计批次事务中更新涉及玩家。原明细保留为权威数据，未知行业不计入；UUID迁移、机器人删除覆盖汇总行。榜单入口、15秒缓存、前100名和原版Dialog兼容不变。详见[性能架构](../infrastructure/runtime-architecture.md)。
 
-> 当前实现基线：0.1.8。完整指令与权限以[离线 Wiki](../../documentation/wiki.html)和[指令表](../../documentation/commands.xlsx)为准；功能变更须同步代码、本文及统一文档源。
+> 当前实现基线为 0.5.2。命令和权限见[离线 Wiki](../../wiki/index.html)和[命令表](../../documentation/commands.xlsx)。功能变更时同步代码、本文和统一文档源。
 
 ## 账户系统
 
@@ -89,54 +93,75 @@
 | `ADMIN` | 管理员命令 |
 | `CHECK_IN` | 签到收益 |
 | `EVENT_CHECK_IN` | 活动签到贡献值奖励 |
-| `DEVELOP` | 服务器建设度奖励；只增加余额和历史总收入 |
+| `DEVELOP` | 个人行为奖励到账，含已经计入进度的行业扶持。早期建设度奖励沿用同一类型 |
 | `SHOP_BUY` | 商店购买扣款；不改变历史总收入 |
-| `SPEND` | 消费扣款 |
+| `SPEND` | 股票买入等消费扣款 |
+| `STOCK` | 股票卖出净额和周分红到账 |
 | `BONUS` | 额外收益 |
 | `EXTERNAL` | 外部调用 |
-| `REFUND` | 退款 |
+| `REFUND` | 退款、退市返还和领取余款 |
 | `TAX` | 收税扣款 |
+| `STOCK_BUY`、`STOCK_SELL` | 兼容旧流水的筛选值。核对当前股票买卖请查 `SPEND` 和 `STOCK` |
 
 ### 账户查询
+
+玩家从 `/contribution help` 进入文字帮助。管理员用 `/contribution admin` 切换账户、调账、活动和运维分组。青色操作直接查看，金色操作只填入聊天栏，按回车才会发送。控制台输入 `contribution` 查看帮助，以下示例在控制台使用时去掉开头的 `/`。控制台没有玩家身份，查账要指定目标。
 
 | 命令 | 权限 | 客户端要求 | 功能 |
 | --- | --- | --- | --- |
 | `/contribution query` | 所有玩家 | 无 | 查询自己的余额和历史总收入 |
 | `/contribution query <玩家>` | 管理员 | 无 | 查询指定玩家的余额和历史总收入 |
-| `/contribution accounts` | 管理员 | 无 | 以聊天分页方式查看所有玩家的账户情况 |
-| `/contribution history` | 所有玩家 | 无 | 以聊天分页方式查看自己的流水记录 |
-| `/contribution history <玩家>` | 管理员 | 无 | 以聊天分页方式查看指定玩家的流水记录 |
-| `/contribution history *` | 管理员 | 无 | 以聊天分页方式查看全服流水记录 |
-| `/contribution history-search <范围> <筛选条件>` | 所有玩家查询自己；管理员可查询他人或全服 | 无 | 对在线流水应用筛选并以聊天分页显示 |
+| `/contribution admin account list` | 管理员 | 无 | 按名称分页查看账户、余额与历史总收入 |
+| `/contribution history [筛选条件]` | 所有玩家 | 无 | 分页查看自己的流水 |
+| `/contribution history <玩家> [筛选条件]` | 管理员 | 无 | 分页查看指定玩家的流水 |
+| `/contribution history * [筛选条件]` | 管理员 | 无 | 分页查看全服流水 |
 
-其中 `<玩家>` 支持目标选择器、玩家名称或 UUID；目标选择器必须恰好选中一名玩家。
+`<玩家>` 可填名称、完整 UUID 或恰好选中一名玩家的选择器。Tab 补全在线名称，离线账户请手动填写名称或 UUID。账户列表用 `/contribution admin account list`，旧 `/contribution accounts` 仍可用。`/contribution query *` 只提示列表入口。
 
-管理员账户列表也使用可点击聊天文本按玩家名称排序翻页。`/contribution query *` 不再用于查询列表，统一使用 `/contribution accounts`；翻页命令由聊天文本生成，不要求玩家手动输入游标。
+流水查询默认按 `created_at`、`record_no` 倒序排列，使用二者组成的游标分页，不使用大偏移量分页。对外返回的流水身份仍是 `transaction_id`，不暴露对 `record_no` 的业务依赖。聊天命令每页 8 条，悬停显示完整类型与编号，点击可复制流水 ID。控制台每页 20 条。服务层单次请求最多返回 100 条。允许按玩家、操作类型、来源、子服和时间范围筛选。
 
-流水查询默认按 `created_at`、`record_no` 倒序排列，使用二者组成的游标分页，不使用大偏移量分页。对外返回的流水身份仍是 `transaction_id`，不暴露对 `record_no` 的业务依赖。默认每页 20 条，单次请求最多返回 100 条。允许按玩家、操作类型、来源、子服和时间范围筛选。
-
-`history-search` 的 `<范围>` 使用 `self` 表示本人、`*` 表示全服，管理员也可填写玩家名称、UUID 或恰好选中一人的目标选择器。筛选条件使用一个或多个 `名称=值`，以空格分隔；支持 `type`、`source`、`server`、`from`、`to`，后两者采用 UTC 的 `YYYY-MM-DD` 日期且包含 `to` 当天。例如：
+在 `history` 后直接写条件查本人。管理员查询指定玩家或全服时，先填玩家或 `*` 再写条件。每个条件都用 `名称=值`，空格分隔，同一名称只能出现一次。支持 `type`、`source`、`server`、`from` 和 `to`。日期按 UTC 的 `YYYY-MM-DD` 输入，包含结束日期当天。Tab 提示尚未使用的条件名、流水类型和常用日期。
 
 ```text
-/contribution history-search self type=EXTERNAL from=2026-09-01
-/contribution history-search * server=survival to=2026-09-28
+/contribution history type=SHOP_BUY
+/contribution history Alex type=ADMIN source=contribution:admin_command
+/contribution history * server=survival from=2026-09-01 to=2026-09-28
 ```
+
+首行可供所有玩家核对购物扣款，后两行需管理员权限。点“下一页”或复制控制台提供的整条命令即可继续，筛选与范围自动保留。旧脚本仍可使用 `/contribution history-search <范围> <条件>`。仅在这一旧语法中，`self` 是本人。新语法 `/contribution history self type=ADMIN` 由管理员查名为 `self` 的账户。
 
 服务端独立校验筛选条件和权限，翻页保留筛选。管理员联合查询在线及归档表，默认最近 365 天；指定历史 from/to 可查询更早记录，单次最多 365 天。仅指定 from 时向后补足 365 天，仅指定 to 时向前补足 365 天。
 
 普通玩家默认最多查询最近 90 天的本人流水；管理员单次查询范围最多为一年。在线表保留至少一年，超过一年且已完整过期的 UTC 自然月搬入同库的 `contribution_transaction_archive`，每次最多 500 条。复制和删除处于同一事务，流水与幂等 ID 永久保留；未完整过期的月份暂留在线表。归档记录仍可由管理员查询，但不参与普通玩家的即时分页。
 
+### 跨表分页与归档
+
+普通玩家的页面和游标只查在线表。管理员查询在同一条 SQL 的两个分支分别应用玩家、类型、来源、子服、时间和游标条件。各分支按相同顺序取前「页大小加一」条，再用 `UNION ALL` 合并、排序并截取。每页 20 条时，最终合并最多处理 42 条候选。额外的一条只用于判断还有没有下一页，游标取最后一条可见流水的 `transaction_id`。
+
+指定玩家时，`player_uuid` 在分支内已固定，排序把它放在时间和流水序号前，与复合索引顺序一致。翻页按流水 ID 从有权访问的表查回时间和序号，重新校验所属玩家及筛选条件。下一页只接收早于游标的流水，或同一微秒内序号更小的流水。即使游标对应的记录刚好在两页之间归档，管理员仍可继续。重试调账时，在线表与归档表分别按 `idempotency_id` 唯一索引查找原结果，核对请求内容后才允许回显。
+
+`DatabaseIntegrationChecks` 在 H2 和 MySQL 共用相同的分页用例，覆盖同一微秒内两表交错、翻页中途归档、相同时间下的序号顺序、日期边界、错误游标和最后一页恰好填满的情况。
+
 原版客户端同时支持聊天分页与原生 Dialog 图形页面。输入 `/contribution` 打开界面，使用相同权限、筛选及游标限制，详见[图形界面](graphical-interface.md)。
 
 ### 账户创建与 UUID 迁移
 
-管理员命令 `/contribution account create <UUID> <玩家名称>`：仅当该 UUID 尚无账户、该名称也未被其他 UUID 占用时，创建余额和历史总收入均为零的账户。玩家首次正常进入服务器仍自动创建账户。名称冲突不会静默绑定到错误 UUID，而是提示管理员先核对旧账户。
+玩家首次进入服务器会自动建账。需提前建账时，管理员从 `/contribution admin account` 查看操作，执行 `/contribution admin account create <UUID> <玩家名称>`。UUID 要填带连字符的完整 36 位，名称为 3 至 16 个英文字母、数字或下划线。UUID 或名称已占用时先核对原身份。成功后用 `/contribution query <UUID>` 确认名称、余额和历史总收入，后两项初始均为零。
 
-名称以 `bot_` 开头的假人（不区分大小写）进入游戏时不创建贡献值账户，也不累计每日在线签到时间；管理员显式创建同名前缀账户也会被拒绝。管理员可执行 `/contribution bot_check`，在一笔数据库事务中找出当前名称仍为 `bot_` 前缀的账户，并删除账户及该 UUID 的流水、玩家统计、股票持仓和交易、退市返还、签到、商店及奖励记录。该命令不会回滚已经计入服务器全局建设度的历史汇总；执行前应备份数据库，清理后无法从模组内恢复被删的玩家记录。非 `bot_` 账户不受影响。
+迁移身份按以下顺序操作。旧脚本中的 `/contribution account create` 和 `/contribution account migrate` 也走相同检查。
 
-`/contribution account migrate <旧UUID> <新UUID> confirm` 将旧 UUID 的账户转到新 UUID。仅允许在主服务器控制台、该服务器没有在线玩家时执行；群组服运维还应先停止其他子服、备份共享数据库并处理完未确定结果的交易。目标 UUID 可以没有账户；如果已存在，则必须是完全空白账户，不能有余额、历史收入、流水、统计、股票交易、持仓或返还。迁移使用同一数据库事务和行锁，同时更新账户、在线及归档流水、玩家统计、交通距离余量、股票持仓及交易、批量请求和退市返还，并记录 `account_uuid_migration` 审计行。目标已有数据时一律拒绝覆盖或合并。迁移后旧 UUID 发出的未完成请求不应继续重试。
+1. 分别查询原 UUID 和新 UUID，核对转移方向并查清所有结果不明的交易。目标可以没有账户，或者只有一个空白账户。余额、历史收入或玩家关联记录已存在时会拒绝覆盖。未结工作量单独按日或小时归并封顶。
+2. 群组服先停其他子服，备份数据库。确认主服没有在线玩家，在主服本机控制台执行 `contribution admin account migrate <旧UUID> <新UUID> confirm`。游戏内管理员不能代替主服控制台执行。
+3. 等待迁移成功后再用新 UUID 核对余额、流水和统计。账户、在线及归档流水、玩家统计、交通距离余量、持仓、交易、退市返还、签到、商店订单与永久外观等随事务迁移，并写入 `account_uuid_migration` 审计行。目标原有空白账户时沿用目标名，否则保留原名。迁移后停用旧 UUID 的重试回执。
 
-全部命令见[命令速查](../../code/docs/COMMANDS.md)。
+### 检查与清理假人
+
+名称以 `bot_` 开头的假人不创建贡献值账户，也不累计每日在线签到时间。前缀匹配忽略大小写，管理员也无法手工创建此类账户。
+
+1. 用 `/contribution admin account bots` 读取匹配账户数。**旧 `/contribution bot_check` 也只计数，不再删除。** 检查命中时，点击提示仅把清理命令填入聊天栏。
+2. 用账户列表核对名称，确认没有误用前缀的真人，备份数据库。清理按执行时库中保存的名称重新匹配，检查结果不会锁定名单。
+3. 确需删除时，管理员才发送 `/contribution admin account bots clean confirm`。同一事务删除匹配账户及其流水、统计、持仓、交易、返还、签到、订单、外观、奖励和未结工作量，同时扣减相应公司流通股数。历史全服建设度汇总保留。模组内无法撤销。
+4. 核对返回的删除数量，再运行检查。若期间没有新增匹配账户，应返回 0。
 
 ## 余额变更
 
@@ -236,20 +261,26 @@ Java 模组 API 的调用方与 Contribution 运行在同一个 JVM 中，属于
 
 ### 管理员命令
 
-管理员（OP 3）或服务器控制台可执行 `/contribution diagnose`，异步检查数据库、主服市场时钟、规则与关账/核算进度，并向聊天栏或控制台反馈报告。自动恢复只重试正常连接与后台任务，不删除数据或跳过校验；约100 tick后复查。每实例最多一个诊断会话，15秒冷却。详情见[运行时与性能架构](../infrastructure/runtime-architecture.md)。
+管理员（通常为 OP 3）或服务器控制台可用 `/contribution admin server diagnose` 异步检查数据库、主服市场时钟、规则和核算进度。诊断会触发正常连接与后台任务重试，约 100 tick 后复查。每实例最多一个会话，冷却 15 秒。详见[运行时与性能架构](../infrastructure/runtime-architecture.md)。
 
-管理员可以使用以下命令修改账户余额：
+用 `/contribution admin balance` 查看调账帮助。先用 `/contribution query <玩家>` 核对账户和余额，再从以下两条命令中选一条。文字命令发送后直接提交，没有第二次确认。
 
 ```text
-/contribution add <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]
-/contribution remove <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]
+/contribution admin balance add <玩家> <数量> "原因" <true|false> [备注]
+/contribution admin balance remove <玩家> <数量> "原因" <true|false> [备注]
 ```
 
-`add` 表示增加余额，`remove` 表示减少余额。除备注外，其余参数均为必填项。布尔值为 `true` 时，`add` 同时增加历史总收入，`remove` 同时减少历史总收入；为 `false` 时只改变余额。图形管理操作已移除，余额变动仅通过 add/remove 命令。成功执行后，账户表和流水表会在同一事务中更新，`operator` 记录为 `command-<执行者>`，`source` 记录为 `contribution:admin_command`；历史旧图形操作流水可能仍含 `contribution:admin_dialog`，保留用于审计。
+`add` 增加余额，`remove` 扣减余额，两者的数量都填正整数。中文或含空格的原因用英文双引号括起，末尾备注可省略。`true` 使历史总收入与余额同增同减，`false` 只改余额。例如 `/contribution admin balance add Alex 20 "活动补发" true 春季联建` 会给 Alex 增加 20 点余额和 20 点历史总收入。管理员同样受账户数值上下限约束。
 
-管理员不能绕过余额范围和数量范围限制。
+成功后，账户和流水在同一事务内更新。用 `/contribution history Alex type=ADMIN` 核对变动。`operator` 记录为 `command-<执行者>`，`source` 记录为 `contribution:admin_command`。旧图形操作的 `contribution:admin_dialog` 来源保留供审计。
 
-每次命令先返回请求 ID 和可点击的原请求重试文本，再异步执行。`/contribution retry <幂等UUID> <玩家> <带符号变动量> <原因> <影响历史总收入:true|false> [备注]` 使用原请求重试；原因包含空格时按命令提示加引号。网络中断或反馈不确定时应使用此入口，而不是再次执行会生成新请求 ID 的 add/remove。参数必须与原请求相同，改变目标表示方式、原因、备注或布尔值也会被视为幂等冲突。
+提交前服务端先返回请求 ID。若网络中断或结果不明，先查流水。仍需重试时，点击原回执的“填入原请求重试”，或复制控制台输出的整条命令，核对后原样发送。
+
+```text
+/contribution admin balance retry <请求UUID> <原目标> <带符号变动量> "原因" <true|false> [备注]
+```
+
+重试保留原请求 ID 和目标表示方式，扣减对应负数。原因、备注或布尔值变化也会导致幂等冲突。再次执行 `add` 或 `remove` 会生成全新请求，可能造成重复调账。旧脚本的 `/contribution add`、`/contribution remove` 和 `/contribution retry` 仍沿用相同权限与处理逻辑。
 
 ## 命令与权限
 

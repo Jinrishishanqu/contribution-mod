@@ -838,5 +838,357 @@
     "price": 70,
     "description": "以侦测器图标纪念世吞工程，不生成实体",
     "icon": "minecraft:observer"
+  },
+  {
+    "key": "skin/sword/atlas_tide",
+    "name": "潮汐·浪尖剑",
+    "category": "剑",
+    "price": 35,
+    "description": "动态 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/axe/atlas_tide",
+    "name": "潮汐·珊瑚礁斧",
+    "category": "斧",
+    "price": 35,
+    "description": "动态 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/pickaxe/atlas_tide",
+    "name": "潮汐·潜渊镐",
+    "category": "镐",
+    "price": 35,
+    "description": "动态 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/shovel/atlas_tide",
+    "name": "潮汐·贝壳铲",
+    "category": "铲",
+    "price": 35,
+    "description": "动态 · 铲外观 · 需配套资源包",
+    "icon": "minecraft:golden_shovel"
+  },
+  {
+    "key": "skin/hoe/atlas_tide",
+    "name": "潮汐·白沙锄",
+    "category": "锄",
+    "price": 35,
+    "description": "动态 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/spear/atlas_tide",
+    "name": "潮汐·鲸歌矛",
+    "category": "矛",
+    "price": 35,
+    "description": "动态 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/bow/atlas_tide",
+    "name": "潮汐·月潮弓",
+    "category": "弓",
+    "price": 35,
+    "description": "动态 · 弓外观 · 需配套资源包",
+    "icon": "minecraft:bow"
+  },
+  {
+    "key": "skin/crossbow/atlas_tide",
+    "name": "潮汐·破浪弩",
+    "category": "弩",
+    "price": 35,
+    "description": "动态 · 弩外观 · 需配套资源包",
+    "icon": "minecraft:crossbow"
+  },
+  {
+    "key": "skin/fishing_rod/atlas_tide",
+    "name": "潮汐·珠线钓鱼竿",
+    "category": "钓鱼竿",
+    "price": 35,
+    "description": "动态 · 钓鱼竿外观 · 需配套资源包",
+    "icon": "minecraft:fishing_rod"
+  },
+  {
+    "key": "skin/mace/atlas_tide",
+    "name": "潮汐·海螺重锤",
+    "category": "重锤",
+    "price": 35,
+    "description": "动态 · 重锤外观 · 需配套资源包",
+    "icon": "minecraft:mace"
+  },
+  {
+    "key": "skin/sword/atlas_solar",
+    "name": "熔日·日珥剑",
+    "category": "剑",
+    "price": 100,
+    "description": "动态 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/axe/atlas_solar",
+    "name": "熔日·赤轮斧",
+    "category": "斧",
+    "price": 100,
+    "description": "动态 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/pickaxe/atlas_solar",
+    "name": "熔日·裂隙镐",
+    "category": "镐",
+    "price": 100,
+    "description": "动态 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/shovel/atlas_solar",
+    "name": "熔日·余火铲",
+    "category": "铲",
+    "price": 100,
+    "description": "动态 · 铲外观 · 需配套资源包",
+    "icon": "minecraft:golden_shovel"
+  },
+  {
+    "key": "skin/hoe/atlas_solar",
+    "name": "熔日·镏金锄",
+    "category": "锄",
+    "price": 100,
+    "description": "动态 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/spear/atlas_solar",
+    "name": "熔日·太阳针矛",
+    "category": "矛",
+    "price": 100,
+    "description": "动态 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/bow/atlas_solar",
+    "name": "熔日·红莲弓",
+    "category": "弓",
+    "price": 100,
+    "description": "动态 · 弓外观 · 需配套资源包",
+    "icon": "minecraft:bow"
+  },
+  {
+    "key": "skin/crossbow/atlas_solar",
+    "name": "熔日·流焰弩",
+    "category": "弩",
+    "price": 100,
+    "description": "动态 · 弩外观 · 需配套资源包",
+    "icon": "minecraft:crossbow"
+  },
+  {
+    "key": "skin/fishing_rod/atlas_solar",
+    "name": "熔日·金钩钓鱼竿",
+    "category": "钓鱼竿",
+    "price": 100,
+    "description": "动态 · 钓鱼竿外观 · 需配套资源包",
+    "icon": "minecraft:fishing_rod"
+  },
+  {
+    "key": "skin/mace/atlas_solar",
+    "name": "熔日·坠阳重锤",
+    "category": "重锤",
+    "price": 100,
+    "description": "动态 · 重锤外观 · 需配套资源包",
+    "icon": "minecraft:mace"
+  },
+  {
+    "key": "skin/sword/atlas_briar",
+    "name": "蔷薇·花刺剑",
+    "category": "剑",
+    "price": 100,
+    "description": "动态 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/axe/atlas_briar",
+    "name": "蔷薇·花冠斧",
+    "category": "斧",
+    "price": 100,
+    "description": "动态 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/pickaxe/atlas_briar",
+    "name": "蔷薇·棘枝镐",
+    "category": "镐",
+    "price": 100,
+    "description": "动态 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/shovel/atlas_briar",
+    "name": "蔷薇·萌芽铲",
+    "category": "铲",
+    "price": 100,
+    "description": "动态 · 铲外观 · 需配套资源包",
+    "icon": "minecraft:golden_shovel"
+  },
+  {
+    "key": "skin/hoe/atlas_briar",
+    "name": "蔷薇·新叶锄",
+    "category": "锄",
+    "price": 100,
+    "description": "动态 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/spear/atlas_briar",
+    "name": "蔷薇·繁花矛",
+    "category": "矛",
+    "price": 100,
+    "description": "动态 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/bow/atlas_briar",
+    "name": "蔷薇·花弦弓",
+    "category": "弓",
+    "price": 100,
+    "description": "动态 · 弓外观 · 需配套资源包",
+    "icon": "minecraft:bow"
+  },
+  {
+    "key": "skin/crossbow/atlas_briar",
+    "name": "蔷薇·蜜蜂弩",
+    "category": "弩",
+    "price": 100,
+    "description": "动态 · 弩外观 · 需配套资源包",
+    "icon": "minecraft:crossbow"
+  },
+  {
+    "key": "skin/fishing_rod/atlas_briar",
+    "name": "蔷薇·悬铃钓鱼竿",
+    "category": "钓鱼竿",
+    "price": 100,
+    "description": "动态 · 钓鱼竿外观 · 需配套资源包",
+    "icon": "minecraft:fishing_rod"
+  },
+  {
+    "key": "skin/mace/atlas_briar",
+    "name": "蔷薇·蓓蕾重锤",
+    "category": "重锤",
+    "price": 100,
+    "description": "动态 · 重锤外观 · 需配套资源包",
+    "icon": "minecraft:mace"
+  },
+  {
+    "key": "skin/sword/atlas_orbit",
+    "name": "星轨·天隙剑",
+    "category": "剑",
+    "price": 210,
+    "description": "动态 · 剑外观 · 需配套资源包",
+    "icon": "minecraft:golden_sword"
+  },
+  {
+    "key": "skin/axe/atlas_orbit",
+    "name": "星轨·半月斧",
+    "category": "斧",
+    "price": 210,
+    "description": "动态 · 斧外观 · 需配套资源包",
+    "icon": "minecraft:golden_axe"
+  },
+  {
+    "key": "skin/pickaxe/atlas_orbit",
+    "name": "星轨·星环镐",
+    "category": "镐",
+    "price": 210,
+    "description": "动态 · 镐外观 · 需配套资源包",
+    "icon": "minecraft:golden_pickaxe"
+  },
+  {
+    "key": "skin/shovel/atlas_orbit",
+    "name": "星轨·月壤铲",
+    "category": "铲",
+    "price": 210,
+    "description": "动态 · 铲外观 · 需配套资源包",
+    "icon": "minecraft:golden_shovel"
+  },
+  {
+    "key": "skin/hoe/atlas_orbit",
+    "name": "星轨·星尘锄",
+    "category": "锄",
+    "price": 210,
+    "description": "动态 · 锄外观 · 需配套资源包",
+    "icon": "minecraft:golden_hoe"
+  },
+  {
+    "key": "skin/spear/atlas_orbit",
+    "name": "星轨·彗尾矛",
+    "category": "矛",
+    "price": 210,
+    "description": "动态 · 矛外观 · 需配套资源包",
+    "icon": "minecraft:golden_spear"
+  },
+  {
+    "key": "skin/bow/atlas_orbit",
+    "name": "星轨·辰弦弓",
+    "category": "弓",
+    "price": 210,
+    "description": "动态 · 弓外观 · 需配套资源包",
+    "icon": "minecraft:bow"
+  },
+  {
+    "key": "skin/crossbow/atlas_orbit",
+    "name": "星轨·脉冲弩",
+    "category": "弩",
+    "price": 210,
+    "description": "动态 · 弩外观 · 需配套资源包",
+    "icon": "minecraft:crossbow"
+  },
+  {
+    "key": "skin/fishing_rod/atlas_orbit",
+    "name": "星轨·流星钓鱼竿",
+    "category": "钓鱼竿",
+    "price": 210,
+    "description": "动态 · 钓鱼竿外观 · 需配套资源包",
+    "icon": "minecraft:fishing_rod"
+  },
+  {
+    "key": "skin/mace/atlas_orbit",
+    "name": "星轨·奇点重锤",
+    "category": "重锤",
+    "price": 210,
+    "description": "动态 · 重锤外观 · 需配套资源包",
+    "icon": "minecraft:mace"
+  },
+  {
+    "key": "skin/armor/diver",
+    "name": "深潜者套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "深海黄铜潜水盔。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/oni",
+    "name": "赤鬼套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "黑红金配色的武士甲。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/rose",
+    "name": "白蔷薇套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "白银蔷薇骑士甲。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/astral",
+    "name": "逐星者套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "星月纹饰的兜帽与长衣。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
   }
 ]

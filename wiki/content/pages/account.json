@@ -48,12 +48,12 @@
               "不变"
             ],
             [
-              "[股票](page:stock)买入、卖出",
+              "[股票](page:stock)买入、卖出及常驻股周分红",
               "`SPEND`、`STOCK`",
               "不变"
             ],
             [
-              "退款和退市返还",
+              "退款、项目清算、旧股返还与股票余款",
               "`REFUND`",
               "不变"
             ],
@@ -71,7 +71,7 @@
         },
         {
           "type": "p",
-          "text": "流水中的正数表示到账，负数表示扣款。股票卖出一栏显示扣除手续费后的净额。若成交额恰好被手续费抵消，持股会减少，余额不动，也不会多出一条零金额账户流水。"
+          "text": "流水中的正数表示到账，负数表示扣款。股票卖出和项目清算记录显示扣除手续费后的实际到账额。若成交额恰好被手续费抵消，持股会减少，余额不动，也不会多出一条零金额账户流水。"
         }
       ],
       "id": "余额从哪里来-到哪里去"
@@ -83,15 +83,15 @@
           "type": "list",
           "items": [
             "输入 `/contribution history`，先看最近几笔记录的时间、变动量、余额和原因。也可在首页点「我的流水」。",
-            "若记录很多，用 `history-search self` 加上筛选条件。下面三条命令依次查行为奖励、商店扣款和股票相关流水。",
-            "按聊天中的翻页提示继续往前查。时间相同的记录按写入顺序从新到旧排列。"
+            "若记录很多，在 `history` 后直接加筛选条件。按 Tab 可补全类型和日期。下面三条命令依次查行为奖励、商店扣款和股票相关流水。",
+            "点击「下一页流水」保留筛选条件继续往前查。记录时间相同时，后写入的排在前面。"
           ],
           "ordered": true
         },
         {
           "type": "code",
           "language": "text",
-          "text": "/contribution history-search self type=DEVELOP\n/contribution history-search self type=SHOP_BUY\n/contribution history-search self source=contribution:stock"
+          "text": "/contribution history type=DEVELOP\n/contribution history type=SHOP_BUY\n/contribution history source=contribution:stock"
         },
         {
           "type": "table",
@@ -134,7 +134,7 @@
               ],
               "rows": [
                 [
-                  "`/contribution accounts`",
+                  "`/contribution admin account list`",
                   "按名称分页查全部账户"
                 ],
                 [
@@ -150,14 +150,18 @@
                   "查看全服流水"
                 ],
                 [
-                  "`/contribution history-search * server=survival to=2026-09-28`",
+                  "`/contribution history * server=survival to=2026-09-28`",
                   "查询指定子服截至该日的全服记录"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "可用在线或离线玩家名称、唯一标识符，或恰好选中一人的目标选择器。聊天查询默认每页 20 条，单次最多 100 条。翻页链接携带时间和记录序号，保留筛选条件。"
+              "text": "管理员可以在 `history` 和筛选条件之间加上一个目标，例如 `/contribution history Steve type=ADMIN`。可用在线或离线玩家名称、完整 `UUID`，或恰好选中一人的选择器。聊天里的账户列表和流水每页 8 条，点账户旁的「流水」查看记录。悬停看完整时间、类型与编号，点击该条可复制流水编号。控制台每页 20 条并打印下一页命令。"
+            },
+            {
+              "type": "p",
+              "text": "旧写法 `/contribution history-search self type=SHOP_BUY` 仍可查自己。新写法直接省略 `self`。管理员输入 `/contribution history self` 时，查询的是名为 `self` 的玩家。"
             },
             {
               "type": "p",
@@ -281,11 +285,11 @@
             {
               "type": "code",
               "language": "text",
-              "text": "/contribution add <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]\n/contribution remove <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]"
+              "text": "/contribution admin balance add <玩家> <数量> \"原因\" <true|false> [备注]\n/contribution admin balance remove <玩家> <数量> \"原因\" <true|false> [备注]"
             },
             {
               "type": "p",
-              "text": "在游戏内或控制台用命令提交，图形页面用于查询。`add` 增加余额，`remove` 扣减余额。最后的布尔值填 `true`，历史总收入会随余额等额变动。填 `false` 时只改余额。备注可省略。"
+              "text": "先用 `/contribution query <玩家>` 核对账户，再从 `/contribution admin balance` 填入命令。`add` 增加余额，`remove` 扣减余额，数量都填正整数。选 `true` 时历史总收入随余额等额变动，选 `false` 时只改余额。中文或含空格的原因用英文双引号括起，备注可省略。"
             },
             {
               "type": "p",
@@ -300,7 +304,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "保留原请求标识符。管理员用 `/contribution retry`，商店用 `/shop retry`，按原提示原样重试。已经完成的请求只返回原结果，回滚的请求可重新执行。"
+              "text": "先查流水。管理员点原消息里的「保留原请求重试」，核对预填的 `/contribution admin balance retry`，保留请求编号和带正负号的原金额。商店用 `/shop retry`，按原提示重试。已经完成的请求只返回原结果，回滚的请求可重新执行。"
             },
             {
               "type": "p",
@@ -330,11 +334,11 @@
           "blocks": [
             {
               "type": "p",
-              "text": "`/contribution account create <UUID> <玩家名称>` 创建零余额、零收入的账户。该唯一标识符必须尚无账户，玩家名称也必须没有被其他标识符占用。"
+              "text": "`/contribution admin account create <UUID> <玩家名称>` 创建零余额、零收入的账户。填写带连字符的完整唯一标识符，名称限 3 至 16 个英文字母、数字或下划线，不能以 `bot_` 开头。该标识符必须尚无账户，名称也必须没有被其他标识符占用。"
             },
             {
               "type": "p",
-              "text": "玩家更换身份后，管理员核实新旧标识符，再考虑 `/contribution account migrate <旧UUID> <新UUID> confirm`。"
+              "text": "玩家更换身份后，管理员核实新旧标识符，再考虑 `/contribution admin account migrate <旧UUID> <新UUID> confirm`。"
             },
             {
               "type": "list",
@@ -356,7 +360,7 @@
               "type": "callout",
               "style": "warn",
               "title": "执行前先核实名称并备份",
-              "text": "`/contribution bot_check` 会删除名称仍以 `bot_` 开头的账户及关联流水、统计、股票、签到、商店与奖励记录。模组内无法撤销。全服已汇总的历史建设度不会回退。"
+              "text": "`/contribution admin account bots` 和旧命令 `/contribution bot_check` 只统计名称以 `bot_` 开头的账户，忽略大小写。先用账户列表核实并[备份数据](page:data)。发送 `/contribution admin account bots clean confirm` 才会删除执行时仍匹配的账户及关联流水、统计、股票、签到、商店和奖励记录。模组内无法撤销，全服已汇总的历史建设度不会回退。"
             }
           ],
           "anchor": "account-假人账户清理"

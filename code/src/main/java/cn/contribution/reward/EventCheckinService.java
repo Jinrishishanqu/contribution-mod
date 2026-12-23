@@ -4,8 +4,8 @@ import cn.contribution.account.AccountService;
 import cn.contribution.account.EconomyLedger;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
+import cn.contribution.telemetry.Telemetry;
 
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.LocalDate;
@@ -58,8 +58,8 @@ public final class EventCheckinService {
                                         + " ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(6))")) {
                         insert.setString(1, event.id);
                         insert.setString(2, event.title);
-                        insert.setDate(3, Date.valueOf(event.start));
-                        insert.setDate(4, Date.valueOf(event.end));
+                        insert.setObject(3, database.rewardDates().store(event.start));
+                        insert.setObject(4, database.rewardDates().store(event.end));
                         insert.setInt(5, event.contribution);
                         insert.setString(6, event.itemId);
                         insert.setInt(7, event.itemCount);
@@ -82,7 +82,7 @@ public final class EventCheckinService {
                                         + " contribution_amount, item_id, item_count, reward_key,"
                                         + " reward_data FROM checkin_event WHERE ends_on >= ? ORDER"
                                         + " BY starts_on, event_id LIMIT 50")) {
-                        query.setDate(1, Date.valueOf(LocalDate.now(zone)));
+                        query.setObject(1, database.rewardDates().store(LocalDate.now(zone)));
                         try (ResultSet row = query.executeQuery()) {
                             while (row.next()) events.add(read(row));
                         }
@@ -117,7 +117,7 @@ public final class EventCheckinService {
                                             + " claimed_on) VALUES (?, ?, ?)")) {
                         reserve.setString(1, id);
                         reserve.setBytes(2, AccountService.uuidBytes(player));
-                        reserve.setDate(3, Date.valueOf(today));
+                        reserve.setObject(3, database.rewardDates().store(today));
                         if (reserve.executeUpdate() == 0) return "这项活动已经签到";
                     }
                     UUID claimId = UUID.randomUUID();
@@ -133,7 +133,20 @@ public final class EventCheckinService {
                                         event.title,
                                         config.serverId,
                                         claimId);
-                        if (!result.success()) return result.message();
+                        if (!result.success()) {
+                            // The reservation was inserted by this transaction. A business
+                            // rejection returns normally and would otherwise consume the claim.
+                            try (var release =
+                                    connection.prepareStatement(
+                                            "DELETE FROM checkin_event_claim WHERE event_id = ? AND"
+                                                    + " player_uuid = ?")) {
+                                release.setString(1, id);
+                                release.setBytes(2, AccountService.uuidBytes(player));
+                                if (release.executeUpdate() != 1)
+                                    throw new java.sql.SQLException("Lost event claim reservation");
+                            }
+                            return result.message();
+                        }
                     }
                     if (event.itemCount > 0) {
                         try (PreparedStatement insert =
@@ -152,16 +165,29 @@ public final class EventCheckinService {
                     }
                     EventRewardRegistry.apply(
                             event.rewardKey, connection, player, claimId, event.rewardData);
+                    if (Telemetry.enabled()) {
+                        Telemetry.committed(
+                                "event_checkin",
+                                player,
+                                "calendar_day",
+                                today.toString(),
+                                "amount",
+                                event.contribution,
+                                "queued_items",
+                                event.itemCount,
+                                "custom_reward",
+                                event.rewardKey != null);
+                    }
                     return "活动签到成功：" + event.title + "；奖励已发放或进入领取队列";
                 });
     }
 
-    private static Event read(ResultSet row) throws java.sql.SQLException {
+    private Event read(ResultSet row) throws java.sql.SQLException {
         return new Event(
                 row.getString(1),
                 row.getString(2),
-                row.getDate(3).toLocalDate(),
-                row.getDate(4).toLocalDate(),
+                database.rewardDates().read(row, 3),
+                database.rewardDates().read(row, 4),
                 row.getInt(5),
                 row.getString(6),
                 row.getInt(7),

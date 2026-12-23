@@ -1,7 +1,7 @@
 {
   "id": "commands-account",
   "title": "账户管理命令",
-  "summary": "为一个账户补发或扣回贡献值，核对流水。迁移身份与清理假人账户各有额外风险。",
+  "summary": "从 `/contribution admin` 进入账户或调账分组，给指定玩家补发或扣回贡献值，并用原请求编号核对结果。",
   "sections": [
     {
       "id": "用途",
@@ -9,21 +9,19 @@
       "blocks": [
         {
           "type": "p",
-          "text": "先用 `/contribution query Steve` 确认目标。玩家名、唯一标识符或只能选中一人的玩家选择器均可。用 `add` 增加余额，用 `remove` 扣减，金额都填正数。"
+          "text": "先用 `/contribution admin account list` 查看账户，再用 `/contribution query Steve` 核对余额和历史总收入。目标可以是已开户的玩家名、完整 `UUID` 或只选中一名玩家的选择器。Tab 提示在线玩家，离线账户可手动输入名称或标识符。"
+        },
+        {
+          "type": "p",
+          "text": "输入 `/contribution admin balance`，点金色的「增加余额」或「扣减余额」把命令填入聊天栏。补全参数，核对后再发送。控制台会打印用法。"
         },
         {
           "type": "list",
           "items": [
-            "发放活动奖励时，最后的 `true` 表示累计收入也增加。退回一笔误发的奖励时，若要同步撤销收入，也要填写 `true`。",
-            "仅修正可用余额时填 `false`。变更前后都要核对余额与累计收入，任一数值超出允许范围都会失败。",
-            "迁移账户前先[备份数据库](page:data)。确保没有玩家在线，在主服控制台核对源与目标的唯一标识符后才能确认。"
+            "`add` 增加余额，`remove` 扣减余额，两者都填正整数。中文或含空格的原因用英文双引号括起来。原因必填，备注可省略，各最多 64 个字符。",
+            "发放奖励时填 `true` 会同步增加历史总收入。撤销一笔当时计入收入的误发奖励，也应在扣减时填 `true`。只修正可用余额时填 `false`。",
+            "余额和历史总收入都必须在 0 到 2,147,483,647 之间。任一数值越界，整笔调整都会失败。"
           ]
-        },
-        {
-          "type": "callout",
-          "title": "清理会删除数据",
-          "text": "`bot_check` 会清理符合规则的假人账户，已经汇总的服务器建设度会保留。",
-          "style": "warn"
         }
       ]
     },
@@ -33,12 +31,43 @@
       "blocks": [
         {
           "type": "code",
-          "text": "/contribution add Steve 100 \"服务器活动\" true",
+          "text": "/contribution query Steve\n/contribution admin balance add Steve 100 \"服务器活动\" true\n/contribution history Steve type=ADMIN",
           "language": "mcfunction"
         },
         {
           "type": "p",
-          "text": "执行一次，保存返回的请求编号，再用 `/contribution history Steve` 核对入账。连接中断时使用回执中的重试命令，保留原目标、带符号的金额、原因、收入标志和备注。再次运行原来的 `add` 会产生新请求，可能重复发放。"
+          "text": "逐行执行。第二行只发一次，保存请求编号。若 Steve 原有 50 点余额、300 点历史总收入，成功后应分别为 150 和 400。第三行只查管理员调整，按原因、金额、交易后余额和流水编号核对。"
+        },
+        {
+          "type": "callout",
+          "style": "warn",
+          "title": "收到请求编号但没等到结果",
+          "text": "先核对流水。仍无法确认时，点原消息中的「保留原请求重试」，检查预填的 `/contribution admin balance retry`。保留原请求编号、目标、带符号的金额、原因、收入开关和备注。扣减 100 的原命令填 `100`，重试金额是 `-100`。重新发一条 `add` 或 `remove` 会生成新请求，可能重复记账。"
+        }
+      ]
+    },
+    {
+      "id": "账户维护",
+      "title": "开户、迁移和检查假人",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "首次进服通常会自动开户。确需提前开户时用 `/contribution admin account create <UUID> <名称>`。若同一个玩家换了身份，先看[账户迁移条件](page:permissions)，不要用新发余额代替迁移。"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "执行 `/contribution admin account bots` 查看名称以 `bot_` 开头的账户数。旧命令 `/contribution bot_check` 现在也只统计，不删除记录。",
+            "查账户列表，核实没有真人使用该前缀。匹配忽略大小写。先做[完整备份](page:data)，再检查一次数量。",
+            "确要删除时才输入 `/contribution admin account bots clean confirm`。点击检查消息中的清理提示只会填入命令，发送后立即按当时存储的名称重新筛选并清理。"
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "检查结果不会锁定名单",
+          "text": "清理会删除执行时所有匹配的账户和关联记录，包含流水、持仓和奖励，模组内无法撤销。已汇总的服务器建设度会保留。",
+          "style": "danger"
         }
       ]
     }

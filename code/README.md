@@ -1,4 +1,4 @@
-# CSU-YSU Contribution System 0.3.2
+# CSU-YSU Contribution System 0.6.2
 
 Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25。
 
@@ -6,12 +6,14 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 ## 安装与使用
 
-将 `build/libs/CSU-YSU-contribution-system-0.3.2.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock` 或 `/shop` 打开对应界面。两套界面共用服务端数据和权限校验。
+将 `build/libs/CSU-YSU-contribution-system-0.6.2.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock` 或 `/shop` 打开对应界面。两套界面共用服务端数据和权限校验。
 
-- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。没有资源包时，导航入口使用原版物品图标。加载 0.3.2 外观包后，入口改用专用像素图标，装备和武器皮肤显示配套模型。
+- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。没有资源包时，导航入口使用原版物品图标。加载 0.6.2 外观包后可见专用图标、盔甲套装、动态皮肤和趣味实物贴图。
 - **可选客户端模组**与服务端使用同一份 JAR 和匹配的 Fabric API，内置界面图标和外观。贡献值首页用两列或三列入口卡片展示功能，账户、流水、签到和排行沿用统一样式。专用股票页提供行情图、筛选和交易预估，商店与管理员目录按窗口宽度调整商品列数。旧原初物品可从皮肤卡片打开大图确认页。
 
-服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-0.3.2.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。合并时保留 `assets/contribution/textures/gui/sprites/ui/` 和 `assets/contribution/lang/en_us.json` 中的 `contribution.ui.symbol`，两者配合选择专用图标。同名导出文件会保留。
+服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-0.6.2.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-0.6.2-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
+
+合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。专用导航图标还依赖 `textures/gui/sprites/ui/` 和 `lang/en_us.json` 中的 `contribution.ui.symbol`。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
 
 使用 `/contribution ui_vanilla`、`/stock ui_vanilla`、`/shop ui_vanilla` 可分别打开原版对话框。重新输入对应主命令恢复自动选择。切换界面仍使用已加载的资源，检查原版物品图标时需使用未装模组且未加载外观包的客户端。文字查询和管理员命令继续可用，完整列表见[命令速查](docs/COMMANDS.md)。
 
@@ -19,11 +21,25 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 本地运行数据集中在该世界的 `contribution/` 文件夹：数据库文件保存账户、流水和建设度，`statistics-journal/` 保存尚待入库的建设度恢复日志。旧版放在 `config/contribution/statistics-journal/` 的日志会在启动时自动迁入。备份或回退时先退出世界/停止服务器，再完整复制或替换整个 `contribution/` 文件夹；不要在游戏运行时复制数据库文件，也不要用文本编辑器直接修改 `.mv.db`。配置文件 `config/contribution/server.json` 单独保存。群组服的权威数据在共享 MySQL 中，必须做 MySQL 备份；子服世界里的 `contribution/` 只包含本地恢复日志，不能代替数据库备份。
 
-管理员文字命令：`/contribution add|remove <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]`。`true` 会让历史总收入与余额同向增减，`false` 只变更余额；任一数值越界则整笔操作拒绝，不写流水。
+玩家输入 `/contribution help`、`/stock help`、`/shop help` 查命令。管理员输入 `/contribution admin` 分组查看，商品管理使用 `/shop admin`。服务端控制台省略开头的斜杠。支持旧命令，原 `bot_check` 仅预览，删除步骤见[命令设计](../design/basic/commands.md)。
+
+管理员调账使用 `/contribution admin balance add|remove <玩家> <数量> <原因> <影响历史总收入:true|false> [备注]`。`true` 会让历史总收入与余额同向增减，`false` 只变更余额；任一数值越界则整笔操作拒绝，不写流水。
 
 群组服必须将每台服务器的 `config/contribution/server.json` 设为 `database.mode="mysql"`，填写同一个 MySQL 8.4 数据库地址和凭据，并为各服设置唯一 `serverId`。MySQL 服务需要由运维环境提供；主服务器在账号有建库权限时可自动创建指定数据库及业务表，其他子服只校验结构。旧版 `database.enabled=true` 且没有 `mode` 的配置继续按 MySQL 读取。两种模式的数据不会自动互相导入，切换前应备份。口令可由 `CONTRIBUTION_DB_PASSWORD` 覆盖。正式部署应使用独立数据库用户，不要照搬开发测试目录的 root 连接。
 
 生存服 `mainServer=true`，负责迁移和每日结算；其他子服设为 false。各服 serverId 唯一，并共享数据库与 statisticsServers 列表。默认只有 survival 采集统计。
+
+## 手势道具
+
+管理员在游戏中执行 `/loot give @s loot contribution:items/middle_finger`。手套支持染色、按住使用键和手动头戴。可用 `node tools/create-gesture.mjs` 生成两只手及共用贴图，运行 `verifyWeaponSkins` 校验方块网格和各个面的纹理尺寸。详见[手势模型](../design/extensions/fun-items.md#中指手套)。
+
+## 0.6.2 商品目录
+
+新服默认 153 件商品。0.6.2 增加[盔甲套装](../design/extensions/weapon-skins.md#盔甲套装)，分别为深潜者、赤鬼、白蔷薇、逐星者。每套默认 270 贡献值，解锁一次就能给头盔、胸甲、护腿和靴子分别换装。自备盔甲，每次把一件拿到主手，选同一套装的「主手单件换装」或输入 `/shop equip <编号>`。可以混搭，`/shop restore` 只还原主手这一件。
+
+原有 91 款皮肤和 14 款展柜小物保留。潮汐、熔日、蔷薇、星轨各增加 10 款[动态皮肤](../design/extensions/weapon-skins.md)。剑、斧、镐、锄、铲、矛保留原有材质要求，新增弓、弩、钓鱼竿和重锤四类。玩家按款购买，持有对应装备时可重复装备和还原，权益随账号保存。
+
+方糖骰子、日月硬币、星屑棱镜和青羽风铃是[可重复使用的实物](../design/extensions/fun-items.md)。购买后自动尝试交付，需要补领时使用 `/shop claim`。主服启动时按稳定键补齐缺项，已有编号、管理员改价、下架状态和已付订单保留。内置商品与 256 个自定义商品名额分开计算。群组服升级后用 `/shop admin` 核对新商品和原目录，详见[商店设计](../design/extensions/marketplace.md)。
 
 ## Basic 实现范围
 
@@ -31,23 +47,37 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 - 流水：权限控制、游标分页、类型/来源/服务器/日期筛选、按过期自然月归档及归档后查询、重试。
 - 玩家统计：原始放置/挖掘次数及九行业个人累计建设度，20 tick 同位置同动作去重。
 - 行业统计：合成、放置、挖掘、实际物品消耗/耐久、有效方块交互、机器生产、实体动作、交易、钓鱼、锻造、附魔、铁砧修复和酿造。
-- 交通：鞘翅、马、船、矿车、猪、炽足兽六类距离；默认 16 格 1 点，余数事务持久化。
+- 交通按八种方式累计，每满 10 格计一次，余数随事务持久化。
 - 每日结算：主服 8 点关日屏障、九行业快照、总量、EMA 和繁荣度；首个不完整日不进入 EMA 初始化。
 - 运行保护：有界异步队列、查询限流、统计日志、批次重放、容量与数值溢出保护。
 - 规则：主服数据包重载，次日 8 点统一切换；规则快照按哈希存储，旧批次按历史规则恢复。
 
-股票系统从第三个游戏日起开放，20 支正常上市股票覆盖九行业。每天 08:00 核算，正常股票全天可交易。使用 `/stock sectors` 查看有效分、扶持资格和近 24 小时剩余买入额度。新股初价 20 到 40，买入免手续费，卖出 2% 且至少 1 点。退市自动返还免费。自 0.0.8 起，退市阈值为初价 50% 与历史最高价 25% 的较高者（先分别向下取整）。待退市仅在当日 08:00 到 14:00 之间可卖，窗口结束时未卖的持股按当日股价全额自动返还；持仓者会收到退市风险和返还提醒。买入、卖出的账户流水分别为 `SPEND`、`STOCK`，均不影响历史总收入。单服数据仍在世界 `contribution/`；群组服各服共用 MySQL，由主服推进股市时钟。具体规则见[股票设计](../design/extensions/stock.md)。
+股票系统从第三个游戏日起开放，十家常驻公司覆盖九行业，另有最多两个限时项目从 42 个候选中轮换。项目按两家来源的真实窗口业绩定价，无分红，到期自动清算。每个现实整点用玩家的折后分更新公司业绩，每笔交易按全服持股量逐股计价，常驻股每周一 UTC 零点按整周持仓分红。行业扶持与公司业绩分别结算。个人计分新增加分组的小时上限与 UTC 日上限，签到与外观价格沿用原值。[股票设计](../design/extensions/stock.md)和[模拟评测](../demo/docs/company-market.md)可查公式与边界。
 
-**界面交易**  打开 `/stock`，选中一只股票查看可买、可卖数量或受限原因。填写股数，可按当前上限填入。核对股数、单价、手续费和预计余额后再提交。服务器在成交时再次检查报价和核算日。若两者之一已变，请刷新后重新核对。两套界面都有交易回执。
+**升级**  停服后备份数据库和统计恢复日志，群组服统一更新。0.5.2 的嵌入式库单独增加 V30，首次升级请保持原 JVM 时区，详见[签到日历兼容](../design/infrastructure/data-consistency.md)。V29 新增 `stock_project`，从 0.4.x 升级不更换常驻股。V26 至 V28 保留历史，旧事件完成后第一次切换把旧股持仓存入 `stock_conversion`，按最后股价全额返还，未能到账的部分通过 `/stock claim` 领取。恢复旧版须同时恢复升级前的库和日志。
+
+**界面交易**  打开 `/stock`，选中一只股票查看可买、可卖数量或受限原因。填写股数，可按当前上限填入。核对股数、成交额、手续费和预计余额后再提交。服务器在成交时再次检查成交总额和现实小时。若两者之一已变，请刷新后重新核对。两套界面都有交易回执。
 
 - **可选客户端**支持按股票编号、物品 ID、名称或行业搜索，可多选行业、只看持仓或在下拉菜单排序。单击股票行打开近 30 日走势，区间可切换为 7 日、30 日、360 日或全部。详情曲线置顶，交易控件固定在底部，可用滚轮或拖动滚动条浏览。
 - **批量交易**使用股票行左侧的方框勾选。筛选后隐藏的股票会自动取消勾选。每只股票使用相同股数，先核对合计金额和所需额度。提交后逐只校验、逐只成交，部分失败时以回执和聊天记录为准。
 - **原版客户端**使用分页行情列表，打开个股后可查看走势、输入股数并进入核对页，返回时保留筛选和排序。
 - **文字命令**仍可直接交易。例如 `/stock buy 54 2` 会直接尝试买入 2 股。查询 `/stock check 54` 默认使用 360 日，`/stock check 54 month` 查看近 30 日。`/stock ui` 和 `/stock order` 由界面按钮带参数调用。
 
+### 实服反馈
+
+服务端默认在本地记录贡献值、商店、公司市场和界面使用样本，选装客户端也在本机记录界面体验。[实服反馈指南](../design/infrastructure/telemetry.md)说明了采集范围、关闭方式和日志保留时间。
+
+- 管理员或控制台用 `/contribution admin server telemetry` 查看状态，`/contribution admin server telemetry export` 导出当前服务器的压缩包。
+- 安装模组的玩家关闭相关页面后，用 `/contributionexport` 导出自己的界面记录。原版客户端无需配置。
+- 默认最多保留 30 天、128 MiB 原始日志。压缩包由你决定是否分享。请只分享检查过的 ZIP，保管好服务端的 `private.key`。
+
 ### 历史版本变更
 
 0.0.10 客户端界面中，详情页和个人页按 Esc 返回市场，市场页按 Esc 才退出；返回后勾选和详情仍可点击。刷新保留当前筛选和勾选，退出后重新打开会重置。当日价格持平时沿用最近一次涨跌颜色；市场小图的横轴固定为 30 个游戏日。
+
+### 历史版本记录
+
+以下为早期设计沿革，当前规则见[设计入口](../design/README.md)。
 
 0.0.11 为股票市场、持仓列表和详情页增加可拖动滚动条，并把详情“股数”标签放在输入框左侧。贡献值专用客户端页使用固定像素列绘制账户、流水、统计和行业建设度；原版 Dialog 后备页也有标题行，流水每笔仅占一行。玩家统计的原版页压缩为放置/挖掘一行、每行三个行业。流水保存时间仍为 UTC，界面按 `rewards.timeZone` 显示到分钟（默认北京时间），筛选日期暂仍按 UTC 日界线计算。股票原版页增加涨跌、退市风险和持仓信息，以及更多排序；商店客户端页压缩布局，避免控件互相遮挡。
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="每天 08:00，系统用上一核算日的行业有效分、个股波动和上市初价计算新价格，非活跃日普通股价保持不变。"><title>股价计算 · 贡献值维基 0.3.2</title>
+<meta name="description" content="常驻股按本公司施工定价，项目股看两家来源。这里可以查 42 个项目分别需要哪两家公司、业绩怎样换成报价，以及清算和分红如何区分。"><title>股价计算 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="stock-mechanics"><a class="skip-link" href="#stock-mechanics">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -80,68 +80,133 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
         <h1>股价计算</h1>
         <div class="prose">
-          <p class="lead">每天 08:00，系统用上一核算日的行业有效分、个股波动和上市初价计算新价格，非活跃日普通股价保持不变。</p>
-          <dl class="facts"><div><dt>核算</dt><dd>游戏时间 08:00</dd></div><div><dt>上市初价</dt><dd>20—40 点</dd></div><div><dt>价格上限</dt><dd>上市初价的 10 倍</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#stock-mechanics-变量与参数">刷铁机开了一晚，为什么股价没动</a><a href="#stock-mechanics-行业排名修正">今天做了 300 分，比平时多多少</a><a href="#stock-mechanics-每日更新公式">从行业变化算到一只股票的收盘价</a><a href="#stock-mechanics-价格边界速查">价格上下限和退市线</a></details>
+          <p class="lead">常驻股按本公司施工定价，项目股看两家来源。这里可以查 42 个项目分别需要哪两家公司、业绩怎样换成报价，以及清算和分红如何区分。</p>
+          <dl class="facts"><div><dt>核算</dt><dd>每个现实整点</dd></div><div><dt>基础价</dt><dd>28 至 38 点</dd></div><div><dt>最高加价</dt><dd>业绩 14 点，持股 8 点</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#stock-mechanics-变量与参数">哪家公司受你的施工影响</a><a href="#stock-mechanics-行业排名修正">整点更新的业绩怎么算</a><a href="#stock-mechanics-限时项目">42 个候选项目怎样选出</a><a href="#stock-mechanics-每日更新公式">买五股要付多少</a><a href="#stock-mechanics-价格边界速查">常驻公司什么时候发周分红</a></details>
 
           <section class="wiki-section" id="stock-mechanics-变量与参数">
-<h2>刷铁机开了一晚，为什么股价没动</h2>
-<p>先输入 <code>/stock sectors</code> 看行业有效分。刷铁机能增加全服采矿冶金建设度，自动产出的铁锭却不会变成个人工作量。参与建造、采矿或调试的玩家才会留下用于定价的活动记录。</p>
-<p>当日只要有一个行业的有效分达到 100 分，全服就记一个活跃日，九个行业都留下记录，零分也算一个样本。若没有任何行业达到 100 分，普通股价保持昨收，最近六个活跃日的样本也不变。</p>
+<h2>哪家公司受你的施工影响</h2>
+<p>每一笔<a class="wikilink" href="rewards.html#rewards">个人活跃分</a>只直接记入一家常驻公司。比如挖掘远古残骸，基础分算给深岩矿业，和下界岩掘进配对后多出的勘探分算给远古资源。项目股再引用两家的实际业绩，玩家不会因此多领一次奖励。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">活动</th><th scope="col">计入股价的方式</th></tr></thead>
+<thead><tr><th scope="col">公司</th><th scope="col">行业</th><th scope="col">基础价</th><th scope="col">主要来源</th></tr></thead>
 <tbody>
-<tr><td>个人<a class="wikilink" href="rewards.html#rewards">活跃分</a></td><td>先按现实小时分组折算。每人每行业每个游戏核算日最多计入 1,000 分，多出的部分继续按个人规则积累奖励</td></tr>
-<tr><td>签到、<a class="wikilink" href="swan.html#swan">扶持加分</a>、买卖股票</td><td>均不计入行业有效分</td></tr>
-<tr><td>全服建设度和繁荣度</td><td>供行业看板和排行显示，计算股价时不使用这两项</td></tr>
+<tr><td>天际建筑</td><td>土建园林</td><td>32</td><td>建筑施工、园林布置与装饰</td></tr>
+<tr><td>深岩矿业</td><td>采矿冶金</td><td>30</td><td>掘进与一般采矿的基础工作量</td></tr>
+<tr><td>远古资源</td><td>采矿冶金</td><td>38</td><td>矿物采集与真实掘进配对产生的勘探奖励</td></tr>
+<tr><td>烈焰能源</td><td>能源化工</td><td>33</td><td>燃料与化工生产</td></tr>
+<tr><td>精工制造</td><td>加工制造</td><td>34</td><td>加工、锻造与工具制造</td></tr>
+<tr><td>红石智造</td><td>科技魔法</td><td>36</td><td>红石元件、设备调试与附魔</td></tr>
+<tr><td>麦浪农业</td><td>农林牧渔</td><td>28</td><td>农林采集、繁育与钓鱼</td></tr>
+<tr><td>远征补给</td><td>军工食药</td><td>31</td><td>武器、食物与药品</td></tr>
+<tr><td>星轨物流</td><td>流通服务</td><td>35</td><td>交通出行与交易</td></tr>
+<tr><td>典藏书社</td><td>文教民生</td><td>29</td><td>教育、文化与生活互动</td></tr>
 </tbody>
 </table></div>
-<p>举例说，三人在同一行业分别拿到 1,300、90 和 60 点折后分，这个行业用于股价的分数为 <span class="math">1000+90+60=1150</span>。换服后仍共用同一份个人额度。</p>
+<p>每个现实小时，每位玩家给同一家常驻公司最多贡献 1,000 分，全服合计最多 2,000 分。超出的部分不再增加公司业绩。玩家个人奖励仍按自己的规则计算。机器独自产出的物品、签到、<a class="wikilink" href="swan.html#swan">行业扶持</a>加分和繁荣度都不提高报价。</p>
 </section>
 <section class="wiki-section" id="stock-mechanics-行业排名修正">
-<h2>今天做了 300 分，比平时多多少</h2>
-<p>每个行业只与自己的过去比较。设 <span class="math">x</span> 为本次结算的有效分，<span class="math">m</span> 为此前最近六个活跃日的行业均分。不满六次时取已有记录，第一次则把今天的分数也作为基准，所以首次变化值为 0。</p>
-<div class="formula"><span class="math">S=<span class="frac"><span class="num">x-m</span><span class="den">x+m+400</span></span></span></div>
-<p>如果往常平均 100 分，今天 300 分，行业变化值为 <span class="math">(300-100)/(300+100+400)=0.25</span>。同一行业的股票共用这个数值，但当天还会分别计算各自的波动，因此可能一只涨、一只跌。</p>
-<details class="source-details"><summary>简报上的均分为什么对不上公式</summary><p>计算本次变化时使用结算前的历史窗口和未取整的实际分数。结算后打开简报，新的活跃日已经进入窗口，展示的分数和日均值也会截去小数。非活跃日不会把零值插进这个窗口。</p></details>
+<h2>整点更新的业绩怎么算</h2>
+<p>公司每个现实整点更新一次，近 24 小时和 168 小时分别求和。近期工作可以同时影响两段时间，到期后移出。先求每段时间的定价分，再计算下表各项。</p>
+<p>大部分常驻公司直接使用窗口内的实际分数。精工制造和远征补给有低产补偿，按每小时全服实分分别乘 8、乘 3，最多补到 1,000 分。原本达到 1,000 分时保持实分。逐小时处理后再按窗口求和，最后向下取整。</p>
+<details class="source-details"><summary>补偿是否会增加分红或项目业绩</summary><p>补偿只影响这两家常驻公司的定价分。界面展示、项目来源、分红预算和个人奖励都按各自规则使用实分。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">某小时实分</th><th scope="col">精工制造定价分</th><th scope="col">远征补给定价分</th><th scope="col">其他常驻公司定价分</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>800</td><td>300</td><td>100</td></tr>
+<tr><td>500</td><td>1,000</td><td>1,000</td><td>500</td></tr>
+<tr><td>1,000</td><td>1,000</td><td>1,000</td><td>1,000</td></tr>
+<tr><td>1,600</td><td>1,600</td><td>1,600</td><td>1,600</td></tr>
+</tbody>
+</table></div></details>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">部分</th><th scope="col">算法</th><th scope="col">最多加价</th></tr></thead>
+<tbody>
+<tr><td>近 24 小时</td><td>用近 24 小时定价分乘 7，再除以该分数加 7,000 的和，向下取整</td><td>6 点</td></tr>
+<tr><td>近 168 小时</td><td>用近 168 小时定价分乘 9，再除以该分数加 18,000 的和，向下取整</td><td>8 点</td></tr>
+<tr><td>全服持股</td><td>每满 4 股增加 1 点，成交后立即重算</td><td>8 点</td></tr>
+</tbody>
+</table></div>
+<p>把前两项加到基础价上得到基本价值，再加全服持股带来的溢价，得到下一股的买入报价。天际建筑的基础价是 32 点。假设之前一周无人施工，接着连续六小时各有 1,000 分入账，基本价值就会增加 3 加 2 共 5 点，变成 37 点。单独一小时的 1,000 分还不足以让它涨价。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-限时项目">
+<h2>42 个候选项目怎样选出</h2>
+<p>每天协调世界时零点检查一次。预告、正常交易和仅可卖出的项目合计最多 2 个。先清算到期仓位，再让已预告的项目开盘、检查退市条件，最后评选新项目。两次预告至少间隔 7 天，每次只预告 1 个。</p>
+<ol><li>两家来源近 7 天的实际分数各满 1,000 分，未在市也未预告。曾经退市的项目还要从清算起等满 28 天。</li><li>优先选从未上市的项目，否则先选上一次退市最早的项目。</li><li>仍有多个候选时，近 7 天项目分较高者优先。分数也相同，按系统内置项目键的字典顺序决定。</li></ol>
+<p>项目基础价为 32 点。对每个窗口，先取两家来源各自的实际整分，再将两数相乘、开平方并向下取整。例如近 7 天两家各有 4,000 分、1,000 分，项目近 7 天为 2,000 分。若近 24 小时只有一家施工，项目近 24 小时得 0 分。</p>
+<p>预告后 24 小时开盘，首价反映开盘时已结算的两个窗口。项目没有周分红。第一家来源决定主行业和持仓额度，开山营造就与天际建筑共用土建园林的 200 点上限。</p>
+<details class="source-details"><summary>按第一家来源查全部项目</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">第一家来源</th><th scope="col">第二家来源</th><th scope="col">主行业</th></tr></thead>
+<tbody>
+<tr><td>开山营造</td><td>天际建筑</td><td>深岩矿业</td><td>土建园林</td></tr>
+<tr><td>智能建筑</td><td>天际建筑</td><td>红石智造</td><td>土建园林</td></tr>
+<tr><td>典藏园林</td><td>天际建筑</td><td>典藏书社</td><td>土建园林</td></tr>
+<tr><td>极光照明</td><td>天际建筑</td><td>烈焰能源</td><td>土建园林</td></tr>
+<tr><td>水道工程</td><td>天际建筑</td><td>星轨物流</td><td>土建园林</td></tr>
+<tr><td>边境要塞</td><td>天际建筑</td><td>远征补给</td><td>土建园林</td></tr>
+<tr><td>林场营造</td><td>天际建筑</td><td>麦浪农业</td><td>土建园林</td></tr>
+<tr><td>远古遗迹</td><td>天际建筑</td><td>远古资源</td><td>土建园林</td></tr>
+<tr><td>深层机械</td><td>深岩矿业</td><td>红石智造</td><td>采矿冶金</td></tr>
+<tr><td>钢铁加工</td><td>深岩矿业</td><td>精工制造</td><td>采矿冶金</td></tr>
+<tr><td>下界勘探</td><td>远古资源</td><td>烈焰能源</td><td>采矿冶金</td></tr>
+<tr><td>合金工程</td><td>远古资源</td><td>红石智造</td><td>采矿冶金</td></tr>
+<tr><td>熔炉工业</td><td>烈焰能源</td><td>深岩矿业</td><td>能源化工</td></tr>
+<tr><td>生物燃料</td><td>烈焰能源</td><td>麦浪农业</td><td>能源化工</td></tr>
+<tr><td>动力装置</td><td>烈焰能源</td><td>红石智造</td><td>能源化工</td></tr>
+<tr><td>星火运输</td><td>烈焰能源</td><td>星轨物流</td><td>能源化工</td></tr>
+<tr><td>装配工坊</td><td>精工制造</td><td>天际建筑</td><td>加工制造</td></tr>
+<tr><td>远古锻造</td><td>精工制造</td><td>远古资源</td><td>加工制造</td></tr>
+<tr><td>高温窑业</td><td>精工制造</td><td>烈焰能源</td><td>加工制造</td></tr>
+<tr><td>农产加工</td><td>精工制造</td><td>麦浪农业</td><td>加工制造</td></tr>
+<tr><td>远征装备</td><td>精工制造</td><td>远征补给</td><td>加工制造</td></tr>
+<tr><td>矩阵仓储</td><td>红石智造</td><td>星轨物流</td><td>科技魔法</td></tr>
+<tr><td>永动机械</td><td>红石智造</td><td>精工制造</td><td>科技魔法</td></tr>
+<tr><td>防御工事</td><td>红石智造</td><td>远征补给</td><td>科技魔法</td></tr>
+<tr><td>自动农场</td><td>麦浪农业</td><td>红石智造</td><td>农林牧渔</td></tr>
+<tr><td>丰收货运</td><td>麦浪农业</td><td>星轨物流</td><td>农林牧渔</td></tr>
+<tr><td>土壤改良</td><td>麦浪农业</td><td>深岩矿业</td><td>农林牧渔</td></tr>
+<tr><td>麦田食坊</td><td>麦浪农业</td><td>远征补给</td><td>农林牧渔</td></tr>
+<tr><td>远征考察</td><td>远征补给</td><td>典藏书社</td><td>军工食药</td></tr>
+<tr><td>矿区救援</td><td>远征补给</td><td>深岩矿业</td><td>军工食药</td></tr>
+<tr><td>合金军备</td><td>远征补给</td><td>远古资源</td><td>军工食药</td></tr>
+<tr><td>炼药工房</td><td>远征补给</td><td>烈焰能源</td><td>军工食药</td></tr>
+<tr><td>天穹航空</td><td>星轨物流</td><td>典藏书社</td><td>流通服务</td></tr>
+<tr><td>矿道交通</td><td>星轨物流</td><td>深岩矿业</td><td>流通服务</td></tr>
+<tr><td>稀材专运</td><td>星轨物流</td><td>远古资源</td><td>流通服务</td></tr>
+<tr><td>运输设备</td><td>星轨物流</td><td>精工制造</td><td>流通服务</td></tr>
+<tr><td>前线物流</td><td>星轨物流</td><td>远征补给</td><td>流通服务</td></tr>
+<tr><td>地质研究</td><td>典藏书社</td><td>深岩矿业</td><td>文教民生</td></tr>
+<tr><td>文物修复</td><td>典藏书社</td><td>远古资源</td><td>文教民生</td></tr>
+<tr><td>造纸工坊</td><td>典藏书社</td><td>精工制造</td><td>文教民生</td></tr>
+<tr><td>机关研究</td><td>典藏书社</td><td>红石智造</td><td>文教民生</td></tr>
+<tr><td>植物研究</td><td>典藏书社</td><td>麦浪农业</td><td>文教民生</td></tr>
+</tbody>
+</table></div></details>
+<p>想了解停买条件、清算时间和到账金额，查看<a class="wikilink" href="stock.html#stock">股票市场</a>。</p>
 </section>
 <section class="wiki-section" id="stock-mechanics-每日更新公式">
-<h2>从行业变化算到一只股票的收盘价</h2>
-<p>设昨收为 <span class="math">p</span>，上市初价为 <span class="math">p<sub>0</sub></span>。先算出价格向初价回调的幅度 <span class="math">D</span>。价格低于初价时这一项为正，高于初价时为负，最大影响为 1 个百分点。</p>
-<div class="formula"><span class="math">D=<span class="cs">clip</span>(0.025<span class="cs">ln</span><span class="frac"><span class="num">p<sub>0</sub></span><span class="den">p</span></span>,-0.01,0.01)</span></div>
-<p>每个活跃日，每只股票独立抽取一个标准正态随机数 <span class="math">Z</span>。行业变化 <span class="math">S</span> 乘以行业系数 <span class="math">a</span>，再加上回调和个股波动。函数 <span class="math"><span class="cs">clip</span></span> 表示把结果限制在给定的上下界内。</p>
-<div class="formula"><span class="math">r=<span class="cs">clip</span>(aS+D+σ Z,-L,L)</span></div>
-<div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">类型</th><th scope="col">上市初价</th><th scope="col">行业系数 <span class="math">a</span></th><th scope="col">波动标准差 <span class="math">σ</span></th><th scope="col">幅度上限 <span class="math">L</span></th></tr></thead>
-<tbody>
-<tr><td>稳健型</td><td>20—29</td><td>2.5%</td><td>1.8%</td><td>5%</td></tr>
-<tr><td>成长型</td><td>30—40</td><td>4%</td><td>3.2%</td><td>8%</td></tr>
-<tr><td>旧版股</td><td>超过 40</td><td>4%</td><td>3.2%</td><td>8%</td></tr>
-</tbody>
-</table></div>
-<p>以行业变化值 0.25 为例，一只成长型股票的行业项为 <span class="math">0.04×0.25=0.01</span>，也就是正 1 个百分点。若个股波动为负，最后的涨幅仍可能小于零。</p>
-<p>股价按整点成交。先把涨跌额的绝对值四舍五入，再用允许的最大变动点数 <span class="math">B</span> 限制它。上限向下取整，最低留出 1 点的变动空间。</p>
-<div class="formula"><span class="math">B=max(1,⌊ pL⌋),   M=min(<span class="cs">round</span>(|pr|),B)</span></div>
-<div class="formula"><span class="math">p<sub>t</sub>=<span class="cs">clip</span>(p+<span class="cs">sgn</span>(r)M,1,10p<sub>0</sub>)</span></div>
-<p>假设一只成长型股票昨收 32 点，算出的涨幅为 6%。涨跌额 <span class="math">32×0.06=1.92</span>，取整为 2 点。当天最多能变动 <span class="math">⌊32×0.08⌋=2</span> 点，收盘价就是 34 点。</p>
-<p>若同一只股票算出的涨幅只有 1%，涨跌额为 0.32 点，取整后价格不动。即使全服达到了活跃日门槛，也可能出现这种情况。</p>
+<h2>买五股要付多少</h2>
+<p>假设天际建筑的基本价值是 32 点，开头没人持有。你买入的前四股各付 32 点，第五股付 33 点，合计 161 点。买完后看到的 33 点是下一股的买价。按现价计算的持仓市值是 165 点。</p>
+<p>等下一个现实整点过后，假如业绩与其他人的持股不变，你全部卖出时依次收到 33、32、32、32、32 点。161 点扣除 3 点手续费，到账 158 点。账面上增加的市值不能直接按相同价格全部兑现。</p>
+<p>每人每家公司每现实小时限买、卖各一次。近 24 小时买入总额最多 300 点。按买完后的新报价重算持仓，总市值最多 600 点，同行业最多 200 点。两家矿业公司共用行业额度。涨价导致超额时仍可卖出。回到<a class="wikilink" href="stock.html#stock">股票市场</a>查看操作。</p>
 </section>
 <section class="wiki-section" id="stock-mechanics-价格边界速查">
-<h2>价格上下限和退市线</h2>
+<h2>常驻公司什么时候发周分红</h2>
+<p>仅常驻股参加周分红。每周一协调世界时零点，也就是北京时间周一早上八点，结算刚结束的一周。上周开始就有、且一直持有的股份才有资格。卖出先扣有资格的股数，后来买回来也要重新等满一周。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">要找的数值</th><th scope="col">规则</th></tr></thead>
+<thead><tr><th scope="col">常驻公司当周实分</th><th scope="col">可分给全部股东的贡献值</th></tr></thead>
 <tbody>
-<tr><td>新股初价</td><td>20 到 40 点之间的整数，每个价格机会相同</td></tr>
-<tr><td>普通涨跌幅</td><td>稳健型 5%，成长型和旧版股 8%。低价时只变动 1 点，实际比例也可能超过这个数值</td></tr>
-<tr><td>最低价和最高价</td><td>最低 1 点，最高为上市初价的 10 倍</td></tr>
-<tr><td>退市阈值</td><td><span class="math">max(⌊ p<sub>0</sub>/2⌋,⌊ p<sub>h</sub>/4⌋)</span>，其中 <span class="math">p<sub>h</sub></span> 是历史最高价</td></tr>
+<tr><td>不足 1,000</td><td>0 点</td></tr>
+<tr><td>1,000 至 3,999</td><td>1 点</td></tr>
+<tr><td>4,000 至 5,999</td><td>2 点</td></tr>
+<tr><td>6,000 及以上</td><td>每多 2,000 分增加 1 点，24,000 分起封顶 12 点</td></tr>
 </tbody>
 </table></div>
-<p>一只股票上市价 30 点、曾涨到 80 点时，两条界线分别为 15 和 20，实际退市线取较高的 20 点。触发条件、旧版股轮换与返还时间见<a class="wikilink" href="stock.html#stock">股票市场</a>。升级前已开始的事件另按<a class="wikilink" href="swan.html#swan">旧事件规则</a>处理。</p>
+<p>按合格股数占比分配，每人向下取整，每股最多 1 点，剩余预算不结转。比如预算 3 点，两人分别有 4 股和 2 股合格，分别领 2 点和 1 点。如果两人各有 1 股而预算只有 1 点，两人这次都领不到。</p>
+<p>股东离线也会收到分红。余额已满时，腾出空间后可用 <code>/stock claim</code> 领取余款。周分红与卖出回款都不会提高历史总收入。</p>
 </section>
         </div><!-- end prose -->
         <footer class="pager"><a href="stock.html#stock"><small>上一篇</small>股票市场</a><a href="swan.html#swan"><small>下一篇</small>行业扶持</a></footer>
       </article>
-      <nav class="toc" id="toc-stock-mechanics" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-mechanics-变量与参数">刷铁机开了一晚，为什么股价没动</a><a href="#stock-mechanics-行业排名修正">今天做了 300 分，比平时多多少</a><a href="#stock-mechanics-每日更新公式">从行业变化算到一只股票的收盘价</a><a href="#stock-mechanics-价格边界速查">价格上下限和退市线</a><a class="to-top" href="#stock-mechanics">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-stock-mechanics" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-mechanics-变量与参数">哪家公司受你的施工影响</a><a href="#stock-mechanics-行业排名修正">整点更新的业绩怎么算</a><a href="#stock-mechanics-限时项目">42 个候选项目怎样选出</a><a href="#stock-mechanics-每日更新公式">买五股要付多少</a><a href="#stock-mechanics-价格边界速查">常驻公司什么时候发周分红</a><a class="to-top" href="#stock-mechanics">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

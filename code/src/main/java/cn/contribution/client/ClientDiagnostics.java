@@ -2,6 +2,8 @@ package cn.contribution.client;
 
 import cn.contribution.ContributionMod;
 import cn.contribution.stock.StockUiNetwork;
+import cn.contribution.telemetry.ClientJournal;
+import cn.contribution.ui.UiPage;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -27,9 +29,11 @@ final class ClientDiagnostics {
     }
 
     static void invalid(String channel, RuntimeException error) {
-        if (due("invalid-" + channel))
-            ContributionMod.LOGGER.warn(
-                    "CONTRIBUTION_CLIENT_DECODE_FAILED channel={}", channel, error);
+        if (!java.util.Set.of("stock", "shop", "contribution").contains(channel)) return;
+        if (due("invalid-" + channel)) {
+            ClientJournal.event("client_ui_decode_error", "surface", channel);
+            ContributionMod.LOGGER.warn("CONTRIBUTION_CLIENT_DECODE_FAILED channel={}", channel);
+        }
     }
 
     static void stock(StockUiNetwork.Snapshot snapshot) {
@@ -38,7 +42,9 @@ final class ClientDiagnostics {
         ContributionMod.LOGGER.info(
                 "CONTRIBUTION_CLIENT_STOCK view={} day={} time={} revision={} settledDay={}"
                         + " fresh={}",
-                snapshot.view(),
+                UiPage.stock(snapshot.view()) == null
+                        ? "clock"
+                        : UiPage.stock(snapshot.view()).page,
                 snapshot.day(),
                 snapshot.time(),
                 snapshot.clockRevision(),

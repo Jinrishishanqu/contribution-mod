@@ -3,6 +3,7 @@ package cn.contribution.client;
 import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockTrading;
 import cn.contribution.stock.StockView;
+import cn.contribution.ui.StockBriefing;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +21,15 @@ record StockReview(
         String problem) {
     record Line(StockView.Listing stock, long gross, long fee, long settlement, String problem) {}
 
+    /** Only old item shares use the in-game 14:00 cutoff. Company limits come from the quote. */
+    static boolean open(StockView.Listing stock, int clockTime) {
+        if ("DELISTED".equals(stock.status())) return false;
+        return stock.report() != null
+                || !"RETIRING".equals(stock.status())
+                || clockTime < 0
+                || StockTrading.canTrade("RETIRING", clockTime);
+    }
+
     static StockReview calculate(
             List<StockView.Listing> rows, Map<Long, StockOrder> orders, int amount, boolean buy) {
         if (rows.isEmpty() || amount < 1 || amount > StockTrading.MAX_SHARES) {
@@ -29,18 +39,23 @@ record StockReview(
         var lines = new ArrayList<Line>(rows.size());
         var byIndustry = new HashMap<String, Long>();
         StockOrder first = orders.get(rows.getFirst().id());
-        long gross = 0, fees = 0, lastId = -1;
+        long gross = 0, fees = 0, marked = 0, lastId = -1;
+        boolean company = rows.getFirst().report() != null;
         String problem = "";
         for (var stock : rows) {
             var quote = orders.get(stock.id());
-            long value = (long) Math.max(0, stock.price()) * amount;
+            long value = stock.gross(buy, amount);
             long fee = StockTrading.fee(buy, value);
             gross += value;
             fees += fee;
-            long industry = byIndustry.merge(stock.industry(), value, Long::sum);
+            long increase = buy ? stock.markIncrease(amount) : 0;
+            marked += increase;
+            long industry = byIndustry.merge(stock.industry(), increase, Long::sum);
             String reason;
             if (first == null || quote == null || stock.price() <= 0) {
                 reason = "缺少报价，请刷新行情";
+            } else if (company != (stock.report() != null)) {
+                reason = "公司和旧股请分开下单";
             } else if (stock.id() <= lastId
                     || quote.day() != first.day()
                     || quote.balance() != first.balance()
@@ -48,7 +63,7 @@ record StockReview(
                     || quote.remainingBuy() != first.remainingBuy()) {
                 reason = "报价不一致，请刷新行情";
             } else {
-                reason = check(stock, quote, buy, amount, gross, fees, industry);
+                reason = check(stock, quote, buy, amount, gross, fees, marked, industry);
             }
             lines.add(new Line(stock, value, fee, buy ? value + fee : value - fee, reason));
             if (problem.isEmpty() && !reason.isEmpty())
@@ -72,21 +87,26 @@ record StockReview(
             int amount,
             long gross,
             long fees,
+            long marked,
             long industry) {
         String reason = buy ? quote.buyReason() : quote.sellReason();
+        if (StockBriefing.settled(stock)) return "项目已清算，无法交易";
+        if (buy && StockBriefing.closing(stock)) return "项目已进入退市期，只可卖出";
         if (!reason.isEmpty()) return reason;
         if (buy) {
             if (amount > StockTrading.MAX_SHARES - stock.owned()) return "超过单只持股上限";
             if (gross + fees > quote.balance()) return "累计付款超过可用余额";
             if (gross > quote.remainingBuy()) return "累计买入超过 24 小时剩余额度 " + quote.remainingBuy();
-            if (gross > StockTrading.MAX_PORTFOLIO - quote.totalValue())
+            if (marked > StockTrading.MAX_PORTFOLIO - quote.totalValue())
                 return "总持仓市值将超过 " + StockTrading.MAX_PORTFOLIO;
             if (industry > StockTrading.MAX_INDUSTRY - quote.industryValue())
                 return "同行业持仓市值将超过 " + StockTrading.MAX_INDUSTRY;
             if (amount > quote.maxBuy()) return "最多可买 " + quote.maxBuy() + " 股";
         } else {
             if (amount > stock.owned() - quote.boughtToday())
-                return "可卖 " + Math.max(0, stock.owned() - quote.boughtToday()) + " 股，当日买入次日可卖";
+                return "可卖 "
+                        + Math.max(0, stock.owned() - quote.boughtToday())
+                        + (stock.report() == null ? " 股，当日买入次日可卖" : " 股，本小时买入下小时可卖");
             if (gross - fees > Integer.MAX_VALUE - (long) quote.balance()) return "累计净得将超出余额上限";
             if (amount > quote.maxSell()) return "最多可卖 " + quote.maxSell() + " 股";
         }

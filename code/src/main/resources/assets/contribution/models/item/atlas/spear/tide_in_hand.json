@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/spear_in_hand",
+  "textures": {
+    "layer0": "contribution:item/atlas/spear/tide_in_hand"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -20,
+        90,
+        -35
+      ],
+      "translation": [
+        2.9,
+        2,
+        -1.65
+      ],
+      "scale": [
+        1.21,
+        1.21,
+        0.64
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -20,
+        -90,
+        35
+      ],
+      "translation": [
+        2.9,
+        2,
+        -1.65
+      ],
+      "scale": [
+        1.21,
+        1.21,
+        0.64
+      ]
+    }
+  }
+}

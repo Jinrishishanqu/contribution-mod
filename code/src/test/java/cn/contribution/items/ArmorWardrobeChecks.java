@@ -1,0 +1,224 @@
+package cn.contribution.items;
+
+import cn.contribution.shop.Cosmetic;
+import cn.contribution.shop.ItemStackSpec;
+import cn.contribution.shop.Wardrobe;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimMaterials;
+import net.minecraft.world.item.equipment.trim.TrimPatterns;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Actual item components, ordinary and winged armor recipes, and smithing copy semantics. */
+final class ArmorWardrobeChecks {
+    private ArmorWardrobeChecks() {}
+
+    static void verify(HolderLookup.Provider lookup, RegistryOps<JsonElement> ops)
+            throws Exception {
+        var suits = Cosmetic.catalog().values().stream().filter(Cosmetic::armor).toList();
+        check(suits.size() == 4, "four suits");
+        for (String id : List.of("diver", "oni", "rose", "astral")) {
+            var suit = Cosmetic.catalog().get("skin/armor/" + id);
+            check(
+                    suit != null
+                            && suit.armor()
+                            && suit.price() == 270
+                            && suit.category().equals("盔甲套装"),
+                    "one permanent offer for " + id);
+        }
+        for (String material :
+                List.of(
+                        "leather",
+                        "chainmail",
+                        "copper",
+                        "iron",
+                        "golden",
+                        "diamond",
+                        "netherite")) {
+            for (String part : List.of("helmet", "chestplate", "leggings", "boots")) {
+                var item =
+                        new ItemStack(
+                                BuiltInRegistries.ITEM.getValue(
+                                        Identifier.parse("minecraft:" + material + "_" + part)));
+                if (material.equals("leather"))
+                    item.set(DataComponents.DYED_COLOR, new DyedItemColor(0x654321));
+                roundTrip(item, part, suits);
+            }
+            var recipe = recipe(ops, "wings/" + material);
+            var chest =
+                    new ItemStack(
+                            BuiltInRegistries.ITEM.getValue(
+                                    Identifier.parse("minecraft:" + material + "_chestplate")));
+            var winged = assemble(recipe, chest, new ItemStack(Items.ELYTRA));
+            check(winged.has(DataComponents.GLIDER), "winged chestplate " + material);
+            roundTrip(winged, "chestplate", suits);
+            for (var suit : suits) {
+                var painted = Wardrobe.apply(chest, suit);
+                var wingedAfter = assemble(recipe, painted, new ItemStack(Items.ELYTRA));
+                check(
+                        ItemStack.matches(Wardrobe.apply(winged, suit), wingedAfter)
+                                && ItemStack.matches(winged, Wardrobe.restore(wingedAfter))
+                                && !painted.has(DataComponents.GLIDER),
+                        "same skin and wings in either order " + material + " " + suit.key());
+            }
+        }
+        roundTrip(new ItemStack(Items.TURTLE_HELMET), "helmet", suits);
+        var original =
+                ItemStackSpec.parse(lookup, "minecraft:diamond_chestplate[custom_data={sample:1}]");
+        original.set(DataComponents.CUSTOM_NAME, Component.literal("保留名称"));
+        original.set(DataComponents.DAMAGE, 17);
+        original.enchant(
+                lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING),
+                3);
+        original.set(
+                DataComponents.TRIM,
+                new ArmorTrim(
+                        lookup.lookupOrThrow(Registries.TRIM_MATERIAL)
+                                .getOrThrow(TrimMaterials.GOLD),
+                        lookup.lookupOrThrow(Registries.TRIM_PATTERN)
+                                .getOrThrow(TrimPatterns.SENTRY)));
+        roundTrip(original, "chestplate", suits);
+        var first = suits.getFirst();
+        var changed = Wardrobe.apply(original, first);
+        var upgraded = changed.transmuteCopy(Items.NETHERITE_CHESTPLATE);
+        check(
+                ItemStack.matches(
+                        Wardrobe.restore(upgraded),
+                        original.transmuteCopy(Items.NETHERITE_CHESTPLATE)),
+                "smithing restores netherite model, asset and sound");
+        var wings = assemble(recipe(ops, "wings/diamond"), original, new ItemStack(Items.ELYTRA));
+        var reinforced =
+                assemble(
+                        recipe(ops, "reinforcement/diamond_chestplate"),
+                        wings,
+                        new ItemStack(Items.NETHERITE_CHESTPLATE));
+        roundTrip(reinforced, "chestplate", suits);
+        var upgradedWings = Wardrobe.apply(wings, first).transmuteCopy(Items.NETHERITE_CHESTPLATE);
+        var restoredWings = Wardrobe.restore(upgradedWings);
+        check(
+                restoredWings.has(DataComponents.GLIDER)
+                        && model(restoredWings).equals("contribution:winged/netherite")
+                        && asset(restoredWings).equals("contribution:winged/netherite"),
+                "smithing restores the current winged material");
+        var themed =
+                assemble(
+                        recipe(ops, "armor/nano_winged"),
+                        new ItemStack(Items.NETHERITE_CHESTPLATE),
+                        new ItemStack(Items.ELYTRA));
+        var gesture =
+                ItemStackSpec.parse(
+                        lookup,
+                        "minecraft:leather_helmet[item_model='contribution:middle_finger']");
+        var mismatched = changed.copy();
+        mismatched.set(DataComponents.EQUIPPABLE, original.get(DataComponents.EQUIPPABLE));
+        var wrongModel = original.copy();
+        wrongModel.set(
+                DataComponents.ITEM_MODEL,
+                Identifier.parse("contribution:armor/quantum_chestplate"));
+        for (var excluded :
+                List.of(
+                        gesture,
+                        themed,
+                        mismatched,
+                        wrongModel,
+                        new ItemStack(Items.ELYTRA),
+                        new ItemStack(Items.DIAMOND_HORSE_ARMOR),
+                        new ItemStack(Items.IRON_BOOTS, 2),
+                        ItemStackSpec.parse(lookup, first.previewSpec()))) {
+            var before = excluded.copy();
+            check(
+                    Wardrobe.apply(excluded, first).isEmpty()
+                            && Wardrobe.restore(excluded).isEmpty()
+                            && ItemStack.matches(before, excluded),
+                    "special, malformed or invalid armor " + excluded);
+        }
+    }
+
+    private static void roundTrip(ItemStack original, String part, List<Cosmetic> suits) {
+        var before = original.copy();
+        var current = original;
+        for (var suit : suits) {
+            current = Wardrobe.apply(current, suit);
+            String set = suit.key().substring("skin/armor/".length());
+            check(
+                    !current.isEmpty()
+                            && model(current)
+                                    .equals("contribution:wardrobe/" + suit.key() + "_" + part)
+                            && asset(current)
+                                    .equals(
+                                            "contribution:"
+                                                    + set
+                                                    + (original.has(DataComponents.GLIDER)
+                                                            ? "_winged"
+                                                            : "")),
+                    "per-part visuals " + suit.key() + " " + part);
+            var same = current.copy();
+            same.set(DataComponents.ITEM_MODEL, original.get(DataComponents.ITEM_MODEL));
+            same.set(DataComponents.EQUIPPABLE, original.get(DataComponents.EQUIPPABLE));
+            check(
+                    ItemStack.matches(same, before)
+                            && ItemStack.matches(original, before)
+                            && ItemStack.matches(Wardrobe.restore(current), before),
+                    "other components and original stack stay intact " + suit.key() + " " + part);
+        }
+    }
+
+    private static String model(ItemStack stack) {
+        return stack.get(DataComponents.ITEM_MODEL).toString();
+    }
+
+    private static String asset(ItemStack stack) {
+        return stack.get(DataComponents.EQUIPPABLE).assetId().orElseThrow().identifier().toString();
+    }
+
+    private static SmithingTransformRecipe recipe(RegistryOps<JsonElement> ops, String name)
+            throws Exception {
+        return (SmithingTransformRecipe)
+                Recipe.DIRECT_CODEC
+                        .parse(
+                                ops,
+                                JsonParser.parseString(
+                                        Files.readString(
+                                                Path.of(
+                                                        "src/main/resources/data/contribution/recipe/items/"
+                                                                + name
+                                                                + ".json"))))
+                        .getOrThrow();
+    }
+
+    private static ItemStack assemble(
+            SmithingTransformRecipe recipe, ItemStack item, ItemStack addition) {
+        var result =
+                recipe.assemble(
+                        new SmithingRecipeInput(
+                                new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                                item,
+                                addition));
+        SmithingUpgradeLore.merge(item, result, result.get(DataComponents.LORE));
+        return result;
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}

@@ -146,7 +146,7 @@
     timer = setTimeout(()=>toast.textContent='',2000);
   });
 
-  function bindFilter(input, counter, entries, after) {
+  function bindFilter(input, counter, entries, after, role) {
     const rows = entries.map(node => {
       const content = node.cloneNode(true);
       all('details, pre',content).forEach(el=>el.remove());
@@ -157,13 +157,14 @@
       const terms = tokens(input.value);
       let count = 0;
       for (const {node,text} of rows) {
-        node.hidden = !terms.every(t=>text.includes(t));
+        node.hidden = (role?.value && node.dataset.role !== role.value) || !terms.every(t=>text.includes(t));
         if (!node.hidden) count++;
       }
       counter.textContent = count ? `${count} / ${rows.length}` : '无匹配结果';
       after();
     };
     input.addEventListener('input', apply);
+    role?.addEventListener('change', apply);
     apply();
   }
   if ($('#search')) {
@@ -173,7 +174,7 @@
         group.hidden = group.nextElementSibling.hidden = !count;
         $('.cmd-group-count',group).textContent = count+' 条';
       }
-    });
+    },$('#command-role'));
   }
   let headings = [], marked;
   for (const toolbar of all('.entry-filter')) {

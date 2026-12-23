@@ -149,8 +149,7 @@ public final class ActivityBenchmark {
             var key =
                     new ActivityLedger.Key(
                             PLAYER, System.currentTimeMillis() / 3_600_000L, rule, 1L);
-            if (!buffer.containsKey(key) && buffer.size() >= 50_000) continue;
-            buffer.add(key, 1);
+            if (!buffer.add(key, 1, buffer.size() < 50_000)) continue;
             accepted++;
         }
         // Consume the actual counters; the small snapshot is once per batch, never per action.

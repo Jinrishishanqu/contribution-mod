@@ -29,6 +29,12 @@ public final class WeaponSkinScreen extends Screen {
                         .toList();
     }
 
+    cn.contribution.ui.UiPage observedPage() {
+        return selected >= 0
+                ? cn.contribution.ui.UiPage.SKIN_PREVIEW
+                : cn.contribution.ui.UiPage.SKINS;
+    }
+
     public static void receive(WeaponSkinPayload payload) {
         Minecraft client = Minecraft.getInstance();
         if (client.level != null && !payload.choices().isEmpty())

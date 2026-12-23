@@ -3,6 +3,7 @@ package cn.contribution.client;
 import cn.contribution.client.StockReview.Layout;
 import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockView;
+import cn.contribution.ui.StockBriefing;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -90,12 +91,7 @@ final class StockReviewScreen extends Screen {
                     UiKit.TEXT);
             wrap(
                     lines,
-                    "单价 "
-                            + stock.price()
-                            + " × "
-                            + review.amount()
-                            + " 股 = "
-                            + entry.gross()
+                    StockBriefing.orderAmount(stock, review.amount(), entry.gross())
                             + "  ·  手续费 "
                             + entry.fee()
                             + (review.buy() ? "  ·  付款 " : "  ·  净得 ")
@@ -107,6 +103,21 @@ final class StockReviewScreen extends Screen {
                     lines,
                     blocked ? entry.problem() : "持仓 " + stock.owned() + " → " + next + " 股",
                     blocked ? UiKit.RED : UiKit.MUTED);
+            if (!blocked && stock.report() != null)
+                wrap(
+                        lines,
+                        StockBriefing.hour(stock.report().hour())
+                                + " · "
+                                + (review.buy() ? "下一小时可卖" : "卖出不返还额度"),
+                        UiKit.MUTED);
+            if (StockBriefing.project(stock)) {
+                wrap(lines, StockBriefing.benefits(stock), UiKit.GOLD);
+                wrap(
+                        lines,
+                        StockBriefing.deadline(stock),
+                        StockBriefing.closing(stock) ? UiKit.RED : UiKit.GOLD);
+                wrap(lines, StockBriefing.CLEARING, UiKit.MUTED);
+            }
             if (index > 1) content += 3;
             int h = 9 + lines.size() * lineHeight();
             cards.add(new Card(content, h, blocked, lines));

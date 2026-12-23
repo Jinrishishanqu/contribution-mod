@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "contribution:item/atlas/axe/solar"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -73,
+        30
+      ],
+      "translation": [
+        0.5,
+        3.3,
+        -2.6
+      ],
+      "scale": [
+        0.565,
+        0.565,
+        0.565
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        102,
+        -30
+      ],
+      "translation": [
+        0.5,
+        3.3,
+        -2.6
+      ],
+      "scale": [
+        0.565,
+        0.565,
+        0.565
+      ]
+    }
+  }
+}

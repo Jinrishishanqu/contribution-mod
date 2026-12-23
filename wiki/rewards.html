@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="亲手采集、施工、调试或探索都能积累活跃分，每 1,000 点折后活跃分可获得 1 点贡献值。"><title>活跃分与贡献值奖励 · 贡献值维基 0.3.2</title>
+<meta name="description" content="亲手采集、施工、调试或探索都能积累活跃分，每 1,000 点折后活跃分可获得 1 点贡献值。"><title>活跃分与贡献值奖励 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="rewards"><a class="skip-link" href="#rewards">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -93,7 +93,7 @@
 <thead><tr><th scope="col">想核对什么</th><th scope="col">输入命令</th></tr></thead>
 <tbody>
 <tr><td>行为奖励进度和其中的扶持部分</td><td><code>/contribution activity</code></td></tr>
-<tr><td>实际发放的每笔奖励</td><td><code>/contribution history-search self type=DEVELOP</code></td></tr>
+<tr><td>实际发放的每笔奖励</td><td><code>/contribution history type=DEVELOP</code></td></tr>
 <tr><td>现在可用的贡献值</td><td><code>/contribution query</code></td></tr>
 </tbody>
 </table></div>
@@ -108,6 +108,8 @@
 <tr><td>装分类机</td><td>合成一个漏斗 3 分，安装 8 分，拆除 2 分。漏斗自行搬运物品不发个人奖励</td></tr>
 <tr><td>调试红石</td><td>放置一个中继器 8 分，成功调整延时 3 分。自动脉冲不重复发奖</td></tr>
 <tr><td>采远古残骸</td><td>每块基础 1 分，正确开采后可再得至多 249 分，取决于同小时的人工掘进量</td></tr>
+<tr><td>击杀生物</td><td>符合条件的普通生物 1 分，敌对生物 2 分。同一玩家在 10 游戏刻内只记第一个有效击杀，横扫不会按命中数重复计分</td></tr>
+<tr><td>敲钟</td><td>成功敲响一次得 1 分，与击杀、食用和移动共用交互额度</td></tr>
 </tbody>
 </table></div>
 <p>同一位置反复拆装时，个人计分会按玩家、维度、位置和动作检查最近 1,200 游戏刻，正常速度约 1 分钟。换一种方块也不会重置间隔。持续在原处重复，会从最近一次操作重新计时。放置和挖掘各自判断。</p>
@@ -121,20 +123,22 @@
 </table></div>
 <p>开头的例子中，2,000 块下界岩支持 1,000 分，4 块残骸最多提供 <span class="math">4×249=996</span> 分，所以实际加 996 分。若改用爆炸清场，炸掉的方块不会增加人工掘进额度。只摆矿再挖也不会增加额度。</p>
 <p>岩层按方块种类归类。系统不逐格追踪矿物来源，搬来的矿也能消耗已有掘进额度。若工具在最后一下损坏，可能只记基础分。</p></details>
-<p>个人奖励按现实整点分成四组。每名玩家在每组内先按全额计分，超出部分再乘以下表的比例。切服、换行业或睡觉跨过游戏日，都不会重开同一小时的额度。</p>
+<p>同一组里的操作共用额度。每小时先按全额计分，超过全额部分才打折。折后分数达到小时或当日上限时，这组暂时停止增加奖励，其他组仍可继续积累。切服、换行业或睡觉跳过游戏日都不会刷新额度。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">分组</th><th scope="col">每小时全额计分</th><th scope="col">超出部分保留</th><th scope="col">常见操作</th></tr></thead>
+<thead><tr><th scope="col">分组</th><th scope="col">每小时全额分</th><th scope="col">超额保留</th><th scope="col">小时上限</th><th scope="col">每日上限</th><th scope="col">常见操作</th></tr></thead>
 <tbody>
-<tr><td>交互</td><td>1,000 分</td><td>10%</td><td>敲钟、消耗、移动</td></tr>
-<tr><td>批量</td><td>6,000 分</td><td>20%</td><td>挖掘、合成、普通战斗</td></tr>
-<tr><td>工程</td><td>12,000 分</td><td>25%</td><td>建造、装机、调试</td></tr>
-<tr><td>探索</td><td>6,000 分</td><td>25%</td><td>探索、考古、采矿附加分</td></tr>
+<tr><td>交互</td><td>1,000 分</td><td>10%</td><td>1,500 分</td><td>3,000 分</td><td>敲钟、消耗、移动、击杀</td></tr>
+<tr><td>批量</td><td>6,000 分</td><td>20%</td><td>9,000 分</td><td>18,000 分</td><td>挖掘、合成、收割</td></tr>
+<tr><td>工程</td><td>12,000 分</td><td>25%</td><td>16,000 分</td><td>40,000 分</td><td>建造、装机、调试</td></tr>
+<tr><td>探索</td><td>6,000 分</td><td>25%</td><td>8,000 分</td><td>20,000 分</td><td>探索、考古、采矿附加分</td></tr>
 </tbody>
 </table></div>
 <p>例如一小时内手挖 16,000 块石头，前 6,000 分全额保留，后 10,000 分保留 2,000 分，合计 8 点贡献值进度。换成同样数量的下界岩，按每 16 块 1 分，只增加 1 点进度。若两项在同一小时完成，共享批量额度，合计 8.2 点进度。</p>
-<p>同组原始分为 <span class="math">S</span>，全额额度为 <span class="math">L</span>，超额保留比例为 <span class="math">r</span>。服务器每次只追加折算结果的新增部分。</p>
+<p>连续敲钟时，本小时前 1,000 次有效敲钟计 1,000 分，接下来 5,000 次计 500 分。达到 1,500 分的小时上限后，继续敲钟或击杀都不会再增加交互奖励。同一 UTC 日内两个小时都拿满交互分，便达到当天的 3,000 分上限。</p>
+<p>小时额度在 UTC 整点更新，每日额度在 UTC 零点更新，相当于北京时间每天早上 8 点。已经超出的操作不会留到下一小时补发。四组全部拿满时，个人行为奖励每小时最多积累 34.5 点贡献值，每个 UTC 日最多 81 点，签到和行业扶持另计。</p>
+<p>若要自行估算，令本小时同组原始分为 <span class="math">S</span>，全额额度为 <span class="math">L</span>，超额保留比例为 <span class="math">r</span>。先按下式计算折后分，再取折后分、该组小时上限和本小时开始时当日剩余额度中的最小值。</p>
 <div class="formula"><span class="math">F(S)=min(S,L)+rmax(0,S-L)</span></div>
-<p>想拿额外奖励，先用 <code>/stock sectors</code> 查看<a class="wikilink" href="swan.html#swan">行业扶持</a>。全服达到活跃日门槛时，每个扶持行业的前 400 点个人折后分额外加 25%。每天每人每行业最多加 100 分，无须持股。</p>
+<p>用 <code>/stock sectors</code> 查看<a class="wikilink" href="swan.html#swan">行业扶持</a>。全服达到活跃日门槛时，每个扶持行业的前 400 点个人折后分额外加 25%。每个游戏核算日每人每行业最多加 100 分，无须持股。游戏核算日从主世界早上 8 点算起。</p>
 </section>
 <section class="wiki-section" id="rewards-调整权重">
 <h2>为什么建设度和到账金额对不上</h2>

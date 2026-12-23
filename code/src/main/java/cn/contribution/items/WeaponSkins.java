@@ -2,6 +2,7 @@ package cn.contribution.items;
 
 import cn.contribution.command.RequestLimiter;
 import cn.contribution.ui.DialogStyle;
+import cn.contribution.ui.UiPage;
 
 import com.google.gson.Gson;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -154,6 +155,12 @@ public final class WeaponSkins {
                                                                                                     Holder
                                                                                                             .direct(
                                                                                                                     dialog));
+                                                                                    UiPage
+                                                                                            .SKIN_PREVIEW
+                                                                                            .sent(
+                                                                                                    player
+                                                                                                            .getUUID(),
+                                                                                                    false);
                                                                                     return 1;
                                                                                 }))))
                         .then(
@@ -258,6 +265,7 @@ public final class WeaponSkins {
                         serverPlayer,
                         new WeaponSkinPayload(
                                 session.token(), "选择" + family.label() + "的外观", previews));
+                UiPage.SKINS.sent(serverPlayer.getUUID(), true);
             } else show(serverPlayer, session, 0);
         }
         return interactionSuccess(player.level().isClientSide());
@@ -380,6 +388,7 @@ public final class WeaponSkins {
                 Holder.direct(
                         new net.minecraft.server.dialog.MultiActionDialog(
                                 common, buttons, Optional.of(exit), 2)));
+        UiPage.SKINS.sent(player.getUUID(), false);
     }
 
     private static ActionButton button(String label, String action, String token, int index) {

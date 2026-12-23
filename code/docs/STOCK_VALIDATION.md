@@ -1,3 +1,11 @@
+# 0.5.0 限时项目验证
+
+[项目评测](../../demo/docs/project-market.md)使用 32 份模拟记录。运行 `node demo/tools/evaluate-projects.cjs` 核对目录、逐日对照样本与经济结果。需要更新固定样本时先复核行为输入，使用 `--write-fixture` 显式生成，不能为消除失败直接改期望。服务端 `verifyEmbeddedStocks` 和 `verifyMySqlStocks` 共用前 84 天对照，逐日核对两端的来源分、项目报价、分红预算、预告和状态，另测退市阶段、冷却、重新上市和补算。 `verifyObservations` 检查自动清算、退款、成本、账户上限、事务回滚和导出。
+
+# 0.4.0 公司市场验证
+
+[贡献值、股票与联动重放](../../demo/docs/company-market.md)列出输入、判据和局限。`verifyActivity` 覆盖分组额度、旧进度读取、重放和公司分流。`verifyEmbeddedStocks` 与 `verifyMySqlStocks` 在隔离库检查旧股切换、分档总额、小时限额、分红、断服补算与幂等。界面检查见 `verifyDialogs` 和 `verifyStockScrollbars`。之后为历史版本记录。
+
 # 股票界面 0.3.2 验证范围
 
 - `verifyStockScrollbars` 检查行情行数、弹层与交易区边界、拖动定位、按编号搜索、隐藏勾选剔除、批量顺序、报价参数、手续费与汇总额度。核对页检查多种尺寸。

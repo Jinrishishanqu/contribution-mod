@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="查余额、查某笔消费，或分清挖掘次数与活跃分。操作自己的账户可省略玩家名。"><title>贡献值命令 · 贡献值维基 0.3.2</title>
+<meta name="description" content="输入 /contribution help 打开命令帮助，从聊天栏查余额、筛选流水或核对活跃奖励。"><title>贡献值命令 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="commands-contribution"><a class="skip-link" href="#commands-contribution">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -80,12 +80,13 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
         <h1>贡献值命令</h1>
         <div class="prose">
-          <p class="lead">查余额、查某笔消费，或分清挖掘次数与活跃分。操作自己的账户可省略玩家名。</p>
+          <p class="lead">输入 <code>/contribution help</code> 打开命令帮助，从聊天栏查余额、筛选流水或核对活跃奖励。</p>
           <dl class="facts"><div><dt>命令根</dt><dd><code>/contribution</code></dd></div><div><dt>本人流水</dt><dd><code>/contribution history</code></dd></div></dl>
           <details class="small-toc"><summary>本页目录</summary><a href="#commands-contribution-用途">该查哪个数字</a><a href="#commands-contribution-示例">找回上次买皮肤的扣款</a><a href="#commands-contribution-命令路径">命令一览</a></details>
 
           <section class="wiki-section" id="commands-contribution-用途">
 <h2>该查哪个数字</h2>
+<p>游戏内输入 <code>/contribution</code> 打开首页，输入 <code>/contribution help</code> 在聊天栏查看命令。青色入口点击后直接查看，金色入口只把命令填入聊天栏。把鼠标悬停在入口上查看参数，输入时按 Tab 补全。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">想知道什么</th><th scope="col">输入</th><th scope="col">看哪里</th></tr></thead>
 <tbody>
@@ -96,215 +97,187 @@
 <tr><td>最近发生了哪些收支</td><td><code>/contribution history</code></td><td>按时间核对金额与变动原因。</td></tr>
 </tbody>
 </table></div>
-<p>输入 <code>/contribution</code> 打开首页。想切回原版对话界面，输入 <code>/contribution ui_vanilla</code>。详见<a class="wikilink" href="interface.html#interface">界面操作</a>。</p>
+<p>想切回原版对话界面，输入 <code>/contribution ui_vanilla</code>。查买卖股票或购买外观的命令，可从帮助第一行切换到 <code>/stock help</code> 和 <code>/shop help</code>。详见<a class="wikilink" href="interface.html#interface">界面操作</a>。</p>
+<p>管理员输入 <code>/contribution admin</code>，从「账户」「调账」「活动」「运维」选择分组。导出本服记录用 <code>/contribution admin server telemetry export</code>。选装客户端模组的玩家可用本地命令 <code>/contributionexport</code> 导出界面记录，见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</p>
 </section>
 <section class="wiki-section" id="commands-contribution-示例">
 <h2>找回上次买皮肤的扣款</h2>
-<pre class="code" data-language="mcfunction"><code>/contribution history-search self type=SHOP_BUY</code></pre>
-<p>第一项 <code>self</code> 只查自己，<code>type=SHOP_BUY</code> 只保留商店购买。翻页用返回的游标，并保留原筛选条件。若按日期查找，注意起止日期按协调世界时计算，流水显示使用服务器配置的时区。详见<a class="wikilink" href="account.html#account">账户流水</a>。</p>
+<pre class="code" data-language="mcfunction"><code>/contribution history type=SHOP_BUY</code></pre>
+<p>查自己时把筛选条件直接写在 <code>history</code> 后面。上面的命令只看商店购买。输入空格再按 Tab，可继续加 <code>server=</code>、<code>source=</code>、<code>from=</code> 或 <code>to=</code>。每种条件只能写一次。点「下一页流水」会保留筛选条件。</p>
+<p>管理员可以在筛选条件前指定目标。例如 <code>/contribution history Steve type=SHOP_BUY</code> 查 Steve 的购买，<code>/contribution history * type=SHOP_BUY</code> 查全服。起止日期按 <code>UTC</code> 计算，显示时间使用服务器配置的时区，详见<a class="wikilink" href="account.html#account">账户流水</a>。</p>
 </section>
 <section class="wiki-section" id="commands-contribution-命令路径"><h2>命令一览</h2>
-<p>共 20 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 17 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-search="贡献值 /contribution 打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。 玩家 /contribution 按客户端能力自动选择原版对话框或专用界面。管理员另有管理入口。经济数据存于服务端。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution 玩家常用 · 打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。 玩家或控制台 /contribution 按客户端能力自动选择原版对话框或专用界面。控制台显示分组命令帮助。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。</dd>
-<dt>权限</dt><dd>玩家</dd>
+<dt>功能</dt><dd>玩家常用 · 打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
 <dt>示例</dt><dd><code class="example">/contribution</code></dd>
-<dt>使用说明</dt><dd>按客户端能力自动选择原版对话框或专用界面。管理员另有管理入口。经济数据存于服务端。</dd>
+<dt>使用说明</dt><dd>按客户端能力自动选择原版对话框或专用界面。控制台显示分组命令帮助。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution accounts 按唯一标识符游标分页列出账户。 管理员 /contribution accounts 账户列表支持点击查看账户与统计。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>按唯一标识符游标分页列出账户。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution accounts</code></dd>
-<dt>使用说明</dt><dd>账户列表支持点击查看账户与统计。</dd>
-</dl>
-
-</article>
-<article class="cmd" data-search="贡献值 /contribution accounts-next &lt;cursor&gt; 从指定唯一标识符游标继续账户列表。 管理员 /contribution accounts-next &lt;上一页返回的唯一标识符&gt; 内部翻页命令。使用真实游标。 cursor: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts-next &lt;cursor&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>从指定唯一标识符游标继续账户列表。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>模板</dt><dd><code class="example">/contribution accounts-next &lt;上一页返回的唯一标识符&gt;</code></dd>
-<dt>使用说明</dt><dd>内部翻页命令。使用真实游标。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution activity 查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。 玩家 /contribution activity 含已发放的行为奖励，不含旧建设度和签到。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution activity 玩家常用 · 查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。 玩家 /contribution activity 含已发放的行为奖励，不含旧建设度和签到。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution activity</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。</dd>
+<dt>功能</dt><dd>玩家常用 · 查询九行业活跃分、折算后的行为贡献值总进度和其中的冷门行业扶持小计。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution activity</code></dd>
 <dt>使用说明</dt><dd>含已发放的行为奖励，不含旧建设度和签到。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution bot_check 清理 bot_ 前缀机器人账户及关联数据。 管理员 /contribution bot_check 清理会删除账户及关联数据。请先备份数据库。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution bot_check</code></h3>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution help 玩家常用 · 查看贡献值命令帮助。 玩家或控制台 /contribution help 青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution help</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>清理 bot_ 前缀机器人账户及关联数据。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution bot_check</code></dd>
-<dt>使用说明</dt><dd>清理会删除账户及关联数据。请先备份数据库。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看贡献值命令帮助。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution help</code></dd>
+<dt>使用说明</dt><dd>青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution diagnose 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。 原版管理员等级 3或控制台 /contribution diagnose 每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution diagnose</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。</dd>
-<dt>权限</dt><dd>原版管理员等级 3或控制台</dd>
-<dt>示例</dt><dd><code class="example">/contribution diagnose</code></dd>
-<dt>使用说明</dt><dd>每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。</dd>
-</dl>
-
-</article>
-<article class="cmd" data-search="贡献值 /contribution history 查看自身或指定账户流水。 玩家 /contribution history 普通玩家查询窗口 90 天。管理员最长 365 天。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution history 玩家常用 · 查看自己的流水，省略参数时显示最近记录。 玩家 /contribution history 普通玩家查询窗口 90 天。管理员最长 365 天。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution history</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看自身或指定账户流水。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看自己的流水，省略参数时显示最近记录。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution history</code></dd>
 <dt>使用说明</dt><dd>普通玩家查询窗口 90 天。管理员最长 365 天。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution history &lt;target&gt; 查看自身或指定账户流水。 管理员 /contribution history steve 指定目标时需要管理员权限。普通玩家查询窗口 90 天。管理员最长 365 天。 target: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution history &lt;target&gt;</code></h3>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution history &lt;request&gt; 玩家常用 · 按条件筛选流水，管理员也可指定玩家或全服。 玩家可查自己，管理员可查他人或全服 /contribution history type=shop_buy 可组合 type、source、server、from、to，日期按 utc，格式 yyyy-mm-dd。玩家最多查 90 天。管理员最多查 365 天，可用 /contribution history steve type=admin 或 /contribution history *。 request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history &lt;request&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看自身或指定账户流水。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution history Steve</code></dd>
-<dt>使用说明</dt><dd>指定目标时需要管理员权限。普通玩家查询窗口 90 天。管理员最长 365 天。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution history-next &lt;cursor&gt; 用上一页返回的游标继续查流水。 玩家 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>用上一页返回的游标继续查流水。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt;</code></dd>
-<dt>使用说明</dt><dd>游标由上一页提供。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution history-next &lt;cursor&gt; &lt;target&gt; 用上一页返回的游标继续查流水。 管理员 /contribution history-next &lt;游标&gt; steve 指定目标时需要管理员权限。游标由上一页提供。 cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt; &lt;target&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>用上一页返回的游标继续查流水。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt; Steve</code></dd>
-<dt>使用说明</dt><dd>指定目标时需要管理员权限。游标由上一页提供。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution history-search &lt;request&gt; 按范围、类型和时间筛选流水。 玩家可查自己，管理员可查他人或全服 /contribution history-search self type=shop_buy 范围 self、玩家名称/唯一标识符或管理员全服 *。条件 type/source/server/from/to=值。日期 yyyy-mm-dd 按 utc，显示按配置时区。 request: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search &lt;request&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>按范围、类型和时间筛选流水。</dd>
+<dt>功能</dt><dd>玩家常用 · 按条件筛选流水，管理员也可指定玩家或全服。</dd>
 <dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
-<dt>示例</dt><dd><code class="example">/contribution history-search self type=SHOP_BUY</code></dd>
-<dt>使用说明</dt><dd>范围 self、玩家名称/唯一标识符或管理员全服 *。条件 type/source/server/from/to=值。日期 YYYY-MM-DD 按 UTC，显示按配置时区。</dd>
+<dt>示例</dt><dd><code class="example">/contribution history type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>可组合 type、source、server、from、to，日期按 UTC，格式 YYYY-MM-DD。玩家最多查 90 天。管理员最多查 365 天，可用 /contribution history Steve type=ADMIN 或 /contribution history *。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>request: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution history-search-next &lt;cursor&gt; &lt;request&gt; 在相同筛选条件下继续游标分页。 玩家可查自己，管理员可查他人或全服 /contribution history-search-next &lt;游标&gt; self type=shop_buy 保留原查询条件。 cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search-next &lt;cursor&gt; &lt;request&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>在相同筛选条件下继续游标分页。</dd>
-<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
-<dt>模板</dt><dd><code class="example">/contribution history-search-next &lt;游标&gt; self type=SHOP_BUY</code></dd>
-<dt>使用说明</dt><dd>保留原查询条件。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution leaderboard 打开排行榜，默认展示按当前贡献余额排序的富豪榜。 玩家 /contribution leaderboard 首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution leaderboard 玩家常用 · 打开排行榜，默认展示按当前贡献余额排序的富豪榜。 玩家 /contribution leaderboard 首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution leaderboard</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开排行榜，默认展示按当前贡献余额排序的富豪榜。</dd>
+<dt>功能</dt><dd>玩家常用 · 打开排行榜，默认展示按当前贡献余额排序的富豪榜。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution leaderboard</code></dd>
 <dt>使用说明</dt><dd>首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution query 查看当前可用余额和累计收入。 玩家 /contribution query 省略目标时查询自己。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution query 玩家常用 · 查看当前可用余额和累计收入。 玩家 /contribution query 省略目标时查询自己。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution query</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看当前可用余额和累计收入。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看当前可用余额和累计收入。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution query</code></dd>
 <dt>使用说明</dt><dd>省略目标时查询自己。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution query &lt;target&gt; 查看当前可用余额和累计收入。 管理员 /contribution query steve 指定目标时需要管理员权限。目标可用玩家名或唯一标识符。 target: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution query &lt;target&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>查看当前可用余额和累计收入。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution query Steve</code></dd>
-<dt>使用说明</dt><dd>指定目标时需要管理员权限。目标可用玩家名或唯一标识符。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution stats 查看原始放置/挖掘次数与九行业累计建设度。 玩家 /contribution stats 界面已合并账户与统计。命令仍保留。 ">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution stats 玩家常用 · 查看原始放置/挖掘次数与九行业累计建设度。 玩家 /contribution stats 界面已合并账户与统计。命令仍保留。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution stats</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看原始放置/挖掘次数与九行业累计建设度。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看原始放置/挖掘次数与九行业累计建设度。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution stats</code></dd>
 <dt>使用说明</dt><dd>界面已合并账户与统计。命令仍保留。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution stats &lt;target&gt; 查看原始放置/挖掘次数与九行业累计建设度。 管理员 /contribution stats steve 指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。 target: 尾部文本（可含空格）;">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution ui_vanilla 玩家常用 · 在原版对话框打开贡献值首页。 玩家 /contribution ui_vanilla 重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution ui_vanilla</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 在原版对话框打开贡献值首页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="贡献值 /contribution query &lt;target&gt; 管理操作 · 查看当前可用余额和累计收入。 管理员 /contribution query steve 指定目标时需要管理员权限。目标可用玩家名或唯一标识符。 target: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution query &lt;target&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看当前可用余额和累计收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution query Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。目标可用玩家名或唯一标识符。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="贡献值 /contribution stats &lt;target&gt; 管理操作 · 查看原始放置/挖掘次数与九行业累计建设度。 管理员 /contribution stats steve 指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。 target: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution stats &lt;target&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看原始放置/挖掘次数与九行业累计建设度。</dd>
+<dt>功能</dt><dd>管理操作 · 查看原始放置/挖掘次数与九行业累计建设度。</dd>
 <dt>权限</dt><dd>管理员</dd>
 <dt>示例</dt><dd><code class="example">/contribution stats Steve</code></dd>
 <dt>使用说明</dt><dd>指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
 </article>
-<article class="cmd" data-search="贡献值 /contribution ui 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 ">
+<article class="cmd" data-role="2" data-search="贡献值 /contribution history-search &lt;request&gt; 兼容写法 · 按范围、类型和时间筛选流水。 玩家可查自己，管理员可查他人或全服 /contribution history-search self type=shop_buy 推荐 /contribution history type=shop_buy。旧写法需在条件前指定 self、玩家或 *。 request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search &lt;request&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 按范围、类型和时间筛选流水。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>示例</dt><dd><code class="example">/contribution history-search self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>推荐 /contribution history type=SHOP_BUY。旧写法需在条件前指定 self、玩家或 *。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>request: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-next &lt;cursor&gt; 界面与回执 · 用上一页返回的游标继续查流水。 玩家 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt;</code></dd>
+<dt>使用说明</dt><dd>游标由上一页提供。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-next &lt;cursor&gt; &lt;target&gt; 界面与回执 · 用上一页返回的游标继续查流水。 管理员 /contribution history-next &lt;游标&gt; steve 指定目标时需要管理员权限。游标由上一页提供。 cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt; &lt;target&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt; Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。游标由上一页提供。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-search-next &lt;cursor&gt; &lt;request&gt; 界面与回执 · 在相同筛选条件下继续游标分页。 玩家可查自己，管理员可查他人或全服 /contribution history-search-next &lt;游标&gt; self type=shop_buy 保留原查询条件。 cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search-next &lt;cursor&gt; &lt;request&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 在相同筛选条件下继续游标分页。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-search-next &lt;游标&gt; self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>保留原查询条件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution ui 界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution ui</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>功能</dt><dd>界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。</dd>
 <dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
 <dt>示例</dt><dd><code class="example">/contribution ui</code></dd>
 <dt>使用说明</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="贡献值 /contribution ui &lt;page&gt; 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui home 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 page: 尾部文本（可含空格）;">
+<article class="cmd" data-role="3" data-search="贡献值 /contribution ui &lt;page&gt; 界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui home 页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、`leaderboard_industries`、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、`admin_search`、back、previous、close。 page: 尾部文本（可含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution ui &lt;page&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>功能</dt><dd>界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。</dd>
 <dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
 <dt>示例</dt><dd><code class="example">/contribution ui home</code></dd>
 <dt>使用说明</dt><dd>页面：home、account self、history self、industries、checkin、leaderboards（默认富豪榜）、<code>leaderboard_industries</code>、ranking &lt;类别&gt; &lt;0 起页码&gt;、admin、accounts、<code>admin_search</code>、back、previous、close。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>page: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" data-search="贡献值 /contribution ui_vanilla 在原版对话框打开贡献值首页。 玩家 /contribution ui_vanilla 重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution ui_vanilla</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>在原版对话框打开贡献值首页。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution ui_vanilla</code></dd>
-<dt>使用说明</dt><dd>重新输入 /contribution 恢复自动选择。切换界面时保留当前资源包。</dd>
-</dl>
-
 </article>
 </div>
 </section>

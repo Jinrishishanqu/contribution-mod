@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="打开 /contribution 里的「行业建设度」，可以看出今天哪类工程最忙、全服累计做了多少，以及近期产量相对过去有什么变化。"><title>行业建设度 · 贡献值维基 0.3.2</title>
+<meta name="description" content="打开 /contribution 里的「行业建设度」，可以看出今天哪类工程最忙、全服累计做了多少，以及近期产量相对过去有什么变化。"><title>行业建设度 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="development"><a class="skip-link" href="#development">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -89,7 +89,7 @@
 <p>给仓库扩建一条分拣线，手工合成漏斗的产物计入加工制造，装上漏斗计入流通服务，装中继器则计入科技魔法。分行业时既看对象，也看你对它做了什么。</p>
 <figure class="media-figure"><div class="item-gallery compact"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-crafting_table.png" alt="土建园林" width="128" height="128" loading="lazy" decoding="async"><figcaption>土建园林<small>铺石头、放木板</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/iron_pickaxe.png" alt="采矿冶金" width="16" height="16" loading="lazy" decoding="async"><figcaption>采矿冶金<small>挖矿、烧出铁锭</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/redstone.png" alt="能源化工" width="16" height="16" loading="lazy" decoding="async"><figcaption>能源化工<small>消耗燃料、酿造</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-smithing_table.png" alt="加工制造" width="128" height="128" loading="lazy" decoding="async"><figcaption>加工制造<small>合成木板和漏斗</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/enchanted_book.png" alt="科技魔法" width="16" height="16" loading="lazy" decoding="async"><figcaption>科技魔法<small>装中继器、附魔</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/wheat.png" alt="农林牧渔" width="16" height="16" loading="lazy" decoding="async"><figcaption>农林牧渔<small>繁殖、剪毛、钓鱼</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/bread.png" alt="军工食药" width="16" height="16" loading="lazy" decoding="async"><figcaption>军工食药<small>做面包、烤食物</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/minecart.png" alt="流通服务" width="16" height="16" loading="lazy" decoding="async"><figcaption>流通服务<small>铺轨、装漏斗、交易</small></figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/writable_book.png" alt="文教民生" width="16" height="16" loading="lazy" decoding="async"><figcaption>文教民生<small>放告示牌、使用唱片机</small></figcaption></figure></div></figure>
 <p>「当日」展示当前核算日已经记录的建设度。「总建设度」只累计已结算的日期。想查个人在每个行业的累计值，用 <code>/contribution stats</code> 查<a class="wikilink" href="statistics.html#statistics">个人统计</a>。</p>
-<p>这里的点数供统计和排行使用。个人收入看<a class="wikilink" href="rewards.html#rewards">活跃分</a>，<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价</a>和<a class="wikilink" href="swan.html#swan">行业扶持</a>使用折算后的玩家活动数据。三种数字会因同一次操作而变化，但计量单位不同。</p>
+<p>这里的点数供统计和排行使用。个人收入看<a class="wikilink" href="rewards.html#rewards">活跃分</a>，<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价</a>和<a class="wikilink" href="swan.html#swan">行业扶持</a>使用折算后的玩家活动数据。同一笔个人行为分只直接记入一家常驻公司。限时项目取两家公司的实际业绩计算，不会额外发放个人奖励。</p>
 <details class="source-details"><summary>行业标识符</summary><div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">行业</th><th scope="col">稳定标识符</th></tr></thead>
 <tbody>
@@ -143,7 +143,7 @@
 <h2>08:00 以后，昨天的量何时入总数</h2>
 <p>一个核算日从主世界游戏时间 08:00 开始，到次日 08:00 结束。熬夜施工或睡觉跳过夜晚都可能跨日。只要旧日的统计已提交，主服就能按日期依次结算。</p>
 <p>安装模组当天通常只记录了部分时间。当天的建设度仍会并入总数，但不参与长期和近期平均值的初始化。系统不会给安装前的日子补零。</p>
-<details class="source-details"><summary>结算迟迟不动时怎么查</summary><p>主服等待所有指定统计服确认旧日的数据都已提交。某个统计服离线、旧日批次卡住或主世界时间倒退，都可能使结算暂停。管理员可在主服运行 <code>/contribution diagnose</code> 查看检查结果。</p>
+<details class="source-details"><summary>结算迟迟不动时怎么查</summary><p>主服等待所有指定统计服确认旧日的数据都已提交。某个统计服离线、旧日批次卡住或主世界时间倒退，都可能使结算暂停。管理员可在主服运行 <code>/contribution admin server diagnose</code> 查看检查结果。</p>
 <p>子服约每 100 游戏刻跟主服对一次日期。规则没变时，新一天仍可继续施工，昨天的批次按原日提交。若规则有变化，则先提交积压记录，再切换规则。失败重试和补算在游戏时间 08:00 至 18:00 之间进行。</p></details>
 <details class="source-details"><summary>核算日与有效单位</summary><p>主世界累计游戏刻为 <span class="math">T</span> 时，核算日编号为 <span class="math">d=max(0,⌊(T-2000)/24000⌋)</span>。每个事件按单位大小折算出 <span class="math">n</span> 个有效单位，每单位值 <span class="math">u</span>，当日增量为 <span class="math">Δ D<sub>d</sub>=nu</span>。没有另设每日上限，累计值范围从 <span class="math">0</span> 到 <span class="math">2<sup>63</sup>-1</span>，达到最大值后保持不变。</p></details>
 </section>

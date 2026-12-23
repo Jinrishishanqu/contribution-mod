@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": {
+                  "text": "中指"
+                },
+                "minecraft:item_model": "contribution:middle_finger",
+                "minecraft:attribute_modifiers": [],
+                "minecraft:equippable": {
+                  "slot": "head",
+                  "swappable": false,
+                  "damage_on_hurt": false
+                },
+                "minecraft:consumable": {
+                  "consume_seconds": 86400,
+                  "animation": "bow",
+                  "sound": "minecraft:intentionally_empty",
+                  "has_consume_particles": false
+                },
+                "minecraft:custom_data": {
+                  "contribution:item": "middle_finger"
+                },
+                "minecraft:lore": [
+                  {
+                    "text": "按住使用键举起手套",
+                    "italic": false,
+                    "color": "gray"
+                  },
+                  {
+                    "text": "可染色 · 可放入头盔栏",
+                    "italic": false,
+                    "color": "aqua"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

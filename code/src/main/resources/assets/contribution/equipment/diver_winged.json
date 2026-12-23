@@ -1,0 +1,25 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "contribution:wardrobe/diver"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "contribution:wardrobe/diver"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "contribution:wardrobe/diver"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "minecraft:elytra",
+        "use_player_texture": true
+      }
+    ]
+  }
+}

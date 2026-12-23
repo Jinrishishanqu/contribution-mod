@@ -100,6 +100,8 @@ public final class EconomyLedger {
             insert.setString(14, serverId);
             insert.executeUpdate();
         }
+        cn.contribution.telemetry.Telemetry.wallet(
+                player, type, amount, income ? amount : 0, after);
         return new Result(true, "成功");
     }
 

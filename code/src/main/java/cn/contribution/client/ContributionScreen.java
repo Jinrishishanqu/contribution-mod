@@ -219,10 +219,16 @@ final class ContributionScreen extends Screen {
         return false;
     }
 
+    cn.contribution.ui.UiPage observedPage() {
+        return cn.contribution.ui.UiPage.contribution(snapshot.view());
+    }
+
     private static void command(String value) {
         var connection = Minecraft.getInstance().getConnection();
-        if (connection != null)
+        if (connection != null) {
+            if (!value.equals("contribution ui close")) ClientUiMonitor.request();
             connection.sendCommand(value.startsWith("/") ? value.substring(1) : value);
+        }
     }
 
     private void run(String template) {

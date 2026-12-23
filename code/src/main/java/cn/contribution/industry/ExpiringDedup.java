@@ -4,7 +4,18 @@ import java.util.LinkedHashMap;
 
 /** Server-thread confined, bounded sliding-window deduplication with expiry-ordered cleanup. */
 final class ExpiringDedup<K> {
-    private final LinkedHashMap<K, Integer> seen = new LinkedHashMap<>();
+    // Access order is exactly the order of last observation. A duplicate moves its
+    // existing entry to the end, without allocating a replacement node or boxed tick.
+    private final LinkedHashMap<K, Stamp> seen = new LinkedHashMap<>(16, 0.75f, true);
+
+    private static final class Stamp {
+        int tick;
+
+        Stamp(int tick) {
+            this.tick = tick;
+        }
+    }
+
     private final int capacity;
     private final int window;
 
@@ -14,10 +25,19 @@ final class ExpiringDedup<K> {
     }
 
     boolean accept(K key, int tick) {
-        Integer previous = seen.remove(key);
-        if (previous == null && seen.size() >= capacity) return false;
-        seen.put(key, tick);
-        return previous == null || tick - previous >= window;
+        Stamp previous = seen.get(key);
+        if (previous != null) {
+            boolean eligible = tick - previous.tick >= window;
+            previous.tick = tick;
+            return eligible;
+        }
+        if (seen.size() >= capacity) {
+            // A burst can leave expired entries behind the per-tick sweep budget.
+            // Reclaim only one expired slot, never evict a live cooldown.
+            if (!expireOne(tick)) return false;
+        }
+        seen.put(key, new Stamp(tick));
+        return true;
     }
 
     void expire(int tick) {
@@ -25,11 +45,14 @@ final class ExpiringDedup<K> {
     }
 
     void expire(int tick, int limit) {
-        if (seen.isEmpty()) return;
-        var entries = seen.entrySet().iterator();
-        while (limit-- > 0 && entries.hasNext()) {
-            if (tick - entries.next().getValue() < window) break;
-            entries.remove();
-        }
+        while (limit-- > 0 && expireOne(tick)) {}
+    }
+
+    private boolean expireOne(int tick) {
+        if (seen.isEmpty()) return false;
+        var stamps = seen.sequencedValues();
+        if (tick - stamps.getFirst().tick < window) return false;
+        stamps.removeFirst();
+        return true;
     }
 }

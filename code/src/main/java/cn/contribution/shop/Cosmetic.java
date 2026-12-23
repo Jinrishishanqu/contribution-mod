@@ -7,10 +7,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /** Immutable resource metadata. The database owns prices and listings after first import. */
 public record Cosmetic(
         String key, String name, String category, int price, String description, String icon) {
+    private static final Pattern KEY =
+            Pattern.compile(
+                    "(skin/(sword|axe|pickaxe|hoe|shovel|spear|bow|crossbow|fishing_rod|mace|armor)|vanity)/[a-z0-9_]+");
     private static final Map<String, Cosmetic> CATALOG = load();
 
     public static Map<String, Cosmetic> catalog() {
@@ -19,6 +23,10 @@ public record Cosmetic(
 
     public boolean skin() {
         return key.startsWith("skin/");
+    }
+
+    public boolean armor() {
+        return key.startsWith("skin/armor/");
     }
 
     public String family() {
@@ -39,9 +47,7 @@ public record Cosmetic(
                                     new InputStreamReader(stream, StandardCharsets.UTF_8),
                                     Cosmetic[].class)) {
                 if (item.key().length() > 64
-                        || !item.key()
-                                .matches(
-                                        "(skin/(sword|axe|pickaxe|hoe|shovel|spear)|vanity)/[a-z0-9_]+")
+                        || !KEY.matcher(item.key()).matches()
                         || item.name().isBlank()
                         || item.category().isBlank()
                         || item.price() < 1

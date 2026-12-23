@@ -241,41 +241,58 @@ export async function gameContent(root) {
   const skinCatalog = cosmetics.filter(item => item.key.startsWith('skin/'));
   const tiers = [...new Set(skinCatalog.map(item=>item.price))].sort((a,b)=>a-b);
   const familyPrices = [];
-  for (const [family, label] of Object.entries({sword:'剑',axe:'斧',pickaxe:'镐',hoe:'锄',shovel:'铲',spear:'矛'})) {
-    const definition = JSON.parse(await fs.readFile(path.join(root, `code/src/main/resources/assets/contribution/items/weapon_skin/${family}.json`), 'utf8'));
-    const cases = definition.model.cases;
-    const prices = new Map(cosmetics.filter(item => item.key.startsWith(`skin/${family}/`)).map(item => [item.name, item.price]));
-    const items = media.skins[family].map(item => ({
-      ...item,
-      label:displayName(item.label),
-      text:`初始售价 ${prices.get(item.label)} 贡献值`
-    }));
-    if (items.length !== prices.size || media.skins[family].some(item => !prices.has(item.label))) {
+  const armor = skinCatalog.filter(item=>item.key.startsWith('skin/armor/'));
+  skinSections.push({title:'盔甲套装',blocks:[
+    {type:'gallery',items:armor.map(({key,name,price})=>({key,label:name,text:`整套 · ${price} 贡献值`}))},
+    paragraph('选择「永久解锁整套」后，把自己的头盔、胸甲、护腿或靴子逐件拿在主手，点「主手单件换装」。同一商品编号适用四个部位，可以跨套混搭。穿上装备后用第三人称查看。'),
+    paragraph('支持皮革、锁链、铜、铁、金、钻石、下界合金，也支持海龟壳和普通添翼胸甲。已有主题外观的装备和特殊帽子无法覆盖。先添翼或先换装都能保留套装和翅膀。还原胸甲外观后依然可以滑翔。'),
+    paragraph('盔甲纹饰仍然可见。套装显示自己的配色，原来的皮甲染色会保留。把盔甲拿在主手执行 `/shop restore` 可恢复原色。')
+  ]});
+  const groups = {sword:'剑',axe:'斧',pickaxe:'镐',hoe:'锄',shovel:'铲',spear:'矛',bow:'弓',crossbow:'弩',fishing_rod:'钓鱼竿',mace:'重锤'};
+  for (const [family, label] of Object.entries(groups)) {
+    const inFamily = skinCatalog.filter(item => item.key.startsWith(`skin/${family}/`));
+    const animated = inFamily.filter(item => item.key.includes('/atlas_'));
+    const legacy = inFamily.filter(item => !item.key.includes('/atlas_'));
+    const prices = new Map(inFamily.map(item => [item.name, item.price]));
+    const original = media.skins[family] ?? [];
+    if (original.length !== legacy.length || legacy.some(item => !original.some(art => art.label === item.name)) ||
+        prices.size !== inFamily.length || animated.length !== 4) {
       throw new Error(`Mismatch between cosmetic catalog and artwork for ${family}`);
     }
-    familyPrices.push([label,String(items.length),...tiers.map(price=>{
-      const count = [...prices.values()].filter(value=>value === price).length;
+    familyPrices.push([label,String(inFamily.length),...tiers.map(price=>{
+      const count = inFamily.filter(item => item.price === price).length;
       return count ? String(count) : '—';
     })]);
-    skinSections.push({title:label,blocks:[
-      {type:'gallery',compact:true,items},
-      {type:'details',title:'旧原初物品的名称与模型对照',blocks:[
+    const blocks = [{type:'gallery',compact:true,items: animated.map(item => ({
+      key:'atlas:'+item.key.slice(5).replace('/atlas_', '/'),label:item.name,text:`动态 · ${item.price} 贡献值`
+    }))}];
+    if (original.length) {
+      const definition = JSON.parse(await fs.readFile(path.join(root, `code/src/main/resources/assets/contribution/items/weapon_skin/${family}.json`), 'utf8'));
+      const cases = definition.model.cases;
+      blocks.push({type:'gallery',compact:true,items:original.map(item => ({
+        ...item,label:displayName(item.label),text:`初始售价 ${prices.get(item.label)} 贡献值`
+      }))}, {type:'details',title:'旧原初物品的名称与模型对照',blocks:[
         table(['定型名称（`item_name`）','模型数据'],cases.flatMap(entry =>
-          (Array.isArray(entry.when) ? entry.when : [entry.when]).map(label => [label,`\`${JSON.stringify(entry.model)}\``])
+          (Array.isArray(entry.when) ? entry.when : [entry.when]).map(label => [label,'`'+JSON.stringify(entry.model)+'`'])
         ))
-      ]}
-    ]});
+      ]});
+    }
+    skinSections.push({title:label,blocks});
   }
+  familyPrices.push(['盔甲套装',String(armor.length),...tiers.map(price=>
+    String(armor.filter(item=>item.price===price).length || '—'))]);
   pages.push({
-    id:'weapon-skins',title:'武器皮肤',
-    summary:`默认商店有 ${skinCatalog.length} 款皮肤。按工具类别选款，解锁一次后可反复应用到同类装备。应用皮肤保留原装备的名称、附魔、耐久和强化属性。`,
+    id:'weapon-skins',title:'装备皮肤',
+    summary:`默认商店有 ${skinCatalog.length} 款皮肤，含 ${armor.length} 套盔甲。解锁后可重复使用。换装保留原装备的名称、附魔、耐久和强化属性。`,
     sections:[{id:'获取与定型',title:'获取与使用',blocks:[
       {type:'list',ordered:true,items:[
-        '从下方图鉴记下款式名称，到[系统商店](page:shop)查找同名商品。已知编号可以输入 `/shop preview <商品编号>` 预览，核对当前售价后点「永久解锁」。',
-        '把对应类别的一件原版工具拿在主手。木、石、铜、铁、金、钻石和下界合金都可用。例如「龙霜骨血剑」能用在铁剑和钻石剑上，无法用在斧上。',
-        '在已解锁的款式里点「应用到主手」，或输入 `/shop equip <商品编号>`。收到提示前保持主手物品不变。',
-        '要换另一款，直接应用已解锁的同类皮肤。主手拿着工具输入 `/shop restore`，可恢复第一次应用商店皮肤前的外观。'
+        '从下方图鉴记下款式名称，到[系统商店](page:shop)查找同名商品。已知编号可以输入 `/shop preview <商品编号>` 预览，核对当前售价后点「永久解锁」或「永久解锁整套」。',
+        '把对应的一件原版装备拿在主手。分材质的工具支持木、石、铜、铁、金、钻石和下界合金。弓、弩、钓鱼竿和重锤各有自己的款式。盔甲可分部位换装。',
+        '在已解锁的款式里点「应用到主手」或盔甲的「主手单件换装」，也可输入 `/shop equip <商品编号>`。收到提示前保持主手物品不变。',
+        '要换另一款，直接应用已解锁的同类皮肤。主手拿着装备输入 `/shop restore`，可恢复这件装备原来的外观。'
       ]},
+      paragraph('武器与工具图鉴最上面四款是「潮汐」「熔日」「蔷薇」「星轨」。图鉴展示静帧，游戏内会有流光。弓会随拉力改变弦的位置，弩能辨认装的是箭还是烟花，钓竿抛出后显示真正的钓线，矛在背包和手中有不同的比例。'),
+      paragraph('拉弓、装填或蓄力时，请先结束动作再换肤。已装填的弩可以直接换肤，弹药仍保留。'),
       paragraph('把换好皮肤的工具交给别人，外观会随工具转移，解锁记录仍属于你的账号。如果只能看到原版工具，请检查[外观资源包](page:resourcepack)。'),
       paragraph('旧原初物品按单件定型，每件只能选一次，不会解锁商店里的同款皮肤。选款与强化步骤见[特殊道具](page:special-items)。'),
       paragraph('按预算选款时，可以先看各初始价位有多少款。表头和图片下的价格单位都是贡献值，实际售价以服务器商店为准。'),

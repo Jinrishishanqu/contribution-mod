@@ -15,7 +15,96 @@ public final class StockReviewChecks {
         run();
     }
 
+    private static void displaySnapshot() {
+        var flat =
+                new java.util.AbstractList<StockView.PricePoint>() {
+                    int reads;
+
+                    @Override
+                    public int size() {
+                        return 512;
+                    }
+
+                    @Override
+                    public StockView.PricePoint get(int index) {
+                        reads++;
+                        return new StockView.PricePoint(index, 25);
+                    }
+                };
+        var position = new StockView.PositionInfo(5, 100, 10, 15, 20, 0);
+        var legacy = listing(1, "采矿", 25, 5);
+        var text =
+                new StockDisplay.Detail(
+                        new StockView.Detail(
+                                legacy,
+                                flat,
+                                360,
+                                new StockView.PriceRange(25, 25),
+                                position,
+                                Map.of(7, new StockView.PriceTrend(7, 5, 25.0)),
+                                -1,
+                                25));
+        int initialReads = flat.reads;
+        check(initialReads <= flat.size() * 2 + 2, "one history pass for flat stock");
+        for (int i = 0; i < 1000; i++) {
+            check(text.direction == -1 && text.change.equals("→0.0%"), "flat day direction");
+            check(text.week.equals("+5 (+25.0%)") && text.month.equals("--"), "cached trends");
+            check(
+                    text.holding.average().equals("20.00")
+                            && text.holding.percent().equals("+25.0%"),
+                    "cached position");
+            check(
+                    text.axis.middle().equals("255") && text.lastBuy.equals("第 15 日"),
+                    "legacy dates");
+        }
+        check(initialReads == flat.reads, "cached labels do not revisit flat history");
+        var report = new StockView.Company(24, 5, 100, 200, 0, 0, "采矿", 25L);
+        var company =
+                new StockView.Listing(
+                        1, "minecraft:stone", "石头", "采矿", 23, 25, "ACTIVE", 5, 1, report);
+        var first = new StockView.PricePoint(0, 25);
+        var second = new StockView.PricePoint(1, 23);
+        var refreshed =
+                new StockDisplay.Detail(
+                        new StockView.Detail(
+                                company,
+                                List.of(first, second),
+                                7,
+                                new StockView.PriceRange(25, 23),
+                                position,
+                                Map.of(),
+                                1,
+                                25));
+        check(
+                refreshed.change.equals("↓8.0%")
+                        && refreshed.direction == -1
+                        && refreshed.holding.percent().equals("+15.0%")
+                        && !refreshed.nearThreshold,
+                "new snapshot for same stock supersedes cached values");
+        check(
+                refreshed.listed.equals("1970-01-02")
+                        && refreshed.axis.equals(new StockDisplay.Axis("01-01", "", "01-02"))
+                        && StockDisplay.axis(true, List.of(first))
+                                .equals(new StockDisplay.Axis("", "01-01", ""))
+                        && StockDisplay.axis(true, List.of())
+                                .equals(new StockDisplay.Axis("", "", "")),
+                "UTC labels and short history");
+        check(
+                StockDisplay.holding(legacy, null) == null
+                        && StockDisplay.percent(1, 0).equals("--"),
+                "no position or zero basis");
+        check(
+                StockDisplay.amount("") == -1
+                        && StockDisplay.amount("x") == -1
+                        && StockDisplay.amount("0") == -1
+                        && StockDisplay.amount("1") == 1
+                        && StockDisplay.amount("10000") == 10000
+                        && StockDisplay.amount("10001") == -1,
+                "batch quantity parsing bounds");
+    }
+
     public static void run() {
+        displaySnapshot();
         var first = listing(1, "采矿", 25, 5);
         var same = listing(2, "采矿", 25, 5);
         var other = listing(3, "工程", 25, 5);
@@ -92,10 +181,132 @@ public final class StockReviewChecks {
         check(
                 !huge.problem().isEmpty() && huge.gross() == Integer.MAX_VALUE * 2L,
                 "long arithmetic");
+        companies();
         for (int width : new int[] {320, 321, 439, 440, 579, 580, 640, 1291})
             for (int height : new int[] {240, 241, 360, 1080})
                 for (int content : new int[] {0, 48, 99, 112, 113, 5000})
                     checkLayout(width, height, content);
+    }
+
+    private static void companies() {
+        var report = new StockView.Company(32, 3, 1150, 4020, 2, 0, "建筑施工", 480001L);
+        var first =
+                new StockView.Listing(
+                        100, "minecraft:brick", "天际建筑", "土建园林", 32, 31, "ACTIVE", 0, 20000, report);
+        var second =
+                new StockView.Listing(
+                        101, "minecraft:brick", "测试公司", "土建园林", 32, 31, "ACTIVE", 0, 20000, report);
+        var order = new StockOrder(report.hour(), 500, 300, 0, 0, 0, 6, 0, "", "暂无持仓");
+        var buy = StockReview.calculate(List.of(first), Map.of(100L, order), 2, true);
+        check(
+                buy.problem().isEmpty() && buy.gross() == 65 && buy.projectedBalance() == 435L,
+                "crossing a four-share price step");
+        var limited = new StockOrder(report.hour(), 500, 300, 135, 135, 0, 1, 0, "", "暂无持仓");
+        var batch =
+                StockReview.calculate(
+                        List.of(first, second), Map.of(100L, limited, 101L, limited), 1, true);
+        check(
+                batch.gross() == 64
+                        && batch.problem().contains("行业")
+                        && batch.lines().getFirst().problem().isEmpty(),
+                "revalue both positions at the new marginal quotes");
+        var past = new StockView.Company(32, 4, 1000, 4050, 2, 3, "建筑施工", 480001L);
+        var held =
+                new StockView.Listing(
+                        100, "minecraft:brick", "天际建筑", "土建园林", 33, 31, "ACTIVE", 3, 20000, past);
+        var sell = new StockOrder(past.hour(), 500, 300, 99, 99, 0, 3, 3, "", "");
+        var sale = StockReview.calculate(List.of(held), Map.of(100L, sell), 3, false);
+        check(
+                sale.problem().isEmpty()
+                        && sale.gross() == 96
+                        && sale.fee() == 2
+                        && sale.projectedBalance() == 594L,
+                "reverse sale steps");
+        check(
+                StockReview.calculate(List.of(held), Map.of(100L, sell), 4, false)
+                        .problem()
+                        .contains("下小时"),
+                "hourly resale notice");
+        var project =
+                new StockView.Listing(
+                        101,
+                        "minecraft:brick",
+                        "桥梁工程",
+                        "土建园林",
+                        32,
+                        32,
+                        "ACTIVE",
+                        0,
+                        20000,
+                        new StockView.Company(
+                                32, 3, 1100, 3900, 0, 0, "@P:481008:建筑和物流", report.hour()));
+        var retiring =
+                new StockView.Listing(
+                        102,
+                        "minecraft:brick",
+                        "沿岸工程",
+                        "土建园林",
+                        33,
+                        32,
+                        "RETIRING",
+                        3,
+                        20000,
+                        new StockView.Company(
+                                32, 4, 800, 2800, 0, 0, "@R:480072:航运和物流", report.hour()));
+        check(
+                StockFilters.matches(project, "项目股")
+                        && StockFilters.matches(retiring, "退市")
+                        && StockFilters.matches(project, "物流")
+                        && !StockFilters.matches(project, "@p:")
+                        && !StockFilters.matches(first, "项目股"),
+                "project and display-only description filters");
+        check(
+                StockReview.calculate(
+                                List.of(first, project),
+                                Map.of(100L, limited, 101L, limited),
+                                1,
+                                true)
+                        .problem()
+                        .contains("行业"),
+                "project shares the primary industry's cap");
+        check(
+                StockReview.calculate(List.of(project), Map.of(101L, order), 2, true).gross() == 65,
+                "project purchase uses the same volume ladder");
+        var stopped =
+                StockReview.calculate(
+                        List.of(first, retiring), Map.of(100L, sell, 102L, sell), 1, true);
+        check(
+                stopped.problem().contains("退市"),
+                "do not allow a partial purchase from a stale quote");
+        var exiting = StockReview.calculate(List.of(retiring), Map.of(102L, sell), 3, false);
+        check(
+                exiting.problem().isEmpty()
+                        && exiting.gross() == 96
+                        && exiting.fee() == 2
+                        && exiting.projectedBalance() == 594L,
+                "manual exit order keeps its regular fee and reverse steps");
+        var old =
+                new StockView.Listing(
+                        99, "minecraft:brick", "旧股", "土建园林", 33, 32, "RETIRING", 3, 20000);
+        var closed =
+                new StockView.Listing(
+                        98,
+                        "minecraft:brick",
+                        "旧项目",
+                        "土建园林",
+                        33,
+                        32,
+                        "DELISTED",
+                        0,
+                        20000,
+                        retiring.report());
+        check(
+                StockReview.open(old, 7999)
+                        && !StockReview.open(old, 8000)
+                        && StockReview.open(retiring, 8000)
+                        && StockReview.open(retiring, 23999)
+                        && !StockReview.open(closed, 7000),
+                "game time can close only the old item-share sale window");
     }
 
     private static StockView.Listing listing(long id, String industry, int price, int owned) {

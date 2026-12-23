@@ -258,7 +258,16 @@ public final class ActivityRules {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update(bytes);
             for (ActivityGroup group : ActivityGroup.values()) {
-                String value = group.name() + ":" + group.limit() + ":" + group.twentieths();
+                String value =
+                        group.name()
+                                + ":"
+                                + group.limit()
+                                + ":"
+                                + group.twentieths()
+                                + ":"
+                                + group.hourlyCap()
+                                + ":"
+                                + group.dailyCap();
                 digest.update(value.getBytes(StandardCharsets.UTF_8));
             }
             return new Catalog(

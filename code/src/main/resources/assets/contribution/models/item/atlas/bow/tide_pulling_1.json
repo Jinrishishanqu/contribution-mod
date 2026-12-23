@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "contribution:item/atlas/bow/tide_pulling_1"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -83,
+        25
+      ],
+      "translation": [
+        0,
+        3.35,
+        -1.3
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        83,
+        -25
+      ],
+      "translation": [
+        0,
+        3.35,
+        -1.3
+      ],
+      "scale": [
+        0.56,
+        0.56,
+        0.56
+      ]
+    }
+  }
+}

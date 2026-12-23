@@ -48,9 +48,17 @@ final class ShopCardWidget extends AbstractWidget {
                         ? (next.equipped() ? "展示中" : "已拥有")
                         : !next.listed() ? "已下架" : next.price() + " 点";
         color = next.owned() ? UiKit.JADE : next.listed() ? UiKit.GOLD : UiKit.RED;
-        setMessage(Component.literal(next.name() + " · " + status + "  #" + next.id()));
+        boolean armor = next.cosmetic() != null && next.cosmetic().armor();
+        setMessage(
+                Component.literal(
+                        next.name()
+                                + " · "
+                                + status
+                                + "  #"
+                                + next.id()
+                                + (armor ? "\n整套解锁四部位 · 主手逐件换装" : "")));
         setTooltip(
-                font.width(next.name()) > width - 8 || font.width(status) > width - 8
+                armor || font.width(next.name()) > width - 8 || font.width(status) > width - 8
                         ? Tooltip.create(getMessage())
                         : null);
     }

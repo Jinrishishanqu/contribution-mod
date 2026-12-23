@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="其他 Fabric 模组可在逻辑服务端发放奖励、扣除贡献值或退款。本页用一次任务奖励说明怎么提交、辨认成功和处理超时。"><title>公共接口 · 贡献值维基 0.3.2</title>
+<meta name="description" content="其他 Fabric 模组可在逻辑服务端发放奖励、扣除贡献值或退款。本页用一次任务奖励说明怎么提交、辨认成功和处理超时。"><title>公共接口 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="api"><a class="skip-link" href="#api">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -88,7 +88,7 @@
 <h2>接入服务端</h2>
 <p>把与服务器同版的模组主文件放到调用方的 <code>libs/</code>，用 Gradle 的 <code>compileOnly</code> 引用。运行时由服务器安装模组及其依赖。若调用方必须依赖贡献值，在自己的 <code>fabric.mod.json</code> 的 <code>depends</code> 中声明 <code>contribution</code>。安装条件见<a class="wikilink" href="installation.html#installation">运行环境</a>。</p>
 <pre class="code" data-language="groovy"><code>dependencies {
-    compileOnly files(&quot;libs/CSU-YSU-contribution-system-0.3.2.jar&quot;)
+    compileOnly files(&quot;libs/CSU-YSU-contribution-system-0.6.2.jar&quot;)
 }</code></pre>
 <p>公开类型位于 <code>cn.contribution.api</code>。服务端运行时初始化后，使用 <code>ContributionApi.getInstance()</code> 取得入口，所有增减都走同一个方法。</p>
 <pre class="code" data-language="java"><code>CompletableFuture&lt;BalanceChangeResult&gt; changeBalance(BalanceChangeRequest request);</code></pre>

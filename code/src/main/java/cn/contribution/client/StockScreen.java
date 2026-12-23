@@ -2,7 +2,6 @@ package cn.contribution.client;
 
 import cn.contribution.client.StockScrollbar.Layout;
 import cn.contribution.client.StockScrollbar.Plot;
-import cn.contribution.stock.StockChart;
 import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockPricing;
 import cn.contribution.stock.StockTicket;
@@ -73,6 +72,8 @@ final class StockScreen extends Screen {
     private Button detailSell;
     private String estimate = "";
     private final List<net.minecraft.util.FormattedCharSequence> detailRules = new ArrayList<>();
+    private List<net.minecraft.util.FormattedCharSequence> detailBusiness = List.of();
+    private String deadline = "";
 
     private final StockView.Dashboard dashboard;
     private final StockView.Detail detail;
@@ -92,7 +93,16 @@ final class StockScreen extends Screen {
     private boolean sortMenu;
     private int grabOffset = -1;
     private static final String[] SORTS = {
-        "按名称", "价格从高到低", "价格从低到高", "涨幅优先", "跌幅优先", "风险从高到低", "风险从低到高", "持仓优先", "最新上市", "可买优先"
+        "按名称",
+        "价格从高到低",
+        "价格从低到高",
+        "涨幅优先",
+        "跌幅优先",
+        "24h 业绩从高到低",
+        "24h 业绩从低到高",
+        "持仓优先",
+        "分红预算优先",
+        "可买优先"
     };
     private final List<Button> sortOptions = new ArrayList<>();
     private boolean fromPortfolio;
@@ -118,9 +128,17 @@ final class StockScreen extends Screen {
     private long focusedRow = -1;
 
     private String retainedSearch = "";
+    private String searchTerm = "";
+    private final StockDisplay.Detail detailText;
+    private final String portfolioPercent;
+    private final Map<Long, StockDisplay.Holding> holdingText = new java.util.HashMap<>();
+    private int hoveredIndex = -1;
+    private String hoveredLabel;
     private String retainedQuantity = "1";
     private final StockListCache<StockView.Listing> visibleCache = new StockListCache<>();
     private List<StockView.Listing> cachedOwnedRows;
+    private final String companyClock;
+    private final long legacyDay;
 
     private StockScreen(
             StockView.Dashboard dashboard, StockView.Detail detail, int range, boolean profile) {
@@ -129,6 +147,30 @@ final class StockScreen extends Screen {
         this.detail = detail;
         this.range = range;
         this.profile = profile;
+        detailText = detail == null ? null : new StockDisplay.Detail(detail);
+        portfolioPercent =
+                profile
+                        ? StockDisplay.percent(
+                                dashboard.portfolio().unrealizedProfit(),
+                                dashboard.portfolio().costBasis())
+                        : "";
+        var row = detail == null ? null : detail.listing();
+        long hour =
+                row != null
+                        ? (row.report() != null ? row.report().hour() : -1)
+                        : dashboard == null ? -1 : StockBriefing.companyHour(dashboard.market());
+        companyClock = hour < 0 ? null : StockBriefing.hour(hour);
+        legacyDay =
+                hour >= 0
+                        ? -1
+                        : detail != null && detail.order() != null
+                                ? detail.order().day()
+                                : dashboard == null
+                                        ? -1
+                                        : dashboard.orders().values().stream()
+                                                .findFirst()
+                                                .map(StockOrder::day)
+                                                .orElse(-1L);
     }
 
     static void receive(StockUiNetwork.Snapshot snapshot) {
@@ -172,8 +214,16 @@ final class StockScreen extends Screen {
             } else client.gui.setScreen(updated);
         } else if ("detail".equals(snapshot.view()) && snapshot.detail() != null) {
             if (!(client.gui.screen() instanceof StockScreen)
-                    && !(client.gui.screen() instanceof StockReceiptScreen)) lastMarket = null;
+                    && !(client.gui.screen() instanceof StockReceiptScreen)
+                    && !(client.gui.screen() instanceof StockSectorScreen)) lastMarket = null;
             StockView.Dashboard data = lastMarket == null ? null : lastMarket.dashboard;
+            if (data != null) {
+                var row = snapshot.detail().listing();
+                var cached = data.orders().get(row.id());
+                if (!java.util.Objects.equals(cached, snapshot.detail().order())
+                        || data.market().listings().stream().noneMatch(row::equals))
+                    invalidateMarket = true;
+            }
             StockScreen updated =
                     new StockScreen(
                             data, snapshot.detail(), snapshot.detail().requestedDays(), false);
@@ -253,7 +303,7 @@ final class StockScreen extends Screen {
                             .bounds(12, y, 76, 19)
                             .build());
             addRenderableWidget(
-                    UiKit.primary(Component.literal("行业简报"), b -> sectors())
+                    UiKit.primary(Component.literal("简报与公告"), b -> sectors())
                             .bounds(width / 2 - 38, y, 76, 19)
                             .build());
             addRenderableWidget(
@@ -275,11 +325,16 @@ final class StockScreen extends Screen {
                                 y,
                                 layout.searchW(),
                                 19,
-                                Component.literal("搜索名称、编号、行业或物品 ID")));
-        search.setHint(Component.literal(layout.compact() ? "名称 / 编号" : "名称、编号、行业或物品 ID"));
+                                Component.literal("搜索名称、编号、行业、主营、项目股或物品 ID")));
+        search.setHint(Component.literal(layout.compact() ? "名称 / 编号" : "名称、编号、行业、主营或项目股"));
         search.setMaxLength(64);
         search.setValue(retainedSearch);
-        search.setResponder(value -> scroll = 0);
+        searchTerm = search.getValue().strip().toLowerCase(Locale.ROOT);
+        search.setResponder(
+                value -> {
+                    searchTerm = value.strip().toLowerCase(Locale.ROOT);
+                    scroll = 0;
+                });
         industryButton =
                 addRenderableWidget(
                         UiKit.button(
@@ -314,7 +369,7 @@ final class StockScreen extends Screen {
                                 .bounds(layout.optionX(2), y, w, 19)
                                 .build());
         addRenderableWidget(
-                UiKit.button(Component.literal(layout.compact() ? "简报" : "行业简报"), b -> sectors())
+                UiKit.button(Component.literal(layout.compact() ? "简报公告" : "简报与公告"), b -> sectors())
                         .bounds(layout.optionX(3), y, w, 19)
                         .build());
 
@@ -327,6 +382,8 @@ final class StockScreen extends Screen {
                                 font, 12, footer, Layout.FIELD_W, 19, Component.literal("每只交易股数")));
         quantity.setMaxLength(5);
         quantity.setValue(retainedQuantity);
+        parsedAmount = StockDisplay.amount(quantity.getValue());
+        quantity.setResponder(value -> parsedAmount = StockDisplay.amount(value));
         quantity.setTooltip(Tooltip.create(Component.literal("每只交易股数，勾选后点击买入或卖出核对订单")));
         batchBuy =
                 addRenderableWidget(
@@ -421,7 +478,7 @@ final class StockScreen extends Screen {
                                             Layout.MENU_ITEM - 1)
                                     .build()));
         }
-        sortButton.setTooltip(Tooltip.create(Component.literal("选择排序方式，或点击列表的价格、涨跌和风险标题")));
+        sortButton.setTooltip(Tooltip.create(Component.literal("选择排序方式，或点击列表的价格、涨跌和业绩标题")));
         updateIndustryOptionButtons();
     }
 
@@ -475,7 +532,14 @@ final class StockScreen extends Screen {
 
     private void initDetail() {
         detailRules.clear();
-        for (String rule : List.of(StockBriefing.RULES, StockBriefing.CAPS, StockBriefing.HOLDING))
+        var row = detail.listing();
+        if (StockBriefing.project(row)) deadline = StockBriefing.deadline(row);
+        detailBusiness =
+                font.split(
+                        Component.literal(
+                                row.report() != null ? row.report().description() : row.itemId()),
+                        Math.max(40, width - 32));
+        for (String rule : StockBriefing.rules(row))
             detailRules.addAll(font.split(Component.literal(rule), Math.max(40, width - 36)));
         var points = detail.prices();
         detailPlot =
@@ -503,7 +567,7 @@ final class StockScreen extends Screen {
                             .build());
         }
         addRenderableWidget(
-                UiKit.button(Component.literal(tabW < 50 ? "简报" : "行业简报"), b -> sectors())
+                UiKit.button(Component.literal(tabW < 50 ? "简报" : "经营简报"), b -> sectors())
                         .bounds(layout.tabX(5), y, tabW, 19)
                         .build());
 
@@ -551,27 +615,21 @@ final class StockScreen extends Screen {
     }
 
     private void updateEstimate() {
-        parsedAmount = amount();
-        estimate =
-                StockBriefing.quote(
-                        detail.listing().price(),
-                        parsedAmount,
-                        !detail.listing().status().equals("ACTIVE"));
+        parsedAmount = StockDisplay.amount(quantity.getValue());
+        estimate = StockBriefing.quote(detail.listing(), parsedAmount);
     }
 
     private void updateAvailability() {
         var order = detail.order();
-        boolean current = order != null && !stale(order.day());
-        boolean open =
-                current
-                        && (!detail.listing().status().equals("RETIRING")
-                                || clockTime < 0
-                                || StockTrading.canTrade("RETIRING", clockTime));
-        fillBuy.active = current && order.maxBuy() > 0;
+        boolean current =
+                order != null && (detail.listing().report() != null || !stale(order.day()));
+        boolean open = current && StockReview.open(detail.listing(), clockTime);
+        fillBuy.active = open && !StockBriefing.closing(detail.listing()) && order.maxBuy() > 0;
         fillSell.active = open && order.maxSell() > 0;
         detailBuy.active = fillBuy.active && parsedAmount > 0 && parsedAmount <= order.maxBuy();
         detailSell.active = fillSell.active && parsedAmount > 0 && parsedAmount <= order.maxSell();
-        if (order == null) blocked = "缺少交易数据，请使用新版服务端或文字交易";
+        if (StockBriefing.settled(detail.listing())) blocked = "已清算，未到账余款可用 /stock claim 领取";
+        else if (order == null) blocked = "缺少交易数据，请使用新版服务端或文字交易";
         else if (!current) blocked = "核算日已变化，请刷新行情";
         else if (!open) blocked = "待退市股票已过交易时间";
         else if (parsedAmount < 1) blocked = "请输入 1 至 10000 的整数股数";
@@ -579,6 +637,10 @@ final class StockScreen extends Screen {
                 && !detailSell.active
                 && (order.maxBuy() > 0 || order.maxSell() > 0)) blocked = "股数超出可交易上限";
         else blocked = "";
+    }
+
+    private boolean expiredMarket() {
+        return invalidateMarket || (companyClock == null && legacyDay >= 0 && stale(legacyDay));
     }
 
     private static boolean stale(long day) {
@@ -589,7 +651,7 @@ final class StockScreen extends Screen {
 
     private void goBack() {
         if (detail != null && fromPortfolio) {
-            if (dashboard == null || invalidateMarket || stale(dashboard.market().day()))
+            if (lastMarket == null || lastMarket.expiredMarket() || dashboard == null)
                 command("stock portfolio");
             else {
                 var page = new StockScreen(dashboard, null, 30, true);
@@ -600,7 +662,7 @@ final class StockScreen extends Screen {
     }
 
     private void sectors() {
-        if (dashboard == null || invalidateMarket || stale(dashboard.market().day())) {
+        if (lastMarket == null || lastMarket.expiredMarket() || dashboard == null) {
             command("stock sectors");
             return;
         }
@@ -609,6 +671,9 @@ final class StockScreen extends Screen {
                 new StockSectorScreen(
                         this,
                         dashboard.market(),
+                        headlines.isEmpty() && dashboard.news() != null
+                                ? dashboard.news()
+                                : headlines,
                         industry -> {
                             var filtered = new StockScreen(dashboard, null, 30, false);
                             filtered.industries.add(industry);
@@ -618,7 +683,7 @@ final class StockScreen extends Screen {
     }
 
     private void returnToMarket() {
-        if (lastMarket == null || invalidateMarket || stale(lastMarket.dashboard.market().day())) {
+        if (lastMarket == null || lastMarket.expiredMarket()) {
             command("stock");
             return;
         }
@@ -648,10 +713,10 @@ final class StockScreen extends Screen {
             case 2 -> "价格↑";
             case 3 -> "涨跌幅↓";
             case 4 -> "涨跌幅↑";
-            case 5 -> "风险↓";
-            case 6 -> "风险↑";
+            case 5 -> "业绩↓";
+            case 6 -> "业绩↑";
             case 7 -> "持仓↓";
-            case 8 -> layout.compact() ? "上市↓" : "上市时间↓";
+            case 8 -> layout.compact() ? "分红↓" : "分红预算↓";
             case 9 -> "可买↓";
             default -> layout.compact() ? "排序 ▾" : "按名称 ▾";
         };
@@ -728,10 +793,7 @@ final class StockScreen extends Screen {
 
     private List<StockView.Listing> visible() {
         if (dashboard == null) return List.of();
-        String term =
-                (search == null ? retainedSearch : search.getValue())
-                        .strip()
-                        .toLowerCase(Locale.ROOT);
+        String term = searchTerm;
         if (visibleCache.matches(term, sort, ownedOnly, industries)) return visibleCache.rows();
         List<StockView.Listing> rows = new ArrayList<>();
         for (StockView.Listing row : dashboard.market().listings()) {
@@ -746,10 +808,19 @@ final class StockScreen extends Screen {
                     case 2 -> Comparator.comparingInt(StockView.Listing::price);
                     case 3 -> Comparator.comparingDouble(this::dailyPercent).reversed();
                     case 4 -> Comparator.comparingDouble(this::dailyPercent);
-                    case 5 -> Comparator.comparingDouble(this::riskMultiple);
-                    case 6 -> Comparator.comparingDouble(this::riskMultiple).reversed();
+                    case 5 ->
+                            Comparator.comparingInt(
+                                            (StockView.Listing r) ->
+                                                    r.report() == null ? -1 : r.report().points24())
+                                    .reversed();
+                    case 6 ->
+                            Comparator.comparingInt(
+                                    (StockView.Listing r) ->
+                                            r.report() == null
+                                                    ? Integer.MAX_VALUE
+                                                    : r.report().points24());
                     case 7 -> Comparator.comparingInt(StockView.Listing::owned).reversed();
-                    case 8 -> Comparator.comparingLong(StockView.Listing::listedDay).reversed();
+                    case 8 -> Comparator.comparingInt(StockBriefing::budgetRank).reversed();
                     case 9 ->
                             Comparator.comparingInt(
                                             (StockView.Listing r) -> {
@@ -775,35 +846,34 @@ final class StockScreen extends Screen {
         return previous == 0 ? 0 : (row.price() - previous) * 100.0 / previous;
     }
 
-    private int movementColor(
-            int current, int previous, List<StockView.PricePoint> history, int lastDirection) {
-        int movement = Integer.compare(current, previous);
-        if (movement == 0) movement = StockChart.lastMovement(history);
-        if (movement == 0) movement = lastDirection;
+    private static int movementColor(int movement) {
         return movement > 0 ? RED : movement < 0 ? GREEN : MUTED;
     }
 
     private int retirementThreshold(StockView.Listing row) {
+        if (row.report() != null) return 0;
         StockView.PriceRange priceRange = dashboard.ranges().get(row.id());
         return StockPricing.retirementThreshold(
                 row.initialPrice(), priceRange == null ? row.price() : priceRange.high());
     }
 
     private double riskMultiple(StockView.Listing row) {
-        return row.price() / (double) Math.max(1, retirementThreshold(row));
+        return row.report() != null
+                ? Double.POSITIVE_INFINITY
+                : row.price() / (double) Math.max(1, retirementThreshold(row));
     }
 
-    private static void command(String command) {
+    cn.contribution.ui.UiPage observedPage() {
+        return detail != null
+                ? cn.contribution.ui.UiPage.DETAIL
+                : profile ? cn.contribution.ui.UiPage.PORTFOLIO : cn.contribution.ui.UiPage.MARKET;
+    }
+
+    static void command(String command) {
         var listener = Minecraft.getInstance().getConnection();
-        if (listener != null) listener.sendCommand(command);
-    }
-
-    private int amount() {
-        try {
-            int value = Integer.parseInt(quantity.getValue());
-            return value >= 1 && value <= StockTrading.MAX_SHARES ? value : -1;
-        } catch (NumberFormatException invalid) {
-            return -1;
+        if (listener != null) {
+            if (!command.equals("stock sectors")) ClientUiMonitor.request();
+            listener.sendCommand(command);
         }
     }
 
@@ -814,7 +884,7 @@ final class StockScreen extends Screen {
     }
 
     private void batch(boolean buy) {
-        int count = amount();
+        int count = parsedAmount;
         var rows = StockFilters.selected(visible(), selected);
         if (count < 1 || rows.isEmpty()) return;
         review(rows, dashboard.orders(), count, buy);
@@ -843,7 +913,12 @@ final class StockScreen extends Screen {
                                                     .map(
                                                             row ->
                                                                     new StockTicket.Line(
-                                                                            row.id(), row.price()))
+                                                                            row.id(),
+                                                                            StockBriefing
+                                                                                    .ticketPrice(
+                                                                                            row,
+                                                                                            buy,
+                                                                                            count)))
                                                     .toList(),
                                             submittedTag);
                             command(ticket.command());
@@ -1039,17 +1114,27 @@ final class StockScreen extends Screen {
         UiKit.icon(graphics, "stock", 12, 6);
         String title =
                 detail != null ? detail.listing().name() + " · 行情" : profile ? "我的股票" : "股票市场";
-        boolean clockAvailable = clockDay >= 0 && clockTime >= 0;
-        long marketDay =
-                detail != null && detail.order() != null
-                        ? detail.order().day()
-                        : dashboard == null ? -1 : dashboard.market().day();
-        boolean trading = clockAvailable && marketDay >= 2 && !stale(marketDay);
-        String state = StockBriefing.marketState(marketDay, clockDay, clockTime);
-        String clockLabel =
-                clockAvailable
-                        ? "第 " + clockDay + " 日  " + timeText(clockTime) + "  ·  " + state
-                        : "主服务器时钟暂不可用";
+        boolean trading;
+        String clockLabel;
+        if (companyClock != null) {
+            trading =
+                    detail != null
+                            ? detail.order() != null
+                                    && (detail.order().maxBuy() > 0 || detail.order().maxSell() > 0)
+                            : !invalidateMarket;
+            clockLabel = "报价 " + companyClock;
+        } else {
+            boolean clockAvailable = clockDay >= 0 && clockTime >= 0;
+            trading = clockAvailable && legacyDay >= 2 && !stale(legacyDay);
+            String state =
+                    legacyDay < 0
+                            ? "报价不可用"
+                            : StockBriefing.marketState(legacyDay, clockDay, clockTime);
+            clockLabel =
+                    clockAvailable
+                            ? "第 " + clockDay + " 日  " + timeText(clockTime) + " · " + state
+                            : "主服务器时钟暂不可用";
+        }
         int clockX = Math.max(width / 2, width - 14 - font.width(clockLabel));
         graphics.fill(clockX - 9, 11, clockX - 5, 15, trading ? UiKit.JADE : MUTED);
         columnText(graphics, clockLabel, clockX, 9, width - 10, trading ? UiKit.JADE : MUTED);
@@ -1060,10 +1145,9 @@ final class StockScreen extends Screen {
             batchBuy.active =
                     batchSell.active =
                             !selected.isEmpty()
-                                    && amount() > 0
+                                    && parsedAmount > 0
                                     && selected.size() <= 20
-                                    && !invalidateMarket
-                                    && !stale(dashboard.market().day());
+                                    && !expiredMarket();
         }
         if (!headlines.isEmpty() && detail == null) {
             int newsLeft = 45 + font.width(title);
@@ -1096,28 +1180,33 @@ final class StockScreen extends Screen {
 
     private Quote prepare(StockView.Listing row) {
         var points = dashboard.curves().getOrDefault(row.id(), List.of());
+        long endDay =
+                row.report() == null
+                        ? (points.isEmpty() ? 0 : points.getLast().day())
+                        : dashboard.market().day();
         var chart =
                 new Plot(
                         points,
-                        dashboard.market().day() - 29,
-                        dashboard.market().day(),
+                        endDay - 29,
+                        endDay,
                         layout.chartW() - 8,
                         layout.rowHeight(false) - 14);
         int previous = previousPrice(row);
         int color =
                 movementColor(
-                        row.price(),
-                        previous,
-                        points,
-                        dashboard.lastDirections() == null
-                                ? 0
-                                : dashboard.lastDirections().getOrDefault(row.id(), 0));
+                        StockDisplay.movement(
+                                row.price(),
+                                previous,
+                                points,
+                                dashboard.lastDirections() == null
+                                        ? 0
+                                        : dashboard.lastDirections().getOrDefault(row.id(), 0)));
         double multiple = riskMultiple(row);
         var sector = dashboard.market().sectors().get(row.industry());
         return new Quote(
                 chart,
                 color,
-                changeText(dailyPercent(row)),
+                StockDisplay.changeText(dailyPercent(row)),
                 signed(row.price() - previous),
                 retirementThreshold(row),
                 multiple <= 1.25,
@@ -1145,11 +1234,13 @@ final class StockScreen extends Screen {
                         + (extremes == null
                                 ? ""
                                 : " · 最高 " + extremes.high() + " / 最低 " + extremes.low())
-                        + "\n退市线 "
-                        + retirementThreshold(row)
-                        + " · 现价是退市线的 "
-                        + String.format(Locale.ROOT, "%.2f", multiple)
-                        + " 倍"
+                        + (row.report() != null
+                                ? "\n" + String.join("\n", StockBriefing.report(row))
+                                : "\n退市线 "
+                                        + retirementThreshold(row)
+                                        + " · 现价是退市线的 "
+                                        + String.format(Locale.ROOT, "%.2f", multiple)
+                                        + " 倍")
                         + "\n持有 "
                         + row.owned()
                         + " 股"
@@ -1212,7 +1303,7 @@ final class StockScreen extends Screen {
         columnText(g, "股票 / 行业", 32, 58, price - 4, sort == 0 ? UiKit.JADE : MUTED);
         heading(g, "现价", price, change, 1, headerHot, mx);
         heading(g, small ? "涨跌" : "当日涨跌", change, risk, 3, headerHot, mx);
-        heading(g, small ? "风险" : "退市风险", risk, owned, 5, headerHot, mx);
+        heading(g, small ? "业绩" : "24h 业绩", risk, owned, 5, headerHot, mx);
         if (!small) heading(g, "持仓", owned, chart, 7, headerHot, mx);
         columnText(g, small ? "30 日" : "近 30 日", chart + 3, 58, width - 14, MUTED);
         if (rows.isEmpty())
@@ -1232,17 +1323,22 @@ final class StockScreen extends Screen {
             int upper = y + (rowH - 24) / 2, lower = upper + 12;
             var order = dashboard.orders().get(row.id());
             boolean retiring = "RETIRING".equals(row.status());
+            boolean project = StockBriefing.project(row);
             columnText(g, row.name() + " #" + row.id(), 32, upper, price - 4, TEXT);
             columnText(
                     g,
-                    row.industry()
-                            + (quote.supported()
-                                    ? " · 扶持"
-                                    : small ? "" : " · " + StockBriefing.type(row)),
+                    project
+                            ? (StockBriefing.closing(row) ? "只卖 · " : "项目 · ") + row.industry()
+                            : row.industry()
+                                    + (quote.supported()
+                                            ? " · 扶持"
+                                            : small ? "" : " · " + StockBriefing.type(row)),
                     32,
                     lower,
                     price - 4,
-                    quote.supported() ? AMBER : MUTED);
+                    StockBriefing.closing(row)
+                            ? RED
+                            : project || quote.supported() ? AMBER : MUTED);
             int today = previousPrice(row) == row.price() ? MUTED : quote.color();
             columnText(g, Integer.toString(row.price()), price, upper, change - 2, TEXT);
             String subtitle = small ? "持 " + row.owned() : "昨 " + previousPrice(row);
@@ -1255,14 +1351,38 @@ final class StockScreen extends Screen {
                     small && row.owned() > 0 ? UiKit.JADE : MUTED);
             columnText(g, quote.change(), change, upper, risk - 2, today);
             columnText(g, quote.delta(), change, lower, risk - 2, today);
-            columnText(
-                    g,
-                    retiring ? "待退市" : quote.warning() ? "临近" : "正常",
-                    risk,
-                    upper,
-                    owned - 2,
-                    retiring ? RED : quote.warning() ? AMBER : TEXT);
-            columnText(g, "退市 " + quote.threshold(), risk, lower, owned - 2, MUTED);
+            if (row.report() != null) {
+                var report = row.report();
+                columnText(
+                        g,
+                        Integer.toString(report.points24()),
+                        risk,
+                        upper,
+                        owned - 2,
+                        report.points24() > 0 ? UiKit.JADE : MUTED);
+                columnText(
+                        g,
+                        project
+                                ? (StockBriefing.closing(row) ? "剩" : "≤")
+                                        + report.hoursLeft()
+                                        + "h"
+                                : (small ? "分红 " : "预算 ") + report.budget(),
+                        risk,
+                        lower,
+                        owned - 2,
+                        StockBriefing.closing(row)
+                                ? RED
+                                : project || report.budget() > 0 ? AMBER : MUTED);
+            } else {
+                columnText(
+                        g,
+                        retiring ? "待退市" : quote.warning() ? "临近" : "正常",
+                        risk,
+                        upper,
+                        owned - 2,
+                        retiring ? RED : quote.warning() ? AMBER : TEXT);
+                columnText(g, "退市 " + quote.threshold(), risk, lower, owned - 2, MUTED);
+            }
             if (!small) {
                 columnText(
                         g,
@@ -1291,10 +1411,10 @@ final class StockScreen extends Screen {
         }
         int info = height - 41;
         var market = dashboard.market();
-        if (invalidateMarket || stale(market.day()) || !market.clockFresh())
+        if (expiredMarket() || companyClock == null && !market.clockFresh())
             columnText(g, "快照已过期或时钟不可用，请点击刷新", 14, info, width - 12, AMBER);
         else if (!selected.isEmpty()) {
-            int count = amount();
+            int count = parsedAmount;
             String note =
                     count < 1
                             ? "请输入 1 至 10000 的股数"
@@ -1377,7 +1497,7 @@ final class StockScreen extends Screen {
         metric(g, 1, "持仓市值", Long.toString(portfolio.marketValue()), UiKit.JADE);
         metric(g, 2, "持仓成本", Long.toString(portfolio.costBasis()), TEXT);
         metric(g, 3, "未实现盈亏", signed(gain), gainColor(gain));
-        metric(g, 4, "收益率", percent(gain, portfolio.costBasis()), gainColor(gain));
+        metric(g, 4, "收益率", portfolioPercent, gainColor(gain));
         metric(
                 g,
                 5,
@@ -1396,7 +1516,15 @@ final class StockScreen extends Screen {
                 97,
                 width - 12,
                 MUTED);
-        columnText(g, "单击看详情 · 当日新买次日可卖 · 卖出收 2% 至少 1 点", 14, height - 41, width - 14, MUTED);
+        columnText(
+                g,
+                companyClock == null
+                        ? "单击看详情 · 当日新买次日可卖 · 卖出收 2% 至少 1 点"
+                        : "本小时买入下小时可卖 · 项目股无分红 · 退市期只可卖出",
+                14,
+                height - 41,
+                width - 14,
+                MUTED);
         var rows = ownedRows();
         syncRowButtons(rows, layout.rowCount(true));
         if (rows.isEmpty()) centerNotice(g, "暂未持有股票", true);
@@ -1410,7 +1538,13 @@ final class StockScreen extends Screen {
             int y = Layout.PROFILE_TOP + (i - scroll) * rowH;
             rowBackground(g, row, y, rowH, i, mx, my);
             int top = y + (rowH - 27) / 2, lower = top + 15;
-            columnText(g, row.name(), 17, top, second - 4, TEXT);
+            columnText(
+                    g,
+                    StockBriefing.markedName(row),
+                    17,
+                    top,
+                    second - 4,
+                    StockBriefing.closing(row) ? RED : TEXT);
             columnText(
                     g,
                     (layout.compact() ? "" : row.industry() + " · ")
@@ -1428,14 +1562,25 @@ final class StockScreen extends Screen {
                     g, "市值 " + marketValue + " · 现价 " + row.price(), second, top, third - 4, TEXT);
             if (holding != null) {
                 long unrealized = marketValue - holding.costBasis();
-                String average =
-                        String.format(
-                                Locale.ROOT, "%.2f", holding.costBasis() / (double) row.owned());
+                var text = holdingText.get(row.id());
+                if (text == null) {
+                    text = StockDisplay.holding(row, holding);
+                    holdingText.put(row.id(), text);
+                }
                 columnText(
                         g,
                         "均价 "
-                                + average
-                                + (layout.compact() ? "" : " · 买入日 " + holding.lastBuyDay()),
+                                + text.average()
+                                + (StockBriefing.project(row)
+                                        ? " · "
+                                                + (StockBriefing.closing(row) ? "剩" : "≤")
+                                                + row.report().hoursLeft()
+                                                + "h"
+                                        : layout.compact()
+                                                ? ""
+                                                : row.report() != null
+                                                        ? " · 合格 " + row.report().eligible() + " 股"
+                                                        : " · 买入日 " + holding.lastBuyDay()),
                         second,
                         lower,
                         third - 4,
@@ -1447,13 +1592,7 @@ final class StockScreen extends Screen {
                         top,
                         width - 16,
                         gainColor(unrealized));
-                columnText(
-                        g,
-                        percent(unrealized, holding.costBasis()),
-                        third,
-                        lower,
-                        width - 16,
-                        gainColor(unrealized));
+                columnText(g, text.percent(), third, lower, width - 16, gainColor(unrealized));
             }
         }
     }
@@ -1475,20 +1614,24 @@ final class StockScreen extends Screen {
     private void drawDetail(GuiGraphicsExtractor graphics, int mx, int my) {
         StockView.Listing row = detail.listing();
         int previous = detail.previousPrice();
-        double today = previous == 0 ? 0 : (row.price() - previous) * 100.0 / previous;
-        int direction =
-                movementColor(row.price(), previous, detail.prices(), detail.lastDirection());
-        int threshold = StockPricing.retirementThreshold(row.initialPrice(), detail.range().high());
-        double multiple = row.price() / (double) Math.max(1, threshold);
+        int direction = movementColor(detailText.direction);
+        var report = row.report();
+        int threshold = detailText.threshold;
         int bottom = layout.detailBottom();
         graphics.enableScissor(8, Layout.DETAIL_TOP, width - 10, bottom);
         int y = 32 - detailScroll;
         String status =
-                switch (row.status()) {
-                    case "RETIRING" -> "14:00 前仅卖";
-                    case "ACTIVE" -> "在市";
-                    default -> "已退市";
-                };
+                StockBriefing.settled(row)
+                        ? "已清算"
+                        : StockBriefing.project(row)
+                                ? (StockBriefing.closing(row) ? "只可卖出" : "无分红")
+                                : report != null
+                                        ? "每小时交易"
+                                        : switch (row.status()) {
+                                            case "RETIRING" -> "14:00 前仅卖";
+                                            case "ACTIVE" -> "在市";
+                                            default -> "已退市";
+                                        };
         columnText(
                 graphics,
                 row.industry() + "  ·  " + StockBriefing.type(row) + "  ·  #" + row.id(),
@@ -1509,7 +1652,7 @@ final class StockScreen extends Screen {
                 "现价 "
                         + row.price()
                         + "  ·  当日 "
-                        + changeText(today)
+                        + detailText.change
                         + "  "
                         + signed(row.price() - previous),
                 12,
@@ -1518,6 +1661,36 @@ final class StockScreen extends Screen {
                 direction);
         columnText(graphics, span, width - 19 - font.width(span), y + 17, width - 12, AMBER);
         y += 32;
+        if (report != null) {
+            detailPair(
+                    graphics,
+                    y,
+                    "基本价值 " + report.fair() + " · 溢价 +" + (row.price() - report.fair()),
+                    UiKit.JADE,
+                    report.project() ? "项目股无分红" : "合格持股 " + report.eligible() + " 股",
+                    AMBER);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    "24h 业绩 " + report.points24() + " 分",
+                    TEXT,
+                    report.project()
+                            ? "7 天业绩 " + report.points168() + " 分"
+                            : "分红预算 " + report.budget() + "/12 点",
+                    TEXT);
+            y += 16;
+            if (report.project()) {
+                columnText(
+                        graphics,
+                        deadline,
+                        12,
+                        y,
+                        width - 15,
+                        StockBriefing.closing(row) ? RED : AMBER);
+                y += 16;
+            }
+        }
         drawPriceChart(graphics, y, direction, threshold, mx, my);
         y += layout.plotH() + 21;
         if (!detail.prices().isEmpty()) {
@@ -1527,8 +1700,11 @@ final class StockScreen extends Screen {
         }
         detailPair(graphics, y, "昨收 " + previous, MUTED, "上市价 " + row.initialPrice(), MUTED);
         y += 15;
-        columnText(graphics, row.itemId(), 12, y, width - 12, MUTED);
-        y += 20;
+        for (var line : detailBusiness) {
+            graphics.text(font, line, 12, y, MUTED, false);
+            y += font.lineHeight + 4;
+        }
+        y += 7;
         var order = detail.order();
         if (order != null) {
             detailPair(
@@ -1552,7 +1728,7 @@ final class StockScreen extends Screen {
                     y,
                     "持有 " + row.owned() + " 股",
                     TEXT,
-                    "今日锁定 " + order.boughtToday() + " 股",
+                    (report != null ? "本小时锁定 " : "今日锁定 ") + order.boughtToday() + " 股",
                     MUTED);
             y += 15;
         }
@@ -1568,38 +1744,65 @@ final class StockScreen extends Screen {
             y += 15;
         }
         y += 5;
-        y = detailHeading(graphics, "行情与风险", y);
+        y =
+                detailHeading(
+                        graphics,
+                        StockBriefing.project(row)
+                                ? "项目经营与清算"
+                                : report != null ? "公司经营与分红" : "行情与风险",
+                        y);
         var rangeValue = detail.range();
         detailPair(
                 graphics, y, "历史最高 " + rangeValue.high(), TEXT, "历史最低 " + rangeValue.low(), TEXT);
         y += 15;
-        detailPair(
-                graphics,
-                y,
-                "上市日 " + row.listedDay(),
-                TEXT,
-                "已上市 " + Math.max(1, clockDay - row.listedDay() + 1) + " 日",
-                TEXT);
-        y += 15;
-        detailPair(
-                graphics,
-                y,
-                "退市阈值 " + threshold,
-                multiple <= 1.25 ? RED : TEXT,
-                "股价上限 " + StockPricing.priceCap(row.initialPrice()),
-                TEXT);
-        y += 15;
-        detailPair(
-                graphics,
-                y,
-                String.format(Locale.ROOT, "当前/阈值 %.2f 倍", multiple),
-                multiple <= 1.25 ? RED : TEXT,
-                "卖出 2%，至少 1 点",
-                MUTED);
-        y += 21;
-        if (multiple <= 1.25) {
-            columnText(graphics, "⚠ 接近退市线，持有者请留意交易时间", 12, y, width - 12, RED);
-            y += 18;
+        if (report != null) {
+            detailPair(
+                    graphics,
+                    y,
+                    report.project()
+                            ? "主行业 " + row.industry()
+                            : "7 天业绩 " + report.points168() + " 分",
+                    UiKit.JADE,
+                    "全服持有 " + report.supply() + " 股",
+                    TEXT);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    "上市 " + detailText.listed,
+                    TEXT,
+                    report.project() ? "项目基价 32 · 无分红" : "周一 00:00 UTC 分红",
+                    AMBER);
+            y += 21;
+        } else {
+            detailPair(
+                    graphics,
+                    y,
+                    "上市日 " + row.listedDay(),
+                    TEXT,
+                    "已上市 " + Math.max(1, clockDay - row.listedDay() + 1) + " 日",
+                    TEXT);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    "退市阈值 " + threshold,
+                    detailText.nearThreshold ? RED : TEXT,
+                    "股价上限 " + StockPricing.priceCap(row.initialPrice()),
+                    TEXT);
+            y += 15;
+            detailPair(
+                    graphics,
+                    y,
+                    detailText.thresholdText,
+                    detailText.nearThreshold ? RED : TEXT,
+                    "卖出 2%，至少 1 点",
+                    MUTED);
+            y += 21;
+            if (detailText.nearThreshold) {
+                columnText(graphics, "⚠ 接近退市线，持有者请留意交易时间", 12, y, width - 12, RED);
+                y += 18;
+            }
         }
         y = detailHeading(graphics, "交易规则", y);
         for (var line : detailRules) {
@@ -1622,11 +1825,7 @@ final class StockScreen extends Screen {
             detailPair(
                     graphics,
                     y,
-                    "均价 "
-                            + String.format(
-                                    Locale.ROOT,
-                                    "%.2f",
-                                    position.costBasis() / (double) row.owned()),
+                    "均价 " + detailText.holding.average(),
                     TEXT,
                     "市值 " + ((long) row.price() * row.owned()),
                     TEXT);
@@ -1634,7 +1833,7 @@ final class StockScreen extends Screen {
             detailPair(
                     graphics,
                     y,
-                    "未实现 " + signed(gain) + " (" + percent(gain, position.costBasis()) + ")",
+                    "未实现 " + signed(gain) + " (" + detailText.holding.percent() + ")",
                     gain >= 0 ? RED : GREEN,
                     "已实现 " + signed(position.realizedProfit()),
                     MUTED);
@@ -1642,9 +1841,9 @@ final class StockScreen extends Screen {
             detailPair(
                     graphics,
                     y,
-                    "首次买入日 " + position.firstBuyDay(),
+                    "首次买入 " + detailText.firstBuy,
                     MUTED,
-                    "最近买入日 " + position.lastBuyDay(),
+                    "最近买入 " + detailText.lastBuy,
                     MUTED);
             y += 15;
             detailPair(graphics, y, "最近买入价 " + position.lastBuyPrice(), MUTED, "", MUTED);
@@ -1654,11 +1853,11 @@ final class StockScreen extends Screen {
             y += 21;
         }
         y = detailHeading(graphics, "区间涨跌", y);
-        columnText(graphics, "较前 7 日  " + trend(detail.trends(), 7), 12, y, width - 12, MUTED);
+        columnText(graphics, "较前 7 日  " + detailText.week, 12, y, width - 12, MUTED);
         y += 15;
-        columnText(graphics, "较前 30 日  " + trend(detail.trends(), 30), 12, y, width - 12, MUTED);
+        columnText(graphics, "较前 30 日  " + detailText.month, 12, y, width - 12, MUTED);
         y += 15;
-        columnText(graphics, "较前 360 日  " + trend(detail.trends(), 360), 12, y, width - 12, MUTED);
+        columnText(graphics, "较前 360 日  " + detailText.year, 12, y, width - 12, MUTED);
         y += 24;
         detailScrollMax = Math.max(0, y + detailScroll - bottom + 8);
         graphics.disableScissor();
@@ -1666,11 +1865,13 @@ final class StockScreen extends Screen {
         UiKit.panel(
                 graphics, 8, bottom + 1, width - 16, height - bottom - 4, UiKit.PANEL, UiKit.EDGE);
         int x = layout.detailControlsX();
-        if (order != null) {
+        if (order != null && !StockBriefing.settled(row)) {
             int mid = width / 2;
             columnText(
                     graphics,
-                    "买 · " + available(order.maxBuy(), order.buyReason()),
+                    StockBriefing.closing(row)
+                            ? "买 · 退市期已停买"
+                            : "买 · " + available(order.maxBuy(), order.buyReason()),
                     14,
                     bottom + 6,
                     mid - 3,
@@ -1710,26 +1911,6 @@ final class StockScreen extends Screen {
 
     private static String signed(long value) {
         return value >= 0 ? "+" + value : String.valueOf(value);
-    }
-
-    private static String percent(long difference, long base) {
-        return base <= 0 ? "--" : String.format(Locale.ROOT, "%+.1f%%", difference * 100.0 / base);
-    }
-
-    private static String changeText(double change) {
-        return change > 0
-                ? String.format(Locale.ROOT, "↑%.1f%%", change)
-                : change < 0 ? String.format(Locale.ROOT, "↓%.1f%%", -change) : "→0.0%";
-    }
-
-    private static String trend(java.util.Map<Integer, StockView.PriceTrend> trends, int days) {
-        var value = trends.get(days);
-        return value == null
-                ? "--"
-                : signed(value.change())
-                        + " ("
-                        + String.format(Locale.ROOT, "%+.1f%%", value.percent())
-                        + ")";
     }
 
     private static void paintChart(GuiGraphicsExtractor g, Plot plot, int x, int y, int color) {
@@ -1779,25 +1960,26 @@ final class StockScreen extends Screen {
                 columnText(
                         g, Integer.toString(middle), 16, top + chart.y(middle) - 4, x - 4, MUTED);
         }
-        if (threshold >= chart.low && threshold <= chart.high) {
+        boolean company = detail.listing().report() != null;
+        if (threshold >= chart.low && threshold <= chart.high && chart.low != chart.high) {
             int lineY = top + chart.y(threshold);
             for (int u = x; u < right; u += 7)
-                g.fill(u, lineY, Math.min(u + 4, right), lineY + 1, RED);
+                g.fill(u, lineY, Math.min(u + 4, right), lineY + 1, company ? AMBER : RED);
             columnText(
                     g,
-                    "退市线 " + threshold,
+                    (company ? "基本价值 " : "退市线 ") + threshold,
                     x + 5,
                     lineY < top + 13 ? lineY + 3 : lineY - 11,
                     right - 5,
-                    RED);
+                    company ? AMBER : RED);
         }
         paintChart(g, chart, x, top, color);
-        long first = points.getFirst().day(), last = points.getLast().day();
+        var axis = detailText.axis;
         int axisY = y + h + 4;
-        columnText(g, "日", 16, axisY, x - 4, MUTED);
-        if (first != last) {
-            columnText(g, Long.toString(first), x, axisY, x + chart.width / 3, MUTED);
-            String end = Long.toString(last);
+        columnText(g, company ? "UTC" : "日", 16, axisY, x - 4, MUTED);
+        if (!axis.first().isEmpty()) {
+            columnText(g, axis.first(), x, axisY, x + chart.width / 3, MUTED);
+            String end = axis.last();
             columnText(
                     g,
                     end,
@@ -1806,8 +1988,8 @@ final class StockScreen extends Screen {
                     right,
                     MUTED);
         }
-        if (first == last || last - first >= 2) {
-            String mid = Long.toString(first + (last - first) / 2);
+        if (!axis.middle().isEmpty()) {
+            String mid = axis.middle();
             columnText(
                     g,
                     mid,
@@ -1828,7 +2010,15 @@ final class StockScreen extends Screen {
         g.fill(u, top, u + 1, lastY + 1, UiKit.GOLD);
         g.fill(u - 2, v - 2, u + 3, v + 3, UiKit.INK);
         g.fill(u - 1, v - 1, u + 2, v + 2, UiKit.GOLD);
-        String label = "第 " + point.day() + " 日  ·  " + point.price() + " 点";
+        if (hoveredIndex != nearest) {
+            hoveredLabel =
+                    StockBriefing.date(detail.listing(), point.day())
+                            + " · "
+                            + point.price()
+                            + " 点";
+            hoveredIndex = nearest;
+        }
+        String label = hoveredLabel;
         int w = Math.min(font.width(label) + 12, chart.width / 2 - 8);
         int badgeX = u < x + chart.width / 2 ? right - w - 2 : x + 2;
         int badgeY = Math.max(Layout.DETAIL_TOP + 1, top + 2);

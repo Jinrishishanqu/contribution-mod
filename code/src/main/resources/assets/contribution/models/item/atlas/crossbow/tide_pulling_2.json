@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "contribution:item/atlas/crossbow/tide_pulling_2"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -59,
+        0,
+        -55
+      ],
+      "translation": [
+        0.6,
+        5.65,
+        0.25
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -59,
+        0,
+        35
+      ],
+      "translation": [
+        0.6,
+        5.65,
+        0.25
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

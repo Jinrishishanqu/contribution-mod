@@ -1,0 +1,58 @@
+{
+  "none": {
+    "players": 96,
+    "investors": 0,
+    "firstBuy": 0,
+    "skinDay": 8,
+    "income": 122471,
+    "spent": 57300,
+    "fees": 0,
+    "dividends": 0,
+    "gain": 0,
+    "worst": 0,
+    "best": 0,
+    "changed": 10077
+  },
+  "hold": {
+    "players": 96,
+    "investors": 96,
+    "firstBuy": 17,
+    "skinDay": 8,
+    "income": 122471,
+    "spent": 57300,
+    "fees": 0,
+    "dividends": 1501,
+    "gain": 1195,
+    "worst": -2,
+    "best": 31,
+    "changed": 10077
+  },
+  "chase": {
+    "players": 96,
+    "investors": 96,
+    "firstBuy": 17,
+    "skinDay": 8,
+    "income": 122471,
+    "spent": 57300,
+    "fees": 3104,
+    "dividends": 1739,
+    "gain": -2821,
+    "worst": -78,
+    "best": 48,
+    "changed": 10077
+  },
+  "builder": {
+    "players": 96,
+    "investors": 96,
+    "firstBuy": 18,
+    "skinDay": 8,
+    "income": 122471,
+    "spent": 57300,
+    "fees": 14254,
+    "dividends": 0,
+    "gain": -4730,
+    "worst": -118,
+    "best": 20,
+    "changed": 10077
+  }
+}

@@ -1,12 +1,16 @@
 {
   "id": "commands-contribution",
   "title": "贡献值命令",
-  "summary": "查余额、查某笔消费，或分清挖掘次数与活跃分。操作自己的账户可省略玩家名。",
+  "summary": "输入 `/contribution help` 打开命令帮助，从聊天栏查余额、筛选流水或核对活跃奖励。",
   "sections": [
     {
       "id": "用途",
       "title": "该查哪个数字",
       "blocks": [
+        {
+          "type": "p",
+          "text": "游戏内输入 `/contribution` 打开首页，输入 `/contribution help` 在聊天栏查看命令。青色入口点击后直接查看，金色入口只把命令填入聊天栏。把鼠标悬停在入口上查看参数，输入时按 Tab 补全。"
+        },
         {
           "type": "table",
           "columns": [
@@ -44,7 +48,11 @@
         },
         {
           "type": "p",
-          "text": "输入 `/contribution` 打开首页。想切回原版对话界面，输入 `/contribution ui_vanilla`。详见[界面操作](page:interface)。"
+          "text": "想切回原版对话界面，输入 `/contribution ui_vanilla`。查买卖股票或购买外观的命令，可从帮助第一行切换到 `/stock help` 和 `/shop help`。详见[界面操作](page:interface)。"
+        },
+        {
+          "type": "p",
+          "text": "管理员输入 `/contribution admin`，从「账户」「调账」「活动」「运维」选择分组。导出本服记录用 `/contribution admin server telemetry export`。选装客户端模组的玩家可用本地命令 `/contributionexport` 导出界面记录，见[服务器维护](page:operations)。"
         }
       ]
     },
@@ -54,12 +62,16 @@
       "blocks": [
         {
           "type": "code",
-          "text": "/contribution history-search self type=SHOP_BUY",
+          "text": "/contribution history type=SHOP_BUY",
           "language": "mcfunction"
         },
         {
           "type": "p",
-          "text": "第一项 `self` 只查自己，`type=SHOP_BUY` 只保留商店购买。翻页用返回的游标，并保留原筛选条件。若按日期查找，注意起止日期按协调世界时计算，流水显示使用服务器配置的时区。详见[账户流水](page:account)。"
+          "text": "查自己时把筛选条件直接写在 `history` 后面。上面的命令只看商店购买。输入空格再按 Tab，可继续加 `server=`、`source=`、`from=` 或 `to=`。每种条件只能写一次。点「下一页流水」会保留筛选条件。"
+        },
+        {
+          "type": "p",
+          "text": "管理员可以在筛选条件前指定目标。例如 `/contribution history Steve type=SHOP_BUY` 查 Steve 的购买，`/contribution history * type=SHOP_BUY` 查全服。起止日期按 `UTC` 计算，显示时间使用服务器配置的时区，详见[账户流水](page:account)。"
         }
       ]
     }

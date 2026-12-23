@@ -1,6 +1,8 @@
 package cn.contribution.account;
 
 import cn.contribution.database.DatabaseService;
+import cn.contribution.industry.CompanyWork;
+import cn.contribution.stock.CompanyMarket;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -74,6 +76,21 @@ public final class AccountIdentityService {
                 });
     }
 
+    /** Preview only. Cleanup rechecks actual stored names under the market lock. */
+    public CompletableFuture<Integer> countBotAccounts() {
+        return database.transaction(
+                connection -> {
+                    try (var query =
+                                    connection.prepareStatement(
+                                            "SELECT COUNT(*) FROM contribution_account WHERE"
+                                                    + " LEFT(player_name_normalized,4)='bot_'");
+                            var rows = query.executeQuery()) {
+                        rows.next();
+                        return rows.getInt(1);
+                    }
+                });
+    }
+
     public static boolean isBotName(String name) {
         return name != null && name.toLowerCase(Locale.ROOT).startsWith("bot_");
     }
@@ -85,6 +102,7 @@ public final class AccountIdentityService {
     public CompletableFuture<Integer> removeBotAccounts() {
         return database.transaction(
                 connection -> {
+                    boolean companies = lockMarket(connection);
                     java.util.List<UUID> bots = new java.util.ArrayList<>();
                     try (PreparedStatement query =
                                     connection.prepareStatement(
@@ -96,6 +114,7 @@ public final class AccountIdentityService {
                     }
                     for (UUID id : bots) {
                         byte[] uuid = AccountService.uuidBytes(id);
+                        if (companies) CompanyMarket.removeBotSupply(connection, uuid);
                         for (String table : OWNED_TABLES)
                             try (PreparedStatement delete =
                                     connection.prepareStatement(
@@ -122,8 +141,21 @@ public final class AccountIdentityService {
         return database.transaction(connection -> migrateLocked(connection, source, target));
     }
 
+    /** The market, hour close and administrator paths share the same lock order. */
+    private static boolean lockMarket(Connection connection) throws SQLException {
+        try (var lock =
+                        connection.prepareStatement(
+                                "SELECT singleton_id FROM stock_market_state WHERE singleton_id=1"
+                                        + " FOR UPDATE");
+                var row = lock.executeQuery()) {
+            if (!row.next()) throw new SQLException("Missing stock market state");
+        }
+        return CompanyWork.lockHour(connection) >= 0;
+    }
+
     private static String migrateLocked(Connection connection, UUID source, UUID target)
             throws SQLException {
+        lockMarket(connection);
         // Lock in a consistent order across concurrent administrative operations.
         UUID first = source.compareTo(target) < 0 ? source : target;
         account(connection, first, true);
@@ -162,7 +194,7 @@ public final class AccountIdentityService {
                 update.executeUpdate();
             }
         // player_activity_credit (including its support subtotal) moved as a single row above.
-        // Unsettled work alone may safely overlap, subject to the same per-player daily cap.
+        // Only work may overlap, subject to the per-player limit in its own day or hour.
         moveOpenWork(connection, source, target);
         try (PreparedStatement update =
                 connection.prepareStatement(
@@ -195,21 +227,35 @@ public final class AccountIdentityService {
                 + "）；余额、流水、统计、持仓和返还一并迁移";
     }
 
-    /** Closed days contain anonymous industry totals only and are never revised by an ID change. */
     private static void moveOpenWork(Connection connection, UUID source, UUID target)
+            throws SQLException {
+        moveWork(connection, source, target, "stock_work", "game_day,industry_id");
+        moveWork(connection, source, target, "company_work", "epoch_hour,company_key");
+    }
+
+    /** Fixed table and column pairs from moveOpenWork; both use a cap of 20,000 units. */
+    private static void moveWork(
+            Connection connection, UUID source, UUID target, String table, String keys)
             throws SQLException {
         byte[] origin = AccountService.uuidBytes(source);
         if (target != null) {
             byte[] destination = AccountService.uuidBytes(target);
             try (var query =
                             connection.prepareStatement(
-                                    "SELECT game_day,industry_id,units FROM stock_work WHERE"
-                                            + " player_uuid=? ORDER BY game_day,industry_id FOR"
-                                            + " UPDATE");
+                                    "SELECT "
+                                            + keys
+                                            + ",units FROM "
+                                            + table
+                                            + " WHERE player_uuid=? ORDER BY "
+                                            + keys
+                                            + " FOR UPDATE");
                     var merge =
                             connection.prepareStatement(
-                                    "INSERT INTO stock_work"
-                                            + " (game_day,industry_id,player_uuid,units) VALUES"
+                                    "INSERT INTO "
+                                            + table
+                                            + " ("
+                                            + keys
+                                            + ",player_uuid,units) VALUES"
                                             + " (?,?,?,?) ON DUPLICATE KEY UPDATE"
                                             + " units=LEAST(20000,units+VALUES(units))")) {
                 query.setBytes(1, origin);
@@ -226,7 +272,7 @@ public final class AccountIdentityService {
             }
         }
         try (var remove =
-                connection.prepareStatement("DELETE FROM stock_work WHERE player_uuid=?")) {
+                connection.prepareStatement("DELETE FROM " + table + " WHERE player_uuid=?")) {
             remove.setBytes(1, origin);
             remove.executeUpdate();
         }

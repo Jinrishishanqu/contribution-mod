@@ -11,6 +11,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.action.StaticAction;
 
 import java.util.ArrayList;
@@ -40,207 +41,158 @@ public final class ShopDialogs {
     }
 
     private static void list(CommandSourceStack source, int page, boolean admin, String message) {
-        if (source.getPlayer() == null || ContributionRuntime.shop() == null) return;
+        var player = source.getPlayer();
+        if (player == null || ContributionRuntime.shop() == null) return;
+        long request = ShopUiNetwork.request(player);
         (admin
                         ? ContributionRuntime.shop().offers(true)
-                        : ContributionRuntime.shop().offers(source.getPlayer().getUUID()))
+                        : ContributionRuntime.shop().offers(player.getUUID()))
                 .whenComplete(
                         (offers, error) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
-                                                    if (source.getPlayer().hasDisconnected())
-                                                        return;
+                                                    if (!ShopUiNetwork.current(player, request)
+                                                            || (admin
+                                                                    && !ShopUiNetwork.admin(
+                                                                            source))) return;
                                                     if (error != null) {
                                                         source.sendFailure(
                                                                 Component.literal("商店数据暂时不可用"));
                                                         return;
                                                     }
-                                                    int pages =
-                                                            Math.max(
-                                                                    1,
-                                                                    (offers.size() + PAGE_SIZE - 1)
-                                                                            / PAGE_SIZE);
-                                                    if (page < 0 || page >= pages) {
-                                                        source.sendFailure(
-                                                                Component.literal("商店页码无效"));
-                                                        return;
-                                                    }
-                                                    List<String> lines = new ArrayList<>();
-                                                    List<ActionButton> buttons = new ArrayList<>();
-                                                    if (!message.isEmpty()) lines.add(message);
-                                                    lines.add(
-                                                            "第 "
-                                                                    + (page + 1)
-                                                                    + "/"
-                                                                    + pages
-                                                                    + " 页 · 悬停看详情与编号");
-                                                    for (var offer :
-                                                            offers.subList(
-                                                                    page * PAGE_SIZE,
-                                                                    Math.min(
-                                                                            offers.size(),
-                                                                            (page + 1)
-                                                                                    * PAGE_SIZE))) {
-                                                        boolean cosmetic = offer.cosmetic() != null;
-                                                        String value =
-                                                                offer.owned()
-                                                                        ? (offer.equipped()
-                                                                                ? "展示中"
-                                                                                : "已拥有")
-                                                                        : offer.price() + " 贡献值";
-                                                        String info =
-                                                                "#"
-                                                                        + offer.id()
-                                                                        + " "
-                                                                        + offer.name()
-                                                                        + " · "
-                                                                        + (cosmetic
-                                                                                ? offer.cosmetic()
-                                                                                                .category()
-                                                                                        + " · 永久"
-                                                                                : offer.itemCount()
-                                                                                        + " 个")
-                                                                        + " · "
-                                                                        + value
-                                                                        + (offer.listed()
-                                                                                ? ""
-                                                                                : " · 已下架")
-                                                                        + (offer.description()
-                                                                                        .isBlank()
-                                                                                ? ""
-                                                                                : "\n"
-                                                                                        + offer
-                                                                                                .description());
-                                                        String action =
-                                                                admin
-                                                                        ? "/shop admin edit "
-                                                                                + offer.id()
-                                                                        : cosmetic
-                                                                                ? "/shop preview "
-                                                                                        + offer.id()
-                                                                                : "/shop buy "
-                                                                                        + offer.id()
-                                                                                        + " 1 "
-                                                                                        + offer
-                                                                                                .revision();
-                                                        String badge =
-                                                                admin
-                                                                        ? "#"
-                                                                                + offer.id()
-                                                                                + (offer.listed()
-                                                                                        ? ""
-                                                                                        : " 下架")
-                                                                        : offer.owned()
-                                                                                ? value
-                                                                                : (cosmetic
-                                                                                                ? ""
-                                                                                                : "购 ")
-                                                                                        + offer
-                                                                                                .price()
-                                                                                        + " 点";
-                                                        String glyph =
-                                                                admin
-                                                                        ? "admin"
-                                                                        : cosmetic
-                                                                                        && offer.cosmetic()
-                                                                                                .skin()
-                                                                                ? "skin"
-                                                                                : "shop";
-                                                        buttons.add(
-                                                                new ActionButton(
-                                                                        DialogStyle.entry(
-                                                                                glyph,
-                                                                                offer.name(),
-                                                                                badge,
-                                                                                !offer.listed()
-                                                                                        ? DialogStyle
-                                                                                                .RED
-                                                                                        : offer
-                                                                                                        .owned()
-                                                                                                ? DialogStyle
-                                                                                                        .JADE
-                                                                                                : DialogStyle
-                                                                                                        .GOLD,
-                                                                                info
-                                                                                        + "\n"
-                                                                                        + (admin
-                                                                                                ? "点击编辑"
-                                                                                                : cosmetic
-                                                                                                        ? "点击预览"
-                                                                                                        : "点击直接购买"
-                                                                                                              + " 1 份"),
-                                                                                !admin
-                                                                                        && !cosmetic),
-                                                                        Optional.of(
-                                                                                new StaticAction(
-                                                                                        new ClickEvent
-                                                                                                .RunCommand(
-                                                                                                action)))));
-                                                    }
-                                                    String navigation =
-                                                            admin
-                                                                    ? "/shop admin page "
-                                                                    : "/shop page ";
-                                                    if (page > 0)
-                                                        buttons.add(
-                                                                button(
-                                                                        "上一页",
-                                                                        navigation + (page - 1)));
-                                                    if (page + 1 < pages)
-                                                        buttons.add(
-                                                                button(
-                                                                        "下一页",
-                                                                        navigation + (page + 1)));
-                                                    buttons.add(
-                                                            button(
-                                                                    "刷新",
-                                                                    admin
-                                                                            ? "/shop admin"
-                                                                            : "/shop refresh"));
-                                                    if (admin) {
-                                                        buttons.add(
-                                                                button(
-                                                                        "新建商品",
-                                                                        "/shop admin create"));
-                                                        buttons.add(button("返回商店", "/shop back"));
-                                                    } else {
-                                                        buttons.add(
-                                                                button("领取待发物品", "/shop claim"));
-                                                        if (ShopUiNetwork.admin(source))
-                                                            buttons.add(
-                                                                    button("商品管理", "/shop admin"));
-                                                        buttons.add(
-                                                                button("还原主手外观", "/shop restore"));
-                                                        buttons.add(
-                                                                button("我的展柜", "/shop showcase"));
-                                                        lines.add(
-                                                                "外观先预览再解锁，皮肤需配套资源包。\n"
-                                                                        + "「购」为实物，点击即买，背包满时掉落。");
-                                                    }
-                                                    var dialog =
-                                                            ContributionDialogs.create(
-                                                                    admin ? "商品管理" : "服务器商店",
-                                                                    lines,
-                                                                    List.of(),
-                                                                    buttons,
-                                                                    false,
-                                                                    2);
-                                                    if (admin)
-                                                        dialog =
-                                                                ContributionDialogs.cancelTo(
-                                                                        dialog,
-                                                                        button(
-                                                                                "返回商店",
-                                                                                "/shop back"));
-                                                    source.getPlayer()
-                                                            .openDialog(Holder.direct(dialog));
+                                                    present(source, offers, page, admin, message);
                                                 }));
+    }
+
+    static int pageCount(int size) {
+        return Math.max(1, (size + PAGE_SIZE - 1) / PAGE_SIZE);
+    }
+
+    /** Also used if the optional-client snapshot is too large for a single custom packet. */
+    public static void present(
+            CommandSourceStack source,
+            List<ShopOffer> offers,
+            int page,
+            boolean admin,
+            String message) {
+        var player = source.getPlayer();
+        if (player == null || (admin && !ShopUiNetwork.admin(source))) return;
+        int pages = pageCount(offers.size());
+        // -1 is an internal resume request. A relisted or removed offer can shrink the catalog.
+        if (page == -1) page = Math.min(ShopUiNetwork.lastPage(player, admin), pages - 1);
+        if (page < 0 || page >= pages) {
+            source.sendFailure(Component.literal("商店页码无效，请重新打开商店"));
+            return;
+        }
+        var dialog = catalogDialog(offers, page, admin, message, ShopUiNetwork.admin(source));
+        player.openDialog(Holder.direct(dialog));
+        ShopUiNetwork.rememberPage(player, page, admin);
+        (admin ? UiPage.SHOP_ADMIN : UiPage.CATALOG).sent(player.getUUID(), false);
+    }
+
+    static Dialog catalogDialog(
+            List<ShopOffer> offers, int page, boolean admin, String message, boolean canManage) {
+        int pages = pageCount(offers.size());
+        List<String> lines = new ArrayList<>();
+        List<ActionButton> buttons = new ArrayList<>();
+        if (!message.isEmpty()) lines.add(message);
+        lines.add("第 " + (page + 1) + "/" + pages + " 页 · 共 " + offers.size() + " 件 · 悬停看详情与编号");
+        int start = page * PAGE_SIZE;
+        for (var offer : offers.subList(start, Math.min(offers.size(), start + PAGE_SIZE)))
+            buttons.add(offerButton(offer, admin));
+        String navigation = admin ? "/shop admin page " : "/shop page ";
+        if (page > 0) buttons.add(button("上一页", navigation + (page - 1)));
+        if (page + 1 < pages) buttons.add(button("下一页", navigation + (page + 1)));
+        if (page > 1) buttons.add(button("首页", navigation + 0));
+        if (pages > 1) {
+            // Jump to the actual sorted row, including admin edits and unlisted owned items.
+            for (var section :
+                    List.of(
+                            ShopSection.ANIMATED,
+                            ShopSection.ARMOR,
+                            ShopSection.FUN,
+                            ShopSection.DISPLAY,
+                            ShopSection.PERSONAL)) {
+                for (int i = 0; i < offers.size(); i++) {
+                    if (!section.includes(offers.get(i), admin)) continue;
+                    int target = i / PAGE_SIZE;
+                    if (target != page)
+                        buttons.add(
+                                button(
+                                        section.label(admin) + " · 第 " + (target + 1) + " 页",
+                                        navigation + target));
+                    break;
+                }
+            }
+        }
+        buttons.add(button("刷新", navigation + page));
+        if (admin) {
+            buttons.add(button("新建商品", "/shop admin create"));
+            buttons.add(button("返回商店", "/shop back"));
+        } else {
+            buttons.add(button("领取待发物品", "/shop claim"));
+            if (canManage) buttons.add(button("商品管理", "/shop admin"));
+            buttons.add(button("还原主手外观", "/shop restore"));
+            buttons.add(button("我的展柜", "/shop showcase"));
+            lines.add("外观先预览再解锁，皮肤需配套资源包。\n「购」为实物，点击即买，背包满时掉落。");
+        }
+        var dialog =
+                ContributionDialogs.create(
+                        admin ? "商品管理" : "服务器商店", lines, List.of(), buttons, false, 2);
+        return admin ? ContributionDialogs.cancelTo(dialog, button("返回商店", "/shop back")) : dialog;
+    }
+
+    private static ActionButton offerButton(ShopOffer offer, boolean admin) {
+        var cosmetic = offer.cosmetic();
+        String value = offer.owned() ? (offer.equipped() ? "展示中" : "已拥有") : offer.price() + " 贡献值";
+        String type =
+                cosmetic != null
+                        ? (ShopSection.animated(offer) ? "动态皮肤 · " : "")
+                                + cosmetic.category()
+                                + (cosmetic.armor() ? " · 四部位永久解锁" : " · 永久")
+                        : (ShopSection.fun(offer) ? "趣味实物 · " : "") + offer.itemCount() + " 个";
+        String info =
+                "#"
+                        + offer.id()
+                        + " "
+                        + offer.name()
+                        + " · "
+                        + type
+                        + " · "
+                        + value
+                        + (offer.listed() ? "" : " · 已下架")
+                        + (offer.description().isBlank() ? "" : "\n" + offer.description());
+        String action =
+                admin
+                        ? "/shop admin edit " + offer.id()
+                        : cosmetic != null
+                                ? "/shop preview " + offer.id()
+                                : "/shop buy " + offer.id() + " 1 " + offer.revision();
+        String badge =
+                admin
+                        ? "#" + offer.id() + (offer.listed() ? "" : " 下架")
+                        : offer.owned()
+                                ? value
+                                : (cosmetic != null ? "" : "购 ") + offer.price() + " 点";
+        String glyph = admin ? "admin" : cosmetic != null && cosmetic.skin() ? "skin" : "shop";
+        return new ActionButton(
+                DialogStyle.entry(
+                        glyph,
+                        offer.name(),
+                        badge,
+                        !offer.listed()
+                                ? DialogStyle.RED
+                                : offer.owned() ? DialogStyle.JADE : DialogStyle.GOLD,
+                        info + "\n" + (admin ? "点击编辑" : cosmetic != null ? "点击预览" : "点击直接购买 1 份"),
+                        !admin && cosmetic == null),
+                Optional.of(new StaticAction(new ClickEvent.RunCommand(action))));
     }
 
     public static void preview(CommandSourceStack source, long id) {
         var player = source.getPlayer();
         if (player == null || ContributionRuntime.shop() == null) return;
+        long request = ShopUiNetwork.request(player);
         ContributionRuntime.shop()
                 .preview(player.getUUID(), id)
                 .whenComplete(
@@ -248,7 +200,8 @@ public final class ShopDialogs {
                                 source.getServer()
                                         .execute(
                                                 () -> {
-                                                    if (player.hasDisconnected()) return;
+                                                    if (!ShopUiNetwork.current(player, request))
+                                                        return;
                                                     if (error != null || offer == null) {
                                                         source.sendFailure(
                                                                 Component.literal("外观不存在或暂时不可用"));
@@ -265,10 +218,11 @@ public final class ShopDialogs {
                                                                 Holder.direct(
                                                                         previewDialog(
                                                                                 offer, item)));
-                                                    } catch (
-                                                            com.mojang.brigadier.exceptions
-                                                                            .CommandSyntaxException
-                                                                    invalid) {
+                                                        UiPage.PREVIEW.sent(
+                                                                player.getUUID(), false);
+                                                    } catch (com.mojang.brigadier.exceptions
+                                                                    .CommandSyntaxException
+                                                            | IllegalArgumentException invalid) {
                                                         source.sendFailure(
                                                                 Component.literal("预览物品暂时不可用"));
                                                     }
@@ -278,18 +232,27 @@ public final class ShopDialogs {
     public static net.minecraft.server.dialog.MultiActionDialog previewDialog(
             ShopOffer offer, net.minecraft.world.item.ItemStack preview) {
         boolean skin = offer.cosmetic().skin();
-        String explanation = skin ? "只改变外观，需自备对应工具。" : "仅在展柜内显示，不发放实物。";
-        // ItemBody only reserves space. The native renderer still draws a 16px item
-        // from the upper left. Use the centered GUI transform on a disposable copy.
+        boolean armor = offer.cosmetic().armor();
+        boolean legacyPreview = skin && !armor && !ShopSection.animated(offer);
+        String explanation =
+                armor
+                        ? "整套含四部位外观。" + ShopSection.ARMOR_GUIDE
+                        : skin
+                                ? "只改变外观，主手需自备一件" + offer.cosmetic().category() + "。"
+                                : "仅在展柜内显示，不发放实物。";
+        // Only legacy weapons scale and center their own 96px preview. Animated skins and
+        // armor sets have their own GUI model. Keep the full-set icon, not a wearable part.
         var display = preview.copy();
         if (skin) {
             display.set(DataComponents.ITEM_NAME, Component.literal(offer.cosmetic().name()));
-            display.set(
-                    DataComponents.ITEM_MODEL,
-                    Identifier.fromNamespaceAndPath(
-                            "contribution", "weapon_skin/preview/" + offer.cosmetic().family()));
+            if (legacyPreview)
+                display.set(
+                        DataComponents.ITEM_MODEL,
+                        Identifier.fromNamespaceAndPath(
+                                "contribution",
+                                "weapon_skin/preview/" + offer.cosmetic().family()));
         }
-        int size = skin ? 96 : 16;
+        int size = legacyPreview ? 96 : 16;
         var itemBody =
                 new net.minecraft.server.dialog.body.ItemBody(
                         net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(display),
@@ -312,19 +275,10 @@ public final class ShopDialogs {
                                         DialogStyle.WIDTH)),
                         List.of());
         var actions = new ArrayList<ActionButton>();
-        if (!offer.owned())
-            actions.add(
-                    button(
-                            "永久解锁 · " + offer.price() + " 贡献值",
-                            "/shop buy " + offer.id() + " 1 " + offer.revision()));
-        else if (skin) {
-            actions.add(button("应用到主手", "/shop equip " + offer.id()));
-            actions.add(button("还原主手外观", "/shop restore"));
-        } else
-            actions.add(
-                    button(
-                            offer.equipped() ? "隐藏小物" : "展示小物",
-                            (offer.equipped() ? "/shop hide " : "/shop equip ") + offer.id()));
+        String action = ShopSection.cosmeticAction(offer);
+        if (!offer.owned()) action += " · " + offer.price() + (armor ? " 点" : " 贡献值");
+        actions.add(button(action, "/" + ShopSection.cosmeticCommand(offer)));
+        if (offer.owned() && skin) actions.add(button("还原主手外观", "/shop restore"));
         return new net.minecraft.server.dialog.MultiActionDialog(
                 common, actions, Optional.of(button("返回商店", "/shop back")), 2);
     }
@@ -381,6 +335,7 @@ public final class ShopDialogs {
     public static void editor(CommandSourceStack source, ShopOffer offer, String message) {
         if (!ShopUiNetwork.admin(source) || source.getPlayer() == null) return;
         source.getPlayer().openDialog(Holder.direct(editorDialog(offer, message)));
+        UiPage.EDITOR.sent(source.getPlayer().getUUID(), false);
     }
 
     static net.minecraft.server.dialog.Dialog editorDialog(ShopOffer offer, String message) {

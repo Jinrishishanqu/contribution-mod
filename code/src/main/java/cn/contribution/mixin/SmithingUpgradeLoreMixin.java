@@ -15,9 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Preview and actual output use the same bounded lore merge; no menu, inventory or tick scanning.
- */
+/** Preview and actual output share the lore and winged-skin merge without inventory scanning. */
 @Mixin(SmithingTransformRecipe.class)
 public abstract class SmithingUpgradeLoreMixin {
     @Shadow @Final private ItemStackTemplate result;

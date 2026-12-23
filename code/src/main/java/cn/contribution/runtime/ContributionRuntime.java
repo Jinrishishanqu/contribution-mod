@@ -16,9 +16,12 @@ import cn.contribution.reward.EventCheckinService;
 import cn.contribution.reward.RewardConfigGuard;
 import cn.contribution.shop.ShopService;
 import cn.contribution.stock.StockService;
+import cn.contribution.telemetry.ServerSamples;
+import cn.contribution.telemetry.Telemetry;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -75,6 +78,7 @@ public final class ContributionRuntime {
                         "Moved statistics recovery journal into world/contribution");
             }
             database = new DatabaseService(config, dataDirectory.resolve("contribution"));
+            ServerSamples.start(dataDirectory, config);
             accounts = new AccountService(database, config.serverId);
             leaderboards = new cn.contribution.account.LeaderboardService(database);
             archive =
@@ -101,21 +105,7 @@ public final class ContributionRuntime {
                         "Statistics are paused because industry rules or recovery data are invalid",
                         error);
             }
-            database.start()
-                    .thenAccept(
-                            state -> {
-                                if (state == DatabaseState.AVAILABLE)
-                                    RewardConfigGuard.initialize(database, config)
-                                            .exceptionally(
-                                                    error -> {
-                                                        ContributionMod.LOGGER.error(
-                                                                "Reward configuration could not be"
-                                                                        + " published",
-                                                                error);
-                                                        return null;
-                                                    });
-                                registerOnlinePlayers(server, state);
-                            });
+            connect(server, database, config);
         } catch (IOException | IllegalArgumentException exception) {
             ContributionMod.LOGGER.error(
                     "Contribution runtime configuration could not be loaded", exception);
@@ -126,6 +116,7 @@ public final class ContributionRuntime {
         if (database == null) {
             return;
         }
+        ServerSamples.flush(server, database, statistics);
         if (statistics != null) {
             statistics.close();
         }
@@ -137,7 +128,9 @@ public final class ContributionRuntime {
             }
         }
         database.close();
+        Telemetry.stop();
         database = null;
+        activeConfig = null;
         accounts = null;
         leaderboards = null;
         statistics = null;
@@ -235,7 +228,7 @@ public final class ContributionRuntime {
                                                     error);
                                             return null;
                                         });
-                        registerOnlinePlayers(server, DatabaseState.AVAILABLE);
+                        registerOnlinePlayers(server);
                     }
                     if (statistics != null) {
                         cn.contribution.industry.RuleManager.requestRecovery();
@@ -255,6 +248,16 @@ public final class ContributionRuntime {
     }
 
     public static void tick(MinecraftServer server) {
+        long began = Telemetry.enabled() ? System.nanoTime() : 0;
+        tickServices(server);
+        if (began != 0) ServerSamples.finishTick(server, began, database, statistics);
+    }
+
+    public static void flushSamples(MinecraftServer server) {
+        ServerSamples.flush(server, database, statistics);
+    }
+
+    private static void tickServices(MinecraftServer server) {
         if (database != null && activeConfig != null)
             maintenance.tick(server, database, activeConfig);
         if (archive != null) archive.tick(server);
@@ -267,21 +270,7 @@ public final class ContributionRuntime {
                 && current.state() == DatabaseState.UNAVAILABLE
                 && server.getTickCount() - lastDatabaseRetryTick >= 600) {
             lastDatabaseRetryTick = server.getTickCount();
-            current.start()
-                    .thenAccept(
-                            state -> {
-                                if (state == DatabaseState.AVAILABLE)
-                                    RewardConfigGuard.initialize(current, activeConfig)
-                                            .exceptionally(
-                                                    error -> {
-                                                        ContributionMod.LOGGER.error(
-                                                                "Reward configuration could not be"
-                                                                        + " published",
-                                                                error);
-                                                        return null;
-                                                    });
-                                registerOnlinePlayers(server, state);
-                            });
+            connect(server, current, activeConfig);
         }
         StatisticsService active = statistics;
         if (active != null) {
@@ -295,21 +284,60 @@ public final class ContributionRuntime {
         }
     }
 
-    private static void registerOnlinePlayers(MinecraftServer server, DatabaseState state) {
-        if (state == DatabaseState.AVAILABLE) {
-            server.execute(
-                    () -> {
-                        AccountService currentAccounts = accounts;
-                        if (currentAccounts != null) {
-                            server.getPlayerList()
-                                    .getPlayers()
-                                    .forEach(
-                                            player ->
-                                                    currentAccounts.registerPlayer(
-                                                            player.getUUID(),
-                                                            player.getGameProfile().name()));
-                        }
-                    });
+    private static void connect(
+            MinecraftServer server, DatabaseService instance, ServerConfig config) {
+        instance.start()
+                .thenAccept(
+                        state -> {
+                            if (state != DatabaseState.AVAILABLE) return;
+                            RewardConfigGuard.initialize(instance, config)
+                                    .whenComplete(
+                                            (unused, failure) -> {
+                                                if (failure != null)
+                                                    ContributionMod.LOGGER.error(
+                                                            "Reward configuration could not be"
+                                                                    + " published",
+                                                            failure);
+                                                server.execute(
+                                                        () -> {
+                                                            if (database == instance)
+                                                                registerOnlinePlayers(server);
+                                                        });
+                                            });
+                        });
+    }
+
+    private static void registerOnlinePlayers(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            registerOnlinePlayer(server, player);
         }
+    }
+
+    /** Starting the server or reconnecting JDBC can finish after the join event. */
+    public static void registerOnlinePlayer(MinecraftServer server, ServerPlayer player) {
+        var service = accounts;
+        if (service == null || database.state() != DatabaseState.AVAILABLE) return;
+        var name = player.getGameProfile().name();
+        if (cn.contribution.account.AccountIdentityService.isBotName(name)) return;
+        var id = player.getUUID();
+        service.registerPlayer(id, name)
+                .whenComplete(
+                        (unused, error) -> {
+                            if (error != null) {
+                                ContributionMod.LOGGER.warn(
+                                        "Player account registration is pending: {}",
+                                        error.toString());
+                                return;
+                            }
+                            server.execute(
+                                    () -> {
+                                        if (accounts != service
+                                                || server.getPlayerList().getPlayer(id) != player
+                                                || player.hasDisconnected()) return;
+                                        if (deliveries != null) deliveries.claim(player);
+                                        if (stocks != null)
+                                            stocks.claim(id, java.util.UUID.randomUUID());
+                                    });
+                        });
     }
 }

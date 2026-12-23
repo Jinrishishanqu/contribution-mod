@@ -130,6 +130,10 @@ public final class DatabaseIntegrationChecks {
                     .join();
             check(accounts.changeBalance(credit).join().replayed(), "archived idempotency replay");
             check(
+                    accounts.changeBalance(conflict).join().status()
+                            == BalanceChangeStatus.IDEMPOTENCY_CONFLICT,
+                    "archived idempotency conflict");
+            check(
                     accounts.historyPage(
                                             target,
                                             null,
@@ -221,11 +225,152 @@ public final class DatabaseIntegrationChecks {
                                     .status()
                             == BalanceChangeStatus.INSUFFICIENT_BALANCE,
                     "income cannot become negative");
+            checkMergedHistory(db, accounts, target);
             System.out.println(
                     (embedded ? "EMBEDDED_" : "MYSQL_")
                             + "DATABASE_INTEGRATION_PASS: migration, balance bounds, refunds,"
                             + " offline queries, concurrent writes, idempotency and archive");
         }
+    }
+
+    private static void checkMergedHistory(
+            DatabaseService db, AccountService accounts, AccountTarget player) {
+        UUID other = UUID.randomUUID();
+        accounts.registerPlayer(other, "U" + other.toString().replace("-", "").substring(0, 15))
+                .join();
+        Identifier source = Identifier.parse("contribution:page_" + other);
+        UUID[] ids = new UUID[10];
+        for (int i = 0; i < ids.length; i++) {
+            var result =
+                    accounts.changeBalance(
+                                    new BalanceChangeRequest(
+                                            UUID.randomUUID(),
+                                            i == 9 ? AccountTarget.byUuid(other) : player,
+                                            1,
+                                            i == 8
+                                                    ? BalanceChangeType.REFUND
+                                                    : BalanceChangeType.EXTERNAL,
+                                            source,
+                                            "分页测试",
+                                            ""))
+                            .join();
+            ids[i] = result.transactionId().orElseThrow();
+        }
+        db.transaction(
+                        connection -> {
+                            try (var change =
+                                    connection.prepareStatement(
+                                            "UPDATE contribution_transaction SET created_at=? WHERE"
+                                                    + " transaction_id=?")) {
+                                for (int i = 0; i < ids.length; i++) {
+                                    // Interleave the two tables within one microsecond and insert
+                                    // an older
+                                    // timestamp with a larger record number than the cursor.
+                                    String time =
+                                            switch (i) {
+                                                case 0 -> "2020-02-01T00:00:00";
+                                                case 6 -> "2020-02-01T05:00:00";
+                                                case 7 -> "2020-02-02T00:00:00";
+                                                default -> "2020-02-01T12:00:00.123456";
+                                            };
+                                    change.setObject(1, java.time.LocalDateTime.parse(time));
+                                    change.setBytes(2, AccountService.uuidBytes(ids[i]));
+                                    check(change.executeUpdate() == 1, "history fixture");
+                                }
+                            }
+                            return null;
+                        })
+                .join();
+        archiveRows(db, ids[1], ids[3], ids[5], ids[7], ids[8]);
+        HistoryFilter filter =
+                HistoryFilter.parse(
+                        "from=2020-02-01 to=2020-02-01 type=EXTERNAL server=integration source="
+                                + source,
+                        365);
+        var first = accounts.historyPage(player, null, 2, 365, filter).join().orElseThrow();
+        checkPage(first, true, ids[5], ids[4]);
+        archiveRows(db, ids[4]); // The visible cursor moved after page one.
+        var second =
+                accounts.historyPage(player, first.nextCursor().orElseThrow(), 2, 365, filter)
+                        .join()
+                        .orElseThrow();
+        checkPage(second, true, ids[3], ids[2]);
+        var third =
+                accounts.historyPage(player, second.nextCursor().orElseThrow(), 2, 365, filter)
+                        .join()
+                        .orElseThrow();
+        checkPage(third, true, ids[1], ids[6]);
+        checkPage(
+                accounts.historyPage(player, third.nextCursor().orElseThrow(), 2, 365, filter)
+                        .join()
+                        .orElseThrow(),
+                false,
+                ids[0]);
+        var global = accounts.allHistoryPage(null, 4, 365, filter).join();
+        checkPage(global, true, ids[9], ids[5], ids[4], ids[3]);
+        checkPage(
+                accounts.allHistoryPage(global.nextCursor().orElseThrow(), 4, 365, filter).join(),
+                false,
+                ids[2],
+                ids[1],
+                ids[6],
+                ids[0]);
+        for (int i : new int[] {7, 8, 9}) {
+            check(
+                    !accounts.historyPage(player, ids[i], 2, 365, filter)
+                            .join()
+                            .orElseThrow()
+                            .validCursor(),
+                    "cursor outside time, type or player");
+        }
+        check(
+                !accounts.historyPage(player, ids[4], 2, 90).join().orElseThrow().validCursor(),
+                "player history cannot use archived cursor");
+    }
+
+    private static void checkPage(HistoryPage page, boolean more, UUID... expected) {
+        check(
+                page.validCursor()
+                        && page.hasMore() == more
+                        && page.rows().stream()
+                                .map(TransactionRecord::transactionId)
+                                .toList()
+                                .equals(List.of(expected)),
+                "merged history order and lookahead");
+        check(
+                page.nextCursor()
+                        .equals(
+                                more
+                                        ? Optional.of(expected[expected.length - 1])
+                                        : Optional.empty()),
+                "cursor is last visible row");
+    }
+
+    private static void archiveRows(DatabaseService db, UUID... selected) {
+        db.transaction(
+                        connection -> {
+                            try (var copy =
+                                            connection.prepareStatement(
+                                                    "INSERT INTO contribution_transaction_archive"
+                                                        + " SELECT * FROM contribution_transaction"
+                                                        + " WHERE transaction_id=?");
+                                    var delete =
+                                            connection.prepareStatement(
+                                                    "DELETE FROM contribution_transaction WHERE"
+                                                            + " transaction_id=?")) {
+                                for (UUID id : selected) {
+                                    byte[] key = AccountService.uuidBytes(id);
+                                    copy.setBytes(1, key);
+                                    delete.setBytes(1, key);
+                                    check(
+                                            copy.executeUpdate() == 1
+                                                    && delete.executeUpdate() == 1,
+                                            "archive fixture");
+                                }
+                            }
+                            return null;
+                        })
+                .join();
     }
 
     private static BalanceChangeRequest request(

@@ -7,27 +7,38 @@ import cn.contribution.api.BalanceChangeType;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
+import cn.contribution.industry.ActivityObservationChecks;
 import cn.contribution.industry.DevelopmentRewardService;
+import cn.contribution.items.FunItems;
 import cn.contribution.shop.Cosmetic;
 import cn.contribution.shop.ShopCatalog;
+import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.ShopService;
 import cn.contribution.shop.Wardrobe;
+import cn.contribution.telemetry.Telemetry;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.CustomData;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Embedded transactional checks for development, daily/event check-ins and shop orders. */
 public final class RewardIntegrationChecks {
     public static void main(String[] args) throws Exception {
         checkClockAccounting();
+        checkLegacyCalendar();
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();
         var lookup =
@@ -55,6 +66,13 @@ public final class RewardIntegrationChecks {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
             RewardConfigGuard.initialize(db, config).join();
             checkWeaponSkinCatalog(db, config);
+            checkNewFamilies();
+            checkFunPurchases(db, config);
+            Telemetry.start(
+                    Files.createTempDirectory(Path.of("build"), "reward-observations-"),
+                    "test",
+                    "26.3",
+                    true);
             AccountService accounts = new AccountService(db, "reward-test");
             UUID player = UUID.randomUUID();
             accounts.registerPlayer(player, "RewardTester").join();
@@ -112,28 +130,7 @@ public final class RewardIntegrationChecks {
                     "changed retry rejected");
             check(balance(accounts, player) == 200, "shop charged once");
             check(count(db, player, "SHOP_BUY") == 1, "shop ledger");
-            db.transaction(
-                            connection -> {
-                                try (var lease =
-                                        connection.prepareStatement(
-                                                "UPDATE reward_delivery SET status = 'CLAIMING',"
-                                                        + " lease_until = TIMESTAMPADD(MINUTE, 2,"
-                                                        + " CURRENT_TIMESTAMP(6)) WHERE player_uuid"
-                                                        + " = ?")) {
-                                    lease.setBytes(1, AccountService.uuidBytes(player));
-                                    check(lease.executeUpdate() == 1, "delivery lease syntax");
-                                }
-                                try (var reset =
-                                        connection.prepareStatement(
-                                                "UPDATE reward_delivery SET status = 'PENDING',"
-                                                        + " lease_until = NULL WHERE player_uuid ="
-                                                        + " ?")) {
-                                    reset.setBytes(1, AccountService.uuidBytes(player));
-                                    reset.executeUpdate();
-                                }
-                                return null;
-                            })
-                    .join();
+            checkMailbox(db, player);
             ServerConfig divergent = new ServerConfig();
             divergent.rewards.dailyCycleRewards[0]++;
             try {
@@ -157,11 +154,29 @@ public final class RewardIntegrationChecks {
                             null,
                             null);
             check(events.create(event).join().startsWith("已创建"), "event creation");
+            check(
+                    events.list().join().contains(event),
+                    "event range round trips independent of JVM timezone");
             check(events.claim(player, "autumn").join().startsWith("活动签到成功"), "event claim");
             check(events.claim(player, "autumn").join().contains("已经签到"), "event duplicate");
             check(balance(accounts, player) == 215, "event credited once");
 
             CheckinService daily = new CheckinService(db, config);
+            var rollback = new IllegalStateException("rollback check-in");
+            try {
+                db.transaction(
+                                connection -> {
+                                    daily.process(
+                                            connection, new CheckinService.Key(player, today), 600);
+                                    throw rollback;
+                                })
+                        .join();
+                throw new AssertionError("forced rollback committed");
+            } catch (java.util.concurrent.CompletionException expected) {
+                Throwable cause = expected;
+                while (cause.getCause() != null) cause = cause.getCause();
+                check(cause == rollback, "rollback fixture");
+            }
             db.transaction(
                             connection -> {
                                 daily.process(
@@ -185,9 +200,25 @@ public final class RewardIntegrationChecks {
                                     .totalIncome()
                             == 245,
                     "shop debit excludes income, all grants included");
+            checkObservations(player, today);
             checkCatalog(db, config, accounts);
+            checkDelayedCheckins(db, config, accounts);
+            var registering = UUID.randomUUID();
+            check(
+                    events.claim(registering, "autumn").join().contains("账户不存在"),
+                    "missing account declines payment");
+            accounts.registerPlayer(registering, "JoiningTester").join();
+            check(
+                    events.claim(registering, "autumn").join().startsWith("活动签到成功")
+                            && balance(accounts, registering) == 15,
+                    "rejected payment must release the event claim");
+            check(
+                    events.claim(registering, "autumn").join().contains("已经签到")
+                            && balance(accounts, registering) == 15,
+                    "successful event retry stays single-use");
             System.out.println("REWARDS_PASS: development, shop, event, daily, replay and income");
         } finally {
+            Telemetry.stop();
             if (mysql)
                 try (var admin =
                                 java.sql.DriverManager.getConnection(
@@ -200,6 +231,45 @@ public final class RewardIntegrationChecks {
         }
     }
 
+    private static void checkObservations(UUID player, LocalDate today) throws java.io.IOException {
+        var rows =
+                ActivityObservationChecks.export(
+                        player.toString(), "RewardTester", "autumn", "秋日活动");
+        var online = rows.get("online_time");
+        var daily = rows.get("daily_checkin");
+        var events = rows.get("event_checkin");
+        var payouts = rows.get("activity_payout");
+        check(
+                ActivityObservationChecks.sum(online, "seconds") == 660
+                        && online.stream()
+                                .anyMatch(row -> row.get("total_seconds").getAsInt() == 660)
+                        && online.stream()
+                                .allMatch(
+                                        row ->
+                                                row.get("calendar_day")
+                                                        .getAsString()
+                                                        .equals(today.toString())),
+                "online increments survive claim, but not rollback");
+        check(
+                daily.size() == 1
+                        && daily.getFirst().get("cycle_day").getAsInt() == 1
+                        && daily.getFirst().get("amount").getAsInt() == 10,
+                "one committed daily reward");
+        check(
+                events.size() == 1
+                        && events.getFirst().get("queued_items").getAsInt() == 2
+                        && events.getFirst().get("amount").getAsInt() == 15,
+                "one event claim without event text");
+        check(
+                payouts.size() == 2 && ActivityObservationChecks.sum(payouts, "amount") == 120,
+                "two development increments despite repeated scan");
+        String alias = daily.getFirst().get("player").getAsString();
+        check(
+                events.getFirst().get("player").getAsString().equals(alias)
+                        && payouts.getFirst().get("player").getAsString().equals(alias),
+                "stable pseudonym");
+    }
+
     private static java.time.ZoneId eventsZone(ServerConfig config) {
         return java.time.ZoneId.of(config.rewards.timeZone);
     }
@@ -209,14 +279,22 @@ public final class RewardIntegrationChecks {
                         connection -> {
                             var fresh = ShopCatalog.list(connection, true);
                             check(
-                                    fresh.size() == 105
+                                    fresh.size() == 153
+                                            && Cosmetic.catalog().size() == 149
+                                            && FunItems.catalog().size() == 4
                                             && fresh.stream()
-                                                            .filter(o -> o.cosmetic().skin())
+                                                            .filter(
+                                                                    o ->
+                                                                            o.cosmetic() != null
+                                                                                    && o.cosmetic()
+                                                                                            .skin())
                                                             .count()
-                                                    == 91,
-                                    "new worlds sell only cosmetics");
+                                                    == 135,
+                                    "new worlds offer 135 skins, 14 display items and four physical"
+                                            + " toys");
                             check(
                                     fresh.stream()
+                                            .filter(o -> o.cosmeticKey() != null)
                                             .allMatch(
                                                     o ->
                                                             o.listed()
@@ -228,6 +306,7 @@ public final class RewardIntegrationChecks {
                                                                                     o.cosmetic()
                                                                                             .previewSpec())),
                                     "correct preview and price");
+                            checkBuiltInCapacity(connection, fresh);
                             ShopCatalog.seedWeaponSkins(connection);
                             check(
                                     fresh.equals(ShopCatalog.list(connection, true)),
@@ -304,7 +383,7 @@ public final class RewardIntegrationChecks {
                         new BalanceChangeRequest(
                                 UUID.randomUUID(),
                                 AccountTarget.byUuid(player),
-                                500,
+                                800,
                                 BalanceChangeType.EXTERNAL,
                                 Identifier.parse("contribution:test"),
                                 "cosmetic-test",
@@ -342,7 +421,7 @@ public final class RewardIntegrationChecks {
                 shop.buy(player, id, 1, UUID.randomUUID()).join().contains("已拥有"),
                 "second order no charge");
         check(
-                balance(account, player) == 500 - offer.price()
+                balance(account, player) == 800 - offer.price()
                         && count(db, player, "SHOP_BUY") == 1,
                 "one debit");
         check(shop.equip(UUID.randomUUID(), offer.id(), true).join() == null, "no unowned skin");
@@ -389,7 +468,7 @@ public final class RewardIntegrationChecks {
         var b = shop.buy(player, vanityId, 1, UUID.randomUUID());
         check(
                 a.join().startsWith("购买成功") != b.join().startsWith("购买成功")
-                        && balance(account, player) == 500 - offer.price() - vanity.price(),
+                        && balance(account, player) == 800 - offer.price() - vanity.price(),
                 "competing unlocks charge once");
         shop.equip(player, vanity.id(), true).join();
         check(
@@ -397,6 +476,38 @@ public final class RewardIntegrationChecks {
                 "vanity display");
         shop.equip(player, vanity.id(), false).join();
         check(shop.showcase(player).join().isEmpty(), "vanity hidden");
+        var suit =
+                listings.stream()
+                        .filter(o -> "skin/armor/diver".equals(o.cosmeticKey()))
+                        .findFirst()
+                        .orElseThrow();
+        String suitId = Long.toString(suit.id());
+        UUID receipt = UUID.randomUUID();
+        long initial = balance(account, player);
+        check(shop.equip(player, suit.id(), true).join() == null, "no access before unlock");
+        var purchase = shop.purchase(player, suitId, 1, receipt, suit.revision()).join();
+        check(
+                purchase.success() && !purchase.physical() && purchase.message().contains("整套"),
+                "one entitlement for all armor slots");
+        check(
+                shop.purchase(player, suitId, 1, receipt, null).join().success()
+                        && !shop.purchase(player, suitId, 1, UUID.randomUUID(), null)
+                                .join()
+                                .success(),
+                "armor order replay and duplicate unlock");
+        for (var part :
+                List.of(
+                        Items.DIAMOND_HELMET,
+                        Items.IRON_CHESTPLATE,
+                        Items.LEATHER_LEGGINGS,
+                        Items.GOLDEN_BOOTS)) {
+            var owned = shop.equip(player, suit.id(), true).join();
+            check(
+                    suit.cosmetic().equals(owned)
+                            && !Wardrobe.apply(new ItemStack(part), owned).isEmpty(),
+                    "one purchase covers " + part);
+        }
+        check(balance(account, player) == initial - suit.price(), "a suit is charged once");
         db.transaction(
                         connection -> {
                             try (var query =
@@ -413,6 +524,207 @@ public final class RewardIntegrationChecks {
                             return null;
                         })
                 .join();
+    }
+
+    private static void checkNewFamilies() {
+        var types =
+                Map.of(
+                        "bow",
+                        Items.BOW,
+                        "crossbow",
+                        Items.CROSSBOW,
+                        "fishing_rod",
+                        Items.FISHING_ROD,
+                        "mace",
+                        Items.MACE);
+        for (var type : types.entrySet()) {
+            var skins =
+                    Cosmetic.catalog().values().stream()
+                            .filter(item -> item.family().equals(type.getKey()))
+                            .toList();
+            check(!skins.isEmpty(), "missing catalog family " + type.getKey());
+            var original = new ItemStack(type.getValue());
+            original.setDamageValue(5);
+            original.set(DataComponents.CUSTOM_NAME, Component.literal("保留名称"));
+            if (original.is(Items.CROSSBOW))
+                original.set(
+                        DataComponents.CHARGED_PROJECTILES,
+                        ChargedProjectiles.ofNonEmpty(
+                                List.of(new ItemStack(Items.FIREWORK_ROCKET))));
+            for (var skin : skins) {
+                var expected = original.copy();
+                expected.set(
+                        DataComponents.ITEM_MODEL,
+                        Identifier.parse("contribution:wardrobe/" + skin.key()));
+                var changed = Wardrobe.apply(original, skin);
+                check(
+                        ItemStack.matches(expected, changed)
+                                && ItemStack.matches(original, Wardrobe.restore(changed)),
+                        "one-component change including loaded crossbows");
+                for (var wrong : types.values())
+                    if (wrong != type.getValue())
+                        check(
+                                Wardrobe.apply(new ItemStack(wrong), skin).isEmpty(),
+                                "wrong base item");
+            }
+            original.set(DataComponents.ITEM_MODEL, Identifier.parse("example:prior_model"));
+            original.set(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            check(
+                    ItemStack.matches(
+                            original,
+                            Wardrobe.restore(
+                                    Wardrobe.apply(
+                                            Wardrobe.apply(original, skins.getFirst()),
+                                            skins.getLast()))),
+                    "changing skins preserves prior model and explicitly empty data");
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("example:marker", "keep");
+            original.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+            original.remove(DataComponents.ITEM_MODEL);
+            check(
+                    ItemStack.matches(
+                            original, Wardrobe.restore(Wardrobe.apply(original, skins.getFirst()))),
+                    "restore removed model and foreign data");
+        }
+    }
+
+    private static void checkBuiltInCapacity(Connection connection, List<ShopOffer> fresh)
+            throws SQLException {
+        int position = 2000;
+        for (var item : FunItems.catalog()) {
+            var offer = ShopCatalog.find(connection, "fun_" + item.key(), false);
+            check(
+                    offer != null
+                            && offer.cosmeticKey() == null
+                            && offer.listed()
+                            && offer.itemCount() == 1
+                            && offer.price() == item.price()
+                            && offer.name().equals(item.name())
+                            && offer.sortOrder() == position++
+                            && offer.itemId().equals(item.itemId())
+                            && offer.itemSpec().equals(item.spec())
+                            && offer.description().equals(item.description()),
+                    "physical default order, price and full components");
+        }
+        var point = connection.setSavepoint();
+        try {
+            // A legacy alias may already point at a completely unrelated product.
+            try (var insert =
+                    connection.prepareStatement(
+                            "INSERT INTO"
+                                + " shop_offer(legacy_id,name,item_id,item_count,price,updated_at)"
+                                + " VALUES"
+                                + " (?,'Legacy','minecraft:stick',1,20,CURRENT_TIMESTAMP(6))")) {
+                for (int i = 0; i < 255; i++) {
+                    insert.setString(1, i == 0 ? "fun_sugar_die" : null);
+                    insert.addBatch();
+                }
+                insert.executeBatch();
+            }
+            ShopCatalog.seedWeaponSkins(connection);
+            check(
+                    ShopCatalog.find(connection, "fun_sugar_die", true)
+                                    .itemId()
+                                    .equals("minecraft:stick")
+                            && ShopCatalog.find(connection, "fun:sugar_die", false)
+                                    .itemId()
+                                    .equals("minecraft:clay_ball"),
+                    "old alias keeps its product while built-in remains visible by number");
+            var custom = new ShopCatalog.Change("末位", "minecraft:stone", 1, 20, "", true, 3000);
+            check(
+                    ShopCatalog.create(connection, custom).success()
+                            && !ShopCatalog.create(connection, custom).success(),
+                    "all 256 custom slots available, never 257");
+            var full = ShopCatalog.list(connection, true);
+            check(
+                    full.size() == 409
+                            && full.containsAll(fresh)
+                            && full.getLast().name().equals("末位"),
+                    "no built-in or custom product lost at full capacity");
+        } finally {
+            connection.rollback(point);
+        }
+    }
+
+    private static void checkFunPurchases(DatabaseService db, ServerConfig config) {
+        UUID player = UUID.randomUUID();
+        var account = new AccountService(db, "toy-test");
+        var shop = new ShopService(db, config);
+        account.registerPlayer(player, "PhysicalTester").join();
+        account.changeBalance(
+                        new BalanceChangeRequest(
+                                UUID.randomUUID(),
+                                AccountTarget.byUuid(player),
+                                1000,
+                                BalanceChangeType.EXTERNAL,
+                                Identifier.parse("contribution:test"),
+                                "test",
+                                ""))
+                .join();
+        int left = 1000;
+        for (var item : FunItems.catalog()) {
+            var order = UUID.randomUUID();
+            String alias = "fun_" + item.key();
+            var offer = db.transaction(c -> ShopCatalog.find(c, alias, false)).join();
+            var purchase = shop.purchase(player, alias, 2, order, offer.revision()).join();
+            check(purchase.success() && purchase.physical(), "toy purchases use normal delivery");
+            left -= item.price() * 2;
+            check(
+                    shop.modify(
+                                    offer.id(),
+                                    new ShopCatalog.Change(
+                                            null, null, null, 999, "保留编辑", false, -1),
+                                    offer.revision())
+                            .join()
+                            .success(),
+                    "administrator edits toy price, order and listing");
+            db.transaction(
+                            c -> {
+                                ShopCatalog.seedWeaponSkins(c);
+                                var saved = ShopCatalog.find(c, alias, false);
+                                check(
+                                        saved.id() == offer.id()
+                                                && !saved.listed()
+                                                && saved.price() == 999
+                                                && saved.sortOrder() == -1
+                                                && saved.revision() == offer.revision() + 1,
+                                        "toy reseeding preserves administrator changes");
+                                return null;
+                            })
+                    .join();
+            var replay = shop.purchase(player, Long.toString(offer.id()), 2, order, null).join();
+            check(
+                    replay.success()
+                            && replay.physical()
+                            && !shop.purchase(player, alias, 1, order, null).join().success()
+                            && !shop.purchase(player, alias, 2, UUID.randomUUID(), null)
+                                    .join()
+                                    .success()
+                            && balance(account, player) == left,
+                    "numeric replay after delisting is free, changed quantity conflicts");
+            db.transaction(
+                            c -> {
+                                try (var statement =
+                                        c.prepareStatement(
+                                                "SELECT item_spec,item_count,status FROM"
+                                                        + " reward_delivery WHERE player_uuid=? AND"
+                                                        + " source=?")) {
+                                    statement.setBytes(1, AccountService.uuidBytes(player));
+                                    statement.setString(2, "shop:" + offer.id());
+                                    try (var row = statement.executeQuery()) {
+                                        check(
+                                                row.next()
+                                                        && item.spec().equals(row.getString(1))
+                                                        && row.getInt(2) == 2
+                                                        && "PENDING".equals(row.getString(3))
+                                                        && !row.next(),
+                                                "one delivery snapshot per original order");
+                                    }
+                                }
+                                return null;
+                            })
+                    .join();
+        }
     }
 
     private static void checkCatalog(
@@ -525,6 +837,159 @@ public final class RewardIntegrationChecks {
                         + " delisting and replay");
     }
 
+    private static void checkLegacyCalendar() throws Exception {
+        var config = new ServerConfig();
+        config.database.mode = "embedded";
+        var file =
+                Files.createTempDirectory(Path.of("build"), "old-calendar-")
+                        .resolve("db")
+                        .toAbsolutePath();
+        String url =
+                "jdbc:h2:file:"
+                        + file.toString().replace('\\', '/')
+                        + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE";
+        org.flywaydb.core.Flyway.configure()
+                .dataSource(url, "sa", "")
+                .locations("classpath:db/migration/h2")
+                .target("29")
+                .load()
+                .migrate();
+        var id = UUID.randomUUID();
+        var day = LocalDate.now();
+        try (var connection = java.sql.DriverManager.getConnection(url, "sa", "")) {
+            connection.createStatement().execute("SET TIME ZONE 'UTC'");
+            try (var insert =
+                    connection.prepareStatement(
+                            "INSERT INTO"
+                                + " checkin_daily(player_uuid,calendar_day,online_seconds,claimed_at)"
+                                + " VALUES(?,?,600,CURRENT_TIMESTAMP(6))")) {
+                insert.setBytes(1, AccountService.uuidBytes(id));
+                insert.setDate(2, java.sql.Date.valueOf(day));
+                insert.executeUpdate();
+            }
+            try (var insert =
+                    connection.prepareStatement(
+                            "INSERT INTO"
+                                + " checkin_event(event_id,title,starts_on,ends_on,contribution_amount,created_at)"
+                                + " VALUES('oneday','test',?,?,1,CURRENT_TIMESTAMP(6))")) {
+                insert.setDate(1, java.sql.Date.valueOf(day));
+                insert.setDate(2, java.sql.Date.valueOf(day));
+                insert.executeUpdate();
+            }
+        }
+        for (int i = 0; i < 2; i++)
+            try (var db = new DatabaseService(config, file)) {
+                check(
+                        db.start().join() == DatabaseState.AVAILABLE,
+                        "V29 calendar upgrade and restart");
+                var service = new CheckinService(db, config);
+                db.transaction(
+                                connection -> {
+                                    check(
+                                            !service.process(
+                                                    connection,
+                                                    new CheckinService.Key(id, day),
+                                                    10),
+                                            "prior claim");
+                                    try (var query = connection.createStatement();
+                                            var row =
+                                                    query.executeQuery(
+                                                            "SELECT calendar_day,online_seconds"
+                                                                    + " FROM checkin_daily")) {
+                                        check(
+                                                row.next()
+                                                        && db.rewardDates().read(row, 1).equals(day)
+                                                        && row.getInt(2) >= 610
+                                                        && !row.next(),
+                                                "do not fork old daily keys");
+                                    }
+                                    try (var query = connection.createStatement();
+                                            var row =
+                                                    query.executeQuery(
+                                                            "SELECT starts_on,ends_on FROM"
+                                                                    + " checkin_event")) {
+                                        check(
+                                                row.next()
+                                                        && db.rewardDates().read(row, 1).equals(day)
+                                                        && db.rewardDates()
+                                                                .read(row, 2)
+                                                                .equals(day),
+                                                "old event keeps its date");
+                                    }
+                                    return null;
+                                })
+                        .join();
+            }
+    }
+
+    private static void checkMailbox(DatabaseService db, UUID player) {
+        var firstServer = new DeliveryService(db);
+        var secondServer = new DeliveryService(db);
+        var abandoned = firstServer.reserve(player).join();
+        check(
+                abandoned != null && secondServer.reserve(player).join() == null,
+                "lease blocks concurrent delivery");
+        check(
+                abandoned.fresh(abandoned.started())
+                        && !abandoned.fresh(abandoned.started() + 120_000_000_000L),
+                "stalled delivery expires before inventory access");
+        check(firstServer.complete(abandoned, false).join(), "release offline claim");
+        var live = secondServer.reserve(player).join();
+        check(
+                live != null && live.id().equals(abandoned.id()),
+                "reconnect need not wait two minutes");
+        var stale =
+                new DeliveryService.Delivery(
+                        live.id(),
+                        live.itemId(),
+                        live.count(),
+                        live.lease().minusMinutes(3),
+                        live.started());
+        check(
+                !firstServer.complete(stale, true).join()
+                        && !firstServer.complete(stale, false).join(),
+                "stale receipt cannot confirm or cancel the current delivery");
+        check(
+                secondServer.complete(live, true).join()
+                        && !secondServer.complete(live, true).join(),
+                "receipt changes state once");
+        check(
+                firstServer.reserve(player).join() == null,
+                "completed delivery removed from pending");
+    }
+
+    private static void checkDelayedCheckins(
+            DatabaseService db, ServerConfig config, AccountService accounts) {
+        var daily = new CheckinService(db, config);
+        check(
+                daily.sampleDue(0)
+                        && !daily.sampleDue(59_999)
+                        && daily.sampleDue(60_000)
+                        && daily.sampleDue(120_000),
+                "sample every minute independent of completion");
+        check(
+                daily.sampleDue(90_000) && !daily.sampleDue(149_999) && daily.sampleDue(150_000),
+                "sampling follows clock rollback");
+        UUID player = UUID.randomUUID();
+        accounts.registerPlayer(player, "ClockTester").join();
+        var first = LocalDate.of(2026, 7, 6);
+        var reversed = new java.util.LinkedHashMap<CheckinService.Key, Integer>();
+        int expected = 0;
+        for (int i = 4; i >= 0; i--) {
+            reversed.put(
+                    new CheckinService.Key(player, first.plusDays(i)),
+                    config.rewards.dailyRequiredSeconds);
+            expected += config.rewards.dailyCycleRewards[i];
+        }
+        check(
+                daily.persist(reversed).join().size() == 5,
+                "reverse-ordered catch-up must not lose rewards");
+        check(daily.persist(reversed).join().isEmpty(), "already paid calendar days");
+        check(
+                count(db, player, "CHECK_IN") == 5 && balance(accounts, player) == expected,
+                "consecutive cycle during recovery");
+    }
+
     private static void checkClockAccounting() {
         var zone = java.time.ZoneId.of("Asia/Shanghai");
         var clock = new OnlineTimeAccumulator(zone);
@@ -553,6 +1018,15 @@ public final class RewardIntegrationChecks {
         check(
                 second.get(new OnlineTimeAccumulator.Key(player, LocalDate.of(2026, 10, 2))) == 1,
                 "departure accounts final whole second");
+        clock.joined(player, start);
+        clock.left(player, start - 10_000);
+        clock.joined(player, start + 20_000);
+        check(
+                clock.left(player, start + 21_000).values().stream()
+                                .mapToInt(Integer::intValue)
+                                .sum()
+                        == 1,
+                "clock rollback must not retain a disconnected player's cursor");
         var frequent = new OnlineTimeAccumulator(zone);
         var batched = new OnlineTimeAccumulator(zone);
         frequent.joined(player, start);

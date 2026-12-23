@@ -1,0 +1,73 @@
+{
+  "parent": "contribution:item/middle_finger/left",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        7,
+        -25,
+        0
+      ],
+      "translation": [
+        1.2,
+        3.05,
+        -3.4
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        7,
+        -25,
+        0
+      ],
+      "translation": [
+        1.2,
+        3.05,
+        -3.4
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        -17
+      ],
+      "translation": [
+        3.15,
+        2.2,
+        0.7
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        -17
+      ],
+      "translation": [
+        3.15,
+        2.2,
+        0.7
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    }
+  }
+}

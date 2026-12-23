@@ -1,8 +1,23 @@
 {
   "id": "commands",
   "title": "命令速查",
-  "summary": "用功能、命令片段或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载[命令工作簿](file:commands.xlsx)。",
+  "summary": "输入命令片段、用途或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载[命令工作簿](file:commands.xlsx)。",
   "sections": [
+    {
+      "id": "入门",
+      "title": "从哪里开始",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "进游戏后用 `/contribution help`、`/stock help`、`/shop help`。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。",
+            "查自己的购买记录，输入 `/contribution history type=SHOP_BUY`。管理员查全服购买记录，在条件前加 `*` 和一个空格。",
+            "管理员输入 `/contribution admin` 选账户、调账、活动或运维。商品管理用 `/shop admin`。控制台省略开头的斜杠。旧 `bot_check` 只会显示数量，[清理步骤](page:permissions)已调整。",
+            "兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。"
+          ]
+        }
+      ]
+    },
     {
       "id": "语法",
       "title": "怎样读懂参数",

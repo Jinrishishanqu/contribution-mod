@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="先看操作对象是谁，再看从哪台服务器、用玩家还是控制台执行。即使拥有管理员权限，账户迁移和活动创建仍有额外条件。"><title>操作权限 · 贡献值维基 0.3.2</title>
+<meta name="description" content="先看操作对象是谁，再看从哪台服务器、用玩家还是控制台执行。即使拥有管理员权限，账户迁移和活动创建仍有额外条件。"><title>操作权限 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="permissions"><a class="skip-link" href="#permissions">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -92,25 +92,26 @@
 <tbody>
 <tr><td>查余额、流水和统计</td><td>玩家本人</td><td><code>/contribution query</code>、<code>/contribution history</code>、<code>/contribution stats</code>。普通玩家可查本人最近 90 天流水。</td></tr>
 <tr><td>查看公开排名</td><td>所有玩家</td><td><code>/contribution leaderboard</code> 显示名次、名称和榜单对应的数值，不开放他人流水。</td></tr>
-<tr><td>查其他玩家或全服记录</td><td>管理员</td><td>可在查询命令后指定目标。<code>/contribution accounts</code> 列出账户，<code>/contribution history *</code> 查全服流水。流水查询最多 365 天。</td></tr>
+<tr><td>查其他玩家或全服记录</td><td>管理员</td><td><code>/contribution admin account list</code> 列出账户。<code>/contribution history Steve</code> 查单人，<code>/contribution history *</code> 查全服，后面可加筛选条件。管理员可查归档，每次最多 365 天。</td></tr>
 <tr><td>每日签到与活动领取</td><td>玩家本人</td><td>每日签到自动累计在线时长。<code>/contribution checkin events</code> 查看活动，<code>/contribution checkin claim &lt;eventId&gt;</code> 领取。</td></tr>
-<tr><td>创建签到活动</td><td>主服管理员</td><td>从主服执行 <code>/contribution checkin event create</code> 或 <code>create-extension</code> 对应的完整命令，见<a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a>。</td></tr>
+<tr><td>创建签到活动</td><td>主服管理员</td><td>从主服输入 <code>/contribution admin event</code>，选择「创建活动」或「扩展奖励」。日期按签到时区计算，见<a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a>。</td></tr>
 <tr><td>买商品、领取待发物品</td><td>玩家本人</td><td><code>/shop</code> 浏览购买，<code>/shop claim</code> 领取。账户、背包及已购外观都按当前玩家处理。</td></tr>
 <tr><td>上架、下架和改价</td><td>管理员</td><td><code>/shop admin</code> 或<a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a>。涉及手持物品的操作需要玩家在游戏中执行。</td></tr>
-<tr><td>买卖股票</td><td>玩家本人</td><td><code>/stock</code> 查看市场，<code>/stock portfolio</code> 查自己的持仓。管理员也受时段、持仓与额度约束。</td></tr>
-<tr><td>调整余额、创建账户</td><td>管理员</td><td>使用 <code>/contribution add</code>、<code>remove</code> 或 <code>account create</code> 的完整命令。管理页面可查账，增减余额须用命令。</td></tr>
-<tr><td>诊断异常</td><td>管理员或控制台</td><td><code>/contribution diagnose</code> 检查当前实例并尝试恢复。见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</td></tr>
+<tr><td>买卖股票</td><td>玩家本人</td><td><code>/stock</code> 查看市场，<code>/stock portfolio</code> 查自己的持仓。管理员也受交易时段、项目停买、持仓和额度约束。</td></tr>
+<tr><td>调整余额、创建账户</td><td>管理员</td><td>在 <code>/contribution admin balance</code> 选择增加或扣减，在 <code>/contribution admin account</code> 选择创建账户。金色入口填入草稿，发送后才执行。见<a class="wikilink" href="commands-account.html#commands-account">账户管理命令</a>。</td></tr>
+<tr><td>诊断异常</td><td>管理员或控制台</td><td><code>/contribution admin server diagnose</code> 检查当前实例并尝试恢复。见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</td></tr>
+<tr><td>实服记录导出</td><td>管理员或控制台</td><td><code>/contribution admin server telemetry export</code> 只写本服本地文件。装有模组的玩家用 <code>/contributionexport</code> 导出自己的客户端记录。见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</td></tr>
 <tr><td>迁移账户</td><td>主服本机控制台</td><td>要求主服没有在线玩家，群组服先停其他节点。见下节。</td></tr>
-<tr><td>清理假人账户</td><td>管理员</td><td><code>/contribution bot_check</code> 会直接删除符合条件的账户和关联记录。</td></tr>
+<tr><td>检查或清理假人账户</td><td>管理员</td><td><code>/contribution admin account bots</code> 和旧命令 <code>/contribution bot_check</code> 只返回匹配数量。检查和清理都要求管理员权限。</td></tr>
 </tbody>
 </table></div>
-<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">名称含 bot_ 前缀时先核对</span><span class="msgbox-text"><code>/contribution bot_check</code> 没有预览和二次确认步骤。它按已存名称是否以 <code>bot_</code> 开头来筛选，忽略大小写。先核对账户列表并<a class="wikilink" href="data.html#data">备份数据</a>，确认没有真实玩家使用这个前缀。</span></div></div>
+<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">名称含 bot_ 前缀时先核对</span><span class="msgbox-text">先核对账户列表并<a class="wikilink" href="data.html#data">备份数据</a>，确认没有真实玩家使用 <code>bot_</code> 前缀，大小写均算。检查不锁定名单。发送 <code>/contribution admin account bots clean confirm</code> 会按执行时存储的名称删除匹配账户和关联记录，模组内无法撤销。</span></div></div>
 </section>
 <section class="wiki-section" id="permissions-服务端校验边界">
 <h2>遇到拒绝时逐项检查</h2>
-<ul><li>先用普通玩家执行 <code>/contribution query</code>，再用管理员账号检查 <code>/contribution accounts</code>。如果只有管理分支不可见，检查命令来源的有效权限。两者都不可用时，先查<a class="wikilink" href="installation.html#installation">安装和连接</a>。</li><li>命令要求玩家本人时，在游戏内用该玩家执行。控制台没有个人背包或当前玩家身份。涉及其他账户时使用明确的目标参数，见<a class="wikilink" href="commands-account.html#commands-account">账户命令</a>。</li><li>出现“操作过快”时，等待当前请求结束再试。旧股票按钮可能因页面刷新失效，重新打开页面核对价格。若上笔交易结果未确认，先查流水和回执。</li><li>余额不足、历史总收入不足、商品已变更或持仓超限都属于业务校验。调整权限不会改变这些结果。</li></ul>
+<ul><li>先用普通玩家执行 <code>/contribution query</code>，再用管理员账号检查 <code>/contribution admin account list</code>。如果只有管理分支不可见，检查命令来源的有效权限。两者都不可用时，先查<a class="wikilink" href="installation.html#installation">安装和连接</a>。</li><li>命令要求玩家本人时，在游戏内用该玩家执行。控制台没有个人背包或当前玩家身份。涉及其他账户时使用明确的目标参数，见<a class="wikilink" href="commands-account.html#commands-account">账户命令</a>。</li><li>出现“操作过快”时，等待当前请求结束再试。旧股票按钮可能因页面刷新失效，重新打开页面核对价格。若上笔交易结果未确认，先查流水和回执。</li><li>余额不足、历史总收入不足、商品已变更或持仓超限都属于业务校验。调整权限不会改变这些结果。</li></ul>
 <details class="source-details"><summary>需要把同一玩家的记录迁到新身份时</summary><p>确认源和目标是同一玩家的两个不同 <code>UUID</code>。先停其他节点、备份数据库和日志，再让主服单独运行并保持无人在线。以下为主服本机控制台语法，请替换两个占位符。</p>
-<pre class="code" data-language="text"><code>contribution account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></pre>
+<pre class="code" data-language="text"><code>contribution admin account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></pre>
 <p>源账户必须存在。若目标已有余额、历史总收入或关联记录，服务会拒绝覆盖。出现拒绝时核对两个账户，勿靠删除流水强行合并。成功后核对新身份的余额、流水、统计和持仓，再开放其他节点。</p></details>
 </section>
         </div><!-- end prose -->

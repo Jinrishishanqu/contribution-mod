@@ -43,3 +43,7 @@ __pycache__/
 
 # Extracted vanilla Minecraft resources and data; local reference only
 /pack/
+
+# Local feedback, pseudonym key and explicitly exported archives
+**/contribution/telemetry/server/
+**/contribution/telemetry/client/

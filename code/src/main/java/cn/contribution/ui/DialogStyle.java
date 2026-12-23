@@ -144,7 +144,7 @@ public final class DialogStyle {
         int color =
                 switch (label) {
                     case "关闭" -> MUTED;
-                    case "确认定型", "保存", "应用到主手", "展示小物", "筛选" -> JADE;
+                    case "确认定型", "保存", "应用到主手", "主手单件换装", "展示小物", "筛选" -> JADE;
                     case "买入", "领取待发物品" -> GOLD;
                     case "卖出", "下架", "删除", "确认删除" -> RED;
                     default -> label.startsWith("永久解锁") || label.startsWith("领取 ") ? GOLD : TEXT;

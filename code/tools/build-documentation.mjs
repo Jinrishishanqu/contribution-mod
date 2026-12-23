@@ -237,20 +237,37 @@ const syntaxSet = new Set(exported.commands.map(route=>route.syntax));
 for (const syntax of [...Object.keys(catalog.overrides), ...Object.keys(catalog.examples)]) {
   if (!syntaxSet.has(syntax)) throw new Error(`Stale command documentation: ${syntax}`);
 }
+// Resolve the longest documented prefix so management commands can share one
+// definition with old scripts without changing the actual exported route count.
+const matches = (syntax, prefix) => syntax === prefix || syntax.startsWith(prefix + ' ');
+const families = Object.keys(catalog.groups).sort((a,b) => b.length - a.length);
+const aliases = Object.entries(catalog.compatibility);
+for (const prefix of [...families, ...Object.keys(catalog.compatibility), ...catalog.generated, ...catalog.legacy]) {
+  if (!exported.commands.some(({syntax}) => matches(syntax, prefix))) throw new Error('Stale command prefix: ' + prefix);
+}
+const roles = ['玩家常用', '管理操作', '兼容写法', '界面与回执'];
 const rows = exported.commands.map(({syntax, argumentTypes}) => {
-  const family = syntax.split(' ').slice(0,2).join(' ');
-  const entry = catalog.groups[family];
-  if (!entry) throw new Error(`Missing command documentation: ${family}`);
-  const [category, ...defaults] = entry;
-  const [purpose, permission, sample, notes] = catalog.overrides[syntax] ?? defaults;
-  const example = catalog.examples[syntax] ?? sample;
-  return {category, syntax, purpose, permission, example, notes, arguments:argumentTypes};
+  const alias = aliases.find(([from]) => matches(syntax, from));
+  const canonical = alias ? alias[1] + syntax.slice(alias[0].length) : syntax;
+  if (!syntaxSet.has(canonical)) throw new Error('Missing replacement for ' + syntax);
+  const family = families.find(prefix => matches(canonical, prefix));
+  if (!family) throw new Error('Missing command documentation: ' + syntax);
+  const [category, ...defaults] = catalog.groups[family];
+  const [purpose, permission, sample, notes] = catalog.overrides[canonical] ?? defaults;
+  const example = catalog.examples[canonical] ?? sample;
+  const role = alias || catalog.legacy.some(prefix => matches(syntax, prefix)) ? 2
+    : catalog.generated.some(prefix => matches(syntax, prefix)) ? 3
+    : permission.startsWith('玩家') ? 0 : 1;
+  const preferred = alias?.[1].split(' <')[0];
+  return {category, syntax, role, purpose: roles[role] + ' · ' + purpose, permission,
+    example:alias ? example.replace(preferred, alias[0].split(' <')[0]) : example,
+    notes:alias ? '推荐使用 ' + preferred + '。' + notes : notes, arguments:argumentTypes};
 });
 
 const familyOrder = [];
 for (const row of rows) if (!familyOrder.includes(row.category)) familyOrder.push(row.category);
 const familyIndex = new Map(familyOrder.map((name, index) => [name, index]));
-rows.sort((a, b) => familyIndex.get(a.category) - familyIndex.get(b.category) || a.syntax.localeCompare(b.syntax));
+rows.sort((a, b) => familyIndex.get(a.category) - familyIndex.get(b.category) || a.role - b.role || a.syntax.localeCompare(b.syntax));
 
 /**
  * One command rendered as a definition block rather than a seven-column row.
@@ -266,7 +283,7 @@ const commandEntry = (row, global) => {
     ['使用说明', inline(row.notes)],
   ];
   const id = global ? ` id="cmd-${slug(row.syntax.replace(/[<>]/g,''))}"` : '';
-  return `<article class="cmd"${id} data-search="${escape([row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments].join(' ').toLowerCase())}">
+  return `<article class="cmd"${id} data-role="${row.role}" data-search="${escape([row.category, row.syntax, row.purpose, row.permission, row.example, row.notes, row.arguments].join(' ').toLowerCase())}">
 <h3 class="cmd-head"><code class="cmd-syntax">${escape(row.syntax)}</code></h3>
 <dl class="cmd-facts">
 ${facts.map(([label,value])=>`<dt>${label}</dt><dd>${value}</dd>`).join('\n')}
@@ -279,7 +296,8 @@ const commandList = (members, global) =>
   `<div class="cmd-list">\n${members.map(row => commandEntry(row, global)).join('\n')}\n</div>`;
 
 const commandTable = () => {
-  const toolbar = '<div class="toolbar"><label for="search">筛选命令</label><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>';
+  const options = roles.map((label,index) => `<option value="${index}">${label}</option>`).join('');
+  const toolbar = `<div class="toolbar"><label for="search">筛选命令</label><select id="command-role" aria-label="命令用途"><option value="">全部命令</option>${options}</select><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>`;
   const categories = familyOrder.map(category => {
     const members = rows.filter(row=>row.category===category);
     return `<h3 class="cmd-group">${escape(category)}<span class="cmd-group-count">${members.length} 条</span></h3>\n${commandList(members, true)}`;
@@ -483,7 +501,7 @@ for (const [index, width] of [110, 420, 260, 220, 360, 430, 330].entries()) {
   sheet.getRange(`${column}:${column}`).format.columnWidthPx = width;
 }
 for (let index = 0; index < rows.length; index++) {
-  const longest = Math.max(Math.ceil(sheetRows[index][1].length / 55), Math.ceil(sheetRows[index][2].length / 24), Math.ceil(sheetRows[index][5].length / 38));
+  const longest = Math.max(Math.ceil(sheetRows[index][1].length / 55), Math.ceil(sheetRows[index][2].length / 19), Math.ceil(sheetRows[index][4].length / 38), Math.ceil(sheetRows[index][5].length / 31));
   sheet.getRange(`A${index + 6}:G${index + 6}`).format.rowHeight = Math.max(42, 16 * longest + 10);
 }
 sheet.tables.add(`A5:G${rows.length + 5}`, true, 'CommandReference');

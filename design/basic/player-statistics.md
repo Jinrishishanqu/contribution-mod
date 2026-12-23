@@ -2,7 +2,7 @@
 
 `/contribution activity` 展示已提交的九行业原始活跃分、折算后累计个人奖励进度和其中的扶持小计。`/stock sectors` 汇总已结算的行业有效分。它和本页原始操作量、建设度分开保存，详见[个人行为奖励](activity.md)。
 
-> 当前实现基线：0.1.8。完整指令与权限以[离线 Wiki](../../documentation/wiki.html)和[指令表](../../documentation/commands.xlsx)为准；功能变更须同步代码、本文及统一文档源。
+> 当前实现基线为 0.5.2。命令和权限见[离线 Wiki](../../wiki/index.html)和[命令表](../../documentation/commands.xlsx)。功能变更时同步代码、本文和统一文档源。
 
 ## 系统定位
 
@@ -92,7 +92,7 @@
 
 ## 查询
 
-原版客户端使用以下命令查询：
+玩家在 `/contribution help` 点“行业统计”或直接输入第一行。管理员用第二行查询指定玩家，控制台需指定目标。
 
 ```text
 /contribution stats
@@ -100,10 +100,10 @@
 ```
 
 - 所有玩家可以查询自己的统计数据。
-- 管理员可以通过玩家名称或 UUID 查询在线或离线玩家。
+- 管理员在 `/contribution admin account` 选择“查统计”可填入命令。Tab 提示在线玩家名，离线玩家请手动输入名称或完整 UUID，例如 `/contribution stats Alex`。
 - `<玩家>` 使用目标选择器时必须恰好选中一名玩家。
 - 默认输出总放置数量、总挖掘数量以及当前启用行业的累计建设度。
-- 原版客户端可直接打开图形界面，也可使用聊天文本查询。
+- `/contribution activity` 查看本人的行为奖励进度，`/contribution history type=DEVELOP` 核对已入账的奖励。两者与统计页上的建设度分别计算。
 
 ## 持久化
 

@@ -3,6 +3,8 @@ package cn.contribution.database;
 import cn.contribution.ContributionMod;
 import cn.contribution.config.DatabaseConfig;
 import cn.contribution.config.ServerConfig;
+import cn.contribution.telemetry.ServerSamples;
+import cn.contribution.telemetry.Telemetry;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -33,6 +35,12 @@ public final class DatabaseService implements AutoCloseable {
             new AtomicReference<>(DatabaseState.UNAVAILABLE);
     private final ThreadPoolExecutor executor;
     private volatile HikariDataSource dataSource;
+    private volatile RewardDates rewardDates = RewardDates.STANDARD;
+
+    public RewardDates rewardDates() {
+        return rewardDates;
+    }
+
     private CompletableFuture<DatabaseState> startup;
 
     public DatabaseService(ServerConfig config) {
@@ -72,6 +80,11 @@ public final class DatabaseService implements AutoCloseable {
                                 newDataSource =
                                         new HikariDataSource(createPoolConfig(config.database));
                                 migrateOrValidate(newDataSource);
+                                if (embedded()) {
+                                    try (var connection = newDataSource.getConnection()) {
+                                        rewardDates = RewardDates.embedded(connection);
+                                    }
+                                }
                                 synchronized (this) {
                                     if (state.get() == DatabaseState.STOPPED) {
                                         newDataSource.close();
@@ -86,7 +99,7 @@ public final class DatabaseService implements AutoCloseable {
                                 }
                                 ContributionMod.LOGGER.info(
                                         "Database is available for server_id={}", config.serverId);
-                            } catch (RuntimeException | IOException exception) {
+                            } catch (RuntimeException | IOException | SQLException exception) {
                                 if (newDataSource != null) {
                                     newDataSource.close();
                                 }
@@ -127,14 +140,19 @@ public final class DatabaseService implements AutoCloseable {
                     try {
                         previousAutoCommit = connection.getAutoCommit();
                         connection.setAutoCommit(false);
+                        boolean observing = Telemetry.enabled();
+                        if (observing) Telemetry.beginTransaction();
+                        boolean committed = false;
                         try {
                             T result = operation.apply(connection);
                             connection.commit();
+                            committed = true;
                             return result;
                         } catch (Throwable throwable) {
                             connection.rollback();
                             throw throwable;
                         } finally {
+                            if (observing) Telemetry.endTransaction(committed);
                             connection.setAutoCommit(previousAutoCommit);
                         }
                     } catch (SQLException exception) {
@@ -250,6 +268,7 @@ public final class DatabaseService implements AutoCloseable {
         try {
             executor.execute(task);
         } catch (RejectedExecutionException exception) {
+            ServerSamples.rejected();
             task.result.completeExceptionally(
                     new DatabaseUnavailableException(
                             "Database task queue is full or stopped", exception));
@@ -268,6 +287,7 @@ public final class DatabaseService implements AutoCloseable {
 
     private static final class DatabaseTask<T> implements Runnable {
         private final java.util.concurrent.Callable<T> operation;
+        private final long queued = Telemetry.enabled() ? System.nanoTime() : 0;
         private final CompletableFuture<T> result = new CompletableFuture<>();
 
         private DatabaseTask(java.util.concurrent.Callable<T> operation) {
@@ -276,9 +296,13 @@ public final class DatabaseService implements AutoCloseable {
 
         @Override
         public void run() {
+            long began = queued == 0 ? 0 : System.nanoTime();
             try {
-                result.complete(operation.call());
+                T value = operation.call();
+                ServerSamples.databaseTask(queued, began, false);
+                result.complete(value);
             } catch (Throwable failure) {
+                ServerSamples.databaseTask(queued, began, true);
                 result.completeExceptionally(failure);
             }
         }

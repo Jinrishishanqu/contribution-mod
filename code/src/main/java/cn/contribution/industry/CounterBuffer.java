@@ -13,16 +13,29 @@ final class CounterBuffer<K> {
     private final Map<K, Counter> counters = new HashMap<>();
 
     void add(K key, long amount) {
-        Counter counter = counters.get(key);
-        if (counter == null) {
-            counter = new Counter();
-            counters.put(key, counter);
-        }
-        counter.value = StatisticMath.add(counter.value, amount);
+        add(key, amount, true);
     }
 
-    boolean containsKey(K key) {
-        return counters.containsKey(key);
+    boolean add(K key, long amount, boolean allowNew) {
+        Counter counter =
+                allowNew
+                        ? counters.computeIfAbsent(key, unused -> new Counter())
+                        : counters.get(key);
+        if (counter == null) return false;
+        counter.value = StatisticMath.add(counter.value, amount);
+        return true;
+    }
+
+    // The global and per-player views describe one action. Reserve both keys or neither.
+    <P> boolean addPair(K key, CounterBuffer<P> players, P playerKey, long amount, int slots) {
+        if (slots < 2) {
+            int required = counters.containsKey(key) ? 0 : 1;
+            if (!players.counters.containsKey(playerKey)) required++;
+            if (required > slots) return false;
+        }
+        add(key, amount);
+        players.add(playerKey, amount);
+        return true;
     }
 
     int size() {
@@ -38,7 +51,7 @@ final class CounterBuffer<K> {
     }
 
     Map<K, Long> snapshot() {
-        Map<K, Long> copy = new HashMap<>(counters.size());
+        Map<K, Long> copy = HashMap.newHashMap(counters.size());
         counters.forEach((key, counter) -> copy.put(key, counter.value));
         return copy;
     }

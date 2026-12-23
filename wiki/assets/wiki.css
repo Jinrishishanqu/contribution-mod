@@ -201,6 +201,7 @@ pre .copy { color:var(--accent) }
 .recipe-arrow { color:var(--accent); font-size:26px }
 .recipe-arrow+.slot-group .item-slot { background:var(--tint); border-color:#6faa8e }
 .toolbar { position:sticky; top:calc(var(--bar) + 1px); z-index:3; align-items:center; padding:12px 0; gap:12px; background:var(--paper); font-size:14px }
+.toolbar select { color:inherit; font:inherit; border-radius:9px; background:var(--panel); padding:8px; border:1px solid var(--line) }
 .toolbar input { flex:1; width:0; border-radius:9px; background:var(--panel); padding:8px 12px; border:1px solid var(--line) }
 .toolbar span,.cmd-group-count,.cmd-module { color:var(--muted); font-size:14px; font-weight:400 }
 .cmd-group-count { margin-left:12px }

@@ -1,4 +1,16 @@
-# 方块交易所 · 玩家盘（小服 PvP Demo）
+# 贡献值与公司股票模拟
+
+0.5.0 的[动态上市演示](companies.html)与[项目评测](docs/project-market.md)覆盖双来源业绩、42 个候选、两席轮换和到期清算。
+
+[查看经济模拟对照](economy.html)，可切换计分阶段、玩家类型与目标价格。[打开当前公司市场](companies.html)即可在桌面浏览器离线试买、施工、推进整点和结算分红。当前正式模型、验收方式和已知局限见[评测记录](docs/company-market.md)。批量重放从零余额开始，交互页面提供 500 点试用金。
+
+## 实服反馈
+
+按[服务端和客户端采集说明](../design/infrastructure/telemetry.md)取得本地 ZIP。在仓库根目录执行 `python demo/tools/summarize-feedback.py server.zip client.zip --out report.md` 可合并、去重并生成中文摘要。仅有服务端时省略 `client.zip`。参见[测试数据示例](reports/feedback-example.md)。示例仅用于核对观测字段，不代表实服经济或生电负载。
+
+以下内容记录早期独立试验，主要用于对照和多人原型测试。
+
+## 方块交易所 · 玩家盘（小服 PvP Demo）
 
 一个给**约 10 位活跃、5 位同时在线、30 位总玩家级别的小服**设计的长期股票博弈：**70% 的乐趣来自玩家对玩家，30% 来自系统提供的行情、兜底与规则**。没有赛季，也没有最终交易日。
 

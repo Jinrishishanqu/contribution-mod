@@ -24,7 +24,10 @@ final class OnlineTimeAccumulator {
     }
 
     Map<Key, Integer> sample(Collection<UUID> online, long nowMs) {
-        Set<UUID> active = new HashSet<>(online);
+        return sample(new HashSet<>(online), nowMs);
+    }
+
+    Map<Key, Integer> sample(Set<UUID> active, long nowMs) {
         cursors.keySet().removeIf(id -> !active.contains(id));
         Map<Key, Integer> gained = new HashMap<>();
         for (UUID player : active) {
@@ -43,7 +46,7 @@ final class OnlineTimeAccumulator {
 
     private void accumulate(Map<Key, Integer> gained, UUID player, long previous, long nowMs) {
         if (nowMs < previous) {
-            cursors.put(player, nowMs);
+            cursors.replace(player, nowMs);
             return;
         }
         long seconds = (nowMs - previous) / 1000;

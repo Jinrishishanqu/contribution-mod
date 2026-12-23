@@ -29,6 +29,8 @@ final class StockDialogLists {
             case "price" -> "价格从高到低";
             case "change" -> "涨幅从高到低";
             case "risk" -> "风险从高到低";
+            case "points" -> "24h 业绩优先";
+            case "budget" -> "分红预算优先";
             case "owned" -> "持仓从多到少";
             default -> "股票名称";
         };
@@ -36,14 +38,17 @@ final class StockDialogLists {
 
     static Dialog sort(StockDialogSession s) {
         var buttons =
-                SORTS.stream()
-                        .map(
-                                key ->
-                                        s.button(
-                                                (s.sort.equals(key) ? "当前 · " : "")
-                                                        + sortLabel(key),
-                                                "sort " + key))
-                        .toList();
+                (StockBriefing.companyHour(s.dashboard.market()) < 0
+                                ? SORTS
+                                : List.of("name", "price", "change", "points", "budget", "owned"))
+                        .stream()
+                                .map(
+                                        key ->
+                                                s.button(
+                                                        (s.sort.equals(key) ? "当前 · " : "")
+                                                                + sortLabel(key),
+                                                        "sort " + key))
+                                .toList();
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create("市场排序", List.of("排序后保留筛选条件，回到第一页。"), List.of(), buttons),
                 s.button("返回市场", "home"));
@@ -75,9 +80,21 @@ final class StockDialogLists {
                     case "change" ->
                             Comparator.comparingDouble((Listing row) -> change(dashboard, row))
                                     .reversed();
+                    case "points" ->
+                            Comparator.comparingInt(
+                                            (Listing row) ->
+                                                    row.report() == null
+                                                            ? -1
+                                                            : row.report().points24())
+                                    .reversed();
+                    case "budget" -> Comparator.comparingInt(StockBriefing::budgetRank).reversed();
                     case "risk" ->
                             Comparator.comparingDouble(
-                                    row -> row.price() / (double) threshold(dashboard, row));
+                                    row ->
+                                            row.report() != null
+                                                    ? Double.MAX_VALUE
+                                                    : row.price()
+                                                            / (double) threshold(dashboard, row));
                     case "owned" -> Comparator.comparingInt(Listing::owned).reversed();
                     default -> Comparator.comparing(Listing::name);
                 };
@@ -95,17 +112,16 @@ final class StockDialogLists {
                                                         .contains(term)
                                                 || row.itemId()
                                                         .toLowerCase(Locale.ROOT)
-                                                        .contains(term))
+                                                        .contains(term)
+                                                || StockBriefing.matchesCompany(row, term))
                 .sorted(sorter.thenComparingLong(Listing::id))
                 .toList();
     }
 
     private static String clock(StockView.Market market) {
-        int ticks = market.clockFresh() ? market.clockTime() : -1;
-        String state = StockBriefing.marketState(market.day(), market.clockDay(), ticks);
-        if (ticks < 0) return state;
-        int minute = Math.floorMod(ticks + 6000, 24000) * 1440 / 24000;
-        return "%02d:%02d".formatted(minute / 60, minute % 60) + " · " + state;
+        long hour = StockBriefing.companyHour(market);
+        if (hour >= 0) return StockBriefing.hour(hour) + " · 每小时交易";
+        return "旧股 · 游戏时钟";
     }
 
     static Dialog market(StockDialogSession s) {
@@ -125,7 +141,7 @@ final class StockDialogLists {
                         + StockTrading.MAX_PORTFOLIO
                         + "  ·  "
                         + StockBriefing.quota(market));
-        lines.add("核算日 " + market.day() + "  ·  " + clock(market) + "  ·  " + rows.size() + " 只");
+        lines.add(clock(market) + "  ·  " + rows.size() + " 只");
         if (rows.isEmpty()) lines.add("暂无匹配股票，可清空筛选或换个关键词");
         var buttons = new ArrayList<ActionButton>();
         buttons.add(s.field("筛选", "find", "filter"));
@@ -138,13 +154,16 @@ final class StockDialogLists {
         for (var stock : rows.subList(page * PAGE, Math.min(rows.size(), (page + 1) * PAGE)))
             buttons.add(quoteButton(s, stock));
         pagination(s, buttons, page, pages);
-        buttons.add(s.button("九行业简报", "sectors"));
-        buttons.add(s.button(data.news().isEmpty() ? "交易规则" : "规则与市场消息", "rules"));
+        buttons.add(s.button("公司与行业简报", "sectors"));
+        buttons.add(
+                s.button(
+                        data.news().isEmpty() ? "公告与规则" : "市场公告 " + data.news().size() + " 条",
+                        "rules"));
         if (!s.filter.isEmpty()) buttons.add(s.button("刷新行情", "reload"));
         return ContributionDialogs.create(
                 "股票市场  " + (page + 1) + " / " + pages,
                 lines,
-                List.of(ContributionDialogs.input("filter", "名称、股票编号、物品 ID 或行业", s.filter, 64)),
+                List.of(ContributionDialogs.input("filter", "名称、编号、行业、主营、项目股或物品 ID", s.filter, 64)),
                 buttons);
     }
 
@@ -170,7 +189,7 @@ final class StockDialogLists {
         double delta = change(data, row);
         String change = String.format(Locale.ROOT, "%+.1f%%", delta);
         var limit = data.orders().get(row.id());
-        boolean retiring = row.status().equals("RETIRING");
+        boolean retiring = row.report() == null && row.status().equals("RETIRING");
         String hint =
                 row.name()
                         + " #"
@@ -183,8 +202,9 @@ final class StockDialogLists {
                         + row.price()
                         + " · "
                         + change
-                        + "\n退市阈值 "
-                        + threshold(data, row)
+                        + (row.report() == null
+                                ? "\n退市阈值 " + threshold(data, row)
+                                : "\n" + String.join("\n", StockBriefing.report(row)))
                         + " · 持有 "
                         + row.owned()
                         + " 股"
@@ -192,7 +212,7 @@ final class StockDialogLists {
                                 ? ""
                                 : "\n可买 " + limit.maxBuy() + " 股 · 可卖 " + limit.maxSell() + " 股")
                         + (retiring ? "\n待退市 · 14:00 前可卖出" : "");
-        String name = (retiring ? "退 · " : "") + row.name();
+        String name = StockBriefing.markedName(row);
         return s.button(
                 DialogStyle.entry(
                         null,
@@ -241,10 +261,7 @@ final class StockDialogLists {
             long value = (long) row.price() * row.owned();
             long gain = position == null ? 0 : value - position.costBasis();
             var text =
-                    Component.literal(
-                                    (row.status().equals("RETIRING") ? "退 · " : "")
-                                            + row.name()
-                                            + "  ")
+                    Component.literal(StockBriefing.markedName(row) + "  ")
                             .withColor(DialogStyle.TEXT)
                             .append(
                                     Component.literal(
@@ -282,6 +299,13 @@ final class StockDialogLists {
                                             + position.costBasis()
                                             + " · 已实现盈亏 "
                                             + signed(position.realizedProfit()))
+                            + (row.report() == null
+                                    ? ""
+                                    : "\n"
+                                            + StockBriefing.benefits(row)
+                                            + (StockBriefing.project(row)
+                                                    ? "\n" + StockBriefing.deadline(row)
+                                                    : ""))
                             + (limit != null && limit.maxSell() == 0
                                     ? "\n" + limit.sellReason()
                                     : "");
@@ -292,8 +316,8 @@ final class StockDialogLists {
                             "detail " + row.id()));
         }
         pagination(s, buttons, page, pages);
-        buttons.add(s.button("九行业简报", "sectors"));
-        buttons.add(s.button("交易规则", "rules"));
+        buttons.add(s.button("公司与行业简报", "sectors"));
+        buttons.add(s.button("公告与规则", "rules"));
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
                         "我的股票  " + (page + 1) + " / " + pages, lines, List.of(), buttons, false, 1),

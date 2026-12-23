@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="用 /stock sectors 找到受扶持的行业，在全服活跃日参与该行业，每人每行业最多可多得 100 活跃分，无须持股。"><title>行业扶持 · 贡献值维基 0.3.2</title>
+<meta name="description" content="用 /stock sectors 找到受扶持的行业，在全服活跃日参与该行业，每人每行业最多可多得 100 活跃分，无须持股。"><title>行业扶持 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="swan"><a class="skip-link" href="#swan">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -103,12 +103,12 @@
 </tbody>
 </table></div>
 <p>表中使用个人按小时折算后的分数。每名玩家在每个扶持行业分别计算前 400 分的 25%。两个人在同一行业施工，各自都有一份额度。</p>
-<details class="source-details"><summary>小数、上限与股价</summary><p>系统以 0.05 活跃分为最小单位。扶持加成在这个单位上向下取整。每人每个行业每个核算日最多向股市贡献 1,000 有效分，扶持加分不会再计入<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价计算</a>。</p>
+<details class="source-details"><summary>小数、上限与股价</summary><p>系统以 0.05 活跃分为最小单位。扶持加成在这个单位上向下取整。行业简报每人每行业每游戏日记入至多 1,000 有效分。<a class="wikilink" href="stock-mechanics.html#stock-mechanics">公司业绩</a>另按现实小时计算，扶持加分不会再次计入。</p>
 <p>例如六天合计 99 分和 100 分，在简报中都可能显示日均 16 分。前者符合扶持条件，后者不符合。</p></details>
 </section>
 <section class="wiki-section" id="swan-固定修正公式">
 <h2>老存档里的黑天鹅事件怎样处理</h2>
-<p>当前市场不会开启新的黑天鹅事件。若升级时仍有未结束的事件，系统会按它开始时的版本完成最后一次结算。旧事件和现在的行业扶持无关。</p>
+<p>当前市场不会开启新的黑天鹅事件。若升级时仍有未结束的事件，系统会按它开始时的版本完成最后一次结算。旧事件结清后，旧股按最后价格全额返还，再切换到公司市场。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">旧事件结果</th><th scope="col">对应股票这次怎样变价</th></tr></thead>
 <tbody>
@@ -121,7 +121,7 @@
 </section>
 <section class="wiki-section" id="swan-消息播报">
 <h2>市场里为什么还能看到旧消息</h2>
-<p>旧事件在价格已经更新后才公布，消息会保留三个游戏日。可选客户端在市场页滚动显示，原版页面从「规则与市场消息」查看。看到消息时，这次变价已经完成。</p>
+<p>旧事件只有在变价完成后才会公布。切换到公司市场后，公告可查看项目动态和常驻股分红。项目退市按独立规则处理，详见<a class="wikilink" href="stock.html#stock">股票市场</a>。旧股按变价后的最终报价返还，余额不足以容纳的部分可用 <code>/stock claim</code> 领取。</p>
 </section>
         </div><!-- end prose -->
         <footer class="pager"><a href="stock-mechanics.html#stock-mechanics"><small>上一篇</small>股价计算</a><a href="items.html#items"><small>下一篇</small>物品与装备</a></footer>

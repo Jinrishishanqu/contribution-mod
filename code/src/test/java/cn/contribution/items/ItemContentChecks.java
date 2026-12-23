@@ -235,11 +235,13 @@ public final class ItemContentChecks {
         checkExpandedEquipment(ops);
         checkVisualResources(ops, lookup);
         checkRestoredItems(ops, winged);
-        if (recipes != 128 || advancements != 164 || equipment != 13)
+        FunItemChecks.run(lookup);
+        // 13 original definitions and four wardrobe sets with a separate winged variant each.
+        if (recipes != 128 || advancements != 164 || equipment != 21)
             throw new AssertionError(
                     "Missing content: " + recipes + "/" + advancements + "/" + equipment);
         System.out.println(
-                "ITEM_CONTENT_PASS: 128 recipes, 164 advancements, 13 equipment definitions; all"
+                "ITEM_CONTENT_PASS: 128 recipes, 164 advancements, 21 equipment definitions; all"
                     + " material tools/spears and copper armor assemble; native tooltip IDs, wing"
                     + " models/lore, trim textures, cyan background and two durable elytra"
                     + " verified");

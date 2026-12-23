@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "contribution:item/atlas/fishing_rod/orbit_cast"
+  }
+}

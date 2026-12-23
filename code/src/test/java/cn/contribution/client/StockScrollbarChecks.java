@@ -14,6 +14,23 @@ public final class StockScrollbarChecks {
 
     public static void main(String[] args) {
         StockReviewChecks.run();
+        for (int height : new int[] {240, 241, 270, 320, 480, 800}) {
+            var brief = new StockSectorScreen.Layout(height);
+            for (int n : new int[] {9, 10, 11, 12}) {
+                int bottom = brief.tableTop(n) + n * brief.rowHeight(n);
+                check(
+                        brief.tableTop(n) >= 46
+                                && brief.rowHeight(n) >= 11
+                                && bottom + 40 <= height,
+                        "briefing rows and navigation");
+            }
+            for (int lineHeight : new int[] {9, 12, 14}) {
+                int end = 40 + brief.noticeRows(lineHeight) * (lineHeight + 5);
+                check(
+                        brief.noticeRows(lineHeight) > 0 && end <= height - 36,
+                        "news stays above paging controls");
+            }
+        }
         checkNavigation();
         var cache = new StockListCache<String>();
         var industries = new java.util.HashSet<String>();

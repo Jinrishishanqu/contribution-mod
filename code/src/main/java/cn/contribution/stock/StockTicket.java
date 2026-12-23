@@ -7,6 +7,10 @@ import java.util.stream.Collectors;
 
 /** Immutable quote displayed before a UI trade. All values remain untrusted at submission. */
 public record StockTicket(boolean buy, int quantity, long day, List<Line> lines, long tag) {
+    /**
+     * For a company, price is the gross amount for the whole line and day is its UTC hour. Legacy
+     * listings use unit price and game day.
+     */
     public record Line(long id, int price) {}
 
     public StockTicket {

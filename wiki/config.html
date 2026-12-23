@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="单服可直接用默认配置。群组服先确定共享数据库、唯一主服和参与统计的节点，再统一奖励参数。所有字段都在服务端的 config/contribution/server.json 中。"><title>服务器配置 · 贡献值维基 0.3.2</title>
+<meta name="description" content="单服可直接用默认配置。群组服先确定共享数据库、唯一主服和参与统计的节点，再统一奖励参数。所有字段都在服务端的 config/contribution/server.json 中。"><title>服务器配置 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="config"><a class="skip-link" href="#config">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -160,7 +160,7 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">修改位置</th><th scope="col">生效办法</th><th scope="col">验证方法</th></tr></thead>
 <tbody>
-<tr><td><code>server.json</code> 的任意字段</td><td>重启相关实例。身份和奖励变更建议先停全组，再启动主服和其余节点。</td><td>执行 <code>/contribution diagnose</code>，检查主服归属和缺失的统计节点。</td></tr>
+<tr><td><code>server.json</code> 的任意字段</td><td>重启相关实例。身份和奖励变更建议先停全组，再启动主服和其余节点。</td><td>在相关节点执行 <code>/contribution admin server diagnose</code>，核对主服归属、统计节点和复查报告。</td></tr>
 <tr><td>内置行业统计标签与事件映射</td><td>在主服执行 <code>/reload</code>。通过校验后等下一个游戏日 08:00 切换。</td><td>检查规则发布日、各统计服关账和规则校验结果。</td></tr>
 <tr><td>个人行为分的内置规则</td><td>各服部署包含同一规则的模组并重启。</td><td>核对模组版本和下节的奖励配置检查。</td></tr>
 <tr><td>已初始化的商品目录</td><td>用管理员页面或命令修改共享目录。</td><td>在另一节点重新打开 <code>/shop</code> 核对名称、价格和上下架状态。</td></tr>

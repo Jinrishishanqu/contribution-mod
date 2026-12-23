@@ -6,6 +6,7 @@ import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.reward.DeliveryService;
 import cn.contribution.reward.RewardConfigGuard;
+import cn.contribution.telemetry.Telemetry;
 
 import java.sql.PreparedStatement;
 import java.util.List;
@@ -141,129 +142,255 @@ public final class ShopService {
         }
     }
 
+    /**
+     * Never pass an offer identifier from the request, item components or catalog prose to logs.
+     */
+    private record OrderAttempt(UUID player, int quantity) {
+        Purchase reject(ShopOffer offer, String code, String message) {
+            if (Telemetry.enabled()) observe(offer, 0, code);
+            return Purchase.rejected(message);
+        }
+
+        void outside(String code) {
+            if (Telemetry.enabled())
+                Telemetry.event(
+                        "shop_reject",
+                        player,
+                        "offer_id",
+                        0,
+                        "revision",
+                        0,
+                        "product",
+                        "unknown",
+                        "cosmetic",
+                        "none",
+                        "quantity",
+                        quantity,
+                        "unit_price",
+                        0,
+                        "paid",
+                        0,
+                        "code",
+                        code);
+        }
+
+        void observe(ShopOffer offer, long paid, String code) {
+            Cosmetic cosmetic = offer == null ? null : offer.cosmetic();
+            String product =
+                    offer == null
+                            ? "unknown"
+                            : offer.cosmeticKey() == null
+                                    ? "physical"
+                                    : cosmetic == null
+                                            ? "unknown"
+                                            : cosmetic.skin() ? "skin" : "vanity";
+            String key = cosmetic == null ? "none" : cosmetic.key();
+            if (code == null) {
+                Telemetry.committed(
+                        "shop_purchase",
+                        player,
+                        "offer_id",
+                        offer.id(),
+                        "revision",
+                        offer.revision(),
+                        "product",
+                        product,
+                        "cosmetic",
+                        key,
+                        "quantity",
+                        quantity,
+                        "unit_price",
+                        offer.price(),
+                        "paid",
+                        paid);
+            } else {
+                Telemetry.committed(
+                        "shop_reject",
+                        player,
+                        "offer_id",
+                        offer == null ? 0 : offer.id(),
+                        "revision",
+                        offer == null ? 0 : offer.revision(),
+                        "product",
+                        product,
+                        "cosmetic",
+                        key,
+                        "quantity",
+                        quantity,
+                        "unit_price",
+                        offer == null ? 0 : offer.price(),
+                        "paid",
+                        0,
+                        "code",
+                        code);
+            }
+        }
+    }
+
     public CompletableFuture<Purchase> purchase(
             UUID player, String offerId, int quantity, UUID orderId, Long expectedRevision) {
-        if (quantity < 1 || quantity > 64 || orderId == null)
+        if (quantity < 1 || quantity > 64 || orderId == null) {
+            new OrderAttempt(player, 0).outside("invalid");
             return CompletableFuture.completedFuture(Purchase.rejected("购买数量无效"));
-        return database.transaction(
-                connection -> {
-                    // Acquire the product lock before the first snapshot read (MySQL repeatable
-                    // read).
-                    ShopOffer offer = ShopCatalog.find(connection, offerId, true);
-                    RewardConfigGuard.require(connection, config);
-                    try (PreparedStatement replay =
-                            connection.prepareStatement(
-                                    "SELECT player_uuid, offer_id, quantity FROM shop_order WHERE"
-                                            + " order_id = ?")) {
-                        replay.setBytes(1, AccountService.uuidBytes(orderId));
-                        try (var row = replay.executeQuery()) {
-                            if (row.next()) {
-                                ShopOffer original =
-                                        ShopCatalog.find(connection, row.getString(2), false);
-                                boolean sameProduct =
-                                        row.getString(2).equals(offerId)
-                                                || (offer != null
-                                                        && original != null
-                                                        && offer.id() == original.id());
-                                if (!sameProduct
-                                        || quantity != row.getInt(3)
-                                        || !java.util.Arrays.equals(
-                                                row.getBytes(1), AccountService.uuidBytes(player)))
-                                    return Purchase.rejected("订单 ID 已用于其他请求");
-                                return original != null && original.cosmeticKey() != null
-                                        ? new Purchase(true, false, "订单已提交，外观已解锁")
-                                        : new Purchase(true, true, "订单已提交，可领取物品");
+        }
+        OrderAttempt attempt = new OrderAttempt(player, quantity);
+        var purchase =
+                database.transaction(
+                        connection -> {
+                            // Acquire the product lock before the first snapshot read (MySQL
+                            // repeatable
+                            // read).
+                            ShopOffer offer = ShopCatalog.find(connection, offerId, true);
+                            RewardConfigGuard.require(connection, config);
+                            try (PreparedStatement replay =
+                                    connection.prepareStatement(
+                                            "SELECT player_uuid, offer_id, quantity FROM shop_order"
+                                                    + " WHERE order_id = ?")) {
+                                replay.setBytes(1, AccountService.uuidBytes(orderId));
+                                try (var row = replay.executeQuery()) {
+                                    if (row.next()) {
+                                        ShopOffer original =
+                                                ShopCatalog.find(
+                                                        connection, row.getString(2), false);
+                                        boolean sameProduct =
+                                                row.getString(2).equals(offerId)
+                                                        || (offer != null
+                                                                && original != null
+                                                                && offer.id() == original.id());
+                                        if (!sameProduct
+                                                || quantity != row.getInt(3)
+                                                || !java.util.Arrays.equals(
+                                                        row.getBytes(1),
+                                                        AccountService.uuidBytes(player)))
+                                            return attempt.reject(
+                                                    offer, "conflict", "订单 ID 已用于其他请求");
+                                        return original != null && original.cosmeticKey() != null
+                                                ? new Purchase(true, false, "订单已提交，外观已解锁")
+                                                : new Purchase(true, true, "订单已提交，可领取物品");
+                                    }
+                                }
                             }
-                        }
-                    }
-                    if (offer == null || !offer.listed()) return Purchase.rejected("商品不存在或已经下架");
-                    if (expectedRevision != null && expectedRevision != offer.revision())
-                        return Purchase.rejected("商品信息已更新，请刷新商店后购买");
-                    if (offer.cosmeticKey() != null) {
-                        if (offer.cosmetic() == null) return Purchase.rejected("当前版本不支持该外观");
-                        if (quantity != 1) return Purchase.rejected("永久外观只能购买一份");
-                        if (owned(connection, player, offer.cosmeticKey()) != null)
-                            return Purchase.rejected("已拥有该外观，无需重复购买");
-                    }
-                    if (DeliveryService.findItem(offer.itemId()) == null)
-                        return Purchase.rejected("商品物品无效，请联系管理员");
-                    long total = (long) offer.price() * quantity;
-                    long count = (long) offer.itemCount() * quantity;
-                    if (total > Integer.MAX_VALUE || count > 2304)
-                        return Purchase.rejected("购买数量超过上限");
-                    EconomyLedger.Result paid =
-                            EconomyLedger.change(
-                                    connection,
-                                    player,
-                                    -(int) total,
-                                    false,
-                                    "SHOP_BUY",
-                                    "contribution:shop",
-                                    "商店购买",
-                                    config.serverId,
-                                    orderId);
-                    if (!paid.success()) return Purchase.rejected(paid.message());
-                    UUID delivery = UUID.randomUUID();
-                    if (offer.cosmeticKey() != null) {
-                        try (var receipt =
-                                connection.prepareStatement(
-                                        "INSERT INTO player_cosmetic (player_uuid, cosmetic_key,"
-                                                + " receipt_id, unlocked_at) VALUES (?, ?, ?,"
+                            if (offer == null || !offer.listed())
+                                return attempt.reject(offer, "unlisted", "商品不存在或已经下架");
+                            if (expectedRevision != null && expectedRevision != offer.revision())
+                                return attempt.reject(offer, "revision", "商品信息已更新，请刷新商店后购买");
+                            if (offer.cosmeticKey() != null) {
+                                if (offer.cosmetic() == null)
+                                    return attempt.reject(offer, "unsupported", "当前版本不支持该外观");
+                                if (quantity != 1)
+                                    return attempt.reject(offer, "cosmetic_quantity", "永久外观只能购买一份");
+                                if (owned(connection, player, offer.cosmeticKey()) != null)
+                                    return attempt.reject(offer, "owned", "已拥有该外观，无需重复购买");
+                            }
+                            if (DeliveryService.findItem(offer.itemId()) == null)
+                                return attempt.reject(offer, "item", "商品物品无效，请联系管理员");
+                            long total = (long) offer.price() * quantity;
+                            long count = (long) offer.itemCount() * quantity;
+                            if (total > Integer.MAX_VALUE || count > 2304)
+                                return attempt.reject(offer, "size_limit", "购买数量超过上限");
+                            EconomyLedger.Result paid =
+                                    EconomyLedger.change(
+                                            connection,
+                                            player,
+                                            -(int) total,
+                                            false,
+                                            "SHOP_BUY",
+                                            "contribution:shop",
+                                            "商店购买",
+                                            config.serverId,
+                                            orderId);
+                            if (!paid.success()) {
+                                String code =
+                                        switch (paid.message()) {
+                                            case "余额不足" -> "balance";
+                                            case "账户不存在" -> "account";
+                                            case "重复请求" -> "conflict";
+                                            default -> "payment";
+                                        };
+                                return attempt.reject(offer, code, paid.message());
+                            }
+                            UUID delivery = UUID.randomUUID();
+                            if (offer.cosmeticKey() != null) {
+                                try (var receipt =
+                                        connection.prepareStatement(
+                                                "INSERT INTO player_cosmetic (player_uuid,"
+                                                    + " cosmetic_key, receipt_id, unlocked_at)"
+                                                    + " VALUES (?, ?, ?, CURRENT_TIMESTAMP(6))")) {
+                                    receipt.setBytes(1, AccountService.uuidBytes(player));
+                                    receipt.setString(2, offer.cosmeticKey());
+                                    receipt.setBytes(3, AccountService.uuidBytes(delivery));
+                                    receipt.executeUpdate();
+                                }
+                            } else
+                                try (PreparedStatement insert =
+                                        connection.prepareStatement(
+                                                "INSERT INTO reward_delivery (delivery_id,"
+                                                    + " player_uuid, item_id, item_count, source,"
+                                                    + " item_spec, status, created_at) VALUES (?,"
+                                                    + " ?, ?, ?, ?, ?, 'PENDING',"
+                                                    + " CURRENT_TIMESTAMP(6))")) {
+                                    insert.setBytes(1, AccountService.uuidBytes(delivery));
+                                    insert.setBytes(2, AccountService.uuidBytes(player));
+                                    insert.setString(3, offer.itemId());
+                                    insert.setInt(4, (int) count);
+                                    insert.setString(5, "shop:" + offer.id());
+                                    insert.setString(6, offer.itemSpec());
+                                    insert.executeUpdate();
+                                }
+                            try (PreparedStatement insert =
+                                    connection.prepareStatement(
+                                            "INSERT INTO shop_order (order_id, player_uuid,"
+                                                + " offer_id, quantity, total_price, delivery_id,"
+                                                + " created_at) VALUES (?, ?, ?, ?, ?, ?,"
                                                 + " CURRENT_TIMESTAMP(6))")) {
-                            receipt.setBytes(1, AccountService.uuidBytes(player));
-                            receipt.setString(2, offer.cosmeticKey());
-                            receipt.setBytes(3, AccountService.uuidBytes(delivery));
-                            receipt.executeUpdate();
-                        }
-                    } else
-                        try (PreparedStatement insert =
-                                connection.prepareStatement(
-                                        "INSERT INTO reward_delivery (delivery_id, player_uuid,"
-                                            + " item_id, item_count, source, item_spec, status,"
-                                            + " created_at) VALUES (?, ?, ?, ?, ?, ?, 'PENDING',"
-                                            + " CURRENT_TIMESTAMP(6))")) {
-                            insert.setBytes(1, AccountService.uuidBytes(delivery));
-                            insert.setBytes(2, AccountService.uuidBytes(player));
-                            insert.setString(3, offer.itemId());
-                            insert.setInt(4, (int) count);
-                            insert.setString(5, "shop:" + offer.id());
-                            insert.setString(6, offer.itemSpec());
-                            insert.executeUpdate();
-                        }
-                    try (PreparedStatement insert =
-                            connection.prepareStatement(
-                                    "INSERT INTO shop_order (order_id, player_uuid, offer_id,"
-                                        + " quantity, total_price, delivery_id, created_at) VALUES"
-                                        + " (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(6))")) {
-                        insert.setBytes(1, AccountService.uuidBytes(orderId));
-                        insert.setBytes(2, AccountService.uuidBytes(player));
-                        insert.setString(3, Long.toString(offer.id()));
-                        insert.setInt(4, quantity);
-                        insert.setInt(5, (int) total);
-                        insert.setBytes(6, AccountService.uuidBytes(delivery));
-                        insert.executeUpdate();
-                    }
-                    if (offer.cosmeticKey() != null)
-                        return new Purchase(
-                                true,
-                                false,
-                                "购买成功，已永久解锁「"
-                                        + offer.name()
-                                        + "」，扣除 "
-                                        + total
-                                        + " 贡献值。使用 /shop equip "
-                                        + offer.id()
-                                        + " 装备");
-                    return new Purchase(
-                            true,
-                            true,
-                            "购买成功，商品 #"
-                                    + offer.id()
-                                    + " · "
-                                    + offer.name()
-                                    + "，扣除 "
-                                    + total
-                                    + " 贡献值；物品已进入领取队列");
-                });
+                                insert.setBytes(1, AccountService.uuidBytes(orderId));
+                                insert.setBytes(2, AccountService.uuidBytes(player));
+                                insert.setString(3, Long.toString(offer.id()));
+                                insert.setInt(4, quantity);
+                                insert.setInt(5, (int) total);
+                                insert.setBytes(6, AccountService.uuidBytes(delivery));
+                                insert.executeUpdate();
+                            }
+                            if (Telemetry.enabled()) attempt.observe(offer, total, null);
+                            if (offer.cosmetic() != null && offer.cosmetic().armor())
+                                return new Purchase(
+                                        true,
+                                        false,
+                                        "购买成功，扣除 "
+                                                + total
+                                                + " 贡献值。「"
+                                                + offer.name()
+                                                + "」整套已永久解锁。"
+                                                + "请将盔甲拿到主手，使用 /shop equip "
+                                                + offer.id()
+                                                + " 逐件换装。");
+                            if (offer.cosmeticKey() != null)
+                                return new Purchase(
+                                        true,
+                                        false,
+                                        "购买成功，已永久解锁「"
+                                                + offer.name()
+                                                + "」，扣除 "
+                                                + total
+                                                + " 贡献值。使用 /shop equip "
+                                                + offer.id()
+                                                + " 装备");
+                            return new Purchase(
+                                    true,
+                                    true,
+                                    "购买成功，商品 #"
+                                            + offer.id()
+                                            + " · "
+                                            + offer.name()
+                                            + "，扣除 "
+                                            + total
+                                            + " 贡献值；物品已进入领取队列");
+                        });
+        if (Telemetry.enabled())
+            purchase.whenComplete(
+                    (result, failure) -> {
+                        if (failure != null) attempt.outside("unavailable");
+                    });
+        return purchase;
     }
 }

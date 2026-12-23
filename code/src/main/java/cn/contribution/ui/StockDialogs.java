@@ -81,7 +81,7 @@ public final class StockDialogs {
                     source,
                     s,
                     service.market(source.getPlayer().getUUID()),
-                    market -> show(source, sectorDialog(market, s.clientBrief)));
+                    market -> show(source, UiPage.SECTORS, sectorDialog(market, s.clientBrief)));
     }
 
     static Dialog sectorDialog(StockView.Market market, boolean clientUi) {
@@ -90,7 +90,7 @@ public final class StockDialogs {
                         DialogStyle.action("返回市场"), clientUi ? "stock" : "stock browse name all");
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
-                        "九行业简报",
+                        "公司与行业简报",
                         StockBriefing.sectors(market),
                         List.of(),
                         List.of(
@@ -118,7 +118,7 @@ public final class StockDialogs {
                 s.search(arg);
                 home(source, s, false);
             }
-            case "sorts" -> show(source, StockDialogLists.sort(s));
+            case "sorts" -> show(source, UiPage.SORT, StockDialogLists.sort(s));
             case "sort" -> {
                 s.sort = arg;
                 s.page = 0;
@@ -142,10 +142,11 @@ public final class StockDialogs {
             case "quote" -> quote(source, s, stockId(s), s.range, "quote");
             case "chart" -> {
                 s.range = Integer.parseInt(arg);
-                if (s.detail.requestedDays() == s.range) show(source, StockDialogOrders.chart(s));
+                if (s.detail.requestedDays() == s.range)
+                    show(source, UiPage.CHART, StockDialogOrders.chart(s));
                 else quote(source, s, stockId(s), s.range, "chart");
             }
-            case "metrics" -> show(source, StockDialogOrders.metrics(s));
+            case "metrics" -> show(source, UiPage.METRICS, StockDialogOrders.metrics(s));
             case "rules" -> rules(source, s);
             case "sectors" -> {
                 var service = service(source, s);
@@ -157,15 +158,16 @@ public final class StockDialogs {
                             market ->
                                     show(
                                             source,
+                                            UiPage.SECTORS,
                                             ContributionDialogs.cancelTo(
                                                     ContributionDialogs.create(
-                                                            "九行业简报",
+                                                            "公司与行业简报",
                                                             StockBriefing.sectors(market),
                                                             List.of(),
                                                             List.of(s.button("刷新简报", "sectors"))),
                                                     back(s))));
             }
-            case "return" -> show(source, StockDialogOrders.detail(s, ""));
+            case "return" -> show(source, UiPage.DETAIL, StockDialogOrders.detail(s, ""));
             case "buy", "sell", "maxbuy", "maxsell" -> {
                 boolean buy = request.verb().endsWith("buy");
                 int quantity =
@@ -173,7 +175,7 @@ public final class StockDialogs {
                                 ? (buy ? s.detail.order().maxBuy() : s.detail.order().maxSell())
                                 : StockDialogSession.shares(arg);
                 if (quantity == 0) {
-                    show(source, StockDialogOrders.detail(s, "股数应为 1—10000 的整数"));
+                    show(source, UiPage.DETAIL, StockDialogOrders.detail(s, "股数应为 1—10000 的整数"));
                     return 0;
                 }
                 s.quantity = quantity;
@@ -193,7 +195,10 @@ public final class StockDialogs {
     private static void home(CommandSourceStack source, StockDialogSession s, boolean refresh) {
         s.detail = null;
         if (!refresh && s.dashboard != null) {
-            show(source, s.holdings ? StockDialogLists.holdings(s) : StockDialogLists.market(s));
+            show(
+                    source,
+                    s.holdings ? UiPage.PORTFOLIO : UiPage.MARKET,
+                    s.holdings ? StockDialogLists.holdings(s) : StockDialogLists.market(s));
             return;
         }
         var service = service(source, s);
@@ -206,6 +211,7 @@ public final class StockDialogs {
                         s.dashboard = dashboard;
                         show(
                                 source,
+                                s.holdings ? UiPage.PORTFOLIO : UiPage.MARKET,
                                 s.holdings
                                         ? StockDialogLists.holdings(s)
                                         : StockDialogLists.market(s));
@@ -235,16 +241,33 @@ public final class StockDialogs {
                     boolean changed =
                             old != null
                                     && (old.listing().price() != detail.listing().price()
+                                            || !java.util.Objects.equals(
+                                                    old.listing().report(),
+                                                    detail.listing().report())
                                             || old.order() != null
                                                     && detail.order() != null
                                                     && old.order().day() != detail.order().day());
-                    if (changed
-                            || s.dashboard != null
-                                    && detail.order() != null
-                                    && s.dashboard.market().day() != detail.order().day())
+                    var cached =
+                            s.dashboard == null
+                                    ? null
+                                    : s.dashboard.orders().get(detail.listing().id());
+                    if (changed || cached != null && !cached.equals(detail.order()))
                         s.dashboard = null;
                     show(
                             source,
+                            switch (action) {
+                                case "chart" -> UiPage.CHART;
+                                case "buy", "sell" ->
+                                        detail.order() != null
+                                                        && s.quantity > 0
+                                                        && s.quantity
+                                                                <= (action.equals("buy")
+                                                                        ? detail.order().maxBuy()
+                                                                        : detail.order().maxSell())
+                                                ? UiPage.REVIEW
+                                                : UiPage.DETAIL;
+                                default -> UiPage.DETAIL;
+                            },
                             switch (action) {
                                 case "chart" -> StockDialogOrders.chart(s);
                                 case "buy", "sell" ->
@@ -266,6 +289,7 @@ public final class StockDialogs {
         buttons.add(s.button(s.holdings ? "返回市场" : "查看持仓", s.holdings ? "market" : "holdings"));
         show(
                 source,
+                UiPage.RECEIPT,
                 ContributionDialogs.cancelTo(
                         ContributionDialogs.create(
                                 success ? "成交回执" : "未成交", List.of(message), List.of(), buttons),
@@ -277,10 +301,29 @@ public final class StockDialogs {
     }
 
     private static void rules(CommandSourceStack source, StockDialogSession s) {
-        var lines =
-                new ArrayList<>(
-                        List.of(StockBriefing.RULES, StockBriefing.HOLDING, StockBriefing.CAPS));
+        if (s.dashboard == null) {
+            var service = service(source, s);
+            if (service != null)
+                query(
+                        source,
+                        s,
+                        service.dashboard(source.getPlayer().getUUID()),
+                        data -> {
+                            s.dashboard = data;
+                            show(source, UiPage.RULES, rulesDialog(s));
+                        });
+        } else show(source, UiPage.RULES, rulesDialog(s));
+    }
+
+    static Dialog rulesDialog(StockDialogSession s) {
+        boolean company =
+                s.detail != null
+                        ? s.detail.listing().report() != null
+                        : s.dashboard != null
+                                && StockBriefing.companyHour(s.dashboard.market()) >= 0;
+        var lines = new ArrayList<String>();
         if (s.dashboard != null) {
+            lines.addAll(StockBriefing.announcements(s.dashboard.news()));
             String support =
                     s.dashboard.market().sectors().entrySet().stream()
                             .filter(e -> e.getValue().cold())
@@ -288,17 +331,12 @@ public final class StockDialogs {
                             .sorted()
                             .collect(java.util.stream.Collectors.joining("、"));
             lines.add("活跃日扶持 " + (support.isBlank() ? "暂无" : support));
-            for (var news : s.dashboard.news()) lines.add("【市场消息】" + news.text());
         }
-        show(
-                source,
-                ContributionDialogs.cancelTo(
-                        ContributionDialogs.create(
-                                "交易规则与市场消息",
-                                lines,
-                                List.of(),
-                                List.of(s.button("九行业简报", "sectors"))),
-                        back(s)));
+        lines.addAll(StockBriefing.rules(company));
+        return ContributionDialogs.cancelTo(
+                ContributionDialogs.create(
+                        "市场公告与交易规则", lines, List.of(), List.of(s.button("公司与行业简报", "sectors"))),
+                back(s));
     }
 
     private static StockService service(CommandSourceStack source, StockDialogSession s) {
@@ -310,12 +348,14 @@ public final class StockDialogs {
     private static void message(CommandSourceStack source, StockDialogSession s, String text) {
         show(
                 source,
+                UiPage.STOCK_MESSAGE,
                 ContributionDialogs.create(
                         "股票", List.of(text), List.of(), List.of(s.button(s.parent(), "reload"))));
     }
 
-    private static void show(CommandSourceStack source, Dialog dialog) {
+    private static void show(CommandSourceStack source, UiPage page, Dialog dialog) {
         source.getPlayer().openDialog(Holder.direct(dialog));
+        page.sent(source.getPlayer().getUUID(), false);
     }
 
     private static <T> void query(

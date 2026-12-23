@@ -57,7 +57,7 @@ final class StockReceiptScreen extends Screen {
 
     private void open(String command) {
         var connection = minecraft.getConnection();
-        if (connection != null) connection.sendCommand(command);
+        if (connection != null) StockScreen.command(command);
     }
 
     @Override

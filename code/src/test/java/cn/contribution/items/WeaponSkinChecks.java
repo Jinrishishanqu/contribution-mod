@@ -43,8 +43,21 @@ public final class WeaponSkinChecks {
                                 ::apply);
         net.minecraft.client.renderer.item.ItemModels.bootstrap();
         net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties.bootstrap();
+        net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties
+                .bootstrap();
+        net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties
+                .bootstrap();
+        net.minecraft.client.color.item.ItemTintSources.bootstrap();
         verifyAssetReferences();
+        ArmorResourceChecks.verify();
         var ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
+        ArmorWardrobeChecks.verify(lookup, ops);
+        try (var vanilla =
+                new java.util.zip.ZipFile(
+                        "../.gradle-home/caches/fabric-loom/26.3/minecraft-client.jar")) {
+            verifyGesture(Path.of("src/main/resources/assets"), vanilla, ops);
+            verifyAnimatedAssets(Path.of("src/main/resources/assets/contribution"), vanilla, ops);
+        }
         for (var cosmetic : cn.contribution.shop.Cosmetic.catalog().values()) {
             var preview = ItemStackSpec.parse(lookup, cosmetic.previewSpec());
             var listing =
@@ -70,7 +83,8 @@ public final class WeaponSkinChecks {
             net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, encoded).getOrThrow();
             var body =
                     (net.minecraft.server.dialog.body.ItemBody) dialog.common().body().getFirst();
-            int expectedSize = cosmetic.skin() ? 96 : 16;
+            boolean ownPreview = cosmetic.armor() || cosmetic.key().contains("/atlas_");
+            int expectedSize = cosmetic.skin() && !ownPreview ? 96 : 16;
             check(
                     body.width() == expectedSize && body.height() == expectedSize,
                     "native preview bounds");
@@ -79,7 +93,10 @@ public final class WeaponSkinChecks {
             check(
                     sample.get(DataComponents.ITEM_MODEL)
                                     .getPath()
-                                    .equals("weapon_skin/preview/" + cosmetic.family())
+                                    .equals(
+                                            ownPreview
+                                                    ? "wardrobe/" + cosmetic.key()
+                                                    : "weapon_skin/preview/" + cosmetic.family())
                             && sample.get(DataComponents.ITEM_NAME)
                                     .getString()
                                     .equals(cosmetic.name()),
@@ -91,23 +108,26 @@ public final class WeaponSkinChecks {
                                     + ".json");
             var content = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, content).getOrThrow();
-            var legacy =
-                    JsonParser.parseString(
-                                    Files.readString(
-                                            Path.of(
-                                                    "src/main/resources/assets/contribution/items/weapon_skin/"
-                                                            + cosmetic.family()
-                                                            + ".json")))
-                            .getAsJsonObject()
-                            .getAsJsonObject("model")
-                            .getAsJsonArray("cases");
-            boolean matched = false;
-            for (var choice : legacy) {
-                var entry = choice.getAsJsonObject();
-                if (entry.get("when").getAsString().equals(cosmetic.name())
-                        && entry.get("model").equals(content.get("model"))) matched = true;
+            if (cosmetic.armor()) continue;
+            if (!ownPreview) {
+                var legacy =
+                        JsonParser.parseString(
+                                        Files.readString(
+                                                Path.of(
+                                                        "src/main/resources/assets/contribution/items/weapon_skin/"
+                                                                + cosmetic.family()
+                                                                + ".json")))
+                                .getAsJsonObject()
+                                .getAsJsonObject("model")
+                                .getAsJsonArray("cases");
+                boolean matched = false;
+                for (var choice : legacy) {
+                    var entry = choice.getAsJsonObject();
+                    if (entry.get("when").getAsString().equals(cosmetic.name())
+                            && entry.get("model").equals(content.get("model"))) matched = true;
+                }
+                check(matched, "direct sale matches existing artwork " + cosmetic.key());
             }
-            check(matched, "direct sale matches existing artwork " + cosmetic.key());
             var base = new ItemStack(preview.getItem());
             var applied = cn.contribution.shop.Wardrobe.apply(base, cosmetic);
             check(
@@ -415,8 +435,9 @@ public final class WeaponSkinChecks {
                 !WeaponSkins.eligible(new ItemStack(Items.WOODEN_SWORD)),
                 "ordinary weapon untouched");
         System.out.println(
-                "WEAPON_SKINS_PASS: six families, native models, item_name, one-shot lock, stale"
-                        + " item, hand serialization and removals");
+                "WEAPON_SKINS_PASS: four armor sets, ten tool families, 84 animated models, native"
+                        + " models, item_name, one-shot lock, stale item, hand serialization and"
+                        + " removals");
     }
 
     private static void check(boolean condition, String message) {
@@ -451,6 +472,215 @@ public final class WeaponSkinChecks {
         if (terminal == null) parent.remove("parent");
         else parent.addProperty("parent", terminal);
         return parent;
+    }
+
+    private static void verifyGesture(
+            Path assets,
+            java.util.zip.ZipFile vanilla,
+            RegistryOps<com.google.gson.JsonElement> ops)
+            throws Exception {
+        var loot =
+                JsonParser.parseString(
+                        Files.readString(
+                                Path.of(
+                                        "src/main/resources/data/contribution/loot_table/items/middle_finger.json")));
+        // Unknown fields are silently ignored. Confirm the actual modifier survived decoding.
+        var codec = net.minecraft.world.level.storage.loot.LootTable.DIRECT_CODEC;
+        var table = codec.parse(ops, loot).getOrThrow();
+        var roundTrip = codec.encodeStart(ops, table).getOrThrow().toString();
+        check(
+                roundTrip.contains("contribution:middle_finger")
+                        && roundTrip.contains("minecraft:equippable")
+                        && roundTrip.contains("minecraft:consumable"),
+                "gesture components lost during loot decoding");
+        var root = assets.resolve("contribution");
+        var model =
+                JsonParser.parseString(Files.readString(root.resolve("items/middle_finger.json")));
+        net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, model).getOrThrow();
+        verifyBranches(root, vanilla, model);
+        var selector = model.getAsJsonObject().getAsJsonObject("model");
+        check(
+                selector.get("property").getAsString().equals("minecraft:display_context"),
+                "gesture arm");
+        var left = selector.getAsJsonArray("cases").get(0).getAsJsonObject();
+        check(
+                left.getAsJsonArray("when")
+                        .equals(
+                                JsonParser.parseString(
+                                        "[\"firstperson_lefthand\",\"thirdperson_lefthand\"]")),
+                "left arm contexts");
+        for (String arm : List.of("left", "right")) {
+            verifyGesturePixels(root, arm);
+            var legacy =
+                    JsonParser.parseString(
+                            Files.readString(
+                                    assets.resolve(
+                                            "minecraft/items/middle_finger_" + arm + ".json")));
+            check(legacy.equals(model), "legacy gesture alias " + arm);
+            var branch =
+                    arm.equals("left")
+                            ? left.getAsJsonObject("model")
+                            : selector.getAsJsonObject("fallback");
+            check(
+                    branch.get("property").getAsString().equals("minecraft:using_item"),
+                    "gesture pose");
+            for (boolean active : List.of(false, true)) {
+                var target = branch.getAsJsonObject(active ? "on_true" : "on_false");
+                check(
+                        target.get("model")
+                                .getAsString()
+                                .equals(
+                                        "contribution:item/middle_finger/"
+                                                + arm
+                                                + (active ? "_raised" : "")),
+                        "gesture mirror");
+                check(
+                        target.getAsJsonArray("tints")
+                                .get(0)
+                                .getAsJsonObject()
+                                .get("type")
+                                .getAsString()
+                                .equals("minecraft:dye"),
+                        "gesture dye");
+            }
+        }
+    }
+
+    private static void verifyGesturePixels(Path root, String arm) throws Exception {
+        var model =
+                JsonParser.parseString(
+                                Files.readString(
+                                        root.resolve("models/item/middle_finger/" + arm + ".json")))
+                        .getAsJsonObject();
+        var image =
+                javax.imageio.ImageIO.read(
+                        root.resolve("textures/item/middle_finger/glove.png").toFile());
+        int count = 0;
+        for (var part : model.getAsJsonArray("elements")) {
+            var block = part.getAsJsonObject();
+            check(!block.has("rotation"), "gesture cuboids must stay on their grid");
+            var dimensions = new int[3];
+            for (int axis = 0; axis < 3; axis++) {
+                double a = block.getAsJsonArray("from").get(axis).getAsDouble();
+                double b = block.getAsJsonArray("to").get(axis).getAsDouble();
+                check(
+                        a == Math.rint(a) && b == Math.rint(b) && a >= 0 && a < b && b <= 16,
+                        "gesture grid alignment");
+                dimensions[axis] = (int) (b - a);
+            }
+            var faces = block.getAsJsonObject("faces");
+            check(faces.size() == 6, "incomplete glove");
+            for (var entry : faces.entrySet()) {
+                var face = entry.getValue().getAsJsonObject();
+                check(!face.has("rotation"), "unexpected UV rotation");
+                var coords = face.getAsJsonArray("uv");
+                int[] uv = new int[4];
+                for (int k = 0; k < 4; k++) {
+                    int resolution = k % 2 == 0 ? image.getWidth() : image.getHeight();
+                    double pixel = coords.get(k).getAsDouble() * resolution / 16;
+                    check(
+                            pixel == Math.rint(pixel) && pixel >= 0 && pixel <= resolution,
+                            "fractional texel");
+                    uv[k] = (int) pixel;
+                }
+                int w =
+                        switch (entry.getKey()) {
+                            case "east", "west" -> dimensions[2];
+                            default -> dimensions[0];
+                        };
+                int h =
+                        switch (entry.getKey()) {
+                            case "up", "down" -> dimensions[2];
+                            default -> dimensions[1];
+                        };
+                check(
+                        Math.abs(uv[2] - uv[0]) == w && Math.abs(uv[3] - uv[1]) == h,
+                        "nonuniform glove pixels: "
+                                + arm
+                                + " "
+                                + block.get("name")
+                                + " "
+                                + entry.getKey());
+                for (int y = Math.min(uv[1], uv[3]); y < Math.max(uv[1], uv[3]); y++)
+                    for (int x = Math.min(uv[0], uv[2]); x < Math.max(uv[0], uv[2]); x++)
+                        check((image.getRGB(x, y) >>> 24) == 255, "transparent glove pixel");
+                count++;
+            }
+        }
+        check(count > 0, "empty glove");
+    }
+
+    private static void verifyAnimatedAssets(
+            Path root, java.util.zip.ZipFile vanilla, RegistryOps<com.google.gson.JsonElement> ops)
+            throws Exception {
+        var shapes = new HashSet<String>();
+        for (var c : cn.contribution.shop.Cosmetic.catalog().values()) {
+            if (!c.key().contains("/atlas_")) continue;
+            String series = c.key().split("/atlas_")[1];
+            String id = c.icon().substring("minecraft:".length());
+            String asset = "item/atlas/" + c.family() + "/" + series;
+            var item =
+                    JsonParser.parseString(
+                            Files.readString(root.resolve("items/wardrobe/" + c.key() + ".json")));
+            verifyBranches(root, vanilla, item);
+            // Compare the entire tree, including thresholds, fallback states and swap animation.
+            try (var stream =
+                    vanilla.getInputStream(
+                            vanilla.getEntry("assets/minecraft/items/" + id + ".json"))) {
+                var expected =
+                        JsonParser.parseString(
+                                new String(
+                                                stream.readAllBytes(),
+                                                java.nio.charset.StandardCharsets.UTF_8)
+                                        .replace("minecraft:item/" + id, "contribution:" + asset));
+                check(expected.equals(item), "Vanilla state dispatch " + id + " vs " + item);
+            }
+            shapes.add(asset);
+        }
+        check(shapes.size() == 40, "ten families in four sets");
+        for (var toy : FunItems.catalog()) {
+            var json =
+                    JsonParser.parseString(
+                            Files.readString(root.resolve("items/fun/" + toy.key() + ".json")));
+            net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, json).getOrThrow();
+            verifyBranches(root, vanilla, json);
+            check(
+                    json.getAsJsonObject()
+                            .getAsJsonObject("model")
+                            .get("model")
+                            .getAsString()
+                            .equals("contribution:item/atlas/fun/" + toy.key()),
+                    "toy model " + toy.key());
+        }
+        try (var paths = Files.walk(root.resolve("textures/item/atlas"))) {
+            var pngs = paths.filter(path -> path.toString().endsWith(".png")).toList();
+            check(pngs.size() == 84, "80 equipment states and four toys");
+            for (var png : pngs) {
+                var metadata =
+                        JsonParser.parseString(
+                                        Files.readString(
+                                                png.resolveSibling(png.getFileName() + ".mcmeta")))
+                                .getAsJsonObject()
+                                .getAsJsonObject("animation");
+                check(metadata.get("frametime").getAsInt() == 3, "frame timing " + png);
+                var image = javax.imageio.ImageIO.read(png.toFile());
+                check(
+                        image.getHeight() == 256 && image.getWidth() == 32,
+                        "animation dimensions " + png);
+                var hashes = new HashSet<Integer>();
+                for (int i = 0; i < 8; i++) {
+                    int[] pixels = image.getRGB(0, i * 32, 32, 32, null, 0, 32);
+                    check(
+                            java.util.Arrays.stream(pixels)
+                                            .filter(pixel -> pixel >>> 24 != 0)
+                                            .count()
+                                    > 50,
+                            "empty frame " + png);
+                    hashes.add(java.util.Arrays.hashCode(pixels));
+                }
+                check(hashes.size() >= 5, "static animation " + png);
+            }
+        }
     }
 
     private static void verifyAssetReferences() throws Exception {

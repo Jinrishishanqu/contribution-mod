@@ -28,9 +28,52 @@ import java.util.List;
 
 /** Verifies the actual production builder against vanilla's JSON and network codecs. */
 public final class DialogChecks {
-    public static void main(String[] args) {
+    private static void checkShopRequests() {
+        var requests = new ShopRequests();
+        var first = new java.util.UUID(0, 1);
+        var second = new java.util.UUID(0, 2);
+        long catalog = requests.begin(first);
+        requests.rememberPage(first, 15, false);
+        requests.rememberPage(first, 3, true);
+        long parallel = requests.begin(second);
+        long preview = requests.begin(first);
+        if (requests.page(first, false) != 15
+                || requests.page(first, true) != 3
+                || requests.page(second, false) != 0
+                || requests.current(first, catalog)
+                || !requests.current(first, preview)
+                || !requests.current(second, parallel)
+                || requests.current(second, preview))
+            throw new AssertionError("Only the latest shop navigation for each player can open");
+        requests.forget(first);
+        long rejoined = requests.begin(first);
+        if (requests.page(first, false) != 0
+                || requests.page(first, true) != 0
+                || requests.current(first, preview)
+                || !requests.current(first, rejoined)
+                || !requests.current(second, parallel))
+            throw new AssertionError("Shop replies from a previous login must expire");
+        requests.clear();
+        long reopened = requests.begin(first);
+        if (requests.current(second, parallel)
+                || requests.current(first, rejoined)
+                || !requests.current(first, reopened))
+            throw new AssertionError("Shop requests must not survive a server restart");
+    }
+
+    public static void main(String[] args) throws Exception {
+        checkShopRequests();
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        var lookup =
+                net.minecraft.data.registries.VanillaRegistries.createReloadableLookup(
+                        net.minecraft.data.registries.VanillaRegistries.createWorldLookup());
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
+                .build(lookup)
+                .forEach(
+                        net.minecraft.core.component.DataComponentInitializers.PendingComponents
+                                ::apply);
+        ShopInterfaceChecks.run(lookup);
         checkHomeLayouts();
         checkNativeStyle();
         var dialog =
@@ -260,11 +303,7 @@ public final class DialogChecks {
         dispatcher.register(
                 cn.contribution.command.ShopCommands.root(
                         net.minecraft.commands.CommandBuildContext.simple(
-                                net.minecraft.data.registries.VanillaRegistries
-                                        .createReloadableLookup(
-                                                net.minecraft.data.registries.VanillaRegistries
-                                                        .createWorldLookup()),
-                                net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS)));
+                                lookup, net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS)));
         var source =
                 new net.minecraft.commands.CommandSourceStack(
                         net.minecraft.commands.CommandSource.NULL,
@@ -284,6 +323,11 @@ public final class DialogChecks {
                         "shop modify 4 - - 35",
                         "shop modify 4 - - - \"\"",
                         "shop take_off 4",
+                        "shop preview 409",
+                        "shop buy 409 1 7",
+                        "shop equip 409",
+                        "shop restore",
+                        "shop page 51",
                         "shop admin publish minecraft:apple \"中文商品\" 3 20 -3 true \"描述正文\"",
                         "shop admin save 4 0 minecraft:apple \"中文商品\" 3 20 -3 false \"含 空格 描述\"",
                         "shop buy 4 1 0")) {
@@ -489,6 +533,221 @@ public final class DialogChecks {
         var old = stockPageJson(StockDialogOrders.detail(session, ""));
         if (!old.contains("报价暂不可用") || old.contains("$(quantity)"))
             throw new AssertionError("Legacy detail must request a refreshed quote");
+        checkCompanyOrders();
+        checkProjectOrders();
+    }
+
+    private static void checkProjectOrders() {
+        var active = new StockView.Company(32, 4, 1234, 7010, 0, 0, "@P:481008:铁路施工与物资运输", 480000);
+        var closing = new StockView.Company(32, 4, 500, 4010, 0, 0, "@R:480072:码头施工与物资运输", 480000);
+        var rail =
+                new StockView.Listing(
+                        111, "minecraft:rail", "铁路工程", "土建园林", 33, 32, "ACTIVE", 3, 20000, active);
+        var harbor =
+                new StockView.Listing(
+                        112,
+                        "minecraft:stone",
+                        "港口工程",
+                        "流通服务",
+                        33,
+                        32,
+                        "RETIRING",
+                        3,
+                        19980,
+                        closing);
+        var market =
+                new StockView.Market(
+                        20000, 0, List.of(rail, harbor), 8, 21000, true, 300, java.util.Map.of());
+        var order =
+                new cn.contribution.stock.StockOrder(480000, 500, 300, 198, 99, 0, 3, 3, "", "");
+        var sale =
+                new cn.contribution.stock.StockOrder(
+                        480000, 500, 300, 198, 99, 0, 0, 3, "退市期已停买", "");
+        var news =
+                List.of(
+                        new StockView.News("港口工程进入退市期", 100, false),
+                        new StockView.News("铁路二期上市预告", 101, true),
+                        new StockView.News("绿地工程已清算", 102, false));
+        var session = new StockDialogSession();
+        session.dashboard =
+                new StockView.Dashboard(
+                        market,
+                        java.util.Map.of(),
+                        java.util.Map.of(),
+                        new StockView.Portfolio(500, 198, 192, 6, 0, java.util.Map.of()),
+                        java.util.Map.of(),
+                        news,
+                        java.util.Map.of(111L, order, 112L, sale));
+        var copy =
+                new Gson()
+                        .fromJson(new Gson().toJson(session.dashboard), StockView.Dashboard.class);
+        if (!copy.equals(session.dashboard)
+                || !active.project()
+                || !closing.closing()
+                || active.hoursLeft() != 1008
+                || closing.hoursLeft() != 72)
+            throw new AssertionError("Project report on the existing dashboard wire format");
+        String marketJson = stockPageJson(StockDialogLists.market(session));
+        String holdings = stockPageJson(StockDialogLists.holdings(session));
+        String summary = stockPageJson(StockDialogs.sectorDialog(market, false));
+        String board = stockPageJson(StockDialogs.rulesDialog(session));
+        if (!marketJson.contains("市场公告")
+                || !marketJson.contains("项目股")
+                || !holdings.contains("只可卖出")
+                || !summary.contains("最多 1008 小时")
+                || !summary.contains("剩 72 小时")
+                || !board.contains("精工制造")
+                || !board.contains("8 倍")
+                || !board.contains("3 倍")
+                || !board.contains("1000 分")
+                || !board.contains("几何平均"))
+            throw new AssertionError("Project briefing, deadlines and sensitivity");
+        for (var item : news)
+            if (!board.contains(item.text()))
+                throw new AssertionError("Missing notice " + item.text());
+        session.search("项目股");
+        if (StockDialogLists.filtered(session).size() != 2)
+            throw new AssertionError("Project search");
+        session.search("码头施工");
+        if (!StockDialogLists.filtered(session).equals(List.of(harbor)))
+            throw new AssertionError("Business search");
+        session.search("@P:");
+        if (!StockDialogLists.filtered(session).isEmpty())
+            throw new AssertionError("Internal tag in search");
+
+        String all = marketJson + holdings + summary + board;
+        for (var row : market.listings()) {
+            session.advance();
+            session.quantity = 3;
+            session.detail =
+                    new StockView.Detail(
+                            row,
+                            List.of(new StockView.PricePoint(20000, 33)),
+                            7,
+                            new StockView.PriceRange(33, 32),
+                            null,
+                            java.util.Map.of(),
+                            1,
+                            32,
+                            session.dashboard.orders().get(row.id()));
+            String detail = stockPageJson(StockDialogOrders.detail(session, ""));
+            String metrics = stockPageJson(StockDialogOrders.metrics(session));
+            String confirm = stockPageJson(StockDialogOrders.review(session, row == rail, false));
+            all += detail + metrics + confirm;
+            if (!detail.contains(row.report().description())
+                    || !detail.contains("业绩与清算")
+                    || !metrics.contains("原始分数")
+                    || !metrics.contains("向下取整")
+                    || !confirm.contains("无分红")
+                    || !confirm.contains("72 小时")
+                    || detail.contains("分红预算")
+                    || metrics.contains("合格持股"))
+                throw new AssertionError("Project-specific detail and review");
+            if (row == rail
+                    && (!confirm.contains("最迟")
+                            || !confirm.contains("/stock order buy 111 3 99 480000")))
+                throw new AssertionError("Open project quote");
+            if (row == harbor
+                    && (detail.contains("核对买入")
+                            || !detail.contains("核对卖出")
+                            || !confirm.contains("/stock order sell 112 3 96 480000")
+                            || !confirm.contains("净得 94")
+                            || StockBriefing.quote(row, 3).contains("买付")
+                            || stockPageJson(StockDialogOrders.review(session, true, false))
+                                    .contains("/stock order buy")))
+                throw new AssertionError("Closing project sell-only quote");
+        }
+        session.advance();
+        var closed =
+                new StockView.Listing(
+                        113,
+                        "minecraft:stone",
+                        "已结项目",
+                        "流通服务",
+                        32,
+                        32,
+                        "DELISTED",
+                        0,
+                        19900,
+                        new StockView.Company(32, 0, 0, 0, 0, 0, "@R:480000:已结项目", 480072));
+        session.detail =
+                new StockView.Detail(
+                        closed,
+                        List.of(),
+                        7,
+                        new StockView.PriceRange(32, 32),
+                        null,
+                        java.util.Map.of(),
+                        0,
+                        32,
+                        null);
+        var historical = stockPageJson(StockDialogOrders.detail(session, ""));
+        if (!historical.contains("已清算项目")
+                || !historical.contains("/stock claim")
+                || historical.contains("只可卖出")
+                || historical.contains("$(quantity)"))
+            throw new AssertionError("Closed project is history, not a live exit order");
+        all += historical;
+        if (all.contains("@P:")
+                || all.contains("@R:")
+                || all.contains("14:00")
+                || all.contains("免手续费"))
+            throw new AssertionError("Internal label or legacy exit rule leaked to player");
+    }
+
+    private static void checkCompanyOrders() {
+        var company = new StockView.Company(32, 4, 1234, 7010, 3, 2, "建筑施工", 480001L);
+        var stock =
+                new StockView.Listing(
+                        91, "minecraft:brick", "天际建筑", "土建园林", 33, 32, "ACTIVE", 3, 20000, company);
+        var order =
+                new cn.contribution.stock.StockOrder(
+                        company.hour(), 500, 300, 99, 99, 0, 3, 3, "", "");
+        var market =
+                new StockView.Market(
+                        20000, 0, List.of(stock), 9, 23100, true, 300, java.util.Map.of());
+        var copy = new Gson().fromJson(new Gson().toJson(market), StockView.Market.class);
+        if (!market.equals(copy)
+                || !String.join(" ", StockBriefing.sectors(copy)).contains("1234 / 7010"))
+            throw new AssertionError("Company report and snapshot");
+        var s = new StockDialogSession();
+        s.detail =
+                new StockView.Detail(
+                        stock,
+                        List.of(new StockView.PricePoint(20000, 33)),
+                        7,
+                        new StockView.PriceRange(33, 32),
+                        new StockView.PositionInfo(3, 96, 20000, 20000, 32, 0),
+                        java.util.Map.of(),
+                        1,
+                        32,
+                        order);
+        s.quantity = 3;
+        var text =
+                stockPageJson(StockDialogOrders.detail(s, ""))
+                        + stockPageJson(StockDialogOrders.metrics(s))
+                        + stockPageJson(StockDialogOrders.chart(s));
+        if (!text.contains("基本价值 32")
+                || !text.contains("分红预算 3/12")
+                || !text.contains("合格持股 2 股")
+                || !text.contains("2024-10-04")
+                || text.contains("退市")
+                || text.contains("核算日")
+                || text.contains("游戏日"))
+            throw new AssertionError(
+                    "Company report must use UTC calendar days and weekly dividends");
+        s.advance();
+        var sale = stockPageJson(StockDialogOrders.review(s, false, true));
+        if (!sale.contains("/stock order sell 91 3 96 480001")
+                || !sale.contains("净得 94")
+                || !sale.contains("余额 500  →  594"))
+            throw new AssertionError("Company sale must pin the reverse curve gross and UTC hour");
+        s.advance();
+        var buy = stockPageJson(StockDialogOrders.review(s, true, false));
+        if (!buy.contains("/stock order buy 91 3 99 480001")
+                || !buy.contains("应付 99")
+                || !buy.contains("01:00 UTC"))
+            throw new AssertionError("Company purchase must pin total, not marginal price");
     }
 
     private static void checkHomeLayouts() {

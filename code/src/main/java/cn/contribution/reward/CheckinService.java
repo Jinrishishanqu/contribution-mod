@@ -4,12 +4,12 @@ import cn.contribution.account.AccountService;
 import cn.contribution.account.EconomyLedger;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
+import cn.contribution.telemetry.Telemetry;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -26,10 +26,10 @@ public final class CheckinService {
     private final ServerConfig config;
     private final ZoneId zone;
     private final OnlineTimeAccumulator onlineTime;
-    private final Map<Key, Integer> pending = new HashMap<>();
-    private long lastFlushMs;
-    private long lastSampleMs;
+    private Map<Key, Integer> pending = new HashMap<>();
+    private long lastSampleMs = Long.MIN_VALUE;
     private CompletableFuture<java.util.List<UUID>> inFlight;
+    private Map<Key, Integer> submitted;
 
     public CheckinService(DatabaseService database, ServerConfig config) {
         this.database = database;
@@ -41,26 +41,31 @@ public final class CheckinService {
     public void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) return;
         long now = System.currentTimeMillis();
-        // Join/leave callbacks retain exact cursors; reconcile membership at flush cadence.
-        // A clock rollback must still reach the accumulator's existing reset protection.
-        if (lastSampleMs != 0 && now >= lastSampleMs && now - lastSampleMs < 60_000) return;
+        if (!sampleDue(now)) return;
+        sample(server, now);
+        flush(server);
+    }
+
+    // The sampling clock owns the cadence. Timing it from an asynchronous completion
+    // instead would skip the next minute every time the write took a few milliseconds.
+    boolean sampleDue(long now) {
+        if (lastSampleMs != Long.MIN_VALUE && now >= lastSampleMs && now - lastSampleMs < 60_000L)
+            return false;
         lastSampleMs = now;
-        onlineTime
-                .sample(
-                        server.getPlayerList().getPlayers().stream()
-                                .filter(
-                                        player ->
-                                                !cn.contribution.account.AccountIdentityService
-                                                        .isBotName(player.getGameProfile().name()))
-                                .map(ServerPlayer::getUUID)
-                                .toList(),
-                        now)
-                .forEach(
-                        (key, seconds) ->
-                                pending.merge(
-                                        new Key(key.player(), key.day()), seconds, Integer::sum));
-        if (lastFlushMs == 0) lastFlushMs = now;
-        if (now - lastFlushMs >= 60_000 && inFlight == null) flush(server);
+        return true;
+    }
+
+    private void sample(MinecraftServer server, long now) {
+        var players = new java.util.HashSet<UUID>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!cn.contribution.account.AccountIdentityService.isBotName(
+                    player.getGameProfile().name())) players.add(player.getUUID());
+        }
+        onlineTime.sample(players, now).forEach(this::accrue);
+    }
+
+    private void accrue(OnlineTimeAccumulator.Key key, int seconds) {
+        pending.merge(new Key(key.player(), key.day()), seconds, Integer::sum);
     }
 
     public void joined(UUID player) {
@@ -68,77 +73,76 @@ public final class CheckinService {
     }
 
     public void left(UUID player) {
-        onlineTime
-                .left(player, System.currentTimeMillis())
-                .forEach(
-                        (key, seconds) ->
-                                pending.merge(
-                                        new Key(key.player(), key.day()), seconds, Integer::sum));
+        onlineTime.left(player, System.currentTimeMillis()).forEach(this::accrue);
+    }
+
+    private Map<Key, Integer> takePending() {
+        var batch = pending;
+        pending = new HashMap<>();
+        return batch;
+    }
+
+    CompletableFuture<java.util.List<UUID>> persist(Map<Key, Integer> batch) {
+        return database.transaction(
+                connection -> {
+                    RewardConfigGuard.require(connection, config);
+                    // Recovery can span midnight. Always advance a player's cycle in day order
+                    // and acquire locks in the same order on every server.
+                    var keys = new java.util.ArrayList<>(batch.keySet());
+                    keys.sort(java.util.Comparator.comparing(Key::player).thenComparing(Key::day));
+                    var awarded = new java.util.ArrayList<UUID>();
+                    for (Key key : keys) {
+                        if (process(connection, key, batch.get(key))) awarded.add(key.player());
+                    }
+                    return awarded;
+                });
     }
 
     public void flush(MinecraftServer server) {
         if (pending.isEmpty() || inFlight != null) return;
-        Map<Key, Integer> batch = new HashMap<>(pending);
-        pending.clear();
-        inFlight =
-                database.transaction(
-                        connection -> {
-                            RewardConfigGuard.require(connection, config);
-                            java.util.List<UUID> awarded = new java.util.ArrayList<>();
-                            for (Map.Entry<Key, Integer> entry : batch.entrySet())
-                                if (process(connection, entry.getKey(), entry.getValue()))
-                                    awarded.add(entry.getKey().player());
-                            return awarded;
-                        });
-        inFlight.whenComplete(
+        var batch = takePending();
+        var task = persist(batch);
+        inFlight = task;
+        submitted = batch;
+        task.whenComplete(
                 (awarded, error) ->
                         server.execute(
                                 () -> {
-                                    if (error != null)
+                                    if (inFlight != task) return; // shutdown took ownership
+                                    inFlight = null;
+                                    submitted = null;
+                                    if (error != null) {
                                         batch.forEach(
                                                 (key, seconds) ->
                                                         pending.merge(key, seconds, Integer::sum));
-                                    else
-                                        for (UUID id : awarded) {
-                                            ServerPlayer player =
-                                                    server.getPlayerList().getPlayer(id);
-                                            if (player != null)
-                                                player.sendSystemMessage(
-                                                        net.minecraft.network.chat.Component
-                                                                .literal("今日在线签到成功，奖励已发放"));
-                                        }
-                                    inFlight = null;
-                                    lastFlushMs = System.currentTimeMillis();
+                                        return;
+                                    }
+                                    for (UUID id : awarded) {
+                                        ServerPlayer player = server.getPlayerList().getPlayer(id);
+                                        if (player != null)
+                                            player.sendSystemMessage(
+                                                    net.minecraft.network.chat.Component.literal(
+                                                            "在线签到成功，奖励已发放"));
+                                    }
                                 }));
     }
 
     public void shutdown(MinecraftServer server) {
-        onlineTime
-                .sample(
-                        server.getPlayerList().getPlayers().stream()
-                                .filter(
-                                        player ->
-                                                !cn.contribution.account.AccountIdentityService
-                                                        .isBotName(player.getGameProfile().name()))
-                                .map(ServerPlayer::getUUID)
-                                .toList(),
-                        System.currentTimeMillis())
-                .forEach(
-                        (key, seconds) ->
-                                pending.merge(
-                                        new Key(key.player(), key.day()), seconds, Integer::sum));
-        if (inFlight != null) inFlight.join();
-        if (pending.isEmpty()) return;
-        Map<Key, Integer> batch = new HashMap<>(pending);
-        pending.clear();
-        database.transaction(
-                        connection -> {
-                            RewardConfigGuard.require(connection, config);
-                            for (Map.Entry<Key, Integer> entry : batch.entrySet())
-                                process(connection, entry.getKey(), entry.getValue());
-                            return null;
-                        })
-                .join();
+        sample(server, System.currentTimeMillis());
+        var previous = inFlight;
+        inFlight = null;
+        if (previous != null) {
+            try {
+                previous.join();
+            } catch (java.util.concurrent.CompletionException failure) {
+                // The server-thread completion won't run while stopping. Requeue
+                // exactly as the normal failure callback would for the final flush.
+                submitted.forEach((key, seconds) -> pending.merge(key, seconds, Integer::sum));
+            } finally {
+                submitted = null;
+            }
+        }
+        if (!pending.isEmpty()) persist(takePending()).join();
     }
 
     boolean process(Connection connection, Key key, int increment) throws SQLException {
@@ -148,7 +152,7 @@ public final class CheckinService {
                         "INSERT IGNORE INTO checkin_daily (player_uuid, calendar_day,"
                                 + " online_seconds) VALUES (?, ?, 0)")) {
             create.setBytes(1, uuid);
-            create.setDate(2, Date.valueOf(key.day()));
+            create.setObject(2, database.rewardDates().store(key.day()));
             create.executeUpdate();
         }
         int seconds;
@@ -158,7 +162,7 @@ public final class CheckinService {
                         "SELECT online_seconds, claimed_at FROM checkin_daily WHERE player_uuid = ?"
                                 + " AND calendar_day = ? FOR UPDATE")) {
             lock.setBytes(1, uuid);
-            lock.setDate(2, Date.valueOf(key.day()));
+            lock.setObject(2, database.rewardDates().store(key.day()));
             try (ResultSet row = lock.executeQuery()) {
                 row.next();
                 seconds = row.getInt(1);
@@ -172,8 +176,21 @@ public final class CheckinService {
                                 + " calendar_day = ?")) {
             update.setInt(1, updated);
             update.setBytes(2, uuid);
-            update.setDate(3, Date.valueOf(key.day()));
+            update.setObject(3, database.rewardDates().store(key.day()));
             update.executeUpdate();
+        }
+        if (updated > seconds && Telemetry.enabled()) {
+            Telemetry.committed(
+                    "online_time",
+                    key.player(),
+                    "calendar_day",
+                    key.day().toString(),
+                    "seconds",
+                    updated - seconds,
+                    "total_seconds",
+                    updated,
+                    "required_seconds",
+                    config.rewards.dailyRequiredSeconds);
         }
         if (claimed || updated < config.rewards.dailyRequiredSeconds) return false;
         try (PreparedStatement create =
@@ -192,8 +209,7 @@ public final class CheckinService {
             lock.setBytes(1, uuid);
             try (ResultSet row = lock.executeQuery()) {
                 row.next();
-                Date date = row.getDate(1);
-                previous = date == null ? null : date.toLocalDate();
+                previous = database.rewardDates().read(row, 1);
                 cycle = row.getInt(2);
             }
         }
@@ -221,7 +237,7 @@ public final class CheckinService {
                 connection.prepareStatement(
                         "UPDATE checkin_player SET last_claim_day = ?, cycle_day = ?, updated_at ="
                                 + " CURRENT_TIMESTAMP(6) WHERE player_uuid = ?")) {
-            update.setDate(1, Date.valueOf(key.day()));
+            update.setObject(1, database.rewardDates().store(key.day()));
             update.setInt(2, nextCycle);
             update.setBytes(3, uuid);
             update.executeUpdate();
@@ -231,8 +247,21 @@ public final class CheckinService {
                         "UPDATE checkin_daily SET claimed_at = CURRENT_TIMESTAMP(6) WHERE"
                                 + " player_uuid = ? AND calendar_day = ?")) {
             update.setBytes(1, uuid);
-            update.setDate(2, Date.valueOf(key.day()));
+            update.setObject(2, database.rewardDates().store(key.day()));
             update.executeUpdate();
+        }
+        if (Telemetry.enabled()) {
+            Telemetry.committed(
+                    "daily_checkin",
+                    key.player(),
+                    "calendar_day",
+                    key.day().toString(),
+                    "cycle_day",
+                    nextCycle,
+                    "amount",
+                    reward,
+                    "total_seconds",
+                    updated);
         }
         return true;
     }
@@ -246,12 +275,12 @@ public final class CheckinService {
                                     "SELECT online_seconds, claimed_at FROM checkin_daily WHERE"
                                             + " player_uuid = ? AND calendar_day = ?")) {
                         query.setBytes(1, AccountService.uuidBytes(player));
-                        query.setDate(2, Date.valueOf(today));
+                        query.setObject(2, database.rewardDates().store(today));
                         try (ResultSet row = query.executeQuery()) {
                             if (!row.next())
                                 return "今日尚未累计在线；满 "
-                                        + config.rewards.dailyRequiredSeconds / 60
-                                        + " 分钟自动签到";
+                                        + config.rewards.dailyRequiredSeconds
+                                        + " 秒自动签到";
                             return "今日在线 "
                                     + row.getInt(1)
                                     + "/"

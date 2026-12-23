@@ -27,7 +27,12 @@ public final class ActivityRuleChecks {
         check(fingerprint.length == 32 && fingerprint[0] != ActivityRules.hash()[0], "fingerprint");
         rule(ActivityRules.byKey("mine/minecraft:netherrack"), ActivityGroup.BULK, 16, 1);
         rule(ActivityRules.event("contribution:tech/repeater"), ActivityGroup.ENGINEERING, 1, 3);
-        rule(ActivityRules.event("contribution:entity/kill_hostile"), ActivityGroup.BULK, 1, 2);
+        rule(ActivityRules.event("contribution:entity/kill"), ActivityGroup.INTERACTION, 1, 1);
+        rule(
+                ActivityRules.event("contribution:entity/kill_hostile"),
+                ActivityGroup.INTERACTION,
+                1,
+                2);
         rule(ActivityRules.event("contribution:culture/bell"), ActivityGroup.INTERACTION, 1, 1);
         for (String mode :
                 List.of(

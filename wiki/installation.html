@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="在服务器或单人存档所在的 Fabric 实例上安装。联机玩家用原版客户端即可进入，想使用专用界面再安装同一份模组。"><title>安装 · 贡献值维基 0.3.2</title>
+<meta name="description" content="在服务器或单人存档所在的 Fabric 实例上安装。联机玩家用原版客户端即可进入，想使用专用界面再安装同一份模组。"><title>安装 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="installation"><a class="skip-link" href="#installation">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -96,11 +96,11 @@
 <tr><td>数据库</td><td>默认内置 H2</td><td>群组服需要预先准备共享 MySQL 8.4，见<a class="wikilink" href="config.html#config">服务器配置</a>。</td></tr>
 </tbody>
 </table></div>
-<p>安装主文件 <code>CSU-YSU-contribution-system-0.3.2.jar</code>。从源码构建时在 <code>code/build/libs/</code> 里找，排除带 <code>-sources</code> 的源码包。外观资源包是单独的压缩文件。</p>
+<p>安装主文件 <code>CSU-YSU-contribution-system-0.6.2.jar</code>。从源码构建时在 <code>code/build/libs/</code> 里找，排除带 <code>-sources</code> 的源码包。外观资源包是单独的压缩文件。</p>
 </section>
 <section class="wiki-section" id="installation-服务端安装">
 <h2>从停服到首次验证</h2>
-<ul><li>正常停止服务器，已有世界先按<a class="wikilink" href="data.html#data">数据与存档</a>备份。找到启动实例的 <code>mods/</code>，放入主文件和 Fabric API，移出重复版本。</li><li>独立服务器直接启动。群组服请先按下文准备各节点配置，从主服开始启动。单人游戏在对应 Fabric 实例中打开存档。</li><li>检查日志是否加载 <code>contribution</code>，确认没有依赖缺失或数据库初始化错误。第一次启动会生成 <code>config/contribution/server.json</code>。</li><li>用普通玩家进入世界后依次执行以下命令。测试时无需修改余额，也无需实际成交。</li></ul>
+<ul><li>正常停止服务器，已有世界先按<a class="wikilink" href="data.html#data">数据与存档</a>备份。旧版嵌入式数据库请保持原主机时区完成首次升级。找到启动实例的 <code>mods/</code>，放入主文件和 Fabric API，移出重复版本。</li><li>独立服务器直接启动。群组服请先按下文准备各节点配置，从主服开始启动。单人游戏在对应 Fabric 实例中打开存档。</li><li>检查日志是否加载 <code>contribution</code>，确认没有依赖缺失或数据库初始化错误。第一次启动会生成 <code>config/contribution/server.json</code>。</li><li>用普通玩家进入世界后依次执行以下命令。测试时无需修改余额，也无需实际成交。</li></ul>
 <pre class="code" data-language="text"><code>/contribution query
 /contribution
 /shop
@@ -110,10 +110,10 @@
 <tbody>
 <tr><td>能查询自己的余额，首页可打开</td><td>服务端命令已注册，账户查询可用。若刚进服尚未建好账户，稍候重查。</td></tr>
 <tr><td>能浏览商店目录</td><td>商品已从数据库读取。空目录时先检查主服目录初始化。</td></tr>
-<tr><td>市场可打开并显示行情或开放条件</td><td>股票页面可用。初期尚未上市与命令未注册是两种情况，开放规则见<a class="wikilink" href="stock.html#stock">股票市场</a>。</td></tr>
+<tr><td>市场可打开并显示行情或开放条件</td><td>第 3 个游戏日起应能查看常驻公司。项目股需要达标并提前预告，暂时没有项目也属正常。详见<a class="wikilink" href="stock.html#stock">股票市场</a>。</td></tr>
 </tbody>
 </table></div>
-<p>行业标签、事件映射、配方和进度随模组内的数据包加载。正常安装后无需解压主文件或额外执行 <code>/reload</code>。管理员可用 <code>/contribution diagnose</code> 核对时钟与统计服务，见<a class="wikilink" href="operations.html#operations">诊断报告</a>。</p>
+<p>行业标签、事件映射、配方和进度随模组内的数据包加载。正常安装后无需解压主文件或额外执行 <code>/reload</code>。玩家用 <code>/contribution help</code> 检查命令入口，管理员用 <code>/contribution admin server diagnose</code> 核对时钟与统计服务，见<a class="wikilink" href="operations.html#operations">诊断报告</a>。</p>
 </section>
 <section class="wiki-section" id="installation-客户端安装-可选">
 <h2>玩家需要装什么</h2>

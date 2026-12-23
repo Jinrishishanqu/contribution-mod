@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>经济评测 · 方块交易所</title>
+<link rel="icon" href="assets/company-icons/golden_apple.png">
+<link rel="stylesheet" href="assets/companies.css">
+<style>
+.wrap {width:min(1280px,96%);min-width:970px}
+main {display:grid;grid-template-columns:1fr 1.05fr;gap:16px;padding-top:20px}
+#weekly {grid-row:span 2}
+h2 {font-size:18px}
+p {font-size:13px;line-height:1.65;margin:9px 0}
+label {display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted)}
+#price {width:84px;font:600 15px var(--num);color:var(--jade);text-align:left}
+fieldset {border:none;margin:16px 0;padding:0;display:flex;gap:6px}
+fieldset button {flex:1}
+fieldset button[aria-pressed=true],fieldset button[aria-pressed=true]:hover {background:var(--jade);color:var(--deep);border-color:var(--jade)}
+.columns,.measure {display:grid;grid-template-columns:105px 1fr 68px 68px;align-items:center;gap:10px;min-height:32px}
+.measure span:nth-last-child(-n+2),td:not(:first-child),th:not(:first-child) {text-align:right}
+.columns {color:var(--muted);font-size:12px}
+.columns span:nth-last-child(-n+2) {text-align:right}
+.measure:hover,tbody tr:hover {background:#1d3839}
+.measure b {display:block;height:10px;background:var(--jade)}
+.measure .pressure {background:var(--gold)}
+.measure .track {background:var(--deep)}
+.delta {color:var(--muted)}
+.minus {color:var(--red)}
+.plus {color:var(--jade)}
+table {width:100%;border-collapse:collapse}
+td,th {padding:9px 4px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th {text-align:left;color:var(--muted);font-size:12px;font-weight:400}
+th:first-child,td:first-child {padding-left:0}
+td:not(:first-child) {font:15px var(--num)}
+#afford td:last-child {color:var(--gold)}
+#market td:last-child {font-weight:bold}
+.rule {border-left:3px solid var(--light);padding:4px 12px;background:var(--deep);margin-top:16px}
+.rule p {color:var(--text)}
+#role {margin:12px 0 0}
+small {font-size:13px}
+</style>
+<script defer src="reports/economy-data.js"></script>
+<script defer src="assets/economy.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+    <div class="brand"><img src="assets/company-icons/golden_apple.png" alt=""><h1>经济评测</h1><span>贡献值与公司市场 · 0.4.0</span></div>
+    <div class="actions"><small>模拟数据　32 组 × 3 人 × 84 天</small>　<a href="companies.html">进入公司模拟盘 →</a></div>
+</div></header>
+<main class="wrap">
+    <section id="weekly" class="panel">
+        <div class="line"><h2><img src="assets/company-icons/iron_pickaxe.png" alt="">七天能领多少贡献值</h2><small>含连续签到 105 点</small></div>
+        <fieldset aria-label="计分方案">
+            <button data-phase="0">原有递减</button>
+            <button data-phase="1">加小时上限</button>
+            <button data-phase="2">最终方案</button>
+        </fieldset>
+        <div class="columns"><span>日常玩法</span><span>每日 2 小时，挂机 1 小时</span><span>周收入</span><span>比旧版</span></div>
+        <div id="ordinary"></div>
+        <h3>重复操作压力测试</h3>
+        <p>连续 24 小时重复同一操作。假定全部通过采集过滤，用于检查计分上限。</p>
+        <div class="columns"><span>操作</span><span>每行以该项原收入为满格</span><span>周收入</span><span>变化</span></div>
+        <div id="stress"></div>
+        <div class="rule"><p id="note" aria-live="polite"></p></div>
+    </section>
+    <section class="panel">
+        <div class="line"><h2><img src="assets/company-icons/book.png" alt="">攒够一件外观要多久</h2>
+            <label>目标价格 <select id="price"><option>10</option><option>35</option><option selected>100</option><option>210</option></select> 点</label></div>
+        <p>按最终方案从零开始。表中是各类玩家 84 天累计收入和首次攒够目标金额的中位数，假设此前没有消费。</p>
+        <table id="afford"><thead><tr><th>玩家</th><th>每日上线概率</th><th>签到收入</th><th>行为收入</th><th>攒够时间</th></tr></thead><tbody></tbody></table>
+        <p id="role">施工和采掘玩家每次在线 2 小时，轻量玩家 1 小时。每天的操作数量和是否上线由固定随机种子决定。</p>
+    </section>
+    <section class="panel">
+        <div class="line"><h2><img src="assets/company-icons/redstone.png" alt="">把这些收入带进股票市场</h2><small>96 人合计 · 84 天</small></div>
+        <p>四组使用同一批收入与施工记录，首购 100 点皮肤后每隔至少 14 天再买一次。未卖出的股票按逐股卖出并扣费估值。</p>
+        <table id="market"><thead><tr><th>交易策略</th><th>首次买股</th><th>外观消费</th><th>分红</th><th>股票净收益</th></tr></thead><tbody></tbody></table>
+        <div class="rule"><p id="insight"></p></div>
+    </section>
+</main>
+<footer class="wrap"><span>左侧切换只影响七天单项测试。右侧使用最终计分规则。模拟未测量真实服务器负载。</span><a href="docs/company-market.md">输入假设与验收记录 ↗</a></footer>
+</body>
+</html>

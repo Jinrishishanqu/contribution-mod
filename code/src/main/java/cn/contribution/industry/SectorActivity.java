@@ -1,6 +1,7 @@
 package cn.contribution.industry;
 
 import cn.contribution.account.AccountService;
+import cn.contribution.telemetry.Telemetry;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -143,10 +144,26 @@ public final class SectorActivity {
             q.setLong(1, day);
             try (var rows = q.executeQuery()) {
                 while (rows.next()) {
-                    if (!prior.get(resolve(rows.getString(2))).cold()) continue;
-                    long bonus = Math.min(BONUS_LIMIT, rows.getLong(3)) / 4;
-                    if (bonus > 0)
-                        awards.merge(AccountService.bytesUuid(rows.getBytes(1)), bonus, Long::sum);
+                    var industry = resolve(rows.getString(2));
+                    if (!prior.get(industry).cold()) continue;
+                    long work = rows.getLong(3);
+                    long bonus = Math.min(BONUS_LIMIT, work) / 4;
+                    if (bonus <= 0) continue;
+                    UUID player = AccountService.bytesUuid(rows.getBytes(1));
+                    awards.merge(player, bonus, Long::sum);
+                    if (Telemetry.enabled()) {
+                        Telemetry.committed(
+                                "activity_support",
+                                player,
+                                "game_day",
+                                day,
+                                "industry",
+                                "contribution:" + industry.path(),
+                                "work_units",
+                                work,
+                                "bonus_units",
+                                bonus);
+                    }
                 }
             }
         }

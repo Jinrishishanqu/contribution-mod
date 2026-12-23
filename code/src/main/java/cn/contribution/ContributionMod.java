@@ -7,6 +7,8 @@ import cn.contribution.industry.IndustryRegistry;
 import cn.contribution.runtime.ContributionRuntime;
 import cn.contribution.shop.ShopSnapshotPayload;
 import cn.contribution.stock.StockSnapshotPayload;
+import cn.contribution.telemetry.ServerSamples;
+import cn.contribution.telemetry.Telemetry;
 import cn.contribution.ui.ContributionSnapshotPayload;
 
 import net.fabricmc.api.ModInitializer;
@@ -29,6 +31,7 @@ public final class ContributionMod implements ModInitializer {
     @Override
     public void onInitialize() {
         cn.contribution.items.WeaponSkins.initialize();
+        cn.contribution.items.FunItems.initialize();
         PayloadTypeRegistry.clientboundPlay()
                 .register(
                         cn.contribution.items.WeaponSkinPayload.TYPE,
@@ -53,6 +56,7 @@ public final class ContributionMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> CompletedCombat.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(
                 server -> cn.contribution.items.WeaponSkins.clear());
+        ServerTickEvents.START_SERVER_TICK.register(ServerSamples::beginTick);
         ServerTickEvents.END_SERVER_TICK.register(ContributionRuntime::tick);
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registry, selection) ->
@@ -65,34 +69,21 @@ public final class ContributionMod implements ModInitializer {
                             handler.player.getGameProfile().name())) return;
                     if (ContributionRuntime.checkins() != null)
                         ContributionRuntime.checkins().joined(handler.player.getUUID());
-                    if (ContributionRuntime.accounts() != null) {
-                        ServerPlayer player = handler.player;
-                        ContributionRuntime.accounts()
-                                .registerPlayer(player.getUUID(), player.getGameProfile().name())
-                                .thenAccept(
-                                        ignored -> {
-                                            if (ContributionRuntime.deliveries() != null)
-                                                server.execute(
-                                                        () ->
-                                                                ContributionRuntime.deliveries()
-                                                                        .claim(player));
-                                            if (ContributionRuntime.stocks() != null)
-                                                ContributionRuntime.stocks()
-                                                        .claim(
-                                                                player.getUUID(),
-                                                                java.util.UUID.randomUUID());
-                                        })
-                                .exceptionally(
-                                        error -> {
-                                            LOGGER.warn(
-                                                    "Player account registration is pending: {}",
-                                                    error.toString());
-                                            return null;
-                                        });
-                    }
+                    if (Telemetry.enabled())
+                        Telemetry.event(
+                                "join",
+                                handler.player.getUUID(),
+                                "custom_ui",
+                                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(
+                                        handler.player, ContributionSnapshotPayload.TYPE));
+                    ContributionRuntime.registerOnlinePlayer(server, handler.player);
                 });
         ServerPlayConnectionEvents.DISCONNECT.register(
                 (handler, server) -> {
+                    if (Telemetry.enabled()
+                            && !cn.contribution.account.AccountIdentityService.isBotName(
+                                    handler.player.getGameProfile().name()))
+                        Telemetry.event("leave", handler.player.getUUID());
                     CompletedCombat.forget(handler.player.getUUID());
                     cn.contribution.items.WeaponSkins.forget(handler.player.getUUID());
                     if (ContributionRuntime.stocks() != null)

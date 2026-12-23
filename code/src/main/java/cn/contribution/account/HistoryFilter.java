@@ -33,6 +33,10 @@ public record HistoryFilter(
                     "STOCK_BUY",
                     "STOCK_SELL");
 
+    public static Set<String> types() {
+        return TYPES;
+    }
+
     public static HistoryFilter empty() {
         return new HistoryFilter(null, null, null, null, null, "");
     }

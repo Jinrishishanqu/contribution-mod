@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="默认每天累计在线 10 分钟就会自动签到，连续七天可得 105 点贡献值，限时活动的奖励要另外领取。"><title>签到与活动 · 贡献值维基 0.3.2</title>
+<meta name="description" content="默认每天累计在线 10 分钟就会自动签到，连续七天可得 105 点贡献值，限时活动的奖励要另外领取。"><title>签到与活动 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="checkin"><a class="skip-link" href="#checkin">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -86,7 +86,7 @@
 
           <section class="wiki-section" id="checkin-每日在线签到">
 <h2>在线够了，为什么还没收到奖励</h2>
-<p>输入 <code>/contribution checkin</code>，或从 <code>/contribution</code> 首页打开「每日签到与活动」，查看今天记录了多少秒、是否已经签到。达到默认的 600 秒后，奖励自动入账并在聊天中提示。</p>
+<p>输入 <code>/contribution checkin</code>，或在 <code>/contribution help</code> 点「签到进度」，查看今天累计在线时长和签到状态。默认达到 600 秒后自动发奖，聊天中会显示到账提示。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">情况</th><th scope="col">计时方式</th></tr></thead>
 <tbody>
@@ -96,8 +96,8 @@
 <tr><td>角色离线，或使用名称以 <code>bot_</code> 开头的假人</td><td>这段时间不累计</td></tr>
 </tbody>
 </table></div>
-<p>这里的一天按服务器配置的现实日期计算，默认北京时间。刚满 10 分钟时，显示值可能还没更新。等一次计时提交后再查，也可用 <code>/contribution history-search self type=CHECK_IN</code> 核对到账记录。</p>
-<details class="source-details"><summary>在线时长怎样保存</summary><p>系统记录进服和离服时间，每现实分钟核对在线名单并批量提交。完整秒按日期拆分，不足 1 秒的余量保留。离服补计最后一段，正常停服时提交剩余记录。异常断电可能丢失最近不足一分钟的时长。</p></details>
+<p>这里的一天按服务器配置的现实日期计算，默认北京时间。刚满 10 分钟时，显示值可能还没更新。等一次计时提交后再查，也可用 <code>/contribution history type=CHECK_IN</code> 核对到账记录。</p>
+<details class="source-details"><summary>在线时长怎样保存</summary><p>系统记录进服和离服时间，每现实分钟核对在线名单并批量提交。数据库暂时忙时，未提交的时长会留在内存里，同一批次的记录按日期先后结算。完整秒按日期拆分，不足 1 秒的余量保留。离服补计最后一段，正常停服时提交剩余记录。异常断电可能丢失尚未提交的时长。</p></details>
 </section>
 <section class="wiki-section" id="checkin-七日周期奖励">
 <h2>连签、漏签和七天后的奖励</h2>
@@ -117,21 +117,25 @@
 <section class="wiki-section" id="checkin-活动签到">
 <h2>活动奖励怎样领</h2>
 <p>每日签到和活动领取互相独立。即使今天刚上线，也可以领取处于开放期的活动奖励。</p>
-<ol><li>运行 <code>/contribution checkin events</code>，或打开「每日签到与活动」查看可领项目。</li><li>点活动的领取按钮。也可输入 <code>/contribution checkin claim &lt;活动标识符&gt;</code>。例如标识符为 <code>festival</code> 时，输入 <code>/contribution checkin claim festival</code>。</li><li>贡献值计入余额和历史总收入，流水类型为 <code>EVENT_CHECK_IN</code>。包含物品时，在线玩家会收到交付尝试。若背包已满，先腾出空位，再用 <code>/shop claim</code> 领取待发物品。</li></ol>
-<p>活动的起始日和结束日都可领取，使用与每日签到相同的时区。每名玩家每个活动只能领一次，换服不会再次开放。</p>
+<ol><li>在签到进度回执中点「查看活动」，或输入 <code>/contribution checkin events</code>。先核对服务器日期、时区、活动起止日和奖励。</li><li>开放中的活动可以直接点「签到」。也可输入 <code>/contribution checkin claim festival</code>，把 <code>festival</code> 换成列表里的活动编号。按 <code>Tab</code> 可提示近期列出或创建、当前已开放的活动，已领过的活动也可能出现在提示中。</li><li>贡献值计入余额和历史总收入，流水类型为 <code>EVENT_CHECK_IN</code>。物品会自动尝试交付。若未收到，先看背包和脚边，腾出空间后用 <code>/shop claim</code> 领取待发物品。</li></ol>
+<p>活动的起始日和结束日都可领取，使用与每日签到相同的时区。每名玩家每个活动只能领一次，换服不会再次开放。若提示账户不存在或余额已达上限，本次不会占用领取资格。解决问题后可在活动期内重试。</p>
 </section>
 <section class="wiki-section" id="checkin-补充资料">
 <h2>管理员如何发布活动</h2>
-<p>在主服务器创建活动。发布后不能直接编辑，变更时使用新的活动标识符，并向玩家说明原活动与新活动的领取安排。</p>
+<p>在主服务器用 <code>/contribution admin event</code> 查看创建入口。需要原版管理员等级 3。活动编号用 1 至 64 位小写字母、数字、下划线或短横线，不能重复。标题不能为空，最多 64 个字符，中文或带空格时请加英文双引号。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">奖励内容</th><th scope="col">创建命令</th></tr></thead>
 <tbody>
-<tr><td>仅贡献值，可为 0 点</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt;</code></td></tr>
-<tr><td>贡献值和原版物品，物品数量 1 至 2,304</td><td><code>/contribution checkin event create &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;贡献值&gt; &lt;物品&gt; &lt;数量&gt;</code></td></tr>
-<tr><td>由扩展模组提供</td><td><code>/contribution checkin event create-extension &lt;id&gt; &lt;标题&gt; &lt;开始&gt; &lt;结束&gt; &lt;提供者&gt; &lt;数据&gt;</code></td></tr>
+<tr><td>仅贡献值，填正整数</td><td><code>/contribution admin event create &lt;编号&gt; &lt;标题&gt; &lt;开始日&gt; &lt;结束日&gt; &lt;贡献值&gt;</code></td></tr>
+<tr><td>物品 1 至 2,304 个，可同时发贡献值</td><td><code>/contribution admin event create &lt;编号&gt; &lt;标题&gt; &lt;开始日&gt; &lt;结束日&gt; &lt;贡献值&gt; &lt;物品&gt; &lt;数量&gt;</code></td></tr>
+<tr><td>扩展奖励</td><td><code>/contribution admin event create-extension &lt;编号&gt; &lt;标题&gt; &lt;开始日&gt; &lt;结束日&gt; &lt;提供者&gt; &lt;数据&gt;</code></td></tr>
 </tbody>
 </table></div>
-<details class="source-details" id="checkin-给模组作者的扩展点"><summary>扩展模组怎样登记奖励</summary><p>扩展模组须在活动创建前通过 <code>EventRewardRegistry.register</code> 注册提供者，领取时也必须能找到该提供者。</p>
+<p>日期写作 <code>YYYY-MM-DD</code>。结束日可以与开始日相同，不能更早。按 <code>Tab</code> 可查看建议日期、常用数量和物品。仅发物品时贡献值填 0，必须同时写可发放的物品和数量。</p>
+<pre class="code" data-language="mcfunction"><code>/contribution admin event create harvest_27 &quot;丰收节礼物&quot; 2027-10-01 2027-10-07 0 minecraft:golden_apple 2</code></pre>
+<p>示例会发 2 个金苹果。先换成实际日期和未用过的编号。创建结果不明确时，先用 <code>/contribution checkin events</code> 核对开放中或即将开始的活动。发布后不能直接编辑，另建活动要向玩家说明两次领取安排。</p>
+<details class="source-details"><summary>沿用旧活动命令</summary><p><code>/contribution checkin event create</code> 和 <code>/contribution checkin event create-extension</code> 仍可用，参数顺序与新写法相同。</p></details>
+<details class="source-details" id="checkin-给模组作者的扩展点"><summary>扩展模组怎样登记奖励</summary><p>扩展模组须在活动创建前通过 <code>EventRewardRegistry.register</code> 注册提供者，领取时也必须能找到该提供者。 提供者标识符最长 128 个字符，数据最长 512 个 <code>UTF-16</code> 单元。</p>
 <pre class="code" data-language="java"><code>EventRewardRegistry.register(&quot;yourmod:badge&quot;, (connection, playerUuid, claimId, data) -&gt; {
     // 使用提供的 connection，在自己的业务表登记 playerUuid 的徽章。
     // 不要在此访问 Minecraft 世界、背包、网络或等待其他线程。

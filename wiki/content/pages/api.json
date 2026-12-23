@@ -13,7 +13,7 @@
         {
           "type": "code",
           "language": "groovy",
-          "text": "dependencies {\n    compileOnly files(\"libs/CSU-YSU-contribution-system-0.3.2.jar\")\n}"
+          "text": "dependencies {\n    compileOnly files(\"libs/CSU-YSU-contribution-system-0.6.2.jar\")\n}"
         },
         {
           "type": "p",

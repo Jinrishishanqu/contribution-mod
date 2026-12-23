@@ -45,6 +45,10 @@ public record ShopLayout(
         return rows * columns;
     }
 
+    public int maxScroll(int itemCount) {
+        return Math.max(0, (itemCount + columns - 1) / columns - rows);
+    }
+
     public int gridRight() {
         return left + columns * (cardWidth + GAP) - GAP;
     }

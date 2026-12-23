@@ -3,6 +3,8 @@ package cn.contribution.shop;
 import cn.contribution.api.AccountTarget;
 import cn.contribution.runtime.ContributionRuntime;
 import cn.contribution.ui.ShopDialogs;
+import cn.contribution.ui.ShopRequests;
+import cn.contribution.ui.UiPage;
 
 import com.google.gson.Gson;
 
@@ -19,9 +21,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Keeps a player's catalog and management navigation in the selected UI mode. */
 public final class ShopUiNetwork {
-    private static final Gson JSON = new Gson();
+    private static final Gson JSON =
+            new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
     private static final Set<UUID> VANILLA = ConcurrentHashMap.newKeySet();
-    private static final ConcurrentHashMap<UUID, Long> REQUESTS = new ConcurrentHashMap<>();
+    private static final ShopRequests REQUESTS = new ShopRequests();
 
     private ShopUiNetwork() {}
 
@@ -44,7 +47,7 @@ public final class ShopUiNetwork {
 
     public static void forget(UUID player) {
         VANILLA.remove(player);
-        REQUESTS.remove(player);
+        REQUESTS.forget(player);
     }
 
     public static void clear() {
@@ -78,16 +81,14 @@ public final class ShopUiNetwork {
         if (source.getPlayer() != null
                 && !source.getPlayer().hasDisconnected()
                 && clientUi(source.getPlayer()))
-            send(
-                    source.getPlayer(),
-                    new Snapshot("notice", -1, List.of(), admin(source), null, message));
+            send(source, new Snapshot("notice", -1, List.of(), admin(source), null, message));
     }
 
     private static void catalog(CommandSourceStack source, String view) {
         var player = source.getPlayer();
         if (!ready(source)) return;
         if (!clientUi(player)) {
-            ShopDialogs.page(source, 0);
+            ShopDialogs.page(source, view.equals("catalog") ? 0 : -1);
             return;
         }
         long request = request(player);
@@ -112,7 +113,7 @@ public final class ShopUiNetwork {
                                                     if (!current(player, request)) return;
                                                     if (error != null || snapshot.balance() < 0)
                                                         failure(source);
-                                                    else send(player, snapshot);
+                                                    else send(source, snapshot);
                                                 }));
     }
 
@@ -123,7 +124,7 @@ public final class ShopUiNetwork {
     public static void management(CommandSourceStack source, String message) {
         if (!ready(source) || !admin(source)) return;
         if (!clientUi(source.getPlayer())) {
-            ShopDialogs.management(source, 0, message);
+            ShopDialogs.management(source, -1, message);
             return;
         }
         var player = source.getPlayer();
@@ -139,7 +140,7 @@ public final class ShopUiNetwork {
                                                     if (error != null) failure(source);
                                                     else
                                                         send(
-                                                                player,
+                                                                source,
                                                                 new Snapshot(
                                                                         "admin", -1, offers, true,
                                                                         null, message));
@@ -166,7 +167,7 @@ public final class ShopUiNetwork {
                                                         ShopDialogs.editor(source, offer, message);
                                                     else
                                                         send(
-                                                                player,
+                                                                source,
                                                                 new Snapshot(
                                                                         "edit", -1, List.of(), true,
                                                                         offer, message));
@@ -180,15 +181,25 @@ public final class ShopUiNetwork {
             ShopDialogs.editor(source, null, "");
             return;
         }
-        send(source.getPlayer(), new Snapshot("create", -1, List.of(), true, null, ""));
+        send(source, new Snapshot("create", -1, List.of(), true, null, ""));
     }
 
-    private static long request(ServerPlayer player) {
-        return REQUESTS.merge(player.getUUID(), 1L, Long::sum);
+    public static void rememberPage(ServerPlayer player, int page, boolean admin) {
+        REQUESTS.rememberPage(player.getUUID(), page, admin);
     }
 
-    private static boolean current(ServerPlayer player, long request) {
-        return !player.hasDisconnected() && REQUESTS.getOrDefault(player.getUUID(), 0L) == request;
+    public static int lastPage(ServerPlayer player, boolean admin) {
+        return REQUESTS.page(player.getUUID(), admin);
+    }
+
+    public static long request(ServerPlayer player) {
+        return REQUESTS.begin(player.getUUID());
+    }
+
+    public static boolean current(ServerPlayer player, long request) {
+        return !player.hasDisconnected()
+                && REQUESTS.current(player.getUUID(), request)
+                && player.level().getServer().getPlayerList().getPlayer(player.getUUID()) == player;
     }
 
     private static boolean ready(CommandSourceStack source) {
@@ -207,7 +218,27 @@ public final class ShopUiNetwork {
         source.sendFailure(Component.literal("商店数据暂时不可用，请稍后重试"));
     }
 
-    private static void send(ServerPlayer player, Snapshot snapshot) {
-        ServerPlayNetworking.send(player, new ShopSnapshotPayload(JSON.toJson(snapshot)));
+    private static void send(CommandSourceStack source, Snapshot snapshot) {
+        var player = source.getPlayer();
+        if (player == null) return;
+        String json = JSON.toJson(snapshot);
+        if (!ShopSnapshotPayload.fits(json)) {
+            if (snapshot.offers().isEmpty()) {
+                failure(source);
+                return;
+            }
+            // Component-rich catalogs can exceed the custom-payload byte limit. Reuse the same
+            // query and let vanilla paginate instead of dropping late entries or disconnecting.
+            VANILLA.add(player.getUUID());
+            ShopDialogs.present(
+                    source,
+                    snapshot.offers(),
+                    0,
+                    snapshot.view().equals("admin"),
+                    "目录较大，已切换原版分页。" + snapshot.message());
+            return;
+        }
+        ServerPlayNetworking.send(player, new ShopSnapshotPayload(json));
+        UiPage.shop(snapshot.view()).sent(player.getUUID(), true);
     }
 }

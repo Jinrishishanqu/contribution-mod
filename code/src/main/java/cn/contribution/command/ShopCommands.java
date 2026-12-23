@@ -5,6 +5,7 @@ import cn.contribution.shop.ShopCatalog;
 import cn.contribution.shop.ShopUiNetwork;
 import cn.contribution.shop.Wardrobe;
 import cn.contribution.ui.ShopDialogs;
+import cn.contribution.ui.ShopSection;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.BoolArgumentType;
@@ -15,6 +16,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -23,15 +25,20 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 
 /** Command grammar and authorization; catalog policy lives in ShopCatalog/ShopService. */
 public final class ShopCommands {
+    // ConfigLoader allows these legacy aliases. Positive numbers are resolved first in ShopCatalog.
+    private static final Pattern LEGACY_OFFER = Pattern.compile("[a-z0-9_-]{1,64}");
+
     private ShopCommands() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> root(CommandBuildContext registry) {
@@ -43,19 +50,29 @@ public final class ShopCommands {
                                         .executes(context -> put(context, true)));
         var modifyName =
                 Commands.argument("name", StringArgumentType.string())
+                        .suggests(CommandHints.choices("-"))
                         .executes(context -> modify(context, 1))
                         .then(
                                 Commands.argument("count", StringArgumentType.word())
+                                        .suggests(
+                                                CommandHints.choices(
+                                                        "-", "1", "8", "16", "32", "64"))
                                         .executes(context -> modify(context, 2))
                                         .then(
                                                 Commands.argument(
                                                                 "price", StringArgumentType.word())
+                                                        .suggests(CommandHints.choices("-"))
                                                         .executes(context -> modify(context, 3))
                                                         .then(
                                                                 Commands.argument(
                                                                                 "description",
                                                                                 StringArgumentType
                                                                                         .greedyString())
+                                                                        .suggests(
+                                                                                CommandHints
+                                                                                        .choices(
+                                                                                                "-",
+                                                                                                "\"\""))
                                                                         .executes(
                                                                                 context ->
                                                                                         modify(
@@ -103,6 +120,7 @@ public final class ShopCommands {
                                                 Commands.argument(
                                                                 "page",
                                                                 IntegerArgumentType.integer(0))
+                                                        .suggests(CommandHints.choices("0"))
                                                         .executes(
                                                                 context ->
                                                                         ui(
@@ -166,6 +184,7 @@ public final class ShopCommands {
                                                         context.getSource().getPlayerOrException()))
                                 .then(
                                         Commands.argument("player", EntityArgument.player())
+                                                .suggests(CommandHints.players())
                                                 .executes(
                                                         context ->
                                                                 showcase(
@@ -212,6 +231,7 @@ public final class ShopCommands {
                                                                         "quantity",
                                                                         IntegerArgumentType.integer(
                                                                                 1, 64))
+                                                                .suggests(CommandHints.choices("1"))
                                                                 .executes(
                                                                         context ->
                                                                                 buy(
@@ -255,6 +275,7 @@ public final class ShopCommands {
                         Commands.literal("page")
                                 .then(
                                         Commands.argument("page", IntegerArgumentType.integer(0))
+                                                .suggests(CommandHints.choices("0"))
                                                 .executes(
                                                         context ->
                                                                 ui(
@@ -293,18 +314,7 @@ public final class ShopCommands {
                                 .then(
                                         Commands.argument(
                                                         "legacy_item", ItemArgument.item(registry))
-                                                .then(
-                                                        Commands.argument(
-                                                                        "name",
-                                                                        StringArgumentType.string())
-                                                                .then(
-                                                                        Commands.argument(
-                                                                                        "count",
-                                                                                        IntegerArgumentType
-                                                                                                .integer(
-                                                                                                        1,
-                                                                                                        64))
-                                                                                .then(putPrice)))))
+                                                .then(putDetails(putPrice))))
                 .then(
                         Commands.literal("take_off")
                                 .requires(ShopUiNetwork::admin)
@@ -357,7 +367,12 @@ public final class ShopCommands {
     private static RequiredArgumentBuilder<CommandSourceStack, String> putDetails(
             RequiredArgumentBuilder<CommandSourceStack, Integer> price) {
         return Commands.argument("name", StringArgumentType.string())
-                .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).then(price));
+                .then(countArgument().then(price));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, Integer> countArgument() {
+        return Commands.argument("count", IntegerArgumentType.integer(1, 64))
+                .suggests(CommandHints.choices("1", "8", "16", "32", "64"));
     }
 
     private static boolean handItem(CommandContext<CommandSourceStack> context) {
@@ -371,8 +386,7 @@ public final class ShopCommands {
                 .then(
                         Commands.argument("name", StringArgumentType.string())
                                 .then(
-                                        Commands.argument(
-                                                        "count", IntegerArgumentType.integer(1, 64))
+                                        countArgument()
                                                 .then(
                                                         Commands.argument(
                                                                         "price",
@@ -383,6 +397,10 @@ public final class ShopCommands {
                                                                                         "order",
                                                                                         IntegerArgumentType
                                                                                                 .integer())
+                                                                                .suggests(
+                                                                                        CommandHints
+                                                                                                .choices(
+                                                                                                        "0"))
                                                                                 .then(
                                                                                         Commands
                                                                                                 .argument(
@@ -395,6 +413,10 @@ public final class ShopCommands {
                                                                                                                         "description",
                                                                                                                         StringArgumentType
                                                                                                                                 .string())
+                                                                                                                .suggests(
+                                                                                                                        CommandHints
+                                                                                                                                .choices(
+                                                                                                                                        "\"\""))
                                                                                                                 .executes(
                                                                                                                         context ->
                                                                                                                                 save(
@@ -405,69 +427,77 @@ public final class ShopCommands {
     private static int put(CommandContext<CommandSourceStack> context, boolean description) {
         if (!allow(context)) return 0;
         try {
-            result(
-                    context.getSource(),
-                    ContributionRuntime.shop()
-                            .create(
-                                    new ShopCatalog.Change(
-                                            string(context, "name"),
-                                            item(context),
-                                            IntegerArgumentType.getInteger(context, "count"),
-                                            IntegerArgumentType.getInteger(context, "price"),
-                                            description ? description(context) : "",
-                                            true,
-                                            0,
-                                            itemSpec(context))),
-                    false);
+            var change = listing(context, description ? description(context) : "", true, 0);
+            result(context.getSource(), ContributionRuntime.shop().create(change), false);
+            return 1;
         } catch (IllegalArgumentException invalid) {
             return fail(context.getSource(), invalid.getMessage());
         }
-        return 1;
     }
 
     private static int modify(CommandContext<CommandSourceStack> context, int supplied) {
         if (!allow(context)) return 0;
         try {
-            String name = string(context, "name");
-            String description = supplied == 4 ? description(context) : null;
+            var change = patch(context, supplied);
             result(
                     context.getSource(),
-                    ContributionRuntime.shop()
-                            .modify(
-                                    id(context),
-                                    new ShopCatalog.Change(
-                                            name.equals("-") ? null : name,
-                                            null,
-                                            supplied >= 2
-                                                    ? optionalInteger(string(context, "count"))
-                                                    : null,
-                                            supplied >= 3
-                                                    ? optionalInteger(string(context, "price"))
-                                                    : null,
-                                            "-".equals(description) ? null : description,
-                                            null,
-                                            null),
-                                    null),
+                    ContributionRuntime.shop().modify(id(context), change, null),
                     false);
             return 1;
         } catch (IllegalArgumentException invalid) {
-            return fail(context.getSource(), "数量或售价应为整数；用 - 保持该字段不变");
+            return fail(context.getSource(), invalid.getMessage());
         }
+    }
+
+    static ShopCatalog.Change patch(CommandContext<CommandSourceStack> context, int supplied) {
+        String name = string(context, "name");
+        if (name.equals("-")) name = null;
+        Integer count = supplied >= 2 ? optionalInteger(string(context, "count"), true) : null;
+        Integer price = supplied >= 3 ? optionalInteger(string(context, "price"), false) : null;
+        String description = supplied >= 4 ? description(context) : null;
+        if ("-".equals(description)) description = null;
+        if (name == null && count == null && price == null && description == null)
+            throw new IllegalArgumentException(
+                    "没有填写要修改的字段。只改售价可用 /shop admin modify " + id(context) + " - - <售价>");
+        checkText(name, description);
+        return new ShopCatalog.Change(name, null, count, price, description, null, null);
+    }
+
+    static ShopCatalog.Change listing(
+            CommandContext<CommandSourceStack> context,
+            String description,
+            boolean listed,
+            int order) {
+        String name = string(context, "name");
+        checkText(name, description);
+        String itemId = item(context);
+        return new ShopCatalog.Change(
+                name,
+                itemId,
+                IntegerArgumentType.getInteger(context, "count"),
+                IntegerArgumentType.getInteger(context, "price"),
+                description,
+                listed,
+                order,
+                itemSpec(context, itemId));
+    }
+
+    private static void checkText(String name, String description) {
+        if (name != null && (name.isBlank() || name.codePointCount(0, name.length()) > 64))
+            throw new IllegalArgumentException("商品名称需要 1 至 64 个字符，中文或带空格的名称请用双引号包住");
+        if (description != null && description.codePointCount(0, description.length()) > 512)
+            throw new IllegalArgumentException("商品描述最多 512 个字符");
     }
 
     private static int save(CommandContext<CommandSourceStack> context, boolean update) {
         if (!allow(context)) return 0;
         try {
             var change =
-                    new ShopCatalog.Change(
-                            string(context, "name"),
-                            item(context),
-                            IntegerArgumentType.getInteger(context, "count"),
-                            IntegerArgumentType.getInteger(context, "price"),
+                    listing(
+                            context,
                             string(context, "description"),
                             BoolArgumentType.getBool(context, "listed"),
-                            IntegerArgumentType.getInteger(context, "order"),
-                            itemSpec(context));
+                            IntegerArgumentType.getInteger(context, "order"));
             result(
                     context.getSource(),
                     update
@@ -494,7 +524,9 @@ public final class ShopCommands {
                                 .execute(
                                         () -> {
                                             if (error != null) {
-                                                fail(source, "商店数据暂时不可用，请稍后重试");
+                                                fail(
+                                                        source,
+                                                        "暂时无法确认修改结果，请先用 /shop admin 核对商品，避免重复上架");
                                                 return;
                                             }
                                             if (result.success()) {
@@ -533,7 +565,12 @@ public final class ShopCommands {
                                                         return;
                                                     }
                                                     if (item == null) {
-                                                        fail(source, "外观未解锁或操作不适用");
+                                                        fail(
+                                                                source,
+                                                                show
+                                                                        ? "请先在 /shop 确认已解锁该款外观"
+                                                                        : "只能隐藏已解锁的展示小物。还原主手皮肤请用"
+                                                                                + " /shop restore");
                                                         return;
                                                     }
                                                     if (item.skin()) {
@@ -542,13 +579,24 @@ public final class ShopCommands {
                                                             fail(source, "主手物品已变更，请重新装备");
                                                             return;
                                                         }
+                                                        if (player.isUsingItem()
+                                                                && player.getUsedItemHand()
+                                                                        == InteractionHand
+                                                                                .MAIN_HAND) {
+                                                            fail(source, "请先停止使用主手物品，再装备外观");
+                                                            return;
+                                                        }
                                                         ItemStack updated =
                                                                 Wardrobe.apply(actual, item);
                                                         if (updated.isEmpty()) {
                                                             fail(
                                                                     source,
-                                                                    "请在主手持有一件可用的"
-                                                                            + item.category());
+                                                                    item.armor()
+                                                                            ? ShopSection
+                                                                                    .ARMOR_GUIDE
+                                                                            : "请在主手持有一件可用的"
+                                                                                    + item
+                                                                                            .category());
                                                             return;
                                                         }
                                                         player.setItemInHand(
@@ -556,10 +604,14 @@ public final class ShopCommands {
                                                         player.containerMenu.broadcastChanges();
                                                     }
                                                     String message =
-                                                            (show ? "已装备" : "已隐藏")
-                                                                    + "「"
-                                                                    + item.name()
-                                                                    + "」";
+                                                            item.armor()
+                                                                    ? "已为主手这件盔甲换上「"
+                                                                            + item.name()
+                                                                            + "」外观。其余部位也可逐件换装。"
+                                                                    : (show ? "已装备" : "已隐藏")
+                                                                            + "「"
+                                                                            + item.name()
+                                                                            + "」";
                                                     source.sendSuccess(
                                                             () -> Component.literal(message),
                                                             false);
@@ -573,6 +625,8 @@ public final class ShopCommands {
         var source = context.getSource();
         var player = source.getPlayerOrException();
         if (!allow(context)) return 0;
+        if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND)
+            return fail(source, "请先停止使用主手物品，再还原外观");
         var restored = Wardrobe.restore(player.getMainHandItem());
         if (restored.isEmpty()) return fail(source, "主手没有可还原的商店皮肤");
         player.setItemInHand(InteractionHand.MAIN_HAND, restored);
@@ -600,7 +654,7 @@ public final class ShopCommands {
                                                         return;
                                                     }
                                                     if (source.getPlayer() != null) {
-                                                        if (!source.getPlayer().hasDisconnected())
+                                                        if (!source.getPlayer().hasDisconnected()) {
                                                             source.getPlayer()
                                                                     .openDialog(
                                                                             net.minecraft.core
@@ -609,6 +663,10 @@ public final class ShopCommands {
                                                                                             .showcaseDialog(
                                                                                                     name,
                                                                                                     items)));
+                                                            cn.contribution.ui.UiPage.SHOWCASE.sent(
+                                                                    source.getPlayer().getUUID(),
+                                                                    false);
+                                                        }
                                                         return;
                                                     }
                                                     String summary =
@@ -643,20 +701,38 @@ public final class ShopCommands {
             throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         if (!allow(context)) return 0;
-        UUID order;
-        try {
-            order = retry ? UUID.fromString(string(context, "orderId")) : UUID.randomUUID();
-        } catch (IllegalArgumentException invalid) {
-            return fail(context.getSource(), "订单 ID 无效");
-        }
         var source = context.getSource();
+        final UUID order;
+        final String offer;
+        int quantity = IntegerArgumentType.getInteger(context, "quantity");
+        try {
+            order = retry ? parseOrder(string(context, "orderId")) : UUID.randomUUID();
+            offer = offerKey(string(context, "offer"));
+        } catch (IllegalArgumentException invalid) {
+            return fail(source, invalid.getMessage());
+        }
+        String retryCommand = retryCommand(order, offer, quantity);
+        // Suggesting the exact request is intentional. Executing it may buy at today's price if
+        // the first transaction never committed. Never perform an automatic retry.
         source.sendSuccess(
-                () -> Component.literal("订单请求 ID：" + order + "；结果不明时可用 /shop retry 重试"), false);
+                () ->
+                        Component.literal(
+                                        "商店订单 " + order + "  商品 " + offer + " × " + quantity + "  ")
+                                .append(
+                                        Component.literal("[填入原单重试]")
+                                                .withStyle(
+                                                        style ->
+                                                                style.withClickEvent(
+                                                                        new ClickEvent
+                                                                                .SuggestCommand(
+                                                                                retryCommand))))
+                                .append(" 未成交时重试按当前售价购买"),
+                false);
         ContributionRuntime.shop()
                 .purchase(
                         player.getUUID(),
-                        string(context, "offer"),
-                        IntegerArgumentType.getInteger(context, "quantity"),
+                        offer,
+                        quantity,
                         order,
                         revision ? LongArgumentType.getLong(context, "revision") : null)
                 .whenComplete(
@@ -665,23 +741,68 @@ public final class ShopCommands {
                                         .execute(
                                                 () -> {
                                                     if (error != null) {
-                                                        fail(source, "商店数据暂时不可用，请稍后重试");
+                                                        fail(
+                                                                source,
+                                                                "订单结果待确认，请先查 /contribution"
+                                                                    + " history。确认当前价格后可用原单重试，勿重复下单");
                                                         return;
                                                     }
-                                                    String message = receipt.message();
-                                                    if (receipt.success()) {
-                                                        source.sendSuccess(
-                                                                () -> Component.literal(message),
-                                                                false);
-                                                        if (!player.hasDisconnected()) {
-                                                            if (receipt.physical())
-                                                                ContributionRuntime.deliveries()
-                                                                        .claim(player);
-                                                            ShopUiNetwork.refresh(source);
-                                                        }
-                                                    } else fail(source, message);
+                                                    if (!receipt.success()) {
+                                                        fail(
+                                                                source,
+                                                                purchaseFailure(receipt.message()));
+                                                        return;
+                                                    }
+                                                    source.sendSuccess(
+                                                            () ->
+                                                                    Component.literal(
+                                                                            receipt.message()),
+                                                            false);
+                                                    if (!player.hasDisconnected()) {
+                                                        if (receipt.physical())
+                                                            ContributionRuntime.deliveries()
+                                                                    .claim(player);
+                                                        ShopUiNetwork.refresh(source);
+                                                    }
                                                 }));
         return 1;
+    }
+
+    private static String purchaseFailure(String message) {
+        return switch (message) {
+            case "商品不存在或已经下架" -> message + "。请在 /shop 查看在售商品编号";
+            case "订单 ID 已用于其他请求" -> message + "。请用原玩家、原商品和原份数重试";
+            case "购买数量超过上限" -> message + "。请减少份数，实物单笔最多 2304 个，总价最多 2147483647 点";
+            case "已拥有该外观，无需重复购买" -> message + "。请在 /shop 选择已拥有的款式";
+            default -> message;
+        };
+    }
+
+    static String retryCommand(UUID order, String offer, int quantity) {
+        return "/shop retry " + order + " " + offer + " " + quantity;
+    }
+
+    static UUID parseOrder(String value) {
+        try {
+            UUID order = UUID.fromString(value);
+            if (order.toString().equalsIgnoreCase(value)) return order;
+        } catch (IllegalArgumentException invalid) {
+            // UUID.fromString also accepts shortened groups. Require the exact form displayed.
+        }
+        throw new IllegalArgumentException("订单号应为完整的 36 位 UUID，请从原订单提示填入重试命令");
+    }
+
+    static String offerKey(String value) {
+        if (LEGACY_OFFER.matcher(value).matches()) return value;
+        // Brigadier permits an explicit plus sign on older positive numeric IDs.
+        if (value.startsWith("+") && value.length() <= 64) {
+            try {
+                if (Long.parseLong(value) > 0) return value;
+            } catch (NumberFormatException invalid) {
+                // Not a valid numeric ID or legacy alias.
+            }
+        }
+        throw new IllegalArgumentException("请用 /shop 查看商品编号，旧商品可用原有的小写字母、数字、下划线或短横线别名");
     }
 
     private static int ui(CommandContext<CommandSourceStack> context, Runnable action) {
@@ -735,7 +856,7 @@ public final class ShopCommands {
                 : "item";
     }
 
-    private static String itemSpec(CommandContext<CommandSourceStack> context) {
+    private static String itemSpec(CommandContext<CommandSourceStack> context, String itemId) {
         if (handItem(context)) {
             var player = context.getSource().getPlayer();
             if (player == null || player.getMainHandItem().isEmpty())
@@ -743,36 +864,53 @@ public final class ShopCommands {
             return cn.contribution.shop.ItemStackSpec.serialize(
                     context.getSource().getServer().registryAccess(), player.getMainHandItem());
         }
-        String spec =
+        // In "put_on item <item>", the literal and the argument are both named "item".
+        // Match only the typed node and keep its component suffix byte-for-byte.
+        String argument = itemArgumentName(context);
+        String raw =
                 context.getNodes().stream()
-                        .filter(node -> node.getNode().getName().equals(itemArgumentName(context)))
+                        .filter(
+                                node ->
+                                        node.getNode() instanceof ArgumentCommandNode<?, ?>
+                                                && node.getNode().getName().equals(argument))
                         .findFirst()
                         .orElseThrow()
                         .getRange()
                         .get(context.getInput());
+        int suffix = raw.indexOf('[');
+        String spec = suffix < 0 ? itemId : itemId + raw.substring(suffix);
         if (spec.length() > 2048) throw new IllegalArgumentException("物品组件定义最多 2048 个字符");
         try {
-            ItemArgument.getItem(context, itemArgumentName(context)).createItemStack(1);
+            ItemArgument.getItem(context, argument).createItemStack(1);
         } catch (CommandSyntaxException invalid) {
             throw new IllegalArgumentException(invalid.getMessage());
         }
         return spec;
     }
 
-    private static Integer optionalInteger(String value) {
-        return value.equals("-") ? null : Integer.valueOf(value);
+    private static Integer optionalInteger(String value, boolean count) {
+        if (value.equals("-")) return null;
+        try {
+            int parsed = Integer.parseInt(value);
+            if (parsed >= 1 && (!count || parsed <= 64)) return parsed;
+        } catch (NumberFormatException invalid) {
+            // Includes overflow and malformed placeholders.
+        }
+        throw new IllegalArgumentException(
+                (count ? "每份数量应为 1 至 64" : "售价应为 1 至 2147483647") + " 的整数，用 - 保持原值");
     }
 
-    private static String description(CommandContext<CommandSourceStack> context) {
+    static String description(CommandContext<CommandSourceStack> context) {
         String raw = string(context, "description");
         if (!raw.startsWith("\"")) return raw;
         try {
             StringReader reader = new StringReader(raw);
             String result = reader.readString();
-            if (reader.canRead()) throw new IllegalArgumentException("描述引号格式无效");
+            reader.skipWhitespace();
+            if (reader.canRead()) throw new IllegalArgumentException("描述结束引号后不能再填写内容");
             return result;
         } catch (CommandSyntaxException invalid) {
-            throw new IllegalArgumentException("描述引号格式无效");
+            throw new IllegalArgumentException("描述引号未配对或转义有误，也可直接填写不带引号的多词描述");
         }
     }
 }

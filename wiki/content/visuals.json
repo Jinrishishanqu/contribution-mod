@@ -230,18 +230,18 @@
     "items": [
       {
         "key": "minecraft:clock",
-        "label": "08:00",
-        "text": "股价核算与新股上市"
+        "label": "现实整点",
+        "text": "更新公司业绩"
       },
       {
         "key": "minecraft:gold_ingot",
         "label": "全天交易",
-        "text": "正常股票按当日股价买卖"
+        "text": "逐股计价，确认整笔金额"
       },
       {
         "key": "minecraft:emerald",
-        "label": "14:00",
-        "text": "待退市股票自动返还"
+        "label": "持股结算",
+        "text": "常驻周分红，项目到期清算"
       }
     ],
     "caption": "物品图标用于示意操作顺序"
@@ -251,18 +251,18 @@
     "items": [
       {
         "key": "minecraft:book",
-        "label": "行业活动",
-        "text": "与近期活跃日均分比较"
+        "label": "公司业绩",
+        "text": "统计近一天与七天的工作"
       },
       {
         "key": "minecraft:redstone",
-        "label": "个股波动",
-        "text": "按股票类型计算涨跌"
+        "label": "全服持股",
+        "text": "每满四股加价一点"
       },
       {
         "key": "minecraft:gold_ingot",
-        "label": "当日股价",
-        "text": "按整数计价并限制涨跌"
+        "label": "下一股报价",
+        "text": "基础价加业绩与持股溢价"
       }
     ],
     "caption": "物品图标用于示意操作顺序"

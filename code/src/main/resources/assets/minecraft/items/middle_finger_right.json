@@ -1,0 +1,62 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "firstperson_lefthand",
+          "thirdperson_lefthand"
+        ],
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:using_item",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "contribution:item/middle_finger/left_raised",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -8320
+              }
+            ]
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "contribution:item/middle_finger/left",
+            "tints": [
+              {
+                "type": "minecraft:dye",
+                "default": -8320
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "contribution:item/middle_finger/right_raised",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -8320
+          }
+        ]
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "contribution:item/middle_finger/right",
+        "tints": [
+          {
+            "type": "minecraft:dye",
+            "default": -8320
+          }
+        ]
+      }
+    }
+  }
+}

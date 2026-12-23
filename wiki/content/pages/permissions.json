@@ -31,7 +31,7 @@
             [
               "查其他玩家或全服记录",
               "管理员",
-              "可在查询命令后指定目标。`/contribution accounts` 列出账户，`/contribution history *` 查全服流水。流水查询最多 365 天。"
+              "`/contribution admin account list` 列出账户。`/contribution history Steve` 查单人，`/contribution history *` 查全服，后面可加筛选条件。管理员可查归档，每次最多 365 天。"
             ],
             [
               "每日签到与活动领取",
@@ -41,7 +41,7 @@
             [
               "创建签到活动",
               "主服管理员",
-              "从主服执行 `/contribution checkin event create` 或 `create-extension` 对应的完整命令，见[签到命令](page:commands-checkin)。"
+              "从主服输入 `/contribution admin event`，选择「创建活动」或「扩展奖励」。日期按签到时区计算，见[签到命令](page:commands-checkin)。"
             ],
             [
               "买商品、领取待发物品",
@@ -56,17 +56,22 @@
             [
               "买卖股票",
               "玩家本人",
-              "`/stock` 查看市场，`/stock portfolio` 查自己的持仓。管理员也受时段、持仓与额度约束。"
+              "`/stock` 查看市场，`/stock portfolio` 查自己的持仓。管理员也受交易时段、项目停买、持仓和额度约束。"
             ],
             [
               "调整余额、创建账户",
               "管理员",
-              "使用 `/contribution add`、`remove` 或 `account create` 的完整命令。管理页面可查账，增减余额须用命令。"
+              "在 `/contribution admin balance` 选择增加或扣减，在 `/contribution admin account` 选择创建账户。金色入口填入草稿，发送后才执行。见[账户管理命令](page:commands-account)。"
             ],
             [
               "诊断异常",
               "管理员或控制台",
-              "`/contribution diagnose` 检查当前实例并尝试恢复。见[服务器维护](page:operations)。"
+              "`/contribution admin server diagnose` 检查当前实例并尝试恢复。见[服务器维护](page:operations)。"
+            ],
+            [
+              "实服记录导出",
+              "管理员或控制台",
+              "`/contribution admin server telemetry export` 只写本服本地文件。装有模组的玩家用 `/contributionexport` 导出自己的客户端记录。见[服务器维护](page:operations)。"
             ],
             [
               "迁移账户",
@@ -74,9 +79,9 @@
               "要求主服没有在线玩家，群组服先停其他节点。见下节。"
             ],
             [
-              "清理假人账户",
+              "检查或清理假人账户",
               "管理员",
-              "`/contribution bot_check` 会直接删除符合条件的账户和关联记录。"
+              "`/contribution admin account bots` 和旧命令 `/contribution bot_check` 只返回匹配数量。检查和清理都要求管理员权限。"
             ]
           ]
         },
@@ -84,7 +89,7 @@
           "type": "callout",
           "style": "danger",
           "title": "名称含 bot_ 前缀时先核对",
-          "text": "`/contribution bot_check` 没有预览和二次确认步骤。它按已存名称是否以 `bot_` 开头来筛选，忽略大小写。先核对账户列表并[备份数据](page:data)，确认没有真实玩家使用这个前缀。"
+          "text": "先核对账户列表并[备份数据](page:data)，确认没有真实玩家使用 `bot_` 前缀，大小写均算。检查不锁定名单。发送 `/contribution admin account bots clean confirm` 会按执行时存储的名称删除匹配账户和关联记录，模组内无法撤销。"
         }
       ],
       "id": "权限矩阵"
@@ -95,7 +100,7 @@
         {
           "type": "list",
           "items": [
-            "先用普通玩家执行 `/contribution query`，再用管理员账号检查 `/contribution accounts`。如果只有管理分支不可见，检查命令来源的有效权限。两者都不可用时，先查[安装和连接](page:installation)。",
+            "先用普通玩家执行 `/contribution query`，再用管理员账号检查 `/contribution admin account list`。如果只有管理分支不可见，检查命令来源的有效权限。两者都不可用时，先查[安装和连接](page:installation)。",
             "命令要求玩家本人时，在游戏内用该玩家执行。控制台没有个人背包或当前玩家身份。涉及其他账户时使用明确的目标参数，见[账户命令](page:commands-account)。",
             "出现“操作过快”时，等待当前请求结束再试。旧股票按钮可能因页面刷新失效，重新打开页面核对价格。若上笔交易结果未确认，先查流水和回执。",
             "余额不足、历史总收入不足、商品已变更或持仓超限都属于业务校验。调整权限不会改变这些结果。"
@@ -112,7 +117,7 @@
             {
               "type": "code",
               "language": "text",
-              "text": "contribution account migrate <sourceUuid> <targetUuid> confirm"
+              "text": "contribution admin account migrate <sourceUuid> <targetUuid> confirm"
             },
             {
               "type": "p",

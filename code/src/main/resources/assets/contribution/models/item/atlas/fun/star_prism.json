@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "contribution:item/atlas/fun/star_prism"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -58,
+        12
+      ],
+      "translation": [
+        0,
+        4.1,
+        -2.1
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        118,
+        -12
+      ],
+      "translation": [
+        0,
+        4.1,
+        -2.1
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

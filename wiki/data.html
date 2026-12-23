@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="备份要同时覆盖已入账的数据和尚未提交的统计。先从 database.mode 找到业务数据库，再逐台核对世界目录里的统计恢复日志。"><title>数据与存档 · 贡献值维基 0.3.2</title>
+<meta name="description" content="备份要同时覆盖已入账的数据和尚未提交的统计。先从 database.mode 找到业务数据库，再逐台核对世界目录里的统计恢复日志。"><title>数据与存档 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="data"><a class="skip-link" href="#data">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -95,6 +95,7 @@
 </table></div>
 <div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">先停服，再复制文件</span><span class="msgbox-text">H2 打开时直接复制 <code>.mv.db</code> 可能取得不一致的文件。群组服只复制世界会遗漏共享账户和交易。只恢复数据库又可能遗漏尚未提交的统计批次。请把同一次维护的各份备份放在一起。</span></div></div>
 <p>在备份清单中记录模组版本、数据库模式、主服和统计服名单、最后核算日及时间。抽查一个玩家的余额、最近一笔流水、持仓和已购外观，供恢复后比对。</p>
+<p>迁移身份或清理假人前先留一份可恢复的备份。<code>/contribution admin account bots</code> 只统计当前匹配的账户，检查不会生成备份，也不会锁定删除名单。核对步骤见<a class="wikilink" href="commands-account.html#commands-account">账户管理命令</a>。</p>
 </section>
 <section class="wiki-section" id="data-世界目录结构">
 <h2>按路径检查备份</h2>
@@ -125,15 +126,15 @@
 <tr><td>节点使用了不同规则</td><td><code>contribution_rule_epoch</code>、<code>contribution_rule_snapshot</code>、<code>reward_configuration</code></td><td>前两表按核算日定位统计规则快照。奖励配置指纹另存，检查方法见<a class="wikilink" href="config.html#config">服务器配置</a>。</td></tr>
 <tr><td>签到是否重复领取</td><td><code>checkin_daily</code>、<code>checkin_player</code>、<code>checkin_event</code>、<code>checkin_event_claim</code></td><td>按配置时区的日期或活动编号核对在线时长、连续周期与领取记录。</td></tr>
 <tr><td>扣款后没收到商品</td><td><code>shop_offer</code>、<code>shop_order</code>、<code>reward_delivery</code>、<code>player_cosmetic</code></td><td>分清已成交的订单、待发物品与已解锁的外观。外观解锁可直接记录在玩家名下。</td></tr>
-<tr><td>股票持仓与回执不符</td><td><code>stock_trade</code>、<code>stock_position</code>、<code>stock_refund</code></td><td>逐笔核对成交、持仓和退市返还。批量交易可能只完成其中几笔。</td></tr>
-<tr><td>行情还未更新</td><td><code>stock_market_state</code>、<code>stock_work</code>、<code>stock_sector_day</code>、<code>stock_daily_price</code></td><td>分别存市场时钟、未结的个人行业有效分、行业日快照和日价。结算后会清理对应的临时有效分。详见<a class="wikilink" href="stock.html#stock">股票市场</a>。</td></tr>
+<tr><td>股票持仓与回执不符</td><td><code>stock_trade</code>、<code>stock_position</code>、<code>stock_refund</code>、<code>stock_conversion</code></td><td>核对原始成交额、常驻股合格持仓、待领余款与旧股转换快照。公司成交记录的 <code>game_day</code> 存协调世界时小时编号，旧股沿用游戏日。</td></tr>
+<tr><td>行情还未更新</td><td><code>company_clock</code>、<code>company_work</code>、<code>stock_company_hour</code>、<code>stock_company</code>、<code>stock_project</code>、<code>stock_daily_price</code></td><td>依次查看最近整点、待结算分数、近七天小时汇总、公司报价与日线。公司日线按协调世界时分日。项目按预告小时区分期次，再按对应股票编号查本期价格和清算时间。行业扶持另看 <code>stock_work</code> 和 <code>stock_sector_day</code>。详见<a class="wikilink" href="stock.html#stock">股票市场</a>。</td></tr>
 </tbody>
 </table></div>
 <p>主服每批最多归档 500 条流水，截止点为当前 UTC 日期往前一年所在月份的第一天零时。早于该时刻的流水转入归档表。查询不到更早记录时，还要检查查询权限和日期范围。</p>
 </section>
 <section class="wiki-section" id="data-迁移的执行者">
 <h2>从备份恢复并核对结构</h2>
-<ul><li>在隔离实例先做一次恢复演练。用相同版本的模组，恢复世界和配置。群组服连接独立的恢复库，确认地址没有指回正在运行的正式库。</li><li>先启动主服。嵌入式库和共享库主服均执行 Flyway 迁移，其他节点只执行 <code>validate</code>。看到结构校验失败时，先比对数据库地址、模组版本和主服迁移日志。</li><li>按原身份启动其余统计节点，等日志重放。执行 <code>/contribution diagnose</code>，确认没有缺失关账或规则冲突。再核对备份清单里的余额、流水、持仓和外观。</li><li>若恢复失败，保留错误日志和原备份。混用不同时间点的世界和数据库可能造成日期回退或重复发放。返回同一批次的整套备份重新检查。</li></ul>
+<ul><li>在隔离实例先做一次恢复演练。用相同版本的模组，恢复世界和配置。群组服连接独立的恢复库，确认地址没有指回正在运行的正式库。</li><li>从旧版升级到 0.5.2 时，嵌入式库新增 <code>V30</code>，保留原签到记录并记下旧日期的存储偏移。请使用旧版最后运行的 Java 时区完成首次启动。如果历史上改过主机时区，先在副本核对已知活动的起止日。已发出的奖励不会重新计算。共享库继续使用 <code>V29</code>。</li><li>先启动主服。嵌入式库和共享库主服均执行 Flyway 迁移，其他节点只执行 <code>validate</code>。看到结构校验失败时，先比对数据库地址、模组版本和主服迁移日志。</li><li>按原身份启动其余统计节点，等日志重放。执行 <code>/contribution admin server diagnose</code>，确认没有缺失关账或规则冲突。再核对备份清单里的余额、流水、持仓和外观。</li><li>若恢复失败，保留错误日志和原备份。混用不同时间点的世界和数据库可能造成日期回退或重复发放。返回同一批次的整套备份重新检查。</li></ul>
 <p>开发者修改表结构时，新建递增版本的 <code>V&lt;版本&gt;__&lt;说明&gt;.sql</code>，并核对 H2 与 MySQL 的差异脚本。已发布迁移的内容参与校验，不能用改写旧脚本或直接改历史记录的方式处理校验失败。</p>
 </section>
         </div><!-- end prose -->

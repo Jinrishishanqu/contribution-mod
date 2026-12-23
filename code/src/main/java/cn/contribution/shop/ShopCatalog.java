@@ -1,6 +1,7 @@
 package cn.contribution.shop;
 
 import cn.contribution.config.RewardConfig;
+import cn.contribution.items.FunItems;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,7 +14,8 @@ import java.util.List;
 /** Shared authoritative metadata, independent of UI and purchase accounting. */
 public final class ShopCatalog {
     private static final int MAX_CUSTOM_PRODUCTS = 256;
-    public static final int MAX_PRODUCTS = MAX_CUSTOM_PRODUCTS + Cosmetic.catalog().size();
+    public static final int MAX_PRODUCTS =
+            MAX_CUSTOM_PRODUCTS + Cosmetic.catalog().size() + FunItems.catalog().size();
     private static final String COLUMNS =
             "o.offer_id, o.name, o.item_id, o.item_count, o.price, o.description,"
                     + " o.listed, o.sort_order, o.revision, o.item_spec, o.cosmetic_key";
@@ -80,7 +82,7 @@ public final class ShopCatalog {
 
     /** Add missing built-ins on main-server startup; never reset administrator edits. */
     public static void seedWeaponSkins(Connection connection) throws SQLException {
-        requireReady(connection);
+        // Lock before the first consistent read so a concurrent seed is visible on MySQL.
         try (var query =
                         connection.prepareStatement(
                                 "SELECT seeded FROM shop_catalog_state WHERE singleton_id = 1 FOR"
@@ -93,31 +95,83 @@ public final class ShopCatalog {
         java.util.Set<String> existing = new java.util.HashSet<>();
         try (var query =
                         connection.prepareStatement(
-                                "SELECT cosmetic_key FROM shop_offer WHERE cosmetic_key IS NOT"
-                                        + " NULL");
+                                "SELECT cosmetic_key, legacy_id FROM shop_offer WHERE cosmetic_key"
+                                        + " IS NOT NULL OR legacy_id LIKE 'fun:%'");
                 var rows = query.executeQuery()) {
-            while (rows.next()) existing.add(rows.getString(1));
+            while (rows.next()) {
+                String cosmetic = rows.getString(1);
+                existing.add(cosmetic == null ? rows.getString(2) : cosmetic);
+            }
         }
         try (var insert =
                 connection.prepareStatement(
-                        "INSERT INTO shop_offer (cosmetic_key, name, item_id, item_count, price,"
-                                + " description, listed, sort_order, item_spec, updated_at) VALUES"
-                                + " (?,?,?,1,?,?,TRUE,?,?,CURRENT_TIMESTAMP(6))")) {
+                        "INSERT INTO shop_offer (cosmetic_key, legacy_id, name, item_id,"
+                                + " item_count, price, description, listed, sort_order, item_spec,"
+                                + " updated_at) VALUES"
+                                + " (?,?,?,?,1,?,?,TRUE,?,?,CURRENT_TIMESTAMP(6))")) {
             int order = 1000;
+            boolean pending = false;
             for (Cosmetic item : Cosmetic.catalog().values()) {
                 int position = order++;
                 if (existing.contains(item.key())) continue;
-                insert.setString(1, item.key());
-                insert.setString(2, item.name());
-                insert.setString(3, item.icon());
-                insert.setInt(4, item.price());
-                insert.setString(5, item.description());
-                insert.setInt(6, position);
-                insert.setString(7, item.previewSpec());
-                insert.addBatch();
+                addDefault(
+                        insert,
+                        item.key(),
+                        null,
+                        item.name(),
+                        item.icon(),
+                        item.price(),
+                        item.description(),
+                        position,
+                        item.previewSpec());
+                pending = true;
             }
-            if (!existing.containsAll(Cosmetic.catalog().keySet())) insert.executeBatch();
+            // The colon is outside the old configurable alias grammar. Never take over
+            // a user's existing fun_<key> product, even when its name or model is edited.
+            order = 2000;
+            for (var item : FunItems.catalog()) {
+                int position = order++;
+                String legacy = "fun:" + item.key();
+                if (existing.contains(legacy)) continue;
+                addDefault(
+                        insert,
+                        null,
+                        legacy,
+                        item.name(),
+                        item.itemId(),
+                        item.price(),
+                        item.description(),
+                        position,
+                        item.spec());
+                pending = true;
+            }
+            if (pending) insert.executeBatch();
         }
+    }
+
+    private static void addDefault(
+            PreparedStatement insert,
+            String cosmetic,
+            String legacy,
+            String name,
+            String itemId,
+            int price,
+            String description,
+            int position,
+            String spec)
+            throws SQLException {
+        String invalid =
+                validate(new Change(name, itemId, 1, price, description, true, position, spec));
+        if (invalid != null) throw new SQLException("Invalid built-in shop item: " + invalid);
+        insert.setString(1, cosmetic);
+        insert.setString(2, legacy);
+        insert.setString(3, name);
+        insert.setString(4, itemId);
+        insert.setInt(5, price);
+        insert.setString(6, description);
+        insert.setInt(7, position);
+        insert.setString(8, spec);
+        insert.addBatch();
     }
 
     // Only untouched legacy entries match. Re-listing through the editor increases revision.
@@ -216,15 +270,25 @@ public final class ShopCatalog {
     public static ShopOffer find(Connection connection, String identifier, boolean lock)
             throws SQLException {
         Long numeric = number(identifier);
+        boolean funAlias = numeric == null && identifier != null && identifier.startsWith("fun_");
+        String lookup =
+                funAlias
+                        ? "legacy_id IN (?, ?) ORDER BY CASE WHEN legacy_id=? THEN 0 ELSE 1 END"
+                                + " LIMIT 1"
+                        : numeric == null ? "legacy_id = ?" : "offer_id = ?";
         try (var query =
                 connection.prepareStatement(
                         "SELECT "
                                 + COLUMNS
                                 + " FROM shop_offer o WHERE "
-                                + (numeric == null ? "legacy_id = ?" : "offer_id = ?")
+                                + lookup
                                 + (lock ? " FOR UPDATE" : ""))) {
             if (numeric == null) query.setString(1, identifier);
             else query.setLong(1, numeric);
+            if (funAlias) {
+                query.setString(2, "fun:" + identifier.substring(4));
+                query.setString(3, identifier);
+            }
             try (var rows = query.executeQuery()) {
                 return rows.next() ? read(rows) : null;
             }
@@ -244,7 +308,8 @@ public final class ShopCatalog {
         }
         try (var count =
                         connection.prepareStatement(
-                                "SELECT COUNT(*) FROM shop_offer WHERE cosmetic_key IS NULL");
+                                "SELECT COUNT(*) FROM shop_offer WHERE cosmetic_key IS NULL"
+                                        + " AND (legacy_id IS NULL OR legacy_id NOT LIKE 'fun:%')");
                 var row = count.executeQuery()) {
             row.next();
             if (row.getInt(1) >= MAX_CUSTOM_PRODUCTS)

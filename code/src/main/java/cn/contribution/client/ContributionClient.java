@@ -6,6 +6,7 @@ import cn.contribution.stock.StockSnapshotPayload;
 import cn.contribution.stock.StockUiNetwork;
 import cn.contribution.ui.ContributionSnapshotPayload;
 import cn.contribution.ui.ContributionUiNetwork;
+import cn.contribution.ui.UiPage;
 
 import com.google.gson.Gson;
 
@@ -19,10 +20,16 @@ public final class ContributionClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientUiMonitor.initialize();
         ClientPlayNetworking.registerGlobalReceiver(
                 cn.contribution.items.WeaponSkinPayload.TYPE,
                 (payload, context) ->
-                        context.client().execute(() -> WeaponSkinScreen.receive(payload)));
+                        context.client()
+                                .execute(
+                                        () ->
+                                                ClientUiMonitor.apply(
+                                                        UiPage.SKINS,
+                                                        () -> WeaponSkinScreen.receive(payload))));
         cn.contribution.ContributionMod.LOGGER.info(
                 "CONTRIBUTION_CLIENT_READY version={}",
                 cn.contribution.network.VersionCompatibility.local().modVersion());
@@ -55,6 +62,7 @@ public final class ContributionClient implements ClientModInitializer {
                 });
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> {
+                    ClientUiMonitor.disconnected();
                     StockScreen.clear();
                     ClientDiagnostics.disconnected();
                     ShopScreen.clearPreviews();
@@ -74,7 +82,12 @@ public final class ContributionClient implements ClientModInitializer {
                             .execute(
                                     () -> {
                                         ClientDiagnostics.stock(snapshot);
-                                        StockScreen.receive(snapshot);
+                                        if ("clock".equals(snapshot.view()))
+                                            StockScreen.receive(snapshot);
+                                        else
+                                            ClientUiMonitor.apply(
+                                                    UiPage.stock(snapshot.view()),
+                                                    () -> StockScreen.receive(snapshot));
                                     });
                 });
         ClientPlayNetworking.registerGlobalReceiver(
@@ -92,7 +105,9 @@ public final class ContributionClient implements ClientModInitializer {
                             .execute(
                                     () -> {
                                         ClientDiagnostics.received("shop", payload.json().length());
-                                        ShopScreen.receive(snapshot);
+                                        ClientUiMonitor.apply(
+                                                UiPage.shop(snapshot.view()),
+                                                () -> ShopScreen.receive(snapshot));
                                     });
                 });
         ClientPlayNetworking.registerGlobalReceiver(
@@ -112,7 +127,9 @@ public final class ContributionClient implements ClientModInitializer {
                                     () -> {
                                         ClientDiagnostics.received(
                                                 "contribution", payload.json().length());
-                                        ContributionScreen.receive(snapshot);
+                                        ClientUiMonitor.apply(
+                                                UiPage.contribution(snapshot.view()),
+                                                () -> ContributionScreen.receive(snapshot));
                                     });
                 });
     }

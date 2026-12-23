@@ -2,12 +2,17 @@ package cn.contribution.client;
 
 import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.ShopUiNetwork;
+import cn.contribution.ui.ShopSection;
+
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +33,9 @@ final class ShopScreen extends Screen {
     private final List<ShopCardWidget> cards = new ArrayList<>();
     private long selectedId;
     private int scroll, sort;
+    private int grabOffset = -1;
+    private StockScrollbar gridBar;
+    private String range = "";
     private String term = "", amount = "1";
     private Button purchase;
     private ShopOffer chosenOffer;
@@ -70,7 +78,8 @@ final class ShopScreen extends Screen {
     }
 
     private ShopLayout layout;
-    private int category;
+    private ShopSection category = ShopSection.ALL;
+    private String selectedType = "";
     private List<FormattedCharSequence> description = List.of();
     private int descriptionScroll;
 
@@ -78,6 +87,7 @@ final class ShopScreen extends Screen {
     protected void init() {
         int first = layout == null ? -1 : scroll * layout.columns();
         layout = ShopLayout.of(width, height);
+        grabOffset = -1;
         if (first >= 0) scroll = first / layout.columns();
         ShopLayout l = layout;
         cards.clear();
@@ -110,7 +120,7 @@ final class ShopScreen extends Screen {
                                 19,
                                 Component.literal("搜索商品")));
         search.setMaxLength(64);
-        search.setHint(Component.literal("名称、类别、物品或编号"));
+        search.setHint(Component.literal("名称、类别、物品或 #编号"));
         search.setValue(term);
         search.setResponder(
                 value -> {
@@ -120,10 +130,10 @@ final class ShopScreen extends Screen {
                 });
         addRenderableWidget(
                 UiKit.button(
-                                Component.literal(categoryLabel()),
+                                Component.literal(category.label(management)),
                                 b -> {
-                                    category = (category + 1) % 5;
-                                    b.setMessage(Component.literal(categoryLabel()));
+                                    category = category.next();
+                                    b.setMessage(Component.literal(category.label(management)));
                                     scroll = 0;
                                     filter();
                                 })
@@ -227,26 +237,6 @@ final class ShopScreen extends Screen {
         }
     }
 
-    private String categoryLabel() {
-        return switch (category) {
-            case 1 -> "武器皮肤";
-            case 2 -> "展示小物";
-            case 3 -> "普通实物";
-            case 4 -> management ? "已下架" : "已拥有";
-            default -> "全部分类";
-        };
-    }
-
-    private boolean matchesCategory(ShopOffer offer) {
-        return switch (category) {
-            case 1 -> offer.cosmetic() != null && offer.cosmetic().skin();
-            case 2 -> offer.cosmetic() != null && !offer.cosmetic().skin();
-            case 3 -> offer.cosmetic() == null;
-            case 4 -> management ? !offer.listed() : offer.owned();
-            default -> true;
-        };
-    }
-
     private String sortLabel() {
         return switch (sort) {
             case 1 -> "名称排序";
@@ -267,20 +257,10 @@ final class ShopScreen extends Screen {
                 };
         rows =
                 snapshot.offers().stream()
-                        .filter(this::matchesCategory)
                         .filter(
                                 offer ->
-                                        query.isEmpty()
-                                                || offer.name()
-                                                        .toLowerCase(Locale.ROOT)
-                                                        .contains(query)
-                                                || (offer.owned() && query.equals("已拥有"))
-                                                || (offer.cosmetic() != null
-                                                        && offer.cosmetic()
-                                                                .category()
-                                                                .contains(query))
-                                                || offer.itemId().contains(query)
-                                                || Long.toString(offer.id()).equals(query))
+                                        category.includes(offer, management)
+                                                && ShopSection.matches(offer, query))
                         .sorted(order.thenComparingLong(ShopOffer::id))
                         .toList();
         if (rows.stream().noneMatch(offer -> offer.id() == selectedId))
@@ -292,16 +272,28 @@ final class ShopScreen extends Screen {
 
     private void selectOffer(ShopOffer chosen) {
         chosenOffer = chosen;
+        String details = "";
+        if (chosen != null) {
+            var cosmetic = chosen.cosmetic();
+            boolean armor = cosmetic != null && cosmetic.armor();
+            details = chosen.description().isBlank() ? "暂无商品描述" : chosen.description();
+            if (armor) details = ShopSection.ARMOR_GUIDE + "\n" + chosen.description();
+            selectedType =
+                    cosmetic == null
+                            ? (ShopSection.fun(chosen) ? "趣味实物 · " : "") + chosen.itemId()
+                            : cosmetic.category()
+                                    + (armor
+                                            ? " · 四部位"
+                                            : ShopSection.animated(chosen)
+                                                    ? " · 动态 · 自备装备"
+                                                    : cosmetic.skin() ? " · 自备装备" : " · 仅展示");
+            if (management) selectedType = (chosen.listed() ? "已上架" : "已下架") + " · " + selectedType;
+        }
         descriptionScroll = 0;
         description =
                 chosen == null
                         ? List.of()
-                        : font.split(
-                                Component.literal(
-                                        chosen.description().isBlank()
-                                                ? "暂无商品描述"
-                                                : chosen.description()),
-                                layout.detailWidth() - 19);
+                        : font.split(Component.literal(details), layout.detailWidth() - 19);
         purchase.active = chosen != null;
         if (management) return;
         boolean cosmetic = chosen != null && chosen.cosmetic() != null;
@@ -309,25 +301,26 @@ final class ShopScreen extends Screen {
         int left = layout.detailLeft() + (quantity.visible ? 59 : 6);
         purchase.setX(left);
         purchase.setWidth(layout.right() - left - 6);
-        String action =
-                !cosmetic
-                        ? "购买"
-                        : !chosen.owned()
-                                ? "永久解锁"
-                                : chosen.cosmetic().skin()
-                                        ? "应用到主手"
-                                        : chosen.equipped() ? "隐藏小物" : "展示小物";
+        String action = cosmetic ? ShopSection.cosmeticAction(chosen) : "购买";
         purchase.setMessage(Component.literal(action));
         purchase.visible = chosen != null;
     }
 
-    private int totalRows() {
-        return (rows.size() + layout.columns() - 1) / layout.columns();
-    }
-
     private void syncCards() {
-        scroll = Math.clamp(scroll, 0, Math.max(0, totalRows() - layout.rows()));
+        int maximum = layout.maxScroll(rows.size());
+        scroll = Math.clamp(scroll, 0, maximum);
+        gridBar =
+                new StockScrollbar(
+                        ShopLayout.TOP, layout.gridBottom(), scroll, maximum, layout.rows());
         int start = scroll * layout.columns();
+        range =
+                maximum > 0
+                        ? (start + 1)
+                                + "–"
+                                + Math.min(start + layout.capacity(), rows.size())
+                                + " / "
+                                + rows.size()
+                        : rows.size() + " 件";
         for (int slot = 0; slot < cards.size(); slot++) {
             int index = start + slot;
             cards.get(slot).bind(index < rows.size() ? rows.get(index) : null, selectedId);
@@ -342,10 +335,7 @@ final class ShopScreen extends Screen {
             return;
         }
         if (chosen.cosmetic() != null) {
-            command(
-                    chosen.owned()
-                            ? (chosen.equipped() ? "shop hide " : "shop equip ") + chosen.id()
-                            : "shop buy " + chosen.id() + " 1 " + chosen.revision());
+            command(ShopSection.cosmeticCommand(chosen));
             return;
         }
         try {
@@ -358,9 +348,18 @@ final class ShopScreen extends Screen {
         }
     }
 
+    cn.contribution.ui.UiPage observedPage() {
+        return management
+                ? cn.contribution.ui.UiPage.SHOP_ADMIN
+                : cn.contribution.ui.UiPage.CATALOG;
+    }
+
     static void command(String value) {
         var connection = Minecraft.getInstance().getConnection();
-        if (connection != null) connection.sendCommand(value);
+        if (connection != null) {
+            if (!value.equals("shop showcase")) ClientUiMonitor.request();
+            connection.sendCommand(value);
+        }
     }
 
     @Override
@@ -379,6 +378,67 @@ final class ShopScreen extends Screen {
         if (search != null) term = search.getValue();
         if (quantity != null) amount = quantity.getValue();
         super.resize(width, height);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent key) {
+        if (!search.isFocused() && (quantity == null || !quantity.isFocused())) {
+            int target =
+                    switch (key.key()) {
+                        case InputConstants.KEY_PAGEUP -> scroll - layout.rows();
+                        case InputConstants.KEY_PAGEDOWN -> scroll + layout.rows();
+                        case InputConstants.KEY_HOME -> 0;
+                        case InputConstants.KEY_END -> layout.maxScroll(rows.size());
+                        default -> Integer.MIN_VALUE;
+                    };
+            if (target != Integer.MIN_VALUE) {
+                scroll = target;
+                syncCards();
+                return true;
+            }
+        }
+        return super.keyPressed(key);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0
+                && gridBar.scrollable()
+                && event.x() >= layout.gridRight()
+                && event.x() < layout.detailLeft()
+                && event.y() >= gridBar.top()
+                && event.y() < gridBar.bottom()) {
+            int offset = (int) event.y() - gridBar.thumbTop();
+            grabOffset =
+                    offset >= 0 && offset < gridBar.thumbHeight()
+                            ? offset
+                            : gridBar.thumbHeight() / 2;
+            moveGrid(event.y());
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private void moveGrid(double y) {
+        int target = gridBar.valueAt(y, grabOffset);
+        if (target != scroll) {
+            scroll = target;
+            syncCards();
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (grabOffset < 0) return super.mouseDragged(event, dx, dy);
+        moveGrid(event.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (grabOffset < 0) return super.mouseReleased(event);
+        grabOffset = -1;
+        return true;
     }
 
     @Override
@@ -460,14 +520,16 @@ final class ShopScreen extends Screen {
                     l.gridRight() - l.left() - 18,
                     UiKit.MUTED);
         }
-        track(
-                g,
-                l.gridRight() + 3,
-                ShopLayout.TOP,
-                l.gridBottom() - ShopLayout.TOP,
-                totalRows(),
-                l.rows(),
-                scroll);
+        if (gridBar.scrollable()) {
+            int left = l.gridRight() + 3;
+            g.fill(left, gridBar.top(), left + 3, gridBar.bottom(), UiKit.EDGE);
+            g.fill(
+                    left,
+                    gridBar.thumbTop(),
+                    left + 3,
+                    gridBar.thumbTop() + gridBar.thumbHeight(),
+                    grabOffset < 0 ? UiKit.JADE : UiKit.GOLD);
+        }
         drawDetail(g, x, y);
         String info = message;
         if (info.isBlank()) {
@@ -479,7 +541,7 @@ final class ShopScreen extends Screen {
                                     : chosenOffer.cosmetic() == null
                                             ? "背包放不下会掉落"
                                             : chosenOffer.cosmetic().skin() ? "需配套资源包" : "展柜不发放实物";
-            info = rows.size() + " 件  ·  " + note;
+            info = range + "  ·  " + note;
         }
         int noteWidth = l.detailLeft() - l.left() - 8;
         UiKit.label(
@@ -541,12 +603,7 @@ final class ShopScreen extends Screen {
                     spare,
                     UiKit.MUTED);
         }
-        String category =
-                offer.cosmetic() == null
-                        ? offer.itemId()
-                        : offer.cosmetic().category()
-                                + (offer.cosmetic().skin() ? " · 自备装备" : " · 仅展示");
-        if (management) category = (offer.listed() ? "已上架" : "已下架") + " · " + category;
+        String category = selectedType;
         UiKit.label(
                 g,
                 font,

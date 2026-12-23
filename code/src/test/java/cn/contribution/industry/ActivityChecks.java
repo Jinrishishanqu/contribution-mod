@@ -8,6 +8,7 @@ import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
 import cn.contribution.industry.activity.*;
 import cn.contribution.reward.RewardConfigGuard;
+import cn.contribution.telemetry.Telemetry;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,8 +23,18 @@ public final class ActivityChecks {
             ActivityRules.byKey("premium/minecraft:ancient_debris");
 
     public static void main(String[] args) throws Exception {
+        ActivityEconomyChecks.verify();
         testMath();
-        testTransactions();
+        Telemetry.start(
+                Files.createTempDirectory(Path.of("build"), "activity-observations-"),
+                "test",
+                "26.3",
+                true);
+        try {
+            testTransactions();
+        } finally {
+            Telemetry.stop();
+        }
         System.out.println("Activity settlement, restart, replay and cutover checks passed");
     }
 
@@ -196,6 +207,7 @@ public final class ActivityChecks {
                         stats.activitySummary(player).join().contains("8.5"),
                         "display includes actual earned units");
                 verifyDatedWork(db, config, stats, snapshot, journal, accounts, player);
+                ActivityObservationChecks.verify(db, player);
             } finally {
                 stats.close();
             }
@@ -255,6 +267,7 @@ public final class ActivityChecks {
                 "CSU7 activity-only batch date");
         var pending = new StatisticsService(db, config, journal, snapshot);
         try {
+            pending.recordHealth();
             check(
                     pending.isDrainedThrough(9) && !pending.isDrainedThrough(10),
                     "pending journal prevents premature close");
@@ -263,8 +276,18 @@ public final class ActivityChecks {
         }
         db.transaction(
                         c -> {
+                            try (var clock =
+                                    c.prepareStatement(
+                                            "INSERT INTO company_clock(singleton_id,epoch_hour)"
+                                                    + " VALUES (1,201)")) {
+                                clock.executeUpdate();
+                            }
                             stats.writeBatch(c, restored);
                             stats.writeBatch(c, dated);
+                            MarketWorkChecks.expectWork(
+                                    c, worker, Map.of("201/deep", 20_000L, "201/book", 100L));
+                            MarketWorkChecks.expectWork(
+                                    c, ore, Map.of("201/deep", 640L, "201/rare", 4_980L));
                             check(
                                     units(c, worker, 10, mining) == 20_000,
                                     "per-player industry cap");
@@ -362,6 +385,15 @@ public final class ActivityChecks {
                                 extra.setBytes(2, AccountService.uuidBytes(target));
                                 extra.executeUpdate();
                             }
+                            try (var extra =
+                                    c.prepareStatement(
+                                            "INSERT INTO"
+                                                + " company_work(epoch_hour,company_key,player_uuid,units)"
+                                                + " VALUES (201,'book',?,19950)")) {
+                                extra.setBytes(1, AccountService.uuidBytes(target));
+                                extra.executeUpdate();
+                            }
+                            seedCompanyPosition(c, worker);
                             return null;
                         })
                 .join();
@@ -374,6 +406,18 @@ public final class ActivityChecks {
                                     units(c, worker, 11, mining) == 0
                                             && units(c, target, 11, mining) == 20_000,
                                     "work moves with capped merge");
+                            MarketWorkChecks.expectWork(c, worker, Map.of());
+                            MarketWorkChecks.expectWork(
+                                    c,
+                                    target,
+                                    Map.of(
+                                            "201/deep",
+                                            20_000L,
+                                            "201/book",
+                                            20_000L,
+                                            "202/book",
+                                            20_000L));
+                            checkSupply(c, target, 4, 3, 31);
                             try (var q =
                                     c.prepareStatement(
                                             "UPDATE contribution_account SET"
@@ -389,6 +433,64 @@ public final class ActivityChecks {
                 identity.removeBotAccounts().join() == 1
                         && db.transaction(c -> units(c, target, 11, mining)).join() == 0,
                 "bot cleanup removes unsettled work");
+        db.transaction(
+                        c -> {
+                            MarketWorkChecks.expectWork(c, target, Map.of());
+                            MarketWorkChecks.expectWork(
+                                    c, ore, Map.of("201/deep", 640L, "201/rare", 4_980L));
+                            checkSupply(c, target, 0, 0, 30);
+                            return null;
+                        })
+                .join();
+    }
+
+    private static void seedCompanyPosition(Connection c, UUID player) throws SQLException {
+        try (var query = c.createStatement()) {
+            query.executeUpdate(
+                    "INSERT INTO stock_listing(stock_id,item_id,item_name,industry_id,"
+                        + "listed_day,initial_price,price,high_price,low_price,wave_base,ou_noise,status,last_price_day)"
+                        + " VALUES(1,'minecraft:iron_ingot','深岩矿业','contribution:mining_metallurgy',"
+                        + "8,30,31,31,30,0,0,'ACTIVE',8)");
+            query.executeUpdate(
+                    "INSERT INTO stock_daily_price(stock_id,game_day,price,status)"
+                            + " VALUES(1,8,31,'ACTIVE')");
+            query.executeUpdate(
+                    "INSERT INTO stock_company(stock_id,company_key,fair,supply,business)"
+                            + " VALUES(1,'deep',30,4,'采矿')");
+        }
+        try (var insert =
+                c.prepareStatement(
+                        "INSERT INTO"
+                            + " stock_position(player_uuid,stock_id,quantity,bought_day,bought_quantity,eligible)"
+                            + " VALUES(?,1,4,201,1,3)")) {
+            insert.setBytes(1, AccountService.uuidBytes(player));
+            insert.executeUpdate();
+        }
+    }
+
+    private static void checkSupply(Connection c, UUID owner, int supply, int eligible, int price)
+            throws SQLException {
+        try (var q =
+                c.prepareStatement(
+                        "SELECT f.supply,s.price,d.price,p.quantity,p.eligible FROM stock_company f"
+                            + " JOIN stock_listing s ON s.stock_id=f.stock_id JOIN"
+                            + " stock_daily_price d ON d.stock_id=f.stock_id AND d.game_day=8 LEFT"
+                            + " JOIN stock_position p ON p.stock_id=f.stock_id AND p.player_uuid=?"
+                            + " WHERE f.stock_id=1")) {
+            q.setBytes(1, AccountService.uuidBytes(owner));
+            try (var rows = q.executeQuery()) {
+                check(
+                        rows.next()
+                                && rows.getInt(1) == supply
+                                && rows.getInt(2) == price
+                                && rows.getInt(3) == price
+                                && rows.getInt(4) == supply
+                                && rows.wasNull() == (supply == 0)
+                                && rows.getInt(5) == eligible,
+                        "identity changes keep supply, price, position and dividend eligibility"
+                                + " consistent");
+            }
+        }
     }
 
     private static StatisticsService.Batch work(

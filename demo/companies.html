@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>公司模拟盘 · 方块交易所</title>
+    <link rel="icon" href="assets/company-icons/redstone.png">
+    <link rel="stylesheet" href="assets/companies.css">
+    <script defer src="assets/project-catalog.js"></script>
+    <script defer src="assets/company-engine.js"></script>
+    <script defer src="assets/companies.js"></script>
+</head>
+<body>
+    <header>
+        <div class="wrap bar">
+            <div class="brand"><img src="assets/company-icons/redstone.png" alt=""><h1>方块交易所</h1><span>公司模拟盘</span></div>
+            <div class="actions">
+                <label class="player">当前玩家<select id="player" aria-label="切换当前玩家"></select></label>
+                <a href="economy.html">经济评测</a><button id="help">玩法说明</button><button id="reset">重置</button>
+            </div>
+        </div>
+    </header>
+    <main class="wrap">
+        <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
+        <div class="timeline">
+            <div><span class="lamp"></span><strong id="now">第 1 周 · 周一 00:00</strong> <small>UTC</small></div>
+            <span id="countdown"></span>
+            <div class="advance"><span>推进时间</span>
+                <button data-hours="1">+1 小时</button><button data-hours="24">+24 小时</button><button data-hours="168">+7 天</button>
+            </div>
+        </div>
+        <section class="projects" aria-label="限时项目">
+            <div><h2>限时项目 <small id="occupied"></small></h2><small id="review"></small></div>
+            <div id="seats"></div>
+            <div class="project-actions">
+                <button id="directory">项目目录</button>
+                <button class="accent" id="nextProject"></button>
+            </div>
+        </section>
+        <section class="board" aria-label="公司模拟交易">
+            <aside class="panel market" aria-label="公司列表">
+                <div class="line">
+                    <h2>公司行情 <small id="count"></small></h2>
+                    <button type="button" id="held" aria-pressed="false">只看持仓</button>
+                </div>
+                <div class="row headings"><span>公司 / 行业</span><span>报价</span><span>24h 涨跌</span></div>
+                <div id="list"></div>
+            </aside>
+
+            <div class="center">
+                <section class="panel detail" aria-labelledby="name">
+                    <div class="line">
+                        <div class="company"><img id="logo" alt=""><div><h2 id="name"></h2><div id="business"></div></div></div>
+                        <div class="price"><b id="price"></b><span id="change"></span></div>
+                    </div>
+                    <div class="chart-top">
+                        <strong>每股报价</strong><span id="reference"></span>
+                        <div class="period"><button data-range="24" aria-pressed="true">24 小时</button><button data-range="168" aria-pressed="false">7 天</button></div>
+                    </div>
+                    <div id="chart" tabindex="0" role="img">
+                        <svg id="plot" aria-hidden="true" viewBox="0 0 500 148" preserveAspectRatio="none"></svg>
+                        <div id="axis"></div><strong id="hint"></strong>
+                        <div id="cursor" hidden></div><output id="tooltip" hidden></output>
+                    </div>
+                    <div class="metrics">
+                        <div>24h 有效分<b id="day"></b></div><div>7 天有效分<b id="week"></b></div>
+                        <div><span id="budgetLabel">本周分红预算</span><b id="budget"></b></div>
+                        <div><span id="eligibleLabel">我的合格持股</span><b id="eligible"></b></div>
+                    </div>
+                </section>
+
+                <section class="panel work">
+                    <div class="line"><h2><img src="assets/company-icons/iron_pickaxe.png" alt=""><span id="workTitle">模拟施工</span></h2><span id="target"></span></div>
+                    <div id="sources" hidden></div>
+                    <form id="project">
+                        <label>施工玩家<select id="worker"></select></label>
+                        <label>投入有效分<input id="points" type="number" required min="1" step="1" max="1000" value="100"></label>
+                        <button class="accent" type="submit">提交施工</button>
+                    </form>
+                    <p id="workHint">给选中公司增加业绩，推进 1 小时查看变化。</p>
+                </section>
+                <section class="panel news">
+                    <div class="line"><h2>市场快讯</h2><span>最新在前</span></div>
+                    <ol id="news" tabindex="0" aria-label="市场快讯"></ol>
+                </section>
+            </div>
+
+            <div class="right">
+                <section class="panel account">
+                    <div class="line"><h2>可用贡献值</h2><span id="accountName"></span></div>
+                    <div id="cash"></div>
+                    <dl>
+                        <div><dt>总持仓市值</dt><dd id="value"></dd></div>
+                        <div><dt>24h 可买金额</dt><dd id="remaining"></dd></div>
+                        <div><dt>持仓浮动盈亏</dt><dd id="profit"></dd></div>
+                        <div><dt>累计分红</dt><dd id="earned"></dd></div>
+                    </dl>
+                </section>
+                <section class="panel ticket" aria-label="委托交易">
+                    <div class="line"><h2 id="orderName"></h2><span id="owned"></span></div>
+                    <form id="order" novalidate>
+                        <div class="side"><button type="button" id="buy" aria-pressed="true">买入</button><button type="button" id="sell" aria-pressed="false">卖出</button></div>
+                        <div class="line"><label for="quantity">数量（股）</label><span id="capacity"></span></div>
+                        <div class="qty">
+                            <button type="button" id="minus" aria-label="减少一股">−</button>
+                            <input type="number" required min="1" step="1" value="1" id="quantity" inputmode="numeric">
+                            <button type="button" id="plus" aria-label="增加一股">+</button>
+                        </div>
+                        <div class="presets">
+                            <button type="button" data-qty="1">1 股</button><button type="button" data-qty="4">4 股</button>
+                            <button type="button" data-qty="8">8 股</button><button type="button" data-qty="max">最大</button>
+                        </div>
+                        <dl class="costs">
+                            <div><dt>成交金额</dt><dd id="gross"></dd></div>
+                            <div><dt>手续费</dt><dd id="fee"></dd></div>
+                            <div class="total"><dt id="totalLabel">合计支付</dt><dd id="total"></dd></div>
+                            <div><dt>预计余额</dt><dd id="after"></dd></div>
+                        </dl>
+                        <p id="reason"></p>
+                        <button type="submit" id="trade" class="primary">确认买入</button>
+                    </form>
+                    <div id="receipt" role="status" aria-live="polite"></div>
+                </section>
+            </div>
+        </section>
+        <footer><span>离线练习 · 仅保存在当前页面，刷新即重置</span><a href="index.html">返回旧版玩家盘 →</a></footer>
+    </main>
+
+    <dialog id="projectBook" aria-labelledby="projectTitle">
+        <div class="line"><h2 id="projectTitle">项目目录</h2><button data-close>关闭</button></div>
+        <p>每个项目取两家来源各自近 7 天的有效分。双方都满 1,000 分才有机会入选。主行业跟随第一家，项目没有分红。</p>
+        <p id="reviewHint"></p>
+        <div class="project-tools">
+            <label>模拟施工玩家<select id="projectWorker"></select></label>
+            <label>查看范围<select id="filterProject">
+                <option value="all">全部项目</option><option value="ready">业绩达标</option>
+                <option value="live">在市与预告</option><option value="waiting">待施工</option>
+                <option value="cooldown">冷却中</option>
+            </select></label>
+        </div>
+        <div class="line"><p id="seedHint" role="status"></p><button id="advanceReview">推进至次日</button></div>
+        <div id="candidateList"></div>
+        <h3>本轮项目记录</h3>
+        <ol id="projectLog"></ol>
+    </dialog>
+    <dialog id="rules" aria-labelledby="rulesTitle">
+        <div class="line"><h2 id="rulesTitle">第一次交易</h2><button data-close>关闭</button></div>
+        <ol>
+            <li>选一家公司，先买 1 股。每位玩家模拟起始资金为 500 贡献值。切换玩家可以查看另一个人的账户。</li>
+            <li>选择施工玩家并提交有效分，再推进时间观察业绩和报价。每家公司每小时最多计入个人 1,000 分、全服 2,000 分。</li>
+            <li>推进 1 小时后可以卖出刚买的股票。每人每家公司每小时只能买一次、卖一次。卖出前先看净得金额。</li>
+        </ol>
+        <h3>报价和额度</h3>
+        <p>成交按每 4 股一档计价，买入每档加 1，卖出反向计算，最高 8 档。大笔交易的总价请看下单预览。</p>
+        <p>最近 24 小时最多买入 300 贡献值。买入后持仓总市值最多 600，同一行业最多 200。卖出不返还买入额度。</p>
+        <p>精工制造和远征补给有低产时段补偿。每小时分别按实分的 8 倍和 3 倍计价，最多补到 1,000 分。原本已满 1,000 分时直接用实分。展示、分红、项目业绩均使用实分。</p>
+        <h3>如何体验限时项目</h3>
+        <p>在项目目录给两家来源各投入 1,000 分，推进到次日查看预告，再推进 24 小时开盘。预告至少相隔 7 天，两个席位包含预告和退市倒计时中的项目。</p>
+        <p>项目以 32 点为基价。24 小时和 7 天业绩分别取两家来源对应整分之积的平方根，向下取整。项目不分红，只能给来源公司施工。</p>
+        <p>上市满 11 天后，任一来源近 7 天不足 1,000 分就停买。最晚第 39 天停买，72 小时后清算。自动清算按全体持股反向卖出，再按个人持股比例向下取整并扣卖出费。项目退市 28 天后可再次预告。</p>
+        <h3>分红怎么拿</h3>
+        <p>常驻公司按本周累计有效分计算预算。满 1,000 分有 1 点，满 4,000 分有 2 点，以后每增加 2,000 分再加 1 点，最高 12 点。业绩按小时结算，分红预算每周重新累计。</p>
+        <p>每周一 00:00 UTC 结算。必须从周初到周末连续持股，首周买入的股票最早在第三周开始时参加分红。每家公司每周最多分 12 点，每股最多 1 点。预算是整家公司的预计总额。</p>
+        <p>图表按小时记录报价。记录不足 24 小时时，涨跌从开盘报价算起。浮动盈亏按当前报价估算，实际卖出金额以下单预览为准。</p>
+    </dialog>
+    <dialog id="confirmReset" aria-labelledby="resetTitle">
+        <h2 id="resetTitle">重新开始模拟？</h2>
+        <p>所有玩家的资金、持仓、施工记录和时间都将回到初始状态。</p>
+        <div class="actions"><button data-close autofocus>取消</button><button class="danger" id="restart">确认重置</button></div>
+    </dialog>
+</body>
+</html>

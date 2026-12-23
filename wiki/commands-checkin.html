@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="日常签到达到在线时长后自动完成。节日活动有各自的领取期限和活动编号。"><title>签到命令 · 贡献值维基 0.3.2</title>
+<meta name="description" content="/contribution help 可查看签到入口。每天累计在线达标后自动签到，活动奖励需要在指定日期内手动领取。"><title>签到命令 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="commands-checkin"><a class="skip-link" href="#commands-checkin">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -80,84 +80,127 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
         <h1>签到命令</h1>
         <div class="prose">
-          <p class="lead">日常签到达到在线时长后自动完成。节日活动有各自的领取期限和活动编号。</p>
+          <p class="lead"><code>/contribution help</code> 可查看签到入口。每天累计在线达标后自动签到，活动奖励需要在指定日期内手动领取。</p>
           <dl class="facts"><div><dt>命令根</dt><dd><code>/contribution checkin</code></dd></div><div><dt>活动列表</dt><dd><code>/contribution checkin events</code></dd></div></dl>
           <details class="small-toc"><summary>本页目录</summary><a href="#commands-checkin-用途">检查今天的签到</a><a href="#commands-checkin-示例">领取一次活动奖励</a><a href="#commands-checkin-命令路径">命令一览</a></details>
 
           <section class="wiki-section" id="commands-checkin-用途">
 <h2>检查今天的签到</h2>
 <pre class="code" data-language="mcfunction"><code>/contribution checkin</code></pre>
-<p>先看今天累计在线多久，再看连续奖励到了第几天。默认累计 10 分钟即可，分几次登录也能累加。跨日时间和断签规则见<a class="wikilink" href="checkin.html#checkin">签到与活动</a>。</p>
+<p>查看今天的在线时长和连续奖励进度。默认累计 10 分钟，分几次登录也能累加。点回执中的「查看活动」打开限时活动列表。跨日和断签规则见<a class="wikilink" href="checkin.html#checkin">签到与活动</a>。</p>
 </section>
 <section class="wiki-section" id="commands-checkin-示例">
 <h2>领取一次活动奖励</h2>
 <pre class="code" data-language="mcfunction"><code>/contribution checkin events</code></pre>
-<p>从列表找到尚未领取的活动，复制它的编号。假设编号是 <code>festival</code>，在开始日到结束日之间输入下面的命令。首尾两天都能领。</p>
+<p>对照列表中的服务器日期、时区和奖励，活动开始日和结束日都能领。点击开放活动旁的「签到」会直接领取。也可以复制括号里的活动编号，假设编号为 <code>festival</code>，输入下面的命令。</p>
 <pre class="code" data-language="mcfunction"><code>/contribution checkin claim festival</code></pre>
-<p>如果列表没有对应活动，先确认日期，再请管理员核对主服发布记录。创建活动需要主服管理权限，扩展奖励还要求服务端注册对应的提供者。</p>
+<p>先查看活动列表，再在 <code>/contribution checkin claim</code> 后加一个空格按 <code>Tab</code>。候选仅提示最近列出或新建且已开放的活动，不区分你是否领过。每个活动只能领取一次。</p>
+<details class="source-details"><summary>管理员发布活动</summary><p>在主服务器用 <code>/contribution admin event</code> 查看创建入口。标题含中文或空格时加英文双引号。日期采用 <code>YYYY-MM-DD</code>，开始日期和结束日期都可以按 <code>Tab</code> 查看建议。</p>
+<pre class="code" data-language="mcfunction"><code>/contribution admin event create festival &quot;丰收节&quot; 2027-10-01 2027-10-07 25</code></pre>
+<p>示例会创建一个发放 25 点的活动。发送前换成本服的活动编号和实际日期。如果只发物品，在贡献值位置填 0，再填写物品和数量。扩展奖励用 <code>/contribution admin event create-extension</code>，详见<a class="wikilink" href="checkin.html#checkin">签到与活动</a>。</p></details>
 </section>
 <section class="wiki-section" id="commands-checkin-命令路径"><h2>命令一览</h2>
-<p>共 6 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 10 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-search="签到 /contribution checkin 查看今天的在线时长和签到进度。 玩家 /contribution checkin 每日达到在线时长后自动签到。活动需在期限内另行领取。 ">
+<article class="cmd" data-role="0" data-search="签到 /contribution checkin 玩家常用 · 查看今天的在线时长和签到进度。 玩家 /contribution checkin 每日达到在线时长后自动签到。活动需在期限内另行领取。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>查看今天的在线时长和签到进度。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看今天的在线时长和签到进度。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution checkin</code></dd>
 <dt>使用说明</dt><dd>每日达到在线时长后自动签到。活动需在期限内另行领取。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-search="签到 /contribution checkin claim &lt;eventid&gt; 领取指定活动奖励，每名玩家每活动最多一次。 玩家 /contribution checkin claim festival 只可在活动日期内领取，日期按配置时区。 eventid: 单词（不能含空格）;">
+<article class="cmd" data-role="0" data-search="签到 /contribution checkin claim &lt;eventid&gt; 玩家常用 · 领取指定活动奖励，每名玩家每活动最多一次。 玩家 /contribution checkin claim festival 只可在活动日期内领取，日期按配置时区。 eventid: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin claim &lt;eventId&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>领取指定活动奖励，每名玩家每活动最多一次。</dd>
+<dt>功能</dt><dd>玩家常用 · 领取指定活动奖励，每名玩家每活动最多一次。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution checkin claim festival</code></dd>
 <dt>使用说明</dt><dd>只可在活动日期内领取，日期按配置时区。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>eventId: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; 创建仅贡献值奖励的活动签到。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 日期首尾包含。金额可为 0。标识符不可重复。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>创建仅贡献值奖励的活动签到。</dd>
-<dt>权限</dt><dd>仅主服务器管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100</code></dd>
-<dt>使用说明</dt><dd>日期首尾包含。金额可为 0。标识符不可重复。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);</code></details>
-</article>
-<article class="cmd" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt; 创建贡献值与物品混合奖励的活动。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2 此 item 是普通物品标识符，不是商店的组件物品参数。数量 1—2304。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 单词（不能含空格）; count: integer(1, 2304);">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>创建贡献值与物品混合奖励的活动。</dd>
-<dt>权限</dt><dd>仅主服务器管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2026-10-01 2026-10-07 100 minecraft:diamond 2</code></dd>
-<dt>使用说明</dt><dd>此 item 是普通物品标识符，不是商店的组件物品参数。数量 1—2304。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 单词（不能含空格）; count: integer(1, 2304);</code></details>
-</article>
-<article class="cmd" data-search="签到 /contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt; 使用已注册扩展奖励提供者创建签到活动。 仅主服务器管理员 /contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot; 提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 单词（不能含空格）; data: 字符串（空格需引号）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>使用已注册扩展奖励提供者创建签到活动。</dd>
-<dt>权限</dt><dd>仅主服务器管理员</dd>
-<dt>示例</dt><dd><code class="example">/contribution checkin event create-extension festival &quot;庆典&quot; 2026-10-01 2026-10-07 example:reward &quot;{}&quot;</code></dd>
-<dt>使用说明</dt><dd>提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 单词（不能含空格）; data: 字符串（空格需引号）;</code></details>
-</article>
-<article class="cmd" data-search="签到 /contribution checkin events 列出可领取的活动签到。 玩家 /contribution checkin events 与每日在线签到独立。 ">
+<article class="cmd" data-role="0" data-search="签到 /contribution checkin events 玩家常用 · 列出可领取的活动签到。 玩家 /contribution checkin events 与每日在线签到独立。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin events</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>列出可领取的活动签到。</dd>
+<dt>功能</dt><dd>玩家常用 · 列出可领取的活动签到。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution checkin events</code></dd>
 <dt>使用说明</dt><dd>与每日在线签到独立。</dd>
 </dl>
 
+</article>
+<article class="cmd" data-role="1" data-search="签到 /contribution admin event 管理操作 · 查看活动创建命令。 管理员等级 3 或控制台 /contribution admin event 在主服创建，起止日期按签到时区，领取活动用 /contribution checkin events。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin event</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看活动创建命令。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin event</code></dd>
+<dt>使用说明</dt><dd>在主服创建，起止日期按签到时区，领取活动用 /contribution checkin events。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="签到 /contribution admin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; 管理操作 · 创建仅贡献值奖励的活动签到。 仅主服务器管理员 /contribution admin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 仅发贡献值时金额必须大于零。日期首尾包含，活动编号不可重复。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 创建仅贡献值奖励的活动签到。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100</code></dd>
+<dt>使用说明</dt><dd>仅发贡献值时金额必须大于零。日期首尾包含，活动编号不可重复。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="签到 /contribution admin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt; 管理操作 · 创建贡献值与物品混合奖励的活动。 仅主服务器管理员 /contribution admin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 minecraft:diamond 2 附带物品时贡献值可填 0。使用物品标识符，例如 minecraft:diamond，数量 1 至 2304。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 资源标识符（命名空间:路径）; count: integer(1, 2304);">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 创建贡献值与物品混合奖励的活动。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 minecraft:diamond 2</code></dd>
+<dt>使用说明</dt><dd>附带物品时贡献值可填 0。使用物品标识符，例如 minecraft:diamond，数量 1 至 2304。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 资源标识符（命名空间:路径）; count: integer(1, 2304);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="签到 /contribution admin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt; 管理操作 · 使用已注册扩展奖励提供者创建签到活动。 仅主服务器管理员 /contribution admin event create-extension festival &quot;庆典&quot; 2028-10-01 2028-10-07 example:reward &quot;{}&quot; 提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 资源标识符（命名空间:路径）; data: 字符串（空格需引号）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 使用已注册扩展奖励提供者创建签到活动。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin event create-extension festival &quot;庆典&quot; 2028-10-01 2028-10-07 example:reward &quot;{}&quot;</code></dd>
+<dt>使用说明</dt><dd>提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 资源标识符（命名空间:路径）; data: 字符串（空格需引号）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; 兼容写法 · 创建仅贡献值奖励的活动签到。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 推荐使用 /contribution admin event。仅发贡献值时金额必须大于零。日期首尾包含，活动编号不可重复。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 创建仅贡献值奖励的活动签到。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin event。仅发贡献值时金额必须大于零。日期首尾包含，活动编号不可重复。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="签到 /contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt; 兼容写法 · 创建贡献值与物品混合奖励的活动。 仅主服务器管理员 /contribution checkin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 minecraft:diamond 2 推荐使用 /contribution admin event。附带物品时贡献值可填 0。使用物品标识符，例如 minecraft:diamond，数量 1 至 2304。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 资源标识符（命名空间:路径）; count: integer(1, 2304);">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;contribution&gt; &lt;item&gt; &lt;count&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 创建贡献值与物品混合奖励的活动。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create festival &quot;庆典&quot; 2028-10-01 2028-10-07 100 minecraft:diamond 2</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin event。附带物品时贡献值可填 0。使用物品标识符，例如 minecraft:diamond，数量 1 至 2304。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; contribution: integer(0); item: 资源标识符（命名空间:路径）; count: integer(1, 2304);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="签到 /contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt; 兼容写法 · 使用已注册扩展奖励提供者创建签到活动。 仅主服务器管理员 /contribution checkin event create-extension festival &quot;庆典&quot; 2028-10-01 2028-10-07 example:reward &quot;{}&quot; 推荐使用 /contribution admin event。提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。 id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 资源标识符（命名空间:路径）; data: 字符串（空格需引号）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution checkin event create-extension &lt;id&gt; &lt;title&gt; &lt;start&gt; &lt;end&gt; &lt;provider&gt; &lt;data&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 使用已注册扩展奖励提供者创建签到活动。</dd>
+<dt>权限</dt><dd>仅主服务器管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution checkin event create-extension festival &quot;庆典&quot; 2028-10-01 2028-10-07 example:reward &quot;{}&quot;</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin event。提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 资源标识符（命名空间:路径）; data: 字符串（空格需引号）;</code></details>
 </article>
 </div>
 </section>

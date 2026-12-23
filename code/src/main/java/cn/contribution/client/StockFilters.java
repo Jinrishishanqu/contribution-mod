@@ -1,6 +1,7 @@
 package cn.contribution.client;
 
 import cn.contribution.stock.StockView;
+import cn.contribution.ui.StockBriefing;
 
 import java.util.Comparator;
 import java.util.List;
@@ -17,7 +18,8 @@ final class StockFilters {
         if (normalized.chars().allMatch(c -> c >= '0' && c <= '9')) return id.equals(normalized);
         return stock.name().toLowerCase(Locale.ROOT).contains(normalized)
                 || stock.itemId().toLowerCase(Locale.ROOT).contains(normalized)
-                || stock.industry().toLowerCase(Locale.ROOT).contains(normalized);
+                || stock.industry().toLowerCase(Locale.ROOT).contains(normalized)
+                || StockBriefing.matchesCompany(stock, normalized);
     }
 
     static void retainVisible(Set<Long> selected, List<StockView.Listing> rows) {

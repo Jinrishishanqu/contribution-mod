@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="故障发生时，先记录时间、节点、玩家和请求编号，再执行 /contribution diagnose。如果只有一笔交易结果不明，先核对流水，避免重复扣款或发奖。"><title>服务器维护 · 贡献值维基 0.3.2</title>
+<meta name="description" content="从 /contribution admin server 查看本服的诊断与观测命令，遇到单笔交易结果不明时先保存请求编号并核对流水。"><title>服务器维护 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="operations"><a class="skip-link" href="#operations">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -80,9 +80,9 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器管理</div>
         <h1>服务器维护</h1>
         <div class="prose">
-          <p class="lead">故障发生时，先记录时间、节点、玩家和请求编号，再执行 <code>/contribution diagnose</code>。如果只有一笔交易结果不明，先核对流水，避免重复扣款或发奖。</p>
+          <p class="lead">从 <code>/contribution admin server</code> 查看本服的诊断与观测命令，遇到单笔交易结果不明时先保存请求编号并核对流水。</p>
           <dl class="facts"><div><dt>诊断</dt><dd><code>/contribution diagnose</code></dd></div><div><dt>权限</dt><dd>等级 3 或服务器控制台</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a></details>
+          <details class="small-toc"><summary>本页目录</summary><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-实服数据反馈">怎样导出实服记录</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a></details>
 
           <section class="wiki-section" id="operations-主服务器与统计服务器">
 <h2>先判断该查哪台服务器</h2>
@@ -96,6 +96,21 @@
 </tbody>
 </table></div>
 <p>群组服以生存服作为唯一主服，其他节点不自动接管。<code>statisticsServers</code> 决定哪些节点参与统计和每日关账。将不常在线的测试服加入名单，会让全组等待它的确认。</p>
+</section>
+<section class="wiki-section" id="operations-实服数据反馈">
+<h2>怎样导出实服记录</h2>
+<p>服务器和选装模组的客户端分别记录本机数据，默认开启。分析计分、签到或市场时，优先提供覆盖两个完整分红周的服务端压缩包。报告界面卡顿时可再附当事玩家的客户端包，注明操作步骤、时间和时区。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">场景</th><th scope="col">操作</th><th scope="col">文件位置</th></tr></thead>
+<tbody>
+<tr><td>管理员或服务端控制台</td><td>先用 <code>/contribution admin server telemetry</code> 看写入量和丢弃数，再执行 <code>/contribution admin server telemetry export</code>。群组服每台分别执行</td><td>世界目录下的 <code>contribution/telemetry/server/exports/</code></td></tr>
+<tr><td>安装模组的玩家</td><td>关闭相关页面，在聊天栏输入 <code>/contributionexport</code>。只在本机执行，无需管理员权限</td><td>游戏目录下的 <code>contribution/telemetry/client/exports/</code></td></tr>
+<tr><td>纯原版玩家</td><td>说明操作步骤与时间。管理员可以查看服务端发出的页面和业务结果</td><td>没有客户端压缩包，无法得知画面帧间隔</td></tr>
+</tbody>
+</table></div>
+<p>只分享检查过的压缩包。服务端使用本地密钥生成玩家代号，熟悉小服作息的人仍可能由时间和行为辨认玩家。请先告知玩家，别把 <code>private.key</code>、配置、数据库、完整日志目录或世界存档一起发出。导出不会自动上传。</p>
+<p>每端每 30 秒最多导出一次，内容可能重叠。默认原始记录最多保留 30 天、128 MiB，先达到的限制生效。压缩包请自行保管和清理。导出只包含已记录的样本，不强制结算。</p>
+<p>在对应 <code>exports</code> 的上级目录找到 <code>settings.json</code>。关闭记录时把 <code>enabled</code> 改为 <code>false</code>。<code>retentionDays</code> 可填 1 到 90，<code>maxMiB</code> 可填 8 到 512。改完重启对应端。删除旧文件前先确认不再需要。关闭不会清除已有文件。</p>
 </section>
 <section class="wiki-section" id="operations-备份与升级">
 <h2>维护窗口的停服与启动顺序</h2>
@@ -119,8 +134,9 @@
 </section>
 <section class="wiki-section" id="operations-管理员自动诊断">
 <h2>读懂诊断报告</h2>
-<pre class="code" data-language="text"><code>/contribution diagnose</code></pre>
-<p>管理员可在聊天栏执行，控制台执行时省略开头的斜杠。权限标准见<a class="wikilink" href="permissions.html#permissions">操作权限</a>。每台实例同时只接受一次诊断，冷却 15 秒。初次报告后等待 100 游戏刻复查，通常约 5 秒。空服暂停或游戏暂停时，复查也会等待。</p>
+<pre class="code" data-language="text"><code>/contribution admin server diagnose</code></pre>
+<p>先记下故障发生的时间、节点和请求编号。管理员在 <code>/contribution admin server</code> 点「运行诊断」只会把命令填入聊天栏，确认节点后再发送。控制台输入时省略开头的斜杠。权限标准见<a class="wikilink" href="permissions.html#permissions">操作权限</a>。</p>
+<p>每台实例同时只接受一次诊断，冷却 15 秒。初次报告后等待 100 游戏刻复查，通常约 5 秒。空服暂停或游戏暂停时，复查也会等待。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">报告中的线索</th><th scope="col">怎么处理</th><th scope="col">何时算恢复</th></tr></thead>
 <tbody>
@@ -136,7 +152,7 @@
 </section>
 <section class="wiki-section" id="operations-日志与审计">
 <h2>调查一笔争议交易</h2>
-<ul><li>先记录玩家身份、所在服务器、操作时间、请求编号和服务端反馈。按 UTC 日期查账户流水，跨午夜时一并查相邻日期。</li><li>对照交易前后余额、类型、来源和原因，再查对应的订单、持仓或领取记录。服务器日志适合追踪错误与重试，账户流水用于确认已提交的金额。</li><li>对外提供日志前去除数据库凭据、连接串和玩家隐私信息。保留与问题有关的时间、服务器编号、记录编号及错误摘要。</li></ul>
+<ul><li>先记录玩家身份、所在服务器、操作时间、请求编号和服务端反馈。用 <code>/contribution history Steve type=SHOP_BUY</code> 查单人的商店扣款，或用 <code>/contribution history * type=ADMIN server=survival</code> 查指定子服的管理员调账。替换示例中的玩家和子服名称。</li><li>按日期缩小范围时，在命令后追加 <code>from=2026-10-01 to=2026-10-02</code> 等条件。两天都包含在内，按 <code>UTC</code> 划分。若本服时间已过午夜，核对相邻日期。</li><li>对照交易前后余额、类型、来源和原因，再查对应的订单、持仓或领取记录。服务器日志适合追踪错误与重试，账户流水用于确认已提交的金额。</li><li>对外提供日志前去除数据库凭据、连接串和玩家隐私信息。保留与问题有关的时间、服务器编号、记录编号及错误摘要。</li></ul>
 <details class="source-details"><summary>已扣款但没有收到物品</summary><p>先区分外观解锁和实物交付。查已购外观、背包和待发队列，腾出空间后用 <code>/shop claim</code> 领取。若故障发生在背包写入和数据库确认之间，先核对实际物品与交付记录，再决定是否补发。</p></details>
 </section>
 <section class="wiki-section" id="operations-公开排行榜">
@@ -153,7 +169,7 @@
 <tr><td>确定核算日</td><td>主世界游戏时间 08:00 切日。主服行业结算窗口为 08:00 起至 18:00 前，即 <code>2000 ≤ time &lt; 12000</code>。错过窗口时等下一次窗口追赶。</td></tr>
 <tr><td>各服关账</td><td>每个统计节点排空该日及之前的批次，按当天规则摘要提交确认。主服未收齐确认前不会创建该日结算任务。</td></tr>
 <tr><td>行业日结</td><td>主服在 <code>scheduled_task_run</code> 中记录日期、状态、尝试次数与租约。事务失败时回滚，仍在运行状态的任务要等 5 分钟租约到期后再接管。</td></tr>
-<tr><td>更新股价</td><td>行业日结完成后，股票系统才有完整的当日输入。时钟已有更新也可能仍在等待核算，详见<a class="wikilink" href="stock-mechanics.html#stock-mechanics">行情与结算</a>。</td></tr>
+<tr><td>更新股价</td><td>公司业绩在现实整点更新，独立于行业日结。主服心跳过期或整点结算落后时暂停交易。恢复时会补算已预告或已上市的项目，停服期间不会补发新的预告。检查主服、数据库时钟和<a class="wikilink" href="stock-mechanics.html#stock-mechanics">项目条件</a>。</td></tr>
 </tbody>
 </table></div>
 <p>现实签到按 <code>rewards.timeZone</code> 切日，玩家所在节点累计在线秒数。行为奖励扫描按 <code>developmentIntervalSeconds</code> 安排。这两项不以游戏内早上 08:00 作为领取时间。</p>
@@ -169,9 +185,9 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">操作</th><th scope="col">原结果不明时</th></tr></thead>
 <tbody>
-<tr><td>管理员增减余额</td><td>找到原消息中的“保留原请求重试”，核对预填的 <code>/contribution retry</code> 命令，保留原编号、对象、带符号数量、原因、收入开关和备注。</td></tr>
+<tr><td>管理员增减余额</td><td>先查 <code>/contribution history &lt;玩家&gt; type=ADMIN</code>。仍无法确认时，点原消息的「保留原请求重试」，核对预填的 <code>/contribution admin balance retry</code>。保留原请求编号、目标、带符号数量、原因、收入开关和备注。避免另发一条加款或扣款命令。</td></tr>
 <tr><td>商店订单</td><td>检查流水和已购内容，按<a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a>中的重试方式处理原订单。缺少实物时先排查待发队列。</td></tr>
-<tr><td>股票批量买卖</td><td>逐只查回执、持仓与交易记录。部分成交时只处理未成交的股票。若核算日或价格已改变，刷新后重新核对。</td></tr>
+<tr><td>股票批量买卖</td><td>逐只查回执、持仓与交易记录。部分成交时只处理未成交的股票。若已跨过整点或成交额有变化，刷新后重新核对。</td></tr>
 <tr><td>其他模组发奖</td><td>用原编号和原请求核对。详见<a class="wikilink" href="api.html#api">公共接口</a>中的超时与重试流程。</td></tr>
 </tbody>
 </table></div>
@@ -198,6 +214,6 @@
         </div><!-- end prose -->
         <footer class="pager"><a href="data.html#data"><small>上一篇</small>数据与存档</a><a href="api.html#api"><small>下一篇</small>公共接口</a></footer>
       </article>
-      <nav class="toc" id="toc-operations" aria-label="本页目录"><strong>本页目录</strong><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a><a class="to-top" href="#operations">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-operations" aria-label="本页目录"><strong>本页目录</strong><a href="#operations-主服务器与统计服务器">先判断该查哪台服务器</a><a href="#operations-实服数据反馈">怎样导出实服记录</a><a href="#operations-备份与升级">维护窗口的停服与启动顺序</a><a href="#operations-数据库不可用时">数据服务不可用时</a><a href="#operations-管理员自动诊断">读懂诊断报告</a><a href="#operations-日志与审计">调查一笔争议交易</a><a href="#operations-公开排行榜">排行榜没有立即变化</a><a href="#operations-全服级定时任务">到了早上 08:00 还没结算</a><a href="#operations-统计批次的可靠性">统计积压与恢复日志</a><a href="#operations-原子事务与幂等">避免把重试变成第二笔交易</a><a href="#operations-线程与队列">连接与队列达到上限时</a><a href="#operations-已知边界与风险">在生电服上观察实际负载</a><a class="to-top" href="#operations">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

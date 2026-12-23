@@ -5,6 +5,7 @@ import cn.contribution.account.EconomyLedger;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.reward.RewardConfigGuard;
+import cn.contribution.telemetry.Telemetry;
 
 import net.minecraft.server.MinecraftServer;
 
@@ -238,6 +239,19 @@ public final class DevelopmentRewardService {
             update.setInt(1, grant);
             update.setBytes(2, player);
             update.executeUpdate();
+        }
+        if (Telemetry.enabled()) {
+            Telemetry.committed(
+                    "activity_payout",
+                    uuid,
+                    "amount",
+                    grant,
+                    "earned_units",
+                    earned,
+                    "expected",
+                    expected,
+                    "paid_total",
+                    paid + grant);
         }
     }
 

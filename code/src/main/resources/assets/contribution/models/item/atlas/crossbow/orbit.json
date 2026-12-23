@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "contribution:item/atlas/crossbow/orbit"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -77,
+        0,
+        -55
+      ],
+      "translation": [
+        0.5,
+        3.5,
+        -2.8
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -77,
+        0,
+        35
+      ],
+      "translation": [
+        0.5,
+        3.5,
+        -2.8
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    }
+  }
+}

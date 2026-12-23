@@ -9,6 +9,16 @@ export async function loadMedia(root) {
       throw new Error(`Non-portable media source: ${source}`);
     }
   }
+  const cosmetics = JSON.parse(await fs.readFile(path.join(root,'code/src/main/resources/contribution/cosmetics.json'),'utf8'));
+  for (const {key} of cosmetics.filter(item => item.key.startsWith('skin/armor/'))) {
+    catalog.icons[key] = {src:'assets/images/'+key.slice(5)+'.png',kind:'model',width:32,height:32};
+  }
+  const variants = cosmetics
+    .filter(item => item.key.includes('/atlas_')).map(item => item.key.slice(5).replace('/atlas_', '/'));
+  for (const id of [...variants,'fun/sugar_die','fun/sun_coin','fun/star_prism','fun/wind_chime']) {
+    catalog.icons['atlas:'+id] = {src:'assets/images/atlas/'+id+'.png',kind:'model',width:32,height:32};
+  }
+  catalog.icons['model:contribution:middle_finger'] = {src:'assets/images/gesture/middle_finger.png',kind:'model',width:16,height:16};
   const checked = new Set();
   for (const [key, icon] of Object.entries(catalog.icons)) {
     if (!/^assets\/images\/[a-zA-Z0-9_\-/\u0080-\uffff.]+\.png$/.test(icon.src) || icon.src.includes('..')) throw new Error(`Unsafe wiki image: ${key}`);

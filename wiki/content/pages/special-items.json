@@ -44,6 +44,30 @@
       "id": "使用前准备"
     },
     {
+      "title": "中指手套",
+      "id": "中指手套",
+      "blocks": [
+        {
+          "type": "gallery",
+          "items": [
+            {
+              "key": "model:contribution:middle_finger",
+              "label": "中指",
+              "text": "可染色 · 可头戴"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "主手或副手拿着手套，对着空气按住使用键举起，松开后放下。用染料和手套一起合成可改变手套颜色，深色袖口和金扣保留原色。把手套手动拖进头盔栏即可佩戴，没有护甲加成。"
+        },
+        {
+          "type": "p",
+          "text": "管理员在游戏中输入 `/loot give @s loot contribution:items/middle_finger` 发给自己。默认商店不出售，悦灵也不会掉落。若显示为皮革帽，请检查[外观资源包](page:resourcepack)版本。"
+        }
+      ]
+    },
+    {
       "title": "用公示喇叭展示副手物品",
       "blocks": [
         {
@@ -130,7 +154,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "已有的原初物品和旧订单仍可使用。未领取的实物先用 `/shop claim` 领取。若要给多件工具反复换装，请在[系统商店](page:shop)按款解锁，选款可查[武器皮肤](page:weapon-skins)。"
+          "text": "已有的原初物品和旧订单仍可使用。未领取的实物先用 `/shop claim` 领取。若要给多件工具反复换装，请在[系统商店](page:shop)按款解锁，选款可查[装备皮肤](page:weapon-skins)。"
         },
         {
           "type": "list",

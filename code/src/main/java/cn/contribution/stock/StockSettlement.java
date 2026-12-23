@@ -5,6 +5,7 @@ import static cn.contribution.account.AccountService.uuidBytes;
 
 import cn.contribution.industry.BuiltInIndustry;
 import cn.contribution.industry.IndustryProsperity;
+import cn.contribution.telemetry.Telemetry;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -236,6 +237,13 @@ final class StockSettlement {
         fillVacancies(connection, day, new Random());
     }
 
+    /** Atomic V25 conversion. Never refill the random market during redemption. */
+    static void redeemLegacy(Connection connection, long day) throws SQLException {
+        for (Row row : loadListings(connection)) {
+            if (!row.status.equals("DELISTED")) delist(connection, row, day);
+        }
+    }
+
     private static void delist(Connection connection, Row row, long day) throws SQLException {
         try (PreparedStatement positions =
                 connection.prepareStatement(
@@ -318,6 +326,14 @@ final class StockSettlement {
                             insert.setInt(7, balance);
                             insert.setInt(8, balance + paid);
                             insert.executeUpdate();
+                            if (Telemetry.enabled())
+                                Telemetry.wallet(
+                                        bytesUuid(playerBytes),
+                                        "REFUND",
+                                        paid,
+                                        0,
+                                        balance + paid,
+                                        "STOCK_REFUND");
                         }
                     }
                     try (PreparedStatement notice =
@@ -360,7 +376,7 @@ final class StockSettlement {
                         "UPDATE stock_daily_price SET status = 'DELISTED' WHERE stock_id = ? AND"
                                 + " game_day = ?")) {
             update.setLong(1, row.id);
-            update.setLong(2, row.retirementDay);
+            update.setLong(2, row.retirementDay == null ? day : row.retirementDay);
             update.executeUpdate();
         }
     }

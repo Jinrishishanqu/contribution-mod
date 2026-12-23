@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="第一次进服就能通过在线签到和亲手施工获得贡献值，到账后可在系统商店选外观，或到股票市场买卖。"><title>玩法入门 · 贡献值维基 0.3.2</title>
+<meta name="description" content="第一次进服就能通过在线签到和亲手施工获得贡献值，到账后可在系统商店选外观，或到股票市场买卖。"><title>玩法入门 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="basics"><a class="skip-link" href="#basics">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -88,7 +88,7 @@
 <h2>进服后先做什么</h2>
 <p>输入 <code>/contribution</code>。首次进服时，系统自动开立<a class="wikilink" href="account.html#account">账户</a>，余额和历史总收入都从 0 开始。用原版客户端就能打开这些页面。</p>
 <ol><li>打开「每日签到与活动」。今天在线满 10 分钟就能自动<a class="wikilink" href="checkin.html#checkin">签到</a>，默认第一天到账 10 点。中途退出再回来，在线时长继续累计。</li><li>给仓库加一排分类机，或去下界挖一条隧道。用 <code>/contribution activity</code> 看个人奖励进度，满 1,000 活跃分可折算 1 点贡献值。</li><li>输入 <code>/contribution history</code> 看最近入账，再用 <code>/shop</code> 浏览<a class="wikilink" href="shop.html#shop">皮肤和展示小物</a>。先看价格和适用装备，再决定要不要解锁。</li></ol>
-<p>想试试<a class="wikilink" href="stock.html#stock">股票</a>可以输入 <code>/stock</code>。市场从世界的第 3 个游戏日开放。买卖对象是系统，价格会涨也会跌。</p>
+<p>第 3 个游戏日起，输入 <code>/stock</code> 查看<a class="wikilink" href="stock.html#stock">股票市场</a>。常驻股可以参加周分红。限时项目股没有分红，退市前 72 小时只可卖出，到期会自动清算。</p>
 </section>
 <section class="wiki-section" id="basics-三个核心概念">
 <h2>施工后，应该查哪个数字</h2>
@@ -110,13 +110,13 @@
 <thead><tr><th scope="col">事项</th><th scope="col">何时更新</th></tr></thead>
 <tbody>
 <tr><td><a class="wikilink" href="checkin.html#checkin">每日签到</a></td><td>按服务器配置的时区跨过午夜，默认北京时间</td></tr>
-<tr><td>个人活跃分</td><td>每个现实整点重新计算各组全额计分额度</td></tr>
-<tr><td>行业和股价</td><td>主世界每天 08:00 开始核算，完成后才进入新交易日</td></tr>
+<tr><td>个人活跃分</td><td>每个现实整点重置小时额度，每天协调世界时零点重置日额度</td></tr>
+<tr><td>行业与公司</td><td>行业按主世界每天 08:00 核算。公司业绩按现实整点更新，常驻股周一协调世界时零点分红，项目股每天同一时刻评审</td></tr>
 <tr><td>股票买入额度</td><td>每笔买入满现实 24 小时后，恢复这笔成交额对应的额度</td></tr>
 <tr><td>流水筛选</td><td>起止日期均按协调世界时（<code>UTC</code>）计算，包含结束日</td></tr>
 </tbody>
 </table></div>
-<details class="source-details"><summary>跨服时看哪一个时钟</summary><p>行业和股票跟随主服务器的主世界。每日签到时区由 <code>rewards.timeZone</code> 指定，默认为 <code>Asia/Shanghai</code>。各子服共用账户，切服不会额外发一次签到奖励。</p></details>
+<details class="source-details"><summary>跨服时看哪一个时钟</summary><p>股票开放看主世界游戏日，开放后的整点结算看数据库时间。每日签到时区由 <code>rewards.timeZone</code> 指定，默认为 <code>Asia/Shanghai</code>。各子服共用账户，切服不会额外发一次签到奖励。</p></details>
 </section>
 <section class="wiki-section" id="basics-新手最常问的问题">
 <h2>几个容易看错的结果</h2>
@@ -126,7 +126,7 @@
 <tr><td>我有 1.6 点奖励进度，为什么只收到 1 点</td><td>只发整点，剩余 0.6 点留给下次累计。发放还要等主服务器核对</td></tr>
 <tr><td>原地反复拆装，放置次数涨得比奖励快</td><td>原始次数记录成功操作。建设度和个人奖励分别检查重复操作，判断间隔不同</td></tr>
 <tr><td>有人在挂机，为什么也领到了贡献值</td><td>挂在线上会计入签到时间。查看流水可分清签到收入和施工收入</td></tr>
-<tr><td>建材产量很高，为什么股价没涨</td><td><a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价</a>参考个人活动，还受个股波动影响。机器产量不直接计入股价</td></tr>
+<tr><td>建材产量很高，为什么股价没涨</td><td><a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价</a>参考个人活动，也随全服持股数量变化。机器产量不直接计入股价</td></tr>
 <tr><td>没有持股，能拿行业加分吗</td><td>能。用 <code>/stock sectors</code> 找今天受<a class="wikilink" href="swan.html#swan">扶持</a>的行业，再参与对应活动</td></tr>
 <tr><td>账户有上限吗</td><td>余额和历史总收入各自上限为 <span class="math">2<sup>31</sup>-1</span> 点。若提示超限，先核对是哪一项没有空间。</td></tr>
 </tbody>

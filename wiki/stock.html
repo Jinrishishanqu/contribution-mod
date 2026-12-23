@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="输入 /stock 选一只股票，查看可买卖股数和费用，核对后提交，成交结果可在回执与持仓页查看。"><title>股票市场 · 贡献值维基 0.3.2</title>
+<meta name="description" content="输入 /stock 查报价、期限和可卖股数。10 家常驻公司可分红，限时项目股到期会清算。买卖前请核对整笔成交额和手续费。"><title>股票市场 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="stock"><a class="skip-link" href="#stock">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -80,135 +80,156 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
         <h1>股票市场</h1>
         <div class="prose">
-          <p class="lead">输入 <code>/stock</code> 选一只股票，查看可买卖股数和费用，核对后提交，成交结果可在回执与持仓页查看。</p>
-          <dl class="facts"><div><dt>开放</dt><dd>第 3 个游戏日</dd></div><div><dt>正常交易</dt><dd>08:00 核算后全天</dd></div><div><dt>手续费</dt><dd>仅卖出收 2%，最低 1 点</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#stock-市场基础">第一次买股票</a><a href="#stock-界面">找股票、看持仓和填写股数</a><a href="#stock-交易规则">一笔交易要满足哪些限制</a><a href="#stock-交易前校验">为什么现在买不了，或有持仓却卖不了</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">怎样查某段时间的价格</a><a href="#stock-上市与退市">出现「待退市」，要手动卖吗</a><a href="#stock-每日执行保障与通知">什么时候会收到提醒</a><a href="#stock-补充资料">管理员核对记录</a></details>
+          <p class="lead">输入 <code>/stock</code> 查报价、期限和可卖股数。10 家常驻公司可分红，限时项目股到期会清算。买卖前请核对整笔成交额和手续费。</p>
+          <dl class="facts"><div><dt>开放</dt><dd>第 3 个游戏日</dd></div><div><dt>正常交易</dt><dd>全天，现实整点换期</dd></div><div><dt>手续费</dt><dd>仅卖出收 2%，最低 1 点</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#stock-市场基础">第一次买公司股票</a><a href="#stock-限时项目">项目股何时开盘、停买和清算</a><a href="#stock-界面">查公司、填股数和核对订单</a><a href="#stock-交易规则">交易次数、额度和费用</a><a href="#stock-交易前校验">为什么不能买入或卖出</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">按日期查看走势</a><a href="#stock-上市与退市">常驻股持有多久才能分红</a><a href="#stock-每日执行保障与通知">什么时候看业绩与到账记录</a><a href="#stock-补充资料">管理员核对记录</a></details>
 
           <section class="wiki-section" id="stock-市场基础">
-<h2>第一次买股票</h2>
-<p>从世界的第 3 个游戏日起，主世界每天 08:00 核算股价。新股每股 20 到 40 点贡献值。股票借用物品的名称，买入后持仓会增加，背包里不会出现同名物品。</p>
-<ol><li>输入 <code>/stock</code>。按名称、股票编号、物品 ID 或行业搜索，单击一只股票。先看现价、余额和「可买」数量。</li><li>第一次可以先填 1 股。选择买入后，核对股票编号、单价、股数、应付金额和预计余额，再决定是否确认。</li><li>确认后看交易回执。用 <code>/stock portfolio</code> 核对已持股数。刚买的部分要等下一次 08:00 核算完成后才能卖。</li></ol>
-<p>例如余额为 60 点、现价为 25 点，其他额度都足够时最多可买 2 股。买 1 股后还剩 35 点，但当天买入这只股票的机会已用掉，不能再补买 1 股。</p>
-<p>股票由系统按当天价格成交，不需要另一名玩家接单。价格会波动，卖出时还要扣手续费。想知道价格为什么变，见<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价计算</a>。要看九行业有效分和<a class="wikilink" href="swan.html#swan">行业扶持</a>，输入 <code>/stock sectors</code>。</p>
+<h2>第一次买公司股票</h2>
+<p>市场从第 3 个游戏日开放。常驻公司有 10 家，另有最多 2 个限时项目席位。你和系统直接交易，无需等其他玩家接单。个人施工影响业绩，买卖改变持股溢价。</p>
+<p>用 <code>/stock help</code> 查看常用操作。点青色文字打开市场、持仓或行业简报，点金色文字会把命令填进聊天栏。建议先从市场页面下单，确认前可以查看整笔金额。</p>
+<ol><li>输入 <code>/stock</code>，搜索「天际建筑」。点开公司详情，查看报价、余额和「可买」股数。也可以直接用 <code>/stock check &quot;天际建筑&quot; month</code>。</li><li>先试算 1 股。点买入进入核对页，检查公司编号、股数、成交额和预计余额。返回修改不会扣款。</li><li>确认成交后看回执，再用 <code>/stock portfolio</code> 检查持仓。刚买的股份要等到下一个现实整点后才能卖。</li></ol>
+<p>例如，你在 15:45 买入 1 股，支付 32 点。16:00 完成整点结算后，这一股就可以卖。即使游戏里已经睡过一晚，现实时间没到 16:00 也不能提前卖出。</p>
+<p>想选一家与你平时玩法有关的公司，可以先看 <code>/stock sectors</code>。公司业绩用于<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价计算</a>，九行业的活跃日记录用于<a class="wikilink" href="swan.html#swan">行业扶持</a>。参与建设无需先持股。</p>
+<details class="source-details"><summary>先用离线演示练习一轮</summary><p>在完整项目目录中打开 <code>demo/companies.html</code>。每人有 500 点模拟资金，点击按钮推进时间。演示与服务器账户互不相通，刷新页面会重置。</p>
+<ol><li>点「选择项目施工」，在「开山营造」旁点「双边施工」，给天际建筑和深岩矿业各提交 1,000 分。</li><li>点「推进至次日」查看预告，再点「推进至开盘」。确认来源、业绩和买入价格后买 1 股。</li><li>不再施工，先推进 7 天，再推进四次 24 小时。看到「仅卖」后，可以自己卖出，也可再推进 72 小时看自动清算。</li></ol></details>
 </section>
-<section class="wiki-section" id="stock-界面">
-<h2>找股票、看持仓和填写股数</h2>
+<section class="wiki-section" id="stock-限时项目">
+<h2>项目股何时开盘、停买和清算</h2>
+<p>原版对话框点「市场公告」或「公告与规则」，专用客户端点「简报与公告」。查看预告、两家来源和期限。想在行情中只看已上市项目，可搜索「项目股」。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">操作</th><th scope="col">原版对话框</th><th scope="col">可选客户端模组</th></tr></thead>
+<thead><tr><th scope="col">阶段</th><th scope="col">可以做什么</th></tr></thead>
 <tbody>
-<tr><td>找一只股票</td><td>输入关键词再点「筛选」。市场每页 8 只，持仓每页 5 只</td><td>输入关键词即时筛选，可多选行业、只看持仓。两端都可用 <code>#54</code> 精确查编号 54</td></tr>
-<tr><td>改排序</td><td>点「排序」，选择名称、价格、涨幅、风险或持仓。保留筛选词，回到第一页</td><td>用下拉菜单切换排序，还能找最新上市或当前可买股数多的股票</td></tr>
-<tr><td>看走势</td><td>点股票后选「走势」看点阵图。另有「风险与持仓」页</td><td>单击股票行，先看近 30 日走势。悬停图表可读附近记录的游戏日和价格</td></tr>
-<tr><td>填入上限</td><td>只有一个方向可交易时，可选「买满」或「卖满」直接进入核对页</td><td>「买满」和「全卖」只把上限填进股数框。按买入或卖出后才进入核对页</td></tr>
-<tr><td>继续浏览</td><td>从详情返回原来的市场或持仓页，保留筛选和排序</td><td>用滚轮、拖动滚动条或 <code>Page Up</code>、<code>Page Down</code> 浏览。按 <code>Esc</code> 先收起菜单，再逐级返回</td></tr>
+<tr><td>预告 24 小时</td><td>看项目名称、两家来源和开盘时间。预告期不能交易。开盘价会计入来源当时的滚动业绩。</td></tr>
+<tr><td>正常交易</td><td>按整点规则买卖。项目股不分红，基础价为 32 点。买入占用第一家来源的行业额度。</td></tr>
+<tr><td>退市前 72 小时</td><td>停止买入，仍可卖出。倒计时内施工可以改变报价，但不会取消清算。</td></tr>
+<tr><td>清算后</td><td>系统自动结清仓位并发放净额。离线也会结算，余额满时可稍后用 <code>/stock claim</code> 领取余款。</td></tr>
 </tbody>
 </table></div>
-<p>市场中的价格是打开或刷新页面时的报价。「可买」和「可卖」分别计算，数量为零时会显示原因。原版界面进入核对页前会重新取价。核对之后若单价或核算日又变了，服务器会拒绝该笔订单，需要刷新后重新核对。</p>
-<details class="source-details"><summary>怎么看自己的盈亏</summary><p>持仓市值等于每只股票的现价乘持股数后求和。未实现盈亏等于市值减持仓成本，尚未扣掉将来卖出时的手续费。已实现盈亏包含历史卖出和退市返还。</p>
-<p>例如买入 2 股，每股 25 点，成本合计 50 点。后来涨到 30 点，账面浮盈 10 点。若此时全部卖出，成交额 60 点，扣 1 点手续费，净到账 59 点，这一笔实际赚 9 点。</p>
-<p>个股详情还可查首次和最近买入日期、最近买入价、加权平均成本和已卖部分的盈亏。旧交易支付过的买入费用仍保留在成本里。</p></details>
+<p>每日 00:00 UTC（北京时间 08:00）评审。上市满 11 天后，只要任一来源近 7 天不足 1,000 分，就进入退市期。最晚上市满 39 天停买，因此从上市到清算共 14 至 42 天。</p>
+<details class="source-details"><summary>到期会按屏幕上的报价全部卖出吗</summary><p>到期时，系统按全服持股总数从最后一股开始逐档反向计价，再按各自持股比例分摊。每人毛额向下取整，卖出手续费按个人毛额的 2% 四舍五入，至少 1 点。</p>
+<p>例如基本价值 32 点，全服共 5 股，清算毛额为 161 点。持 3 股和 2 股的两人分别分得 96、64 点毛额，各扣 2、1 点手续费，净到账 94、63 点。取整余数不再分配。</p></details>
+<p>想知道哪两家公司能组成项目、哪一个会先上市，查看<a class="wikilink" href="stock-mechanics.html#stock-mechanics">项目候选与业绩算法</a>。</p>
+</section>
+<section class="wiki-section" id="stock-界面">
+<h2>查公司、填股数和核对订单</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">操作</th><th scope="col">原版对话框</th><th scope="col">安装客户端模组</th></tr></thead>
+<tbody>
+<tr><td>搜索</td><td>填写名称、行业、主营、编号、物品标识符或「项目股」，再点「筛选」。行情每页 8 只，持仓每页 5 只。</td><td>输入后即时筛选，可多选行业、只看持仓。两端都可用 <code>#54</code> 精确查找编号 54。</td></tr>
+<tr><td>比较公司</td><td>在「排序」里选价格、涨幅、24 小时业绩、分红预算或持仓。悬停按钮可查看对应公司详情。</td><td>通过排序菜单或列标题调整顺序。点「简报与公告」对比业绩、常驻公司预算和项目状态。</td></tr>
+<tr><td>查看走势</td><td>打开详情后点「走势」看点阵图。常驻股另有「业绩与分红」，项目股有「业绩与清算」。</td><td>单击行情行，默认查近 30 天走势。悬停图表查看记录日期和股价。</td></tr>
+<tr><td>填写上限</td><td>仅一个方向可交易时，可以点「核对买满」或「核对卖满」进入核对页。</td><td>「买满」或「全卖」只填入股数，点买入或卖出才进入核对页。</td></tr>
+<tr><td>继续浏览</td><td>从核对页返回可修改股数，从详情返回原先的列表，保留筛选和排序。</td><td>用滚轮、滚动条或 <code>Page Up</code>、<code>Page Down</code> 浏览。按 <code>Esc</code> 先收起菜单，再逐级返回。</td></tr>
+</tbody>
+</table></div>
+<p>文字筛选可用 <code>/stock browse price 项目股</code> 或 <code>/stock browse price #54</code>。按 <code>Tab</code> 可选排序方式、行业和常驻公司。编号前的 <code>#</code> 只用于筛选，查走势或买卖时请填纯数字。</p>
+<p>页面上的报价是买下一股所需的点数。一次买多股时可能跨过价档，卖出则从最后一股反向计价。请以核对页中的整笔成交额、手续费和净收付为准。</p>
+<details class="source-details"><summary>账面浮盈和实际卖出差多少</summary><p>持仓市值按当前报价乘以股数计算。浮动盈亏等于市值减去这部分股份的持仓成本。实际卖出还要考虑反向计价和手续费。</p>
+<p>例如基本价值为 32 点，全服持有的 4 股都在你手里，成本合计 128 点。此时报价 33 点，市值 132 点，账面浮盈 4 点。如果业绩未变，全部卖出的成交额是 128 点，手续费 3 点，到账 125 点，实际亏损 3 点。</p></details>
 </section>
 <section class="wiki-section" id="stock-交易规则">
-<h2>一笔交易要满足哪些限制</h2>
+<h2>交易次数、额度和费用</h2>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">限制</th><th scope="col">怎样计算</th></tr></thead>
 <tbody>
-<tr><td>交易时段</td><td>正常股票在每天 08:00 核算完成后可交易至次日 08:00。待退市股票当天 14:00 前只可卖出</td></tr>
-<tr><td>交易次数</td><td>每名玩家每只股票每个核算日最多买一次、卖一次。各子服共享次数</td></tr>
-<tr><td>当日买入</td><td>只锁定今天新买的部分。例如昨天持有 5 股、今天加买 2 股，今天仍可卖原来的 5 股</td></tr>
-<tr><td>数量</td><td>每笔 1 到 10,000 股，单只持仓最多 10,000 股</td></tr>
-<tr><td>总市值和同行业市值</td><td>买入后总持仓不超过 600 点，目标行业不超过 200 点。按现价估算，含待退市股票</td></tr>
-<tr><td>最近 24 小时</td><td>买入总额最多 300 点，按每笔成交的现实时间分别恢复。卖出或退市返还不会提前恢复额度</td></tr>
-<tr><td>费用</td><td>买入免费。主动卖出按整笔成交额的 2% 四舍五入，至少 1 点。自动退市返还免费</td></tr>
+<tr><td>交易时间</td><td>按现实整点划分交易小时，页面标记统一世界时（UTC）。整点核算完成后可继续交易。</td></tr>
+<tr><td>交易次数</td><td>每位玩家对每家公司每小时最多买一次、卖一次。共享数据库的子服共用次数。</td></tr>
+<tr><td>可卖数量</td><td>本小时新买部分暂时锁定。原来有 3 股，又买了 2 股，本小时仍可卖原有的 3 股。</td></tr>
+<tr><td>股数</td><td>每笔 1 至 10,000 股，单家公司持仓最多 10,000 股。实际可买股数还受余额和市值限制。</td></tr>
+<tr><td>持仓市值</td><td>买入后总市值最多 600 点，同行业最多 200 点。按成交后报价重算已有和新增股份。项目股跟第一家来源公司共用主行业额度。</td></tr>
+<tr><td>买入金额</td><td>最近 24 小时最多买入 300 点。每笔额度在成交满 24 小时后恢复，卖出不会提前恢复。</td></tr>
+<tr><td>手续费</td><td>买入免费。卖出按每家公司整笔成交额的 2% 四舍五入，至少 1 点。</td></tr>
 </tbody>
 </table></div>
-<p>若当日股价为 <span class="math">P</span>，交易数量为 <span class="math">Q</span>，成交额为 <span class="math">C=Q× P</span>。买入支付 <span class="math">C</span>，卖出到账 <span class="math">C-max(1,<span class="cs">round</span>(0.02C))</span>。买卖和退市返还都不会改变账户的历史总收入。</p>
-<p>例如你在 15:30 买了 8 股，每股 25 点，单个行业市值达到 200 点。若此前没有持仓和买入记录，其他行业合计还能买 100 点。即使提前清仓，这笔 200 点额度也要等到现实次日 15:30 才恢复。</p>
+<p>例如基本价值为 32 点，全服已持有 3 股。你再买 2 股，第 4 股要 32 点，第 5 股要 33 点，实际支付 65 点。买完后报价是 33 点，这 2 股占用 66 点持仓市值。</p>
+<p>如果这笔交易发生在周二 15:45，买入次数在 16:00 整点结算后恢复，花掉的 65 点买入额度要等到周三 15:45 才恢复。</p>
 </section>
 <section class="wiki-section" id="stock-交易前校验">
-<h2>为什么现在买不了，或有持仓却卖不了</h2>
+<h2>为什么不能买入或卖出</h2>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">页面提示或现象</th><th scope="col">先检查什么</th></tr></thead>
+<thead><tr><th scope="col">看到的提示</th><th scope="col">下一步</th></tr></thead>
 <tbody>
-<tr><td>余额不足</td><td>余额是否够付至少 1 股。卖出若会令余额超过 <span class="math">2<sup>31</sup>-1</span>，也会限制可卖数量</td></tr>
-<tr><td>行业额度不足</td><td>同一行业的多只股票共用 200 点市值上限。若每股超过 200 点，即使空仓也买不了 1 股</td></tr>
-<tr><td>总持仓额度不足</td><td>股价上涨可能使现有持仓超过 600 点。超限不会强制卖出，减仓后才能在满足额度时再买</td></tr>
-<tr><td>今日已买入或已卖出</td><td>世界天亮不等于交易日更新，需等主世界 08:00 的核算完成</td></tr>
-<tr><td>当日买入次日可卖</td><td>检查今天新买的数量。当天买入的股份暂时锁定，其他可卖股份不受此限制</td></tr>
-<tr><td>市场时钟不可用</td><td>主服时钟超过 5 秒没有刷新，所有子服会暂停交易。稍后刷新页面</td></tr>
-<tr><td>等待股价核算</td><td>主服时钟已跨日，股价尚未完成更新。等待结算后再查</td></tr>
-<tr><td>交易结果待核实</td><td>先查持仓、聊天消息和账户流水。保留原请求标识符，避免重新下单</td></tr>
+<tr><td>本小时已买入或已卖出</td><td>等下个现实整点结算后再交易这家公司。也可以查看其他公司。</td></tr>
+<tr><td>本小时买入，下小时可卖</td><td>查看「可卖」而非总持仓。只有本小时之前买入的股份可以卖。</td></tr>
+<tr><td>项目已停买</td><td>退市期持续 72 小时，只能卖出。查看清算时间和可卖股数，按现实时间安排。</td></tr>
+<tr><td>已清算或找不到原项目</td><td>按原编号查走势和账户流水。再次上市会换编号。余额上限挡住的余款可用 <code>/stock claim</code> 领取。</td></tr>
+<tr><td>行业持仓额度不足</td><td>同一行业的公司共用 200 点上限。例如深岩矿业和远古资源都属于采矿冶金。</td></tr>
+<tr><td>总持仓额度不足</td><td>上涨可能使市值超过 600 点。不会自动卖出，需等市值回落或先减仓。</td></tr>
+<tr><td>余额或 24 小时额度不足</td><td>对照可用贡献值和剩余买入金额，减少股数或等待额度恢复。</td></tr>
+<tr><td>报价已变</td><td>从核对页返回，刷新后重新查看整笔金额。换到下个交易小时后，即使价格相同也要重新核对。</td></tr>
+<tr><td>等待整点业绩更新</td><td>等服务器结算完上一小时的有效分，再刷新行情。</td></tr>
+<tr><td>市场时钟不可用</td><td>主服心跳中断时会暂停交易。待主服恢复后重新打开市场。</td></tr>
+<tr><td>交易结果待核实</td><td>查 <code>/stock portfolio</code>、回执和账户流水。需要重试文字订单时，点「填入原请求重试命令」，核对原参数后发送。</td></tr>
 </tbody>
 </table></div>
-<p>界面显示的上限不会替你预留资金或持仓。成交时，服务器逐笔检查当前账户、持股、当日记录和额度。某笔未通过检查时，这笔不会扣款或改变持股。</p>
-<details class="source-details"><summary>直接用文字命令会先核对吗</summary><p><code>/stock buy</code>、<code>/stock sell</code> 和 <code>/stock batch</code> 按收到命令时的条件直接尝试成交。需要核对页时从市场按钮操作。文字交易若提示重试，请使用原请求标识符与原参数，见<a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a>。</p></details>
+<p>页面不会预留余额或持仓。确认时，服务器再次核对交易小时、整笔成交额、持仓和额度。</p>
+<details class="source-details"><summary>用文字命令交易前会显示核对页吗</summary><p><code>/stock buy</code>、<code>/stock sell</code> 和 <code>/stock batch</code> 会直接提交。需要检查成交额时，请从市场页面操作。重试方法见<a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a>。</p></details>
 </section>
 <section class="wiki-section" id="stock-批量交易">
 <h2>一次买卖多只股票</h2>
 <ol><li>在专用客户端的市场页勾选股票左侧的方框。全选针对当前筛选结果，最多提交 20 只。改动筛选后，消失的股票会取消勾选。滚动列表不会取消勾选。</li><li>填写<strong>每只股票的股数</strong>。勾选 3 只、填 2 股，代表每只各交易 2 股，共 6 股。卖出手续费也会按股票分别取整。</li><li>核对页会合计余额、滚动额度、总市值与各行业占用。如果已经有一笔超限，先减少股数或取消勾选，再提交。</li><li>提交后按股票编号从小到大逐只成交。若中途发生变化，可能只有部分成交。核对回执中的实际成交数量、收付金额、手续费和余额，失败的股票可查聊天提示。</li></ol>
-<details class="source-details"><summary>文字批量买卖与重试</summary><p><code>/stock batch &lt;buy|sell&gt; &lt;每只股数&gt; &lt;逗号分隔的股票编号&gt;</code> 直接逐笔提交。编号按数值检查，<code>1,01</code> 会因重复而被拒绝。</p>
+<details class="source-details"><summary>文字批量买卖与重试</summary><p><code>/stock batch &lt;buy|sell&gt; &lt;每只股数&gt; &lt;逗号分隔的股票编号&gt;</code> 直接逐笔提交。最多 20 只，每个编号是 1 至 18 位正整数，用英文逗号分隔。<code>1,01</code> 会因重复而被拒绝。</p>
 <p>使用 <code>/stock batch-retry</code> 时保留原批次标识符、方向、每只股数、编号的原写法及顺序。已成功的部分不会再次扣款。</p></details>
 </section>
 <section class="wiki-section" id="stock-历史查询范围">
-<h2>怎样查某段时间的价格</h2>
-<p>例如输入 <code>/stock check 54 month</code> 查看编号 54 的近 30 日行情。省略范围时，文字命令和原版列表打开的详情默认看近 360 日，专用客户端单击股票行默认看近 30 日。</p>
+<h2>按日期查看走势</h2>
+<p>输入 <code>/stock check &quot;红石智造&quot; month</code> 查看这家公司的近 30 天走势。省略范围时默认 360 天。原版行情列表点开后默认 360 天，专用客户端点开后默认 30 天。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">范围</th><th scope="col">显示内容</th></tr></thead>
+<thead><tr><th scope="col">范围</th><th scope="col">公司行情</th></tr></thead>
 <tbody>
-<tr><td><code>week</code></td><td>最近 7 个游戏日</td></tr>
-<tr><td><code>month</code></td><td>最近 30 个游戏日</td></tr>
-<tr><td><code>year</code></td><td>最近 360 个游戏日</td></tr>
-<tr><td><code>all</code></td><td>从上市开始。记录过长时按时间段保留极值，最多显示 512 个采样点</td></tr>
+<tr><td><code>week</code></td><td>近 7 天</td></tr>
+<tr><td><code>month</code></td><td>近 30 天</td></tr>
+<tr><td><code>year</code></td><td>近 360 天</td></tr>
+<tr><td><code>all</code></td><td>上市以来。记录较多时按时间段保留高点和低点，最多展示 512 个采样点。</td></tr>
 </tbody>
 </table></div>
-<p>近 30 日小图固定使用 30 日横轴，新股只在右侧显示已有记录。红色表示上涨，绿色表示下跌。当日报价不变时沿用最近一次涨跌的颜色，从没变过才用中性色。</p>
-<p>区间涨跌和对应历史价格比较，历史不足时不估算。详情还可查上市日、上市价、昨收、最高最低价和退市阈值。专用图表中，退市线落在当前价格区间内时会显示红色虚线。</p>
+<p>每天按 UTC 日期记录一个价格。当天的价格会在整点结算或成交后更新。涨跌幅以昨日收盘价为基准，红涨绿跌。日线图无法还原同一天内的全部成交。</p>
+<p>专用客户端图表中的金色虚线标出当前基本价值，只有在价格区间内才会显示。详情还可查看上市价、区间高低点、较前 7 天、30 天和 360 天的涨跌。历史不足时会直接说明。</p>
+<p>同一个项目可能先后上市多次。查已经清算的一期，用 <code>/stock check 54 all</code>，把 54 换成那一期的股票编号。历史详情仅供核对，不能继续下单。</p>
 </section>
 <section class="wiki-section" id="stock-上市与退市">
-<h2>出现「待退市」，要手动卖吗</h2>
-<p>你可以在退市当天 14:00 前主动卖出，也可以等系统自动返还。两者按同一天的股价结算，主动卖出要扣手续费，自动返还免手续费，离线也能到账。</p>
+<h2>常驻股持有多久才能分红</h2>
+<p>项目股没有分红。常驻公司每周一 00:00 UTC 自动结算。只有从上周一结算后一直持有到本次结算的股份才符合条件。第一周没有合格股份。比如这周二买入，下周一开始计资格，再持满一周才可能拿到第一笔分红。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">时间或状态</th><th scope="col">持仓怎样处理</th></tr></thead>
+<thead><tr><th scope="col">看哪个数字</th><th scope="col">怎样理解</th></tr></thead>
 <tbody>
-<tr><td>08:00 核算后进入待退市</td><td>停止买入。14:00 前仍可按正常交易规则卖出</td></tr>
-<tr><td>当天 14:00</td><td>清空剩余持股。若每股价格为 <span class="math">P</span>，剩余股数为 <span class="math">Q</span>，自动返还 <span class="math">R=PQ</span> 点</td></tr>
-<tr><td>余额接近上限</td><td>能到账的部分先入账，剩余款项留存。腾出余额空间后使用 <code>/stock claim</code></td></tr>
-<tr><td>睡觉跳时或中途停服</td><td>主服恢复后按照已经确定的最后股价补算</td></tr>
+<tr><td>合格持股</td><td>本周新买的股份不会增加本周合格股数。卖出会扣减合格股数，买回来也要从下一周重新计算。</td></tr>
+<tr><td>公司分红预算</td><td>公司本周累计有效分满 1,000 分预算 1 点，满 4,000 分预算 2 点，此后每多 2,000 分加 1 点。最高 12 点，每周重新累计。</td></tr>
+<tr><td>实际到账</td><td>用公司预算乘以你的合格股数，再除以全服合格股数，向下取整。每股最多 1 点，分得不足 1 点时本次没有到账。</td></tr>
+<tr><td>余额已满</td><td>有空间的部分自动到账。腾出余额空间后用 <code>/stock claim</code> 领取剩余分红、项目清算余款或旧股退市返还。</td></tr>
 </tbody>
 </table></div>
-<p>股票上市满 3 个游戏日后才检查价格退市。上市初价记作 <span class="math">p<sub>0</sub></span>，历史最高价记作 <span class="math">p<sub>h</sub></span>。当股价不高于 <span class="math">max(⌊ p<sub>0</sub>/2⌋,⌊ p<sub>h</sub>/4⌋)</span> 时，就会触发退市判断。若该行业只剩一只正常股票且没有替补，系统会暂缓退市。</p>
-<details class="source-details"><summary>新股从哪里来，旧版股票会不会被换掉</summary><p>市场以 20 只正常股票为目标，九行业各保留至少一只可买股票。待退市股票仍可显示，因此列表可能超过 20 只。补位优先照顾缺失行业，再等概率选择合格行业及其中的候选物品。正常与待退市股票不会同时使用同一物品。</p>
-<p>一般排除最近五条退市记录中的物品。若缺失行业没有其他候选，只对该行业放宽限制。每个活跃日最多轮换一只上市初价超过 40 点、上市满 3 天且全服无人持有的旧版股，较早上市的优先。有人持有的旧股仍按价格阈值判断。</p>
-<p>候选表共 1,535 个物品，按物品标识符归类。土建园林 391 个、采矿冶金 77 个、能源化工 56 个、加工制造 512 个、科技魔法 86 个、农林牧渔 133 个、军工食药 102 个、流通服务 62 个、文教民生 116 个。候选表只决定股票归属，不改变建设度规则。</p></details>
+<p>例如公司预算有 8 点，全服合格持股 12 股，你有 4 股合格。本次分得 8 × 4 ÷ 12 向下取整，共 2 点。</p>
+<details class="source-details"><summary>升级前买的旧股怎么办</summary><p>市场切换时，旧股按转换时的价格结清，持仓不会自动换成同名或同业的公司股票。用 <code>/stock portfolio</code> 和账户流水核对到账情况。余款可用 <code>/stock claim</code> 领取。</p>
+<p>切换前的旧股仍按游戏日显示行情。若旧股进入待退市状态，游戏时间 14:00 前可以主动卖出，自动退市返还免手续费。10 家常驻公司不参与旧股的随机轮换和退市判断。</p></details>
 </section>
 <section class="wiki-section" id="stock-每日执行保障与通知">
-<h2>什么时候会收到提醒</h2>
-<p>价格变动后，如果持有的股票仍在市且价格不高于退市阈值的 1.25 倍，系统会发风险提醒。进入待退市、自动返还或存在待领余款时也有相应提示。离线期间的通知会留到上线后再投递。</p>
-<p>没看到消息时，可用 <code>/stock portfolio</code> 核对持仓，或用 <code>/contribution history-search self type=REFUND</code> 查退款。通知投递和钱款入账分开完成，异常停服可能漏掉聊天提醒。</p>
-<details class="source-details"><summary>市场时钟与补算顺序</summary><p>主服约每 20 游戏刻发布一次主世界观察时间。各子服共用这一时钟、持仓及交易记录。股价日结要先等上一日行业结算完成。睡眠跨日或服务器恢复时，主服按日期补算，不要求世界时钟恰好停在 08:00。</p>
-<p>第一次在旧世界启用时从当前日期开始记录价格。旧日行情不会凭空补出。主服在退市结算后和启动时检查缺少的上市名额。</p></details>
+<h2>什么时候看业绩与到账记录</h2>
+<p>现实整点后打开 <code>/stock sectors</code>，比较近 24 小时和 7 天业绩。常驻公司每小时每人最多记入 1,000 分，全服最多 2,000 分。项目股的业绩由两家来源共同决定，不能直接给项目施工。</p>
+<p>想查分红和交易流水，输入 <code>/contribution history source=contribution:stock</code>。通过记录原因区分买入、卖出、分红和返还。</p>
+<details class="source-details"><summary>几个页面的时间为什么不同</summary><p>交易次数每个现实整点更新，买入额度从成交时刻滚动恢复。日线和项目评审按协调世界时（UTC）零点切日，常驻股分红按 UTC 周结算。</p>
+<p>行业扶持仍按游戏日核算。主服的游戏时钟也用于向子服报告运行状态。睡觉跳过游戏夜晚不会缩短公司的持股周期。</p></details>
 </section>
 <section class="wiki-section" id="stock-补充资料">
 <h2>管理员核对记录</h2>
-<details class="source-details" id="stock-数据存储"><summary>股票、持仓与退款保存在哪里</summary><div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">表</th><th scope="col">核对内容</th></tr></thead>
+<details class="source-details" id="stock-数据存储"><summary>公司、订单和到账记录</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">记录</th><th scope="col">核对内容</th></tr></thead>
 <tbody>
-<tr><td><code>stock_market_state</code></td><td>主世界实时时钟、已完成的股价核算日与退市结算日</td></tr>
-<tr><td><code>stock_listing</code>、<code>stock_daily_price</code></td><td>上市状态、价格上下限、行业归属和每日历史报价</td></tr>
-<tr><td><code>stock_position</code></td><td>每人每只股票的持股数、买入日期与当日新增数量</td></tr>
-<tr><td><code>stock_trade</code></td><td>实际成交价、数量、手续费及请求标识符，同一玩家每只股票每天每方向只可成交一次</td></tr>
-<tr><td><code>stock_work</code>、<code>stock_sector_day</code></td><td>未结算的个人分行业有效分和已结算活跃日的行业分数、参与人数</td></tr>
-<tr><td><code>stock_refund</code></td><td>退市应返还金额和已领取金额</td></tr>
-<tr><td><code>stock_batch_request</code></td><td>文字批量交易的原请求参数摘要</td></tr>
-<tr><td><code>stock_notice</code></td><td>退市、风险与退款通知</td></tr>
-<tr><td><code>stock_industry_streak</code></td><td>保留的旧版行业排名记录，当前退市判定不读取</td></tr>
+<tr><td><code>company_clock</code>、<code>stock_market_state</code></td><td>公司已结算的 UTC 小时、主服心跳和旧股结算状态。</td></tr>
+<tr><td><code>stock_listing</code>、<code>stock_company</code>、<code>stock_daily_price</code></td><td>公司名称、基本价值、全服持股、有效分、分红预算和日线。</td></tr>
+<tr><td><code>company_work</code>、<code>stock_company_hour</code></td><td>个人施工和每小时全服有效分。</td></tr>
+<tr><td><code>stock_project</code></td><td>核对本期预告小时、项目键、股票编号、阶段与清算小时。预告阶段还没有股票编号。</td></tr>
+<tr><td><code>stock_position</code></td><td>当前持股、本小时买入股数和合格持股。</td></tr>
+<tr><td><code>stock_trade</code>、<code>stock_batch_request</code></td><td>逐笔成交额、手续费和原请求。跨价档时用 <code>gross</code> 核对成交额。</td></tr>
+<tr><td><code>stock_conversion</code>、<code>stock_refund</code>、<code>stock_notice</code></td><td>旧股转换记录、分红及清算待领金额、通知。</td></tr>
 </tbody>
 </table></div>
-<p>账户流水中，买入使用 <code>SPEND</code>，卖出使用 <code>STOCK</code>，退款使用 <code>REFUND</code>。三者来源均为 <code>contribution:stock</code>，历史总收入变动为零。卖出净得为 0 时只保留成交记录。</p></details>
+<p>股票流水来源为 <code>contribution:stock</code>。用 <code>SPEND</code> 核对买入，<code>STOCK</code> 核对卖出和分红，<code>REFUND</code> 核对清算与返还。股票交易、分红和退市清算不增加历史总收入。</p></details>
 </section>
         </div><!-- end prose -->
         <footer class="pager"><a href="shop.html#shop"><small>上一篇</small>系统商店</a><a href="stock-mechanics.html#stock-mechanics"><small>下一篇</small>股价计算</a></footer>
       </article>
-      <nav class="toc" id="toc-stock" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-市场基础">第一次买股票</a><a href="#stock-界面">找股票、看持仓和填写股数</a><a href="#stock-交易规则">一笔交易要满足哪些限制</a><a href="#stock-交易前校验">为什么现在买不了，或有持仓却卖不了</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">怎样查某段时间的价格</a><a href="#stock-上市与退市">出现「待退市」，要手动卖吗</a><a href="#stock-每日执行保障与通知">什么时候会收到提醒</a><a href="#stock-补充资料">管理员核对记录</a><a class="to-top" href="#stock">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-stock" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-市场基础">第一次买公司股票</a><a href="#stock-限时项目">项目股何时开盘、停买和清算</a><a href="#stock-界面">查公司、填股数和核对订单</a><a href="#stock-交易规则">交易次数、额度和费用</a><a href="#stock-交易前校验">为什么不能买入或卖出</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">按日期查看走势</a><a href="#stock-上市与退市">常驻股持有多久才能分红</a><a href="#stock-每日执行保障与通知">什么时候看业绩与到账记录</a><a href="#stock-补充资料">管理员核对记录</a><a class="to-top" href="#stock">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

@@ -1604,7 +1604,7 @@
     },
     {
       "industry": "contribution:military_food_medicine",
-      "group": "BULK",
+      "group": "INTERACTION",
       "unit_size": 1,
       "unit_value": 1,
       "ids": [
@@ -1613,7 +1613,7 @@
     },
     {
       "industry": "contribution:military_food_medicine",
-      "group": "BULK",
+      "group": "INTERACTION",
       "unit_size": 1,
       "unit_value": 2,
       "ids": [

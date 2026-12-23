@@ -4,25 +4,13 @@
       "查看股票详情和最近 360 日的价格走势。",
       "玩家",
       "/stock check 54",
-      "建议填写股票编号，也可填写省略 minecraft: 的原版物品路径。中文名称和完整物品 ID 可在市场中搜索。"
+      "可填股票编号、物品路径或带英文双引号的名称及完整物品 ID，例如 /stock check \"天际建筑\"。按 Tab 查看常驻公司。"
     ],
     "/stock browse <sort> <filter>": [
       "按指定排序和关键词打开原版分页市场。",
       "玩家",
       "/stock browse price 采矿冶金",
-      "排序可用 name、price、change、risk、owned。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。"
-    ],
-    "/contribution diagnose": [
-      "诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。",
-      "原版管理员等级 3或控制台",
-      "/contribution diagnose",
-      "每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。"
-    ],
-    "/contribution account migrate <sourceUuid> <targetUuid> confirm": [
-      "把源唯一标识符的账户及关联数据迁移到目标唯一标识符。",
-      "仅主服控制台，须无人在线",
-      "/contribution account migrate <源唯一标识符> <目标唯一标识符> confirm",
-      "执行前备份。目标须满足空账户/身份约束，不是合并余额。"
+      "排序可用 name、price、change、points、budget、owned（旧股兼容 risk）。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。"
     ],
     "/contribution checkin events": [
       "列出可领取的活动签到。",
@@ -35,24 +23,6 @@
       "玩家",
       "/contribution checkin claim festival",
       "只可在活动日期内领取，日期按配置时区。"
-    ],
-    "/contribution checkin event create <id> <title> <start> <end> <contribution>": [
-      "创建仅贡献值奖励的活动签到。",
-      "仅主服务器管理员",
-      "/contribution checkin event create festival \"庆典\" 2026-10-01 2026-10-07 100",
-      "日期首尾包含。金额可为 0。标识符不可重复。"
-    ],
-    "/contribution checkin event create <id> <title> <start> <end> <contribution> <item> <count>": [
-      "创建贡献值与物品混合奖励的活动。",
-      "仅主服务器管理员",
-      "/contribution checkin event create festival \"庆典\" 2026-10-01 2026-10-07 100 minecraft:diamond 2",
-      "此 item 是普通物品标识符，不是商店的组件物品参数。数量 1—2304。"
-    ],
-    "/contribution checkin event create-extension <id> <title> <start> <end> <provider> <data>": [
-      "使用已注册扩展奖励提供者创建签到活动。",
-      "仅主服务器管理员",
-      "/contribution checkin event create-extension festival \"庆典\" 2026-10-01 2026-10-07 example:reward \"{}\"",
-      "提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。"
     ],
     "/shop admin publish <item> <name> <count> <price> <order> <listed> <description>": [
       "提交完整新商品表单，设置物品、排序、状态和描述。",
@@ -78,12 +48,6 @@
       "/contribution query Steve",
       "指定目标时需要管理员权限。目标可用玩家名或唯一标识符。"
     ],
-    "/contribution history <target>": [
-      "查看自身或指定账户流水。",
-      "管理员",
-      "/contribution history Steve",
-      "指定目标时需要管理员权限。普通玩家查询窗口 90 天。管理员最长 365 天。"
-    ],
     "/contribution history-next <cursor> <target>": [
       "用上一页返回的游标继续查流水。",
       "管理员",
@@ -107,16 +71,51 @@
       "管理员",
       "/shop admin page 0",
       "页码从 0 开始。"
+    ],
+    "/contribution history <request>": [
+      "按条件筛选流水，管理员也可指定玩家或全服。",
+      "玩家可查自己，管理员可查他人或全服",
+      "/contribution history type=SHOP_BUY",
+      "可组合 type、source、server、from、to，日期按 UTC，格式 YYYY-MM-DD。玩家最多查 90 天。管理员最多查 365 天，可用 /contribution history Steve type=ADMIN 或 /contribution history *。"
+    ],
+    "/contribution admin account migrate <sourceUuid> <targetUuid> confirm": [
+      "把源唯一标识符的账户及关联数据迁移到目标唯一标识符。",
+      "仅主服控制台，须无人在线",
+      "/contribution admin account migrate <源唯一标识符> <目标唯一标识符> confirm",
+      "执行前备份。目标须满足空账户/身份约束，不是合并余额。"
+    ],
+    "/contribution admin event create <id> <title> <start> <end> <contribution>": [
+      "创建仅贡献值奖励的活动签到。",
+      "仅主服务器管理员",
+      "/contribution admin event create festival \"庆典\" 2028-10-01 2028-10-07 100",
+      "仅发贡献值时金额必须大于零。日期首尾包含，活动编号不可重复。"
+    ],
+    "/contribution admin event create <id> <title> <start> <end> <contribution> <item> <count>": [
+      "创建贡献值与物品混合奖励的活动。",
+      "仅主服务器管理员",
+      "/contribution admin event create festival \"庆典\" 2028-10-01 2028-10-07 100 minecraft:diamond 2",
+      "附带物品时贡献值可填 0。使用物品标识符，例如 minecraft:diamond，数量 1 至 2304。"
+    ],
+    "/contribution admin event create-extension <id> <title> <start> <end> <provider> <data>": [
+      "使用已注册扩展奖励提供者创建签到活动。",
+      "仅主服务器管理员",
+      "/contribution admin event create-extension festival \"庆典\" 2028-10-01 2028-10-07 example:reward \"{}\"",
+      "提供者须由其他模组注册。处理器只用领取事务的数据库连接，不能任意执行命令。"
+    ],
+    "/contribution admin server diagnose": [
+      "诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。",
+      "原版管理员等级 3 或控制台",
+      "/contribution admin server diagnose",
+      "每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。"
+    ],
+    "/contribution admin server telemetry export": [
+      "把本服保留期内的实服记录导出为 ZIP。",
+      "原版管理员等级 3 或控制台",
+      "/contribution admin server telemetry export",
+      "世界目录 contribution/telemetry/server/exports/。成功后只分享已检查的压缩包，每 30 秒最多发起一次。不会上传。"
     ]
   },
   "groups": {
-    "/contribution diagnose": [
-      "贡献值",
-      "诊断并触发安全恢复，在聊天栏反馈报告。",
-      "原版管理员等级 3或控制台",
-      "/contribution diagnose",
-      "每实例一个会话、15 秒冷却。约 100 游戏刻后复查，不跳过数据保护。"
-    ],
     "/contribution leaderboard": [
       "贡献值",
       "打开排行榜，默认展示按当前贡献余额排序的富豪榜。",
@@ -127,9 +126,9 @@
     "/contribution": [
       "贡献值",
       "打开贡献值首页，查看可用贡献值、累计收入以及账户、流水、行业、签到和排行入口。",
-      "玩家",
+      "玩家或控制台",
       "/contribution",
-      "按客户端能力自动选择原版对话框或专用界面。管理员另有管理入口。经济数据存于服务端。"
+      "按客户端能力自动选择原版对话框或专用界面。控制台显示分组命令帮助。"
     ],
     "/contribution ui": [
       "贡献值",
@@ -152,30 +151,16 @@
       "/contribution query",
       "省略目标时查询自己。"
     ],
-    "/contribution accounts": [
-      "贡献值",
-      "按唯一标识符游标分页列出账户。",
-      "管理员",
-      "/contribution accounts",
-      "账户列表支持点击查看账户与统计。"
-    ],
-    "/contribution accounts-next": [
-      "贡献值",
-      "从指定唯一标识符游标继续账户列表。",
-      "管理员",
-      "/contribution accounts-next <上一页返回的唯一标识符>",
-      "内部翻页命令。使用真实游标。"
-    ],
     "/contribution bot_check": [
-      "贡献值",
-      "清理 bot_ 前缀机器人账户及关联数据。",
+      "账户管理",
+      "只读检查假人账户数量。",
       "管理员",
       "/contribution bot_check",
-      "清理会删除账户及关联数据。请先备份数据库。"
+      "从 0.5.1 起不再删除。推荐使用 /contribution admin account bots，确认前先检查账户名并备份。"
     ],
     "/contribution history": [
       "贡献值",
-      "查看自身或指定账户流水。",
+      "查看自己的流水，省略参数时显示最近记录。",
       "玩家",
       "/contribution history",
       "普通玩家查询窗口 90 天。管理员最长 365 天。"
@@ -192,7 +177,7 @@
       "按范围、类型和时间筛选流水。",
       "玩家可查自己，管理员可查他人或全服",
       "/contribution history-search self type=SHOP_BUY",
-      "范围 self、玩家名称/唯一标识符或管理员全服 *。条件 type/source/server/from/to=值。日期 YYYY-MM-DD 按 UTC，显示按配置时区。"
+      "推荐 /contribution history type=SHOP_BUY。旧写法需在条件前指定 self、玩家或 *。"
     ],
     "/contribution history-search-next": [
       "贡献值",
@@ -215,44 +200,16 @@
       "/contribution checkin",
       "每日达到在线时长后自动签到。活动需在期限内另行领取。"
     ],
-    "/contribution account": [
-      "账户管理",
-      "用玩家的唯一标识符和名称创建账户。",
-      "管理员",
-      "/contribution account create <唯一标识符> PlayerName",
-      "先核对玩家身份。迁移已有数据请查阅 account migrate。"
-    ],
-    "/contribution add": [
-      "账户管理",
-      "增加贡献值，可指定是否增加历史总收入。",
-      "管理员",
-      "/contribution add CaoZei 100 \"活动奖励\" true",
-      "金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或玩家选择器。"
-    ],
-    "/contribution remove": [
-      "账户管理",
-      "扣除贡献值，可指定是否减少历史总收入。",
-      "管理员",
-      "/contribution remove CaoZei 50 \"管理扣款\" false",
-      "金额≥1 且≤2147483648。余额不可为负。选取多目标逐人处理。"
-    ],
-    "/contribution retry": [
-      "账户管理",
-      "沿用原请求唯一标识符重试不确定结果的账户变动。",
-      "管理员",
-      "/contribution retry <唯一标识符> CaoZei 100 \"活动奖励\" true",
-      "金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。"
-    ],
     "/stock": [
       "股票",
       "打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。",
       "玩家",
       "/stock",
-      "第三个游戏日起开放，08:00 核算。正常股票全天可交易，待退市仅在当天 14:00 前可卖。"
+      "第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。"
     ],
     "/stock sectors": [
       "股票",
-      "查看最近活跃日的行业有效分、参与人数、六日均分、今日扶持和买入额度。",
+      "查看公司近一天与七天业绩、分红预算、合格持股，以及行业活跃、扶持和买入额度。",
       "玩家",
       "/stock sectors",
       "满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。"
@@ -276,21 +233,21 @@
       "提交已核对的界面订单，并显示成交回执或失败原因。",
       "玩家（界面内部）",
       "/stock order <ticket>",
-      "由确认按钮生成，包含买卖方向、股票编号、每只股数、各股单价和核算日。服务端逐只校验并成交，单价或核算日变化时拒绝该笔。请勿手动重发。"
+      "由确认按钮生成，包含方向、股票编号、每只股数、各笔成交总额和现实小时。服务端逐只校验，跨整点或该笔总额变化时拒绝成交。请勿手动重发。"
     ],
     "/stock buy": [
       "股票",
-      "按当日股价买入，免手续费。",
+      "从当前流通股数开始逐股计价买入，免手续费。",
       "玩家",
       "/stock buy 54 2",
-      "每单 1 到 10000 股。滚动 24 小时买入额上限 300，买后总市值上限 600，同业上限 200。每人每股每核算日限买一次。"
+      "每单 1 到 10000 股。滚动 24 小时买入额上限 300 点，按成交后报价计算的总市值上限 600 点，同业上限 200 点。每人每家公司每现实小时限买一次。"
     ],
     "/stock sell": [
       "股票",
-      "按当日股价卖出持仓。",
+      "从最后一股的价格开始反向逐股计价卖出。",
       "玩家",
       "/stock sell 54 2",
-      "每单 1 到 10000 股。每人每股每核算日限卖一次，当日新买次日可卖。卖出收取 2%，四舍五入且至少 1 点。"
+      "每单 1 到 10000 股。每人每家公司每现实小时限卖一次，新买股份到下个整点后可卖。手续费为成交总额的 2%，四舍五入且至少 1 点。"
     ],
     "/stock portfolio": [
       "股票",
@@ -304,14 +261,14 @@
       "按排序与筛选打开原版市场列表。",
       "玩家",
       "/stock browse price",
-      "sort 可用 name、price、change、risk、owned。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。"
+      "sort 可用 name、price、change、points、budget、owned（旧股兼容 risk）。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。"
     ],
     "/stock batch": [
       "股票",
       "逐只执行批量买入或卖出并返回批次唯一标识符。",
       "玩家",
       "/stock batch buy 1 16,25,54",
-      "每只股票使用相同股数，最多 20 只，编号不可重复。逐笔成交，已成功的交易保留。"
+      "每只股票使用相同股数。填写至多 20 个不同的正整数编号，用英文逗号直接连接。逐笔成交，已成功的交易保留。"
     ],
     "/stock batch-retry": [
       "股票",
@@ -329,10 +286,10 @@
     ],
     "/stock claim": [
       "股票",
-      "领取因余额上限暂未到账的退市返还。",
+      "领取因余额上限暂未到账的旧股返还和周分红。",
       "玩家",
       "/stock claim",
-      "退市退款不计入历史总收入。"
+      "旧股返还与周分红均不计入历史总收入。"
     ],
     "/stock retry": [
       "股票",
@@ -343,10 +300,10 @@
     ],
     "/shop": [
       "商店",
-      "打开共享目录，查看商品价格、预览皮肤与展示小物。",
+      "打开共享目录，查看皮肤、展柜小物和实物的售价与说明。",
       "玩家",
       "/shop",
-      "原版对话框悬停可看编号与说明，点击实物直接买一份。专用界面可按分类、名称和已拥有状态筛选。"
+      "原版对话框可跳到动态皮肤、盔甲套装、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击带「购」的实物直接买一份。选装客户端支持分类筛选和搜索。"
     ],
     "/shop ui_vanilla": [
       "商店",
@@ -374,25 +331,25 @@
       "按商品编号购买指定份数。",
       "玩家",
       "/shop buy 1 1",
-      "外观每款永久解锁一次。实物支持 1 至 64 份，最多 2304 个物品。可附带商品版本以防过期购买。"
+      "皮肤和展柜小物按款永久解锁，每款只买一份。趣味实物和其他实物可买 1 至 64 份，单笔最多 2304 件。可附带商品版本号，目录变动时拒绝成交。"
     ],
     "/shop retry": [
       "商店",
       "沿用原订单唯一标识符重试购买。",
       "玩家",
       "/shop retry <唯一标识符> 1 1",
-      "商品和份数不得改变。旧字符串别名也兼容。"
+      "保留原订单号、玩家、商品和份数。已付订单不会重复扣款。未成交的重试按当前价格执行。旧别名与趣味实物别名重名时，优先匹配旧商品，请先核对编号。"
     ],
     "/shop page": [
       "商店",
       "打开原版商品目录指定页。",
       "玩家",
       "/shop page 0",
-      "页码从 0 开始。每页最多 8 件商品。"
+      "页码从 0 开始。每页最多 8 件商品。分类入口只跳到第一件匹配商品所在页，仍按目录顺序显示。"
     ],
     "/shop claim": [
       "商店",
-      "领取商店/活动待发物品。",
+      "领取商店与活动待发物品，包括已支付的趣味实物。",
       "玩家",
       "/shop claim",
       "背包放不下的物品掉落附近。崩溃窗口不保证跨数据库语句与背包严格一次交付。"
@@ -432,40 +389,26 @@
       "/weapon_skin preview <会话令牌> <序号>",
       "token 由服务端发放，index 为当前类别外观序号。校验完整主手组件。预览 `Esc` 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。"
     ],
-    "/shop take_off": [
-      "商店管理",
-      "按编号下架，保留历史与待发订单。",
-      "管理员",
-      "/shop take_off 1",
-      "不会删除记录。"
-    ],
-    "/shop modify": [
-      "商店管理",
-      "打开编辑页或按顺序修改名称、数量、售价、描述。",
-      "管理员",
-      "/shop modify 1 - - 35",
-      "- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。"
-    ],
     "/shop preview": [
       "商店",
       "查看某款外观和价格。",
       "玩家",
       "/shop preview 1",
-      "按当前服务器的实际商品编号选择。"
+      "按当前服务器的商品编号选择。动态皮肤预览使用对应款式模型，盔甲预览展示整套外观，原版客户端请加载同版资源包。"
     ],
     "/shop equip": [
       "商店",
       "装备已购外观或展示小物。",
       "玩家",
       "/shop equip 1",
-      "武器皮肤需主手持有同类工具。"
+      "先停止使用主手物品，再手持一件对应的原版装备。盔甲套装按套解锁，逐件拿在主手应用，支持海龟壳和普通添翼胸甲。先换装再添翼也会保留套装外观。弓、弩、钓鱼竿和重锤分别匹配，弓和弩不能混用。趣味实物直接手持右键使用。"
     ],
     "/shop restore": [
       "商店",
       "还原当前主手物品的外观。",
       "玩家",
       "/shop restore",
-      "保留已购权益。"
+      "先停止使用主手物品。还原主手一件，保留已购权益、名称、耐久、附魔、盔甲纹饰、染色和弩中已装填的弹药。"
     ],
     "/shop hide": [
       "商店",
@@ -487,16 +430,175 @@
       "玩家",
       "/contribution activity",
       "含已发放的行为奖励，不含旧建设度和签到。"
+    ],
+    "/shop admin put": [
+      "商店管理",
+      "上架商品，自动分配不可复用编号。",
+      "管理员",
+      "/shop admin put item minecraft:torch \"火把\" 16 20 照明用品",
+      "支持 item <物品及组件>或 `hand_item`（玩家主手完整组件快照，不消耗）。旧直接物品语法兼容。每份数量 1—64，与手持数量独立。售价正整数，名称≤64 字、描述≤512 字，组件定义≤2048 字符。"
+    ],
+    "/contribution admin account list <cursor>": [
+      "账户管理",
+      "从指定唯一标识符游标继续账户列表。",
+      "管理员",
+      "/contribution admin account list <上一页返回的唯一标识符>",
+      "翻页时使用上一页提供的游标。"
+    ],
+    "/contribution admin account list": [
+      "账户管理",
+      "按唯一标识符游标分页列出账户。",
+      "管理员",
+      "/contribution admin account list",
+      "聊天每页 8 人，点击流水查看该账户。控制台每页 20 人，打印完整唯一标识符。"
+    ],
+    "/contribution admin account create": [
+      "账户管理",
+      "用玩家的唯一标识符和名称创建账户。",
+      "管理员",
+      "/contribution admin account create <唯一标识符> PlayerName",
+      "先核对玩家身份。迁移已有数据请查阅 account migrate。"
+    ],
+    "/contribution admin balance add": [
+      "账户管理",
+      "增加贡献值，可指定是否增加历史总收入。",
+      "管理员",
+      "/contribution admin balance add CaoZei 100 \"活动奖励\" true",
+      "金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。"
+    ],
+    "/contribution admin balance remove": [
+      "账户管理",
+      "扣除贡献值，可指定是否减少历史总收入。",
+      "管理员",
+      "/contribution admin balance remove CaoZei 50 \"管理扣款\" false",
+      "金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。"
+    ],
+    "/contribution admin balance retry": [
+      "账户管理",
+      "沿用原请求唯一标识符重试不确定结果的账户变动。",
+      "管理员",
+      "/contribution admin balance retry <唯一标识符> CaoZei 100 \"活动奖励\" true",
+      "金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。"
+    ],
+    "/contribution admin server diagnose": [
+      "账户管理",
+      "诊断并触发安全恢复，在聊天栏反馈报告。",
+      "管理员等级 3 或控制台",
+      "/contribution admin server diagnose",
+      "每实例一个会话、15 秒冷却。约 100 游戏刻后复查，不跳过数据保护。"
+    ],
+    "/contribution admin server telemetry": [
+      "账户管理",
+      "查看本服观测状态、写入量、队列和丢弃数。",
+      "管理员等级 3 或控制台",
+      "/contribution admin server telemetry",
+      "每台服务器在自己的世界目录中独立记录。关闭时请检查 contribution/telemetry/server/settings.json。"
+    ],
+    "/shop admin modify": [
+      "商店管理",
+      "打开编辑页或按顺序修改名称、数量、售价、描述。",
+      "管理员",
+      "/shop admin modify 1 - - 35",
+      "- 保留对应字段，省略尾部保持不变。物品、排序、状态通过完整管理表单修改。"
+    ],
+    "/shop admin unlist": [
+      "商店管理",
+      "按编号下架，保留历史与待发订单。",
+      "管理员",
+      "/shop admin unlist 1",
+      "不会删除记录。"
+    ],
+    "/contribution help": [
+      "贡献值",
+      "查看贡献值命令帮助。",
+      "玩家或控制台",
+      "/contribution help",
+      "青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。"
+    ],
+    "/stock help": [
+      "股票",
+      "查看股票命令帮助。",
+      "玩家或控制台",
+      "/stock help",
+      "青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。"
+    ],
+    "/shop help": [
+      "商店",
+      "查看商店命令帮助。",
+      "玩家或控制台",
+      "/shop help",
+      "青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。"
+    ],
+    "/contribution admin": [
+      "账户管理",
+      "按任务查看管理命令。",
+      "管理员等级 3 或控制台",
+      "/contribution admin",
+      "分为账户、调账、活动和运维。商品管理另用 /shop admin。"
+    ],
+    "/contribution admin account": [
+      "账户管理",
+      "查看账户管理命令。",
+      "管理员等级 3 或控制台",
+      "/contribution admin account",
+      "列出账户、核对流水、创建账户、检查假人或迁移身份。"
+    ],
+    "/contribution admin account bots": [
+      "账户管理",
+      "统计名称以 bot_ 开头的账户数量。",
+      "管理员等级 3 或控制台",
+      "/contribution admin account bots",
+      "只读取数量，不区分大小写。删除前先用账户列表核对并备份。"
+    ],
+    "/contribution admin account bots clean confirm": [
+      "账户管理",
+      "删除符合前缀条件的账户及关联记录。",
+      "管理员等级 3 或控制台",
+      "/contribution admin account bots clean confirm",
+      "危险操作。先核对当前名称以 bot_ 开头的账户并备份。执行时重新匹配，删除无法撤销。"
+    ],
+    "/contribution admin balance": [
+      "账户管理",
+      "查看调账命令。",
+      "管理员等级 3 或控制台",
+      "/contribution admin balance",
+      "金额填正数。原因有中文或空格时用英文双引号包住。重试时从原回执填入。"
+    ],
+    "/contribution admin event": [
+      "签到",
+      "查看活动创建命令。",
+      "管理员等级 3 或控制台",
+      "/contribution admin event",
+      "在主服创建，起止日期按签到时区，领取活动用 /contribution checkin events。"
+    ],
+    "/contribution admin server": [
+      "账户管理",
+      "查看诊断和数据导出命令。",
+      "管理员等级 3 或控制台",
+      "/contribution admin server",
+      "观测状态和导出文件仅覆盖当前实例。"
     ]
   },
   "guides": [
+    [
+      "命令入口",
+      "玩家用 /contribution help、/stock help、/shop help。青色直接查看，金色填入聊天栏。管理命令集中在 /contribution admin 和 /shop admin。控制台省略开头的斜杠。"
+    ],
+    [
+      "旧命令与安全",
+      "兼容写法用于已有脚本。0.5.1 起 bot_check 改为只读。删除前先用 /contribution admin account bots 检查，核对前缀和备份，再显式确认。界面与回执类命令请使用对应按钮。"
+    ],
     [
       "公开排行榜",
       "通过 /contribution leaderboard 查看富豪榜，并切换历史贡献、总建设度及各行业榜。每榜前 100 名，每页 8 名，缓存 15 秒。同值按唯一标识符排序。建设度榜依据九行业已入库正值，排除 bot_ 账户。"
     ],
     [
+      "实服记录与反馈",
+      "管理员用 /contribution admin server telemetry export 导出本服日志，查看计分折减、商店消费、股票成交和股东分红。玩家可在安装同版模组的客户端执行 /contributionexport 导出本机界面等待和绘制统计。两端独立保留原始记录，默认 30 天、128 MiB。不会自动上传。关闭请把各自 settings.json 中的 enabled 设为 false 后重启。仅分享确认过的 ZIP，切勿分享服务端密钥。"
+    ],
+    [
       "手动诊断",
-      "管理员等级 3 或控制台执行 /contribution diagnose，检查数据库、主服时钟、规则、统计缓冲、缺失关账与核算进度并触发安全恢复。约 100 游戏刻后聊天报告复查。每实例一个会话、15 秒冷却。不会删除数据、强制解锁或跳过关账。配置冲突、时间回退和缺失节点需人工处理。"
+      "管理员等级 3 或控制台执行 /contribution admin server diagnose，检查数据库、主服时钟、规则、统计缓冲、缺失关账与核算进度并触发安全恢复。约 100 游戏刻后聊天报告复查。每实例一个会话、15 秒冷却。不会删除数据、强制解锁或跳过关账。配置冲突、时间回退和缺失节点需人工处理。"
     ],
     [
       "安装",
@@ -504,19 +606,19 @@
     ],
     [
       "账户与统计",
-      "余额和历史总收入为非负 32 位整数。成功放置和挖掘保留原始次数。服务器建设度继续用于繁荣度展示，股票和扶持使用个人折后活跃分。个人奖励按实际行为独立计分，每 1,000 活跃分折算 1 贡献值。原建设度权重只计算升级前历史。"
+      "每 1,000 折后活跃分折算 1 点贡献值。交互、批量、工程、探索组的每小时有效分上限分别为 1,500、9,000、16,000、8,000，对应 UTC 每日上限为 3,000、18,000、40,000、20,000。普通和敌对击杀与敲钟共用交互组。额度只影响奖励和派生有效分，原始统计另计。"
     ],
     [
       "签到与奖励",
-      "现实自然日使用 rewards.timeZone（默认 Asia/Shanghai）。累计在线 600 秒自动签到。默认 7 天周期奖励为 10、10、10、10、15、25、25，漏签重置。活动签到日期首尾包含，每人一次，可含贡献值、物品或扩展提供者奖励。行为奖励默认 300 秒后台扫描一次。"
+      "现实自然日使用 rewards.timeZone（默认 Asia/Shanghai）。累计在线 600 秒自动签到。同一批积压记录按日期先后结算。默认 7 天周期奖励为 10、10、10、10、15、25、25，漏签重置。活动签到日期首尾包含，每人一次，可含贡献值、物品或扩展提供者奖励。行为奖励默认 300 秒后台扫描一次。"
     ],
     [
       "股票与主服时间",
-      "市场使用服务端主世界时钟，子服只读主服发布的时钟。不是客户端时间。时钟每 20 游戏刻独立发布，不受结算等待/失败影响。刷新和推送按消息序号接收，旧结果不能覆盖新时钟。股票屏幕不暂停单人世界。真正暂停、离线、数据库不可用或时钟超过 5 秒未更新时停止交易，恢复后等待新心跳。第 3 游戏日起每天 08:00 核算。核算完成后正常股票全天可交易，核算落后时暂停。市场目标20只正常股票，每行业至少一只可买。待退市股票保留卖出窗口，可临时超过20只。启动及14:00退市后修复补位，覆盖优先于最近五条退市排除，缩容保护最后一只。退市按当日价格全额返还。专用市场点选股票行查看近 30 日。/stock check 省略范围时查 360 日。详情支持 7 日、30 日、360 日和全部。"
+      "第三个游戏日起开放，主服每 20 游戏刻发布心跳。心跳超过 5 秒或公司整点结算未完成时暂停交易。公司业绩、买入锁定和日线使用现实 UTC 时间，睡觉跳夜不推进。每周一 UTC 零点派发常驻公司的上周分红。界面可查看 7 日、30 日、360 日或全部走势。"
     ],
     [
       "股票交易操作",
-      "原版股票页可分页筛选，专用股票页可按编号、物品 ID、行业或名称搜索。点行查详情，勾选左侧方框准备批量买卖，筛掉的股票会取消勾选。先看可交易量与原因，再核对股数、费用及预计余额。价格或核算日变化时请刷新。批量交易逐只成交，查看回执后再决定下一步。文字 buy、sell、batch 按收到命令时的规则直接执行。"
+      "原版股票页可分页筛选，专用股票页可按编号、物品 ID、行业或名称搜索。点行查详情，勾选左侧方框准备批量买卖，筛掉的股票会取消勾选。先看可交易量与原因，再核对股数、费用及预计余额。总额变化或跨过整点时请刷新。批量交易逐只成交，查看回执后再决定下一步。文字 buy、sell、batch 按收到命令时的规则直接执行。"
     ],
     [
       "冷门行业扶持",
@@ -524,19 +626,19 @@
     ],
     [
       "商店与组件物品",
-      "共享目录为 105 个内置外观留出容量，另支持管理员配置的商品。购买外观直接解锁账号权益。实物商品的组件在下单时复制到待发记录，编辑商品不改变已付款物品。物品交付在主线程执行。"
+      "默认目录有 153 件商品，其中 149 款外观按账号解锁，4 种趣味实物按份交付。另有 256 个自定义商品名额。主服启动补齐缺项，保留已编辑的价格、排序和下架状态。购买实物时保存完整组件，后续编辑不改变已付订单。掉线时未发出的实物留在队列中，重新登录或执行 /shop claim 可尝试领取。"
     ],
     [
       "界面操作",
-      "贡献值首页显示余额与累计收入。管理员可在账户列表筛选并点击查看账户。股票和商品在原版对话框中支持悬停查看详情，专用商店用网格展示商品并单独显示所选商品。使用滚轮浏览列表，滚动条显示当前位置。Esc 返回上级，翻页不改变上级。/contribution ui_vanilla、/stock ui_vanilla、/shop ui_vanilla 分别切换到原版对话框，保留已加载的图标资源。"
+      "贡献值首页显示余额与累计收入。管理员可在账户列表筛选并点击查看账户。原版对话框可悬停查看股票和商品详情。选装客户端的商店支持搜索、分类、滚轮和拖动滚动条。焦点离开输入框后可用 Page Up 和 Page Down 翻屏，Home 和 End 跳到首尾。目录快照过大时回退原版分页。/contribution ui_vanilla、/stock ui_vanilla、/shop ui_vanilla 分别切换到原版对话框，保留已加载的图标资源。"
     ],
     [
       "内置物品与资源包",
-      "装备包括添翼胸甲、强化装备、主题盔甲和变形帽子，道具包括喇叭、哑炮、头颅采集及原初物品。配方和用法见维基对应条目。强化工具具有下界合金级采集能力，挖掘速度与修复材料依原材质，保留名称和皮肤。飞行与受击分别采用工具和盔甲耐久规则。原版客户端加载 0.3.2 外观资源包后，可查看装备模型和专用导航图标。资源包保留原版对话框布局。"
+      "装备包括添翼胸甲、强化装备、主题盔甲和变形帽子。喇叭、哑炮、头颅采集及原初物品的用法见维基。强化工具具有下界合金级采集能力，挖掘速度与修复材料依原材质，保留名称和皮肤。飞行与受击分别采用工具和盔甲耐久规则。管理员可用 /loot give @s loot contribution:items/middle_finger 取得可染色的中指手套，长按使用键举起，手动放进头盔栏可佩戴。原版客户端加载 0.6.1 外观资源包后，可查看装备模型、动态贴图和专用导航图标，仍使用原版对话框布局。"
     ],
     [
       "数据与运维",
-      "单服默认世界内嵌入式 H2。群组服共享 MySQL，唯一 mainServer 执行迁移、日结算与全服奖励扫描，子服只验证迁移。启动配置在 config/contribution/server.json，改连接/身份/奖励需各服同步重启。密码可用 CONTRIBUTION_DB_PASSWORD 覆盖。切换数据库不会自动搬迁数据。"
+      "单服默认世界内嵌入式 H2。群组服共享 MySQL，唯一 mainServer 执行迁移、日结算与全服奖励扫描，子服只验证迁移。启动配置在 config/contribution/server.json，改连接/身份/奖励需各服同步重启。密码可用 CONTRIBUTION_DB_PASSWORD 覆盖。从 0.5.2 之前的 H2 库升级时，首次执行 V30 迁移须保持原 Java 时区，先备份再启动。切换数据库不会自动搬迁数据。"
     ],
     [
       "规则重载",
@@ -548,7 +650,7 @@
     ],
     [
       "外观与收藏",
-      "商店分款出售 91 款武器皮肤与 14 个展示小物。购买后可以重复装备及还原。旧原初物品仍能按原流程选择一次外观，原有待发订单继续有效。安装客户端模组后可按分类浏览，在商品预览区查看大图和说明。旧原初物品需在选款预览页确认定型。"
+      "商店按款出售 135 款装备皮肤和 14 个展示小物。深潜者、赤鬼、白蔷薇、逐星者四套盔甲各 270 点，整套解锁，主手逐件应用，可混搭。潮汐、熔日、蔷薇、星轨各有 10 款动态皮肤，涵盖原有六类装备及弓、弩、钓鱼竿、重锤。每帧 32×32，每 3 游戏刻换帧，共 8 帧。旧原初物品仍可选择一次外观。方糖骰子、日月硬币、星屑棱镜、青羽风铃按实物购买，手持右键或潜行右键使用，共用 30 游戏刻冷却。结果只发给使用者。"
     ],
     [
       "周期调度与安全兜底",
@@ -568,34 +670,79 @@
     ],
     [
       "行业活跃与股价",
-      "股票独立于旧繁荣度。每人每行业每游戏日最多计入 1000 折后有效分。活跃日按各行业当日与此前至多六个活跃日均分的差异，加上个股波动和向初价轻微回归更新价格。稳健型初价 20 至 29，成长型初价 30 至 40，普通波动带分别为 5% 和 8%，低价股保留 1 点变动空间。非活跃日沿用昨收，旧事件按约收尾。每个活跃日最多轮换一只满三天的空仓旧版股，持股不因换版强卖。"
+      "十家常驻公司覆盖九行业。每人每家公司每现实小时最多计入 1,000 折后分，全服合计上限 2,000。精工制造、远征补给的小批次仅定价时按 8 倍和 3 倍放大，最多放大到每小时 1,000 分，原已超出时保留原分。近 24 小时与 168 小时的分数决定基本价值，全服每持有 4 股加价 1 点，最多加 8 点。买卖都逐股计价。机器产量、繁荣度和行业扶持加分不进入公司业绩。"
     ],
     [
-      "股票候选映射",
-      "股票候选由开发者确认的专用XLSX导入，按物品命名空间ID与行业对应，不使用序号或行顺序。当前映射1535个物品，九行业分别为土建园林391、采矿冶金77、能源化工56、加工制造512、科技魔法86、农林牧渔133、军工食药102、流通服务62、文教民生116。运行时从JAR内stock_industry_map.json加载“稳定行业ID→物品ID数组”，stock_item_names.json保存中文名，stock_catalog_manifest.json记录源表SHA-256和数量。首次使用一次加载、验证并缓存不可变行业列表。上市不读取XLSX、不逐次解析JSON。映射必须覆盖九个行业、每行业至少两个候选、ID存在于26.3注册表且全局唯一、中文名非空。异常会拒绝使用，不静默回退旧36候选。新上市股票采用新映射，已上市股票的行业、名称、持仓和历史记录保留，直到正常退市。补位先在有合格候选的缺失行业中等概率选行业，再在该行业的合格物品中等概率抽取。若覆盖受最近退市排除阻挡，只对缺失行业放宽排除。行业覆盖齐全后，剩余名额先等概率选有候选的行业，再抽物品，候选数多不增加行业概率。ACTIVE与RETIRING的物品ID都排除，不重复上市。"
+      "限时项目与清算",
+      "42 个项目共用两个席位。两家公司近七日各满 1,000 分才有资格预告，预告 24 小时后开盘。项目按两家来源的窗口分几何平均定价，不分红，主行业占用持仓限额。经营 14 到 42 个现实日，停买后可卖 72 小时，随后按全部持仓反向卖出的总额按股分配、逐人取整扣费。离线照常到账，溢出款项用 /stock claim 领取。"
+    ],
+    [
+      "公司分红与旧股切换",
+      "每家常驻公司每周满 1,000 有效分获得 1 点预算，满 4,000 分为 2 点，此后每 2,000 分增加 1 点，最多 12 点。按整周持有股数占比分配，向下取整，每股最多 1 点。卖出先扣合格股，补买不恢复资格。旧事件结清后旧股按最后价格免费兑回，保留快照和交易历史，溢出款项可用 /stock claim 领取。"
     ]
   ],
   "examples": {
     "/contribution ui <page>": "/contribution ui home",
     "/shop buy <offer> <quantity> <revision>": "/shop buy 1 1 0",
     "/shop showcase <player>": "/shop showcase Steve",
-    "/contribution add <selected> <amount> <reason> <affectTotalIncome>": "/contribution add @p 100 \"活动奖励\" true",
-    "/contribution add <selected> <amount> <reason> <affectTotalIncome> <note>": "/contribution add @p 100 \"活动奖励\" true 例行核对",
-    "/contribution add <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution add Steve 100 \"活动奖励\" true 例行核对",
-    "/contribution remove <selected> <amount> <reason> <affectTotalIncome>": "/contribution remove @p 50 \"管理扣款\" false",
-    "/contribution remove <selected> <amount> <reason> <affectTotalIncome> <note>": "/contribution remove @p 50 \"管理扣款\" false 例行核对",
-    "/contribution remove <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution remove Steve 50 \"管理扣款\" false 例行核对",
-    "/contribution retry <id> <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution retry <唯一标识符> Steve 100 \"活动奖励\" true 例行核对",
-    "/shop modify <id>": "/shop modify 1",
-    "/shop modify <id> <name>": "/shop modify 1 \"纪念火把\"",
-    "/shop modify <id> <name> <count>": "/shop modify 1 - 16",
-    "/shop modify <id> <name> <count> <price>": "/shop modify 1 - - 35",
-    "/shop modify <id> <name> <count> <price> <description>": "/shop modify 1 - - 35 照明用品",
     "/shop put_on <legacy_item> <name> <count> <price>": "/shop put_on minecraft:torch \"火把\" 16 20",
     "/shop put_on <legacy_item> <name> <count> <price> <description>": "/shop put_on minecraft:torch \"火把\" 16 20 照明用品",
-    "/shop put_on hand_item <name> <count> <price>": "/shop put_on hand_item \"火把\" 16 20",
-    "/shop put_on hand_item <name> <count> <price> <description>": "/shop put_on hand_item \"火把\" 16 20 照明用品",
-    "/shop put_on item <item> <name> <count> <price>": "/shop put_on item minecraft:torch \"火把\" 16 20",
-    "/shop put_on item <item> <name> <count> <price> <description>": "/shop put_on item minecraft:torch \"火把\" 16 20 照明用品"
-  }
+    "/contribution admin balance add <selected> <amount> <reason> <affectTotalIncome>": "/contribution admin balance add @p 100 \"活动奖励\" true",
+    "/contribution admin balance add <selected> <amount> <reason> <affectTotalIncome> <note>": "/contribution admin balance add @p 100 \"活动奖励\" true 例行核对",
+    "/contribution admin balance add <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution admin balance add Steve 100 \"活动奖励\" true 例行核对",
+    "/contribution admin balance remove <selected> <amount> <reason> <affectTotalIncome>": "/contribution admin balance remove @p 50 \"管理扣款\" false",
+    "/contribution admin balance remove <selected> <amount> <reason> <affectTotalIncome> <note>": "/contribution admin balance remove @p 50 \"管理扣款\" false 例行核对",
+    "/contribution admin balance remove <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution admin balance remove Steve 50 \"管理扣款\" false 例行核对",
+    "/contribution admin balance retry <id> <target> <amount> <reason> <affectTotalIncome> <note>": "/contribution admin balance retry <唯一标识符> Steve 100 \"活动奖励\" true 例行核对",
+    "/shop admin put hand_item <name> <count> <price>": "/shop admin put hand_item \"火把\" 16 20",
+    "/shop admin put hand_item <name> <count> <price> <description>": "/shop admin put hand_item \"火把\" 16 20 照明用品",
+    "/shop admin put item <item> <name> <count> <price>": "/shop admin put item minecraft:torch \"火把\" 16 20",
+    "/shop admin put item <item> <name> <count> <price> <description>": "/shop admin put item minecraft:torch \"火把\" 16 20 照明用品",
+    "/shop admin modify <id>": "/shop admin modify 1",
+    "/shop admin modify <id> <name>": "/shop admin modify 1 \"纪念火把\"",
+    "/shop admin modify <id> <name> <count>": "/shop admin modify 1 - 16",
+    "/shop admin modify <id> <name> <count> <price>": "/shop admin modify 1 - - 35",
+    "/shop admin modify <id> <name> <count> <price> <description>": "/shop admin modify 1 - - 35 照明用品"
+  },
+  "compatibility": {
+    "/contribution accounts-next <cursor>": "/contribution admin account list <cursor>",
+    "/contribution accounts": "/contribution admin account list",
+    "/contribution account create": "/contribution admin account create",
+    "/contribution account migrate": "/contribution admin account migrate",
+    "/contribution checkin event": "/contribution admin event",
+    "/contribution add": "/contribution admin balance add",
+    "/contribution remove": "/contribution admin balance remove",
+    "/contribution retry": "/contribution admin balance retry",
+    "/contribution diagnose": "/contribution admin server diagnose",
+    "/contribution telemetry": "/contribution admin server telemetry",
+    "/shop put_on hand_item": "/shop admin put hand_item",
+    "/shop put_on item": "/shop admin put item",
+    "/shop modify": "/shop admin modify",
+    "/shop take_off": "/shop admin unlist"
+  },
+  "legacy": [
+    "/contribution bot_check",
+    "/contribution history-search",
+    "/shop put_on <legacy_item>"
+  ],
+  "generated": [
+    "/contribution history-next",
+    "/contribution history-search-next",
+    "/contribution ui",
+    "/contribution admin account list <cursor>",
+    "/contribution admin balance retry",
+    "/stock ui",
+    "/stock order",
+    "/stock retry",
+    "/stock batch-retry",
+    "/shop refresh",
+    "/shop back",
+    "/shop page",
+    "/shop retry",
+    "/shop admin page",
+    "/shop admin publish",
+    "/shop admin save",
+    "/shop buy <offer> <quantity> <revision>",
+    "/weapon_skin"
+  ]
 }

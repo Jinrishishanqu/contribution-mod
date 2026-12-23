@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="用 /contribution query 看还能花多少贡献值，用 /contribution history 查每笔收支和交易后的余额。"><title>贡献值账户 · 贡献值维基 0.3.2</title>
+<meta name="description" content="用 /contribution query 看还能花多少贡献值，用 /contribution history 查每笔收支和交易后的余额。"><title>贡献值账户 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="account"><a class="skip-link" href="#account">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -98,20 +98,20 @@
 <tr><td><a class="wikilink" href="checkin.html#checkin">每日签到</a>和活动签到</td><td><code>CHECK_IN</code>、<code>EVENT_CHECK_IN</code></td><td>增加到账的贡献值</td></tr>
 <tr><td><a class="wikilink" href="rewards.html#rewards">活跃奖励</a></td><td><code>DEVELOP</code></td><td>增加实际发放额</td></tr>
 <tr><td><a class="wikilink" href="shop.html#shop">商店</a>购买</td><td><code>SHOP_BUY</code></td><td>不变</td></tr>
-<tr><td><a class="wikilink" href="stock.html#stock">股票</a>买入、卖出</td><td><code>SPEND</code>、<code>STOCK</code></td><td>不变</td></tr>
-<tr><td>退款和退市返还</td><td><code>REFUND</code></td><td>不变</td></tr>
+<tr><td><a class="wikilink" href="stock.html#stock">股票</a>买入、卖出及常驻股周分红</td><td><code>SPEND</code>、<code>STOCK</code></td><td>不变</td></tr>
+<tr><td>退款、项目清算、旧股返还与股票余款</td><td><code>REFUND</code></td><td>不变</td></tr>
 <tr><td>管理员调整</td><td><code>ADMIN</code></td><td>按命令中的选项增减或保持原值</td></tr>
 <tr><td>额外奖励、外部操作、税费</td><td><code>BONUS</code>、<code>EXTERNAL</code>、<code>TAX</code></td><td>按调用方的设置处理</td></tr>
 </tbody>
 </table></div>
-<p>流水中的正数表示到账，负数表示扣款。股票卖出一栏显示扣除手续费后的净额。若成交额恰好被手续费抵消，持股会减少，余额不动，也不会多出一条零金额账户流水。</p>
+<p>流水中的正数表示到账，负数表示扣款。股票卖出和项目清算记录显示扣除手续费后的实际到账额。若成交额恰好被手续费抵消，持股会减少，余额不动，也不会多出一条零金额账户流水。</p>
 </section>
 <section class="wiki-section" id="account-查询余额与流水">
 <h2>查一笔没对上的钱</h2>
-<ol><li>输入 <code>/contribution history</code>，先看最近几笔记录的时间、变动量、余额和原因。也可在首页点「我的流水」。</li><li>若记录很多，用 <code>history-search self</code> 加上筛选条件。下面三条命令依次查行为奖励、商店扣款和股票相关流水。</li><li>按聊天中的翻页提示继续往前查。时间相同的记录按写入顺序从新到旧排列。</li></ol>
-<pre class="code" data-language="text"><code>/contribution history-search self type=DEVELOP
-/contribution history-search self type=SHOP_BUY
-/contribution history-search self source=contribution:stock</code></pre>
+<ol><li>输入 <code>/contribution history</code>，先看最近几笔记录的时间、变动量、余额和原因。也可在首页点「我的流水」。</li><li>若记录很多，在 <code>history</code> 后直接加筛选条件。按 Tab 可补全类型和日期。下面三条命令依次查行为奖励、商店扣款和股票相关流水。</li><li>点击「下一页流水」保留筛选条件继续往前查。记录时间相同时，后写入的排在前面。</li></ol>
+<pre class="code" data-language="text"><code>/contribution history type=DEVELOP
+/contribution history type=SHOP_BUY
+/contribution history source=contribution:stock</code></pre>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">条件</th><th scope="col">写法与用途</th></tr></thead>
 <tbody>
@@ -125,14 +125,15 @@
 <details class="source-details"><summary>管理员代查与翻页范围</summary><div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">命令</th><th scope="col">用途</th></tr></thead>
 <tbody>
-<tr><td><code>/contribution accounts</code></td><td>按名称分页查全部账户</td></tr>
+<tr><td><code>/contribution admin account list</code></td><td>按名称分页查全部账户</td></tr>
 <tr><td><code>/contribution query &lt;玩家&gt;</code></td><td>查看指定玩家的余额和历史总收入</td></tr>
 <tr><td><code>/contribution history &lt;玩家&gt;</code></td><td>查看指定玩家的流水</td></tr>
 <tr><td><code>/contribution history *</code></td><td>查看全服流水</td></tr>
-<tr><td><code>/contribution history-search * server=survival to=2026-09-28</code></td><td>查询指定子服截至该日的全服记录</td></tr>
+<tr><td><code>/contribution history * server=survival to=2026-09-28</code></td><td>查询指定子服截至该日的全服记录</td></tr>
 </tbody>
 </table></div>
-<p>可用在线或离线玩家名称、唯一标识符，或恰好选中一人的目标选择器。聊天查询默认每页 20 条，单次最多 100 条。翻页链接携带时间和记录序号，保留筛选条件。</p>
+<p>管理员可以在 <code>history</code> 和筛选条件之间加上一个目标，例如 <code>/contribution history Steve type=ADMIN</code>。可用在线或离线玩家名称、完整 <code>UUID</code>，或恰好选中一人的选择器。聊天里的账户列表和流水每页 8 条，点账户旁的「流水」查看记录。悬停看完整时间、类型与编号，点击该条可复制流水编号。控制台每页 20 条并打印下一页命令。</p>
+<p>旧写法 <code>/contribution history-search self type=SHOP_BUY</code> 仍可查自己。新写法直接省略 <code>self</code>。管理员输入 <code>/contribution history self</code> 时，查询的是名为 <code>self</code> 的玩家。</p>
 <p>管理员可查归档，默认最近 365 天，单次最多 365 天。只填 <code>from</code> 时从该日往后取，只有 <code>to</code> 时从该日往前取。</p></details>
 </section>
 <section class="wiki-section" id="account-0-2-3-排行榜与旧数据升级">
@@ -171,18 +172,18 @@
 </section>
 <section class="wiki-section" id="account-补充资料">
 <h2>管理员操作与数据保留</h2>
-<details class="source-details" id="account-管理员增减余额"><summary>调整余额时如何选择收入选项</summary><pre class="code" data-language="text"><code>/contribution add &lt;玩家&gt; &lt;数量&gt; &lt;原因&gt; &lt;影响历史总收入:true|false&gt; [备注]
-/contribution remove &lt;玩家&gt; &lt;数量&gt; &lt;原因&gt; &lt;影响历史总收入:true|false&gt; [备注]</code></pre>
-<p>在游戏内或控制台用命令提交，图形页面用于查询。<code>add</code> 增加余额，<code>remove</code> 扣减余额。最后的布尔值填 <code>true</code>，历史总收入会随余额等额变动。填 <code>false</code> 时只改余额。备注可省略。</p>
+<details class="source-details" id="account-管理员增减余额"><summary>调整余额时如何选择收入选项</summary><pre class="code" data-language="text"><code>/contribution admin balance add &lt;玩家&gt; &lt;数量&gt; &quot;原因&quot; &lt;true|false&gt; [备注]
+/contribution admin balance remove &lt;玩家&gt; &lt;数量&gt; &quot;原因&quot; &lt;true|false&gt; [备注]</code></pre>
+<p>先用 <code>/contribution query &lt;玩家&gt;</code> 核对账户，再从 <code>/contribution admin balance</code> 填入命令。<code>add</code> 增加余额，<code>remove</code> 扣减余额，数量都填正整数。选 <code>true</code> 时历史总收入随余额等额变动，选 <code>false</code> 时只改余额。中文或含空格的原因用英文双引号括起，备注可省略。</p>
 <p>提交时先收到请求标识符及可点击的重试命令。成功流水的操作人记作 <code>command-&lt;执行者&gt;</code>，来源为 <code>contribution:admin_command</code>。</p></details>
-<details class="source-details" id="account-幂等与重试"><summary>网络超时后，怎样避免重复扣款</summary><p>保留原请求标识符。管理员用 <code>/contribution retry</code>，商店用 <code>/shop retry</code>，按原提示原样重试。已经完成的请求只返回原结果，回滚的请求可重新执行。</p>
+<details class="source-details" id="account-幂等与重试"><summary>网络超时后，怎样避免重复扣款</summary><p>先查流水。管理员点原消息里的「保留原请求重试」，核对预填的 <code>/contribution admin balance retry</code>，保留请求编号和带正负号的原金额。商店用 <code>/shop retry</code>，按原提示重试。已经完成的请求只返回原结果，回滚的请求可重新执行。</p>
 <p>玩家、金额、类型、来源、原因、备注和收入选项都要与原请求一致。变更参数会触发 <code>IDEMPOTENCY_CONFLICT</code>。账户更新、流水写入和请求去重在同一事务内完成。</p></details>
 <details class="source-details" id="account-流水的归档"><summary>一年以前的流水去了哪里</summary><p>在线表至少保留一年。超过一年且已完整过期的 <code>UTC</code> 自然月移入同库的 <code>contribution_transaction_archive</code>，未满条件的月份仍留在在线表。管理员可查归档，流水和防止重复执行的标识符继续保留。</p>
 <p>归档在主服游戏时间 08:00 至 18:00 之间运行，每 600 游戏刻最多搬移 500 条，复制与删除在同一事务中完成。</p></details>
-<details class="source-details" id="account-创建账户与-uuid-迁移"><summary>手动开户与更换唯一标识符</summary><p><code>/contribution account create &lt;UUID&gt; &lt;玩家名称&gt;</code> 创建零余额、零收入的账户。该唯一标识符必须尚无账户，玩家名称也必须没有被其他标识符占用。</p>
-<p>玩家更换身份后，管理员核实新旧标识符，再考虑 <code>/contribution account migrate &lt;旧UUID&gt; &lt;新UUID&gt; confirm</code>。</p>
+<details class="source-details" id="account-创建账户与-uuid-迁移"><summary>手动开户与更换唯一标识符</summary><p><code>/contribution admin account create &lt;UUID&gt; &lt;玩家名称&gt;</code> 创建零余额、零收入的账户。填写带连字符的完整唯一标识符，名称限 3 至 16 个英文字母、数字或下划线，不能以 <code>bot_</code> 开头。该标识符必须尚无账户，名称也必须没有被其他标识符占用。</p>
+<p>玩家更换身份后，管理员核实新旧标识符，再考虑 <code>/contribution admin account migrate &lt;旧UUID&gt; &lt;新UUID&gt; confirm</code>。</p>
 <ol><li>先备份，处理完结果不明的交易，群组服先停其他子服。只在主服务器无人在线时从主服控制台执行。</li><li>目标必须尚无账户或完全空白。已有余额、流水、统计、持仓等记录的目标不能与原账户合并。</li><li>迁移会转移账户、流水、统计、持仓、奖励及外观等关联数据，并在 <code>account_uuid_migration</code> 留下记录。完成后改用新身份查询，停止重试旧身份的请求。</li></ol></details>
-<details class="source-details" id="account-假人账户清理"><summary>清理名称带有假人前缀的账户</summary><div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">执行前先核实名称并备份</span><span class="msgbox-text"><code>/contribution bot_check</code> 会删除名称仍以 <code>bot_</code> 开头的账户及关联流水、统计、股票、签到、商店与奖励记录。模组内无法撤销。全服已汇总的历史建设度不会回退。</span></div></div></details>
+<details class="source-details" id="account-假人账户清理"><summary>清理名称带有假人前缀的账户</summary><div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">执行前先核实名称并备份</span><span class="msgbox-text"><code>/contribution admin account bots</code> 和旧命令 <code>/contribution bot_check</code> 只统计名称以 <code>bot_</code> 开头的账户，忽略大小写。先用账户列表核实并<a class="wikilink" href="data.html#data">备份数据</a>。发送 <code>/contribution admin account bots clean confirm</code> 才会删除执行时仍匹配的账户及关联流水、统计、股票、签到、商店和奖励记录。模组内无法撤销，全服已汇总的历史建设度不会回退。</span></div></div></details>
 </section>
         </div><!-- end prose -->
         <footer class="pager"><a href="interface.html#interface"><small>上一篇</small>界面操作</a><a href="development.html#development"><small>下一篇</small>行业建设度</a></footer>

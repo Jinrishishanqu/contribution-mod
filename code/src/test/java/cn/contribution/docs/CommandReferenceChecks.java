@@ -121,6 +121,8 @@ public final class CommandReferenceChecks {
             };
         }
         if (type instanceof com.mojang.brigadier.arguments.BoolArgumentType) return "true|false";
+        if (type instanceof net.minecraft.commands.arguments.IdentifierArgument)
+            return "资源标识符（命名空间:路径）";
         if (type instanceof net.minecraft.commands.arguments.item.ItemArgument) return "原版物品[数据组件]";
         if (type instanceof net.minecraft.commands.arguments.EntityArgument) return "玩家选择器";
         if (type instanceof com.mojang.brigadier.arguments.IntegerArgumentType

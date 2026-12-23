@@ -28,6 +28,15 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 public final class AccountService extends ContributionApi {
+    private static final String HISTORY_SELECT =
+            "SELECT transaction_id, player_name, amount, balance_after, type, reason, created_at,"
+                    + " record_no FROM ";
+    private static final String HISTORY_ORDER = "created_at DESC, record_no DESC LIMIT ?";
+    private static final String CURSOR_SELECT =
+            "SELECT record_no, player_uuid, created_at, type, source, server_id FROM ";
+    private static final String REPLAY_SELECT =
+            "SELECT transaction_id, request_hash, balance_before, balance_after FROM ";
+
     private final DatabaseService database;
     private final String serverId;
 
@@ -49,7 +58,8 @@ public final class AccountService extends ContributionApi {
                         statement.setBytes(1, uuidBytes(uuid));
                         statement.setString(2, name);
                         statement.setString(3, name.toLowerCase(Locale.ROOT));
-                        statement.executeUpdate();
+                        if (statement.executeUpdate() == 1)
+                            cn.contribution.telemetry.Telemetry.committed("account_created", uuid);
                     }
                     return null;
                 });
@@ -109,9 +119,10 @@ public final class AccountService extends ContributionApi {
                 && (maxAgeDays == 365 || filter.fromInclusive().isAfter(cutoff))) {
             cutoff = filter.fromInclusive();
         }
+        boolean includeArchive = maxAgeDays == 365;
         Cursor cursor = null;
         if (before != null) {
-            cursor = findCursor(connection, before);
+            cursor = findCursor(connection, before, includeArchive);
             if (cursor == null
                     || (playerUuid != null && !playerUuid.equals(cursor.playerUuid()))
                     || cursor.createdAt().isBefore(cutoff)
@@ -124,52 +135,48 @@ public final class AccountService extends ContributionApi {
                 return HistoryPage.invalidCursor();
             }
         }
-        String sql =
-                "SELECT transaction_id, player_name, amount, balance_after, type, reason,"
-                        + " created_at FROM "
-                        + (maxAgeDays == 365
-                                ? "(SELECT * FROM contribution_transaction UNION ALL SELECT * FROM"
-                                        + " contribution_transaction_archive) transactions"
-                                : "contribution_transaction")
-                        + " WHERE created_at >= ?"
-                        + (filter.untilExclusive() == null ? "" : " AND created_at < ?")
+        // A validated cursor already lies below the requested exclusive end. Express the
+        // timestamp bound separately so a deep page can seek into the composite index.
+        String branch =
+                " WHERE created_at >= ?"
+                        + (cursor == null && filter.untilExclusive() != null
+                                ? " AND created_at < ?"
+                                : "")
                         + (playerUuid == null ? "" : " AND player_uuid = ?")
                         + (filter.type() == null ? "" : " AND type = ?")
                         + (filter.source() == null ? "" : " AND source = ?")
                         + (filter.serverId() == null ? "" : " AND server_id = ?")
                         + (cursor == null
                                 ? ""
-                                : " AND (created_at < ? OR (created_at = ? AND record_no < ?))")
-                        + " ORDER BY created_at DESC, record_no DESC LIMIT ?";
+                                : " AND created_at <= ? AND (created_at < ? OR record_no < ?)")
+                        // The player is constant. Including it lets H2 read in index order.
+                        + (playerUuid == null ? " ORDER BY " : " ORDER BY player_uuid, ")
+                        + HISTORY_ORDER;
+        String sql = HISTORY_SELECT + "contribution_transaction" + branch;
+        if (includeArchive) {
+            // A row beyond either local top N cannot belong to the merged top N. Keep both
+            // branches in one statement so archival cannot move rows between separate reads.
+            sql =
+                    "("
+                            + sql
+                            + ") UNION ALL ("
+                            + HISTORY_SELECT
+                            + "contribution_transaction_archive"
+                            + branch
+                            + ") ORDER BY "
+                            + HISTORY_ORDER;
+        }
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            int parameter = 1;
-            statement.setObject(parameter++, LocalDateTime.ofInstant(cutoff, ZoneOffset.UTC));
-            if (filter.untilExclusive() != null) {
-                statement.setObject(
-                        parameter++,
-                        LocalDateTime.ofInstant(filter.untilExclusive(), ZoneOffset.UTC));
+            int count = limit + 1;
+            int next = bindHistoryBranch(statement, 1, cutoff, playerUuid, filter, cursor, count);
+            if (includeArchive) {
+                next =
+                        bindHistoryBranch(
+                                statement, next, cutoff, playerUuid, filter, cursor, count);
+                statement.setInt(next, count);
             }
-            if (playerUuid != null) {
-                statement.setBytes(parameter++, uuidBytes(playerUuid));
-            }
-            if (filter.type() != null) {
-                statement.setString(parameter++, filter.type());
-            }
-            if (filter.source() != null) {
-                statement.setString(parameter++, filter.source());
-            }
-            if (filter.serverId() != null) {
-                statement.setString(parameter++, filter.serverId());
-            }
-            if (cursor != null) {
-                LocalDateTime time = LocalDateTime.ofInstant(cursor.createdAt(), ZoneOffset.UTC);
-                statement.setObject(parameter++, time);
-                statement.setObject(parameter++, time);
-                statement.setLong(parameter++, cursor.recordNo());
-            }
-            statement.setInt(parameter, limit + 1);
             try (ResultSet rows = statement.executeQuery()) {
-                List<TransactionRecord> result = new ArrayList<>();
+                List<TransactionRecord> result = new ArrayList<>(limit);
                 while (rows.next()) {
                     if (result.size() == limit) {
                         return new HistoryPage(result, true, true);
@@ -190,15 +197,46 @@ public final class AccountService extends ContributionApi {
         }
     }
 
-    private static Cursor findCursor(Connection connection, UUID transactionId)
+    private static int bindHistoryBranch(
+            PreparedStatement statement,
+            int parameter,
+            Instant cutoff,
+            UUID playerUuid,
+            HistoryFilter filter,
+            Cursor cursor,
+            int count)
             throws SQLException {
-        try (PreparedStatement statement =
-                connection.prepareStatement(
-                        "SELECT record_no, player_uuid, created_at, type, source, server_id FROM"
-                            + " (SELECT * FROM contribution_transaction UNION ALL SELECT * FROM"
-                            + " contribution_transaction_archive) transactions WHERE transaction_id"
-                            + " = ?")) {
-            statement.setBytes(1, uuidBytes(transactionId));
+        statement.setObject(parameter++, LocalDateTime.ofInstant(cutoff, ZoneOffset.UTC));
+        if (cursor == null && filter.untilExclusive() != null) {
+            statement.setObject(
+                    parameter++, LocalDateTime.ofInstant(filter.untilExclusive(), ZoneOffset.UTC));
+        }
+        if (playerUuid != null) statement.setBytes(parameter++, uuidBytes(playerUuid));
+        if (filter.type() != null) statement.setString(parameter++, filter.type());
+        if (filter.source() != null) statement.setString(parameter++, filter.source());
+        if (filter.serverId() != null) statement.setString(parameter++, filter.serverId());
+        if (cursor != null) {
+            LocalDateTime time = LocalDateTime.ofInstant(cursor.createdAt(), ZoneOffset.UTC);
+            statement.setObject(parameter++, time);
+            statement.setObject(parameter++, time);
+            statement.setLong(parameter++, cursor.recordNo());
+        }
+        statement.setInt(parameter++, count);
+        return parameter;
+    }
+
+    private static Cursor findCursor(
+            Connection connection, UUID transactionId, boolean includeArchive) throws SQLException {
+        String sql = CURSOR_SELECT + "contribution_transaction WHERE transaction_id = ?";
+        if (includeArchive)
+            sql +=
+                    " UNION ALL "
+                            + CURSOR_SELECT
+                            + "contribution_transaction_archive WHERE transaction_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            byte[] id = uuidBytes(transactionId);
+            statement.setBytes(1, id);
+            if (includeArchive) statement.setBytes(2, id);
             try (ResultSet rows = statement.executeQuery()) {
                 return rows.next()
                         ? new Cursor(
@@ -447,6 +485,8 @@ public final class AccountService extends ContributionApi {
             insert.setString(15, request.note());
             insert.executeUpdate();
         }
+        cn.contribution.telemetry.Telemetry.wallet(
+                account.playerUuid(), storedType, request.amount(), income, next);
         return BalanceChangeResult.success(
                 request.idempotencyId(), transactionId, account.balance(), (int) next, false);
     }
@@ -455,11 +495,13 @@ public final class AccountService extends ContributionApi {
             Connection connection, UUID id, byte[] hash, byte[] legacyHash) throws SQLException {
         try (PreparedStatement statement =
                 connection.prepareStatement(
-                        "SELECT transaction_id, request_hash, balance_before, balance_after FROM"
-                            + " (SELECT * FROM contribution_transaction UNION ALL SELECT * FROM"
-                            + " contribution_transaction_archive) transactions WHERE idempotency_id"
-                            + " = ?")) {
-            statement.setBytes(1, uuidBytes(id));
+                        REPLAY_SELECT
+                                + "contribution_transaction WHERE idempotency_id = ? UNION ALL "
+                                + REPLAY_SELECT
+                                + "contribution_transaction_archive WHERE idempotency_id = ?")) {
+            byte[] key = uuidBytes(id);
+            statement.setBytes(1, key);
+            statement.setBytes(2, key);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) {
                     return null;

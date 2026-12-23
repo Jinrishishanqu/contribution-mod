@@ -35,6 +35,12 @@ public final class StockIntegrationChecks {
                                 .resolve("contribution");
         try (DatabaseService db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
+            db.transaction(
+                            c -> {
+                                CompanyLedgerChecks.run(c);
+                                return null;
+                            })
+                    .join();
             SectorChecks.verify(db);
             StockCoverageChecks.verify(db);
             StockService stocks = new StockService(db, config);
@@ -479,6 +485,59 @@ public final class StockIntegrationChecks {
             int incomeBefore = accountBeforeRetirement.totalIncome();
             String claim = stocks.claim(player, UUID.randomUUID()).join();
             check(claim.contains("暂无待领取"), "refund was already credited: " + claim);
+            UUID refundRequest =
+                    db.transaction(
+                                    c -> {
+                                        try (var query =
+                                                c.prepareStatement(
+                                                        "SELECT idempotency_id FROM"
+                                                            + " contribution_transaction WHERE"
+                                                            + " player_uuid=? AND type='REFUND' AND"
+                                                            + " source='contribution:stock'"
+                                                            + " LIMIT 1")) {
+                                            query.setBytes(1, AccountService.uuidBytes(player));
+                                            try (var rows = query.executeQuery()) {
+                                                check(rows.next(), "missing automatic refund");
+                                                return AccountService.bytesUuid(rows.getBytes(1));
+                                            }
+                                        }
+                                    })
+                            .join();
+            check(
+                    stocks.claim(player, refundRequest).join().contains("未重复发放"),
+                    "live refund request replay");
+            db.transaction(
+                            c -> {
+                                try (var copy =
+                                                c.prepareStatement(
+                                                        "INSERT INTO"
+                                                            + " contribution_transaction_archive"
+                                                            + " SELECT * FROM"
+                                                            + " contribution_transaction WHERE"
+                                                            + " idempotency_id=?");
+                                        var remove =
+                                                c.prepareStatement(
+                                                        "DELETE FROM contribution_transaction WHERE"
+                                                                + " idempotency_id=?")) {
+                                    copy.setBytes(1, AccountService.uuidBytes(refundRequest));
+                                    remove.setBytes(1, AccountService.uuidBytes(refundRequest));
+                                    check(
+                                            copy.executeUpdate() == 1
+                                                    && remove.executeUpdate() == 1,
+                                            "move one refund into the archive");
+                                }
+                                return null;
+                            })
+                    .join();
+            check(
+                    stocks.claim(player, refundRequest).join().contains("未重复发放"),
+                    "archived refund request replay");
+            check(
+                    stocks.trade(player, symbol, 1, true, refundRequest)
+                            .join()
+                            .message()
+                            .contains("其他账户操作"),
+                    "archived request must not become a new order");
             check(
                     accounts.account(AccountTarget.byUuid(player))
                                     .join()
@@ -793,10 +852,12 @@ public final class StockIntegrationChecks {
                     .join();
             verifyTrading(db, stocks, accounts);
             verifyOrderMath();
+            verifyCompanyMarket(db, stocks, accounts);
             System.out.println(
                     (mysql ? "MYSQL" : "EMBEDDED")
                             + "_STOCK_PASS: listing, coverage, buy/sell, fees, no same-day resale,"
-                            + " idempotency, chart, stale clock, refund, swans");
+                            + " idempotency, chart, stale clock, refund, swans, company transition,"
+                            + " hourly trading, dividends");
         } finally {
             if (mysql) {
                 // Only the random schema created by this invocation is removed; no shared test or
@@ -811,6 +872,189 @@ public final class StockIntegrationChecks {
                 }
             }
         }
+    }
+
+    private static void verifyCompanyMarket(
+            DatabaseService db, StockService stocks, AccountService accounts) {
+        var player = UUID.randomUUID();
+        var peer = UUID.randomUUID();
+        accounts.registerPlayer(player, "CompanyTrader").join();
+        accounts.registerPlayer(peer, "CompanyPeer").join();
+        for (var id : List.of(player, peer))
+            accounts.changeBalance(
+                            new BalanceChangeRequest(
+                                    UUID.randomUUID(),
+                                    AccountTarget.byUuid(id),
+                                    1000,
+                                    BalanceChangeType.EXTERNAL,
+                                    Identifier.parse("contribution:test"),
+                                    "公司交易测试",
+                                    ""))
+                    .join();
+        long hour =
+                db.transaction(
+                                c -> {
+                                    long current = CompanyMarket.now(c);
+                                    check(
+                                            Math.abs(
+                                                            current
+                                                                    - System.currentTimeMillis()
+                                                                            / 3_600_000L)
+                                                    <= 1,
+                                            "market uses UTC");
+                                    check(
+                                            !CompanyMarket.readyForSwitch(c, 123L)
+                                                    && CompanyMarket.readyForSwitch(
+                                                            c, Long.MAX_VALUE),
+                                            "finish old events before switching");
+                                    try (var q =
+                                            c.prepareStatement(
+                                                    "INSERT INTO stock_position"
+                                                        + " (player_uuid,stock_id,quantity,bought_day,bought_quantity)"
+                                                        + " SELECT ?,stock_id,3,80,3 FROM"
+                                                        + " stock_listing WHERE status='ACTIVE'"
+                                                        + " ORDER BY stock_id LIMIT 1")) {
+                                        q.setBytes(1, AccountService.uuidBytes(peer));
+                                        check(q.executeUpdate() == 1, "open legacy lot");
+                                    }
+                                    var before = c.setSavepoint();
+                                    check(
+                                            CompanyMarket.refresh(c, 80, current),
+                                            "new market initialized");
+                                    c.rollback(before);
+                                    check(CompanyMarket.hour(c) < 0, "rollback conversion");
+                                    check(
+                                            CompanyMarket.refresh(c, 80, current)
+                                                    && !CompanyMarket.refresh(c, 80, current),
+                                            "conversion idempotent");
+                                    try (var q =
+                                            c.prepareStatement(
+                                                    "SELECT a.balance, x.price, x.quantity,"
+                                                        + " x.bought_quantity,r.amount,r.claimed"
+                                                        + " FROM stock_conversion x JOIN"
+                                                        + " contribution_account a ON"
+                                                        + " x.player_uuid=a.player_uuid JOIN"
+                                                        + " stock_refund r ON r.stock_id=x.stock_id"
+                                                        + " AND r.player_uuid=x.player_uuid WHERE"
+                                                        + " x.player_uuid=?")) {
+                                        q.setBytes(1, AccountService.uuidBytes(peer));
+                                        try (var rows = q.executeQuery()) {
+                                            check(
+                                                    rows.next()
+                                                            && rows.getInt(1)
+                                                                    == 1000 + rows.getInt(2) * 3
+                                                            && rows.getInt(3) == 3
+                                                            && rows.getInt(4) == 3
+                                                            && rows.getInt(5) == rows.getInt(6)
+                                                            && !rows.next(),
+                                                    "full fee-free conversion including locked"
+                                                            + " shares");
+                                        }
+                                    }
+                                    return current;
+                                })
+                        .join();
+        clock(db, 80, 3000);
+        var board = stocks.dashboard(player).join();
+        var listings = board.market().listings();
+        check(
+                listings.size() == 10
+                        && listings.stream().allMatch(s -> s.report() != null)
+                        && board.market().day() == hour / 24,
+                "ten UTC companies");
+        var sky = listings.stream().filter(s -> s.name().equals("天际建筑")).findFirst().orElseThrow();
+        var symbol = Long.toString(sky.id());
+        var shortHistory = stocks.detail(player, symbol, -1).join();
+        check(
+                shortHistory.order().equals(board.orders().get(sky.id()))
+                        && shortHistory.prices().equals(board.curves().get(sky.id())),
+                "short history and dashboard use the same company quote");
+        var missing = stocks.detail(UUID.randomUUID(), symbol, 7).join().order();
+        check(
+                missing.maxBuy() == 0
+                        && missing.maxSell() == 0
+                        && missing.buyReason().contains("账户")
+                        && missing.sellReason().contains("账户"),
+                "missing account should not look like an empty wallet");
+        check(
+                board.orders().get(sky.id()).maxBuy() == 6 && sky.gross(true, 5) == 161,
+                "quote includes final market cap");
+        check(
+                !stocks.trade(player, symbol, 7, true, UUID.randomUUID()).join().success(),
+                "mark cap checked in transaction");
+        check(
+                !stocks.tradeAt(player, symbol, 5, true, UUID.randomUUID(), 161, hour - 1)
+                        .join()
+                        .success(),
+                "previous hour expires");
+        check(
+                stocks.trade(peer, symbol, 1, true, UUID.randomUUID()).join().success(),
+                "other buyer");
+        check(
+                !stocks.tradeAt(player, symbol, 5, true, UUID.randomUUID(), 161, hour)
+                        .join()
+                        .success(),
+                "unchanged top price but different total");
+        var order = UUID.randomUUID();
+        var buy = stocks.tradeAt(player, symbol, 5, true, order, 162, hour).join();
+        check(buy.success() && buy.gross() == 162 && buy.balance() == 838, "marginal cost");
+        var again = stocks.tradeAt(player, symbol, 5, true, order, 162, hour).join();
+        check(
+                again.replay() && again.gross() == 162 && again.balance() == 838,
+                "replay preserves original cost");
+        check(
+                quote(stocks, player, symbol).maxSell() == 0
+                        && !stocks.trade(player, symbol, 1, false, UUID.randomUUID())
+                                .join()
+                                .success(),
+                "locked until next hour");
+        check(
+                quote(stocks, player, symbol).maxBuy() == 0
+                        && !stocks.trade(player, symbol, 1, true, UUID.randomUUID())
+                                .join()
+                                .success(),
+                "same side once per hour");
+        db.transaction(
+                        c -> {
+                            try (var q =
+                                            c.prepareStatement(
+                                                    "UPDATE stock_position SET"
+                                                        + " eligible=quantity,bought_day=bought_day-1"
+                                                        + " WHERE stock_id=?");
+                                    var t =
+                                            c.prepareStatement(
+                                                    "UPDATE stock_trade SET game_day=game_day-1"
+                                                            + " WHERE stock_id=?")) {
+                                q.setLong(1, sky.id());
+                                q.executeUpdate();
+                                t.setLong(1, sky.id());
+                                t.executeUpdate();
+                            }
+                            return null;
+                        })
+                .join();
+        clock(db, 80, 3100);
+        var detail = stocks.detail(player, symbol, 7).join();
+        check(
+                detail.order().maxSell() == 5 && detail.order().remainingBuy() == 138,
+                "rolling gross quota persists");
+        var sell = stocks.tradeAt(player, symbol, 5, false, UUID.randomUUID(), 162, hour).join();
+        check(
+                sell.success() && sell.gross() == 162 && sell.fee() == 3 && sell.balance() == 997,
+                "reverse walks curve and burns fee");
+        var refreshed = stocks.dashboard(player).join();
+        var row =
+                refreshed.market().listings().stream()
+                        .filter(s -> s.id() == sky.id())
+                        .findFirst()
+                        .orElseThrow();
+        check(
+                row.report().supply() == 1
+                        && row.report().eligible() == 0
+                        && row.price() == 32
+                        && refreshed.curves().get(sky.id()).getLast().price() == 32
+                        && refreshed.portfolio().realizedProfit() == -3,
+                "supply, chart, cost and entitlement after exit");
     }
 
     private static StockOrder quote(StockService stocks, UUID player, String symbol) {

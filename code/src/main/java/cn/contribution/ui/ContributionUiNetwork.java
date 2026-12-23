@@ -25,6 +25,7 @@ public final class ContributionUiNetwork {
                                 withNavigation(
                                         snapshot,
                                         ContributionDialogs.currentRequest(player.getUUID())))));
+        UiPage.contribution(snapshot.view()).sent(player.getUUID(), true);
     }
 
     static Snapshot withNavigation(Snapshot snapshot) {

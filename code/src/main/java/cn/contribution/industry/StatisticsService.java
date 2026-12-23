@@ -7,6 +7,7 @@ import cn.contribution.database.DatabaseService;
 import cn.contribution.industry.activity.ActivityRule;
 import cn.contribution.industry.activity.ActivityRules;
 import cn.contribution.reward.RewardConfigGuard;
+import cn.contribution.telemetry.Telemetry;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -62,9 +63,9 @@ public final class StatisticsService {
     private final ServerConfig config;
     private GameEventRules eventRules;
     private byte[] configHash;
-    private final Map<IndustryDayKey, Long> industry = new HashMap<>();
+    private final CounterBuffer<IndustryDayKey> industry = new CounterBuffer<>();
     private final Map<PlayerKey, PlayerCounts> player = new HashMap<>();
-    private final Map<PlayerIndustryKey, Long> playerIndustry = new HashMap<>();
+    private final CounterBuffer<PlayerIndustryKey> playerIndustry = new CounterBuffer<>();
     private final CounterBuffer<DistanceDayKey> distance = new CounterBuffer<>();
     private final CounterBuffer<MeasuredStatistics.Key> measured = new CounterBuffer<>();
     private final ExpiringDedup<DedupKey> recentBlocks = new ExpiringDedup<>(MAX_BUFFER_KEYS, 20);
@@ -168,7 +169,8 @@ public final class StatisticsService {
             return;
         }
         PlayerKey who = new PlayerKey(actor.getUUID(), actor.getGameProfile().name());
-        if (!hasCapacity(actor.level().getServer(), player.containsKey(who) ? 0 : 1)) {
+        if (bufferedKeys() >= MAX_BUFFER_KEYS && !player.containsKey(who)) {
+            warnCapacity(actor.level().getServer());
             return;
         }
         PlayerCounts counts = player.computeIfAbsent(who, unused -> new PlayerCounts());
@@ -285,8 +287,7 @@ public final class StatisticsService {
         var key =
                 new ActivityLedger.Key(
                         actor.getUUID(), System.currentTimeMillis() / 3_600_000L, rule, day);
-        if (!hasCapacity(server, activityBuffer.containsKey(key) ? 0 : 1)) return;
-        activityBuffer.add(key, quantity);
+        if (!accumulate(server, activityBuffer, key, quantity)) return;
         firstBufferedActivityDay = Math.min(firstBufferedActivityDay, day);
     }
 
@@ -306,8 +307,7 @@ public final class StatisticsService {
                         RuleManager.day(server),
                         actor == null ? MeasuredStatistics.WORLD : actor.getUUID(),
                         eventId);
-        if (!hasCapacity(server, measured.containsKey(key) ? 0 : 1)) return;
-        measured.add(key, quantity);
+        if (!accumulate(server, measured, key, quantity)) return;
         if (actor != null && !eventId.startsWith("contribution:craft/")) {
             switch (eventId) {
                 case "contribution:entity/kill",
@@ -333,30 +333,18 @@ public final class StatisticsService {
         if (eventRules.rule("contribution:logistics/distance/" + mode) == null) return;
         long day = RuleManager.day(actor.level().getServer());
         DistanceDayKey key = new DistanceDayKey(day, actor.getUUID(), mode);
-        if (!hasCapacity(actor.level().getServer(), distance.containsKey(key) ? 0 : 1)) return;
-        distance.add(key, microblocks);
+        if (!accumulate(actor.level().getServer(), distance, key, microblocks)) return;
         recordActivity(actor, ActivityRules.distance(mode), microblocks);
     }
 
     private void add(ServerPlayer actor, BuiltInIndustry found, long amount) {
-        add(actor.level().getServer(), actor, found, amount);
-    }
-
-    private void add(
-            MinecraftServer server, ServerPlayer actor, BuiltInIndustry found, long amount) {
-        long day = RuleManager.day(server);
-        int required = industry.containsKey(new IndustryDayKey(day, found.path())) ? 0 : 1;
-        if (actor != null
-                && !playerIndustry.containsKey(
-                        new PlayerIndustryKey(actor.getUUID(), found.path()))) required++;
-        if (!hasCapacity(server, required)) return;
-        industry.merge(new IndustryDayKey(day, found.path()), amount, StatisticMath::add);
-        if (actor != null) {
-            playerIndustry.merge(
-                    new PlayerIndustryKey(actor.getUUID(), found.path()),
-                    amount,
-                    StatisticMath::add);
-        }
+        var server = actor.level().getServer();
+        if (!industry.addPair(
+                new IndustryDayKey(RuleManager.day(server), found.path()),
+                playerIndustry,
+                new PlayerIndustryKey(actor.getUUID(), found.path()),
+                amount,
+                MAX_BUFFER_KEYS - bufferedKeys())) warnCapacity(server);
     }
 
     public void tick(MinecraftServer server) {
@@ -478,9 +466,9 @@ public final class StatisticsService {
                             UUID.randomUUID(),
                             nextBatchSequence++,
                             configHash.clone(),
-                            new HashMap<>(industry),
+                            industry.snapshot(),
                             copyPlayers(player),
-                            new HashMap<>(playerIndustry),
+                            playerIndustry.snapshot(),
                             distance.snapshot(),
                             measured.snapshot(),
                             activityBuffer.snapshot(),
@@ -610,6 +598,45 @@ public final class StatisticsService {
         return pending.stream().noneMatch(batch -> batch.affectsThrough(day));
     }
 
+    /** Server-thread snapshot. No queue iteration, filesystem probes or database calls. */
+    public void recordHealth() {
+        if (!Telemetry.enabled()) return;
+        int total = bufferedKeys();
+        Telemetry.event(
+                "statistics_health",
+                null,
+                "enabled",
+                enabled(),
+                "history_ready",
+                RuleManager.historyReady(),
+                "pending_batches",
+                pending.size(),
+                "pending_keys",
+                pendingKeyCount,
+                "buffered_keys",
+                total - pendingKeyCount,
+                "activity_keys",
+                activityBuffer.size(),
+                "max_keys",
+                MAX_BUFFER_KEYS,
+                "buffer_full",
+                total >= MAX_BUFFER_KEYS,
+                "flushing",
+                flushing,
+                "journaling",
+                journaling,
+                "journal_full",
+                journalFull,
+                "journaled_batches",
+                journaled.size(),
+                "max_journal_bytes",
+                MAX_JOURNAL_BYTES,
+                "closing_day",
+                closingDay,
+                "last_closed_day",
+                lastClosedDay);
+    }
+
     public String diagnosticState() {
         return "enabled="
                 + enabled()
@@ -618,12 +645,7 @@ public final class StatisticsService {
                 + " pendingKeys="
                 + pendingKeyCount
                 + " bufferedKeys="
-                + (industry.size()
-                        + distance.size()
-                        + activityBuffer.size()
-                        + measured.size()
-                        + player.size()
-                        + playerIndustry.size())
+                + (bufferedKeys() - pendingKeyCount)
                 + " flushing="
                 + flushing
                 + " journaling="
@@ -654,9 +676,9 @@ public final class StatisticsService {
                             UUID.randomUUID(),
                             nextBatchSequence++,
                             configHash.clone(),
-                            new HashMap<>(industry),
+                            industry.snapshot(),
                             copyPlayers(player),
-                            new HashMap<>(playerIndustry),
+                            playerIndustry.snapshot(),
                             distance.snapshot(),
                             measured.snapshot(),
                             activityBuffer.snapshot(),
@@ -684,14 +706,19 @@ public final class StatisticsService {
                 + pendingKeyCount;
     }
 
-    private boolean hasCapacity(MinecraftServer server, int additional) {
-        if (bufferedKeys() + additional <= MAX_BUFFER_KEYS) return true;
+    private <K> boolean accumulate(
+            MinecraftServer server, CounterBuffer<K> buffer, K key, long amount) {
+        if (buffer.add(key, amount, bufferedKeys() < MAX_BUFFER_KEYS)) return true;
+        warnCapacity(server);
+        return false;
+    }
+
+    private void warnCapacity(MinecraftServer server) {
         if (server.getTickCount() >= nextCapacityWarning) {
             nextCapacityWarning = server.getTickCount() + 1200;
             ContributionMod.LOGGER.warn(
                     "Statistics buffer reached 50000 keys; new keys are paused until recovery");
         }
-        return false;
     }
 
     private static long journalModifiedTime(Path path) {

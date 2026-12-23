@@ -184,6 +184,11 @@ public final class AccountIdentityChecks {
                                 return null;
                             })
                     .join();
+            check(identities.countBotAccounts().join() == 1, "preview matches only legacy bots");
+            check(
+                    identities.countBotAccounts().join() == 1
+                            && accounts.account(AccountTarget.byUuid(bot)).join().isPresent(),
+                    "preview is read only");
             check(identities.removeBotAccounts().join() == 1, "remove only legacy bot account");
             check(
                     accounts.account(AccountTarget.byUuid(bot)).join().isEmpty(),

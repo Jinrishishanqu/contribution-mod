@@ -9,7 +9,10 @@ import cn.contribution.account.TransactionRecord;
 import cn.contribution.api.AccountTarget;
 import cn.contribution.api.BalanceChangeRequest;
 import cn.contribution.api.BalanceChangeType;
+import cn.contribution.command.CommandGuide.Page;
 import cn.contribution.runtime.ContributionRuntime;
+import cn.contribution.telemetry.Telemetry;
+import cn.contribution.ui.ContributionDialogs;
 import cn.contribution.ui.LedgerDisplay;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -18,8 +21,10 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,6 +32,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -41,308 +47,335 @@ public final class ContributionCommands {
     public static void register(
             CommandDispatcher<CommandSourceStack> dispatcher,
             net.minecraft.commands.CommandBuildContext registry) {
-        dispatcher.register(
-                Commands.literal("contribution")
-                        .then(
-                                Commands.literal("activity")
-                                        .executes(
-                                                context -> {
-                                                    CommandSourceStack source = context.getSource();
-                                                    if (!permit(source)) return 0;
-                                                    UUID player =
-                                                            source.getPlayerOrException().getUUID();
-                                                    var service = ContributionRuntime.statistics();
-                                                    if (service == null) {
-                                                        failure(source, "统计服务尚未启动");
-                                                        return 0;
-                                                    }
-                                                    dispatch(
-                                                            source,
-                                                            service.activitySummary(player),
-                                                            text -> success(source, text));
-                                                    return 1;
-                                                }))
-                        .then(
-                                Commands.literal("leaderboard")
-                                        .executes(
-                                                context ->
-                                                        cn.contribution.ui.ContributionDialogs.open(
-                                                                context.getSource(),
-                                                                "leaderboards")))
+        var checkin = RewardCommands.checkinCommand().build();
+        var account = accountBranch();
+        var balance =
+                adminPage("balance", Page.BALANCE)
+                        .then(balanceCommand("add", true))
+                        .then(balanceCommand("remove", false))
+                        .then(retryCommand())
+                        .build();
+        var server =
+                adminPage("server", Page.SERVER)
                         .then(
                                 Commands.literal("diagnose")
                                         .requires(ContributionCommands::admin)
                                         .executes(
-                                                context ->
+                                                ctx ->
                                                         ContributionRuntime.diagnose(
-                                                                context.getSource())))
+                                                                ctx.getSource())))
+                        .then(
+                                Commands.literal("telemetry")
+                                        .requires(ContributionCommands::admin)
+                                        .executes(
+                                                ctx -> {
+                                                    success(ctx.getSource(), Telemetry.status());
+                                                    return 1;
+                                                })
+                                        .then(
+                                                Commands.literal("export")
+                                                        .executes(
+                                                                ctx ->
+                                                                        exportObservations(
+                                                                                ctx.getSource()))))
+                        .build();
+        var events = adminPage("event", Page.EVENT);
+        checkin.getChild("event").getChildren().forEach(events::then);
+        var administration =
+                adminPage("admin", Page.ADMIN)
+                        .then(account)
+                        .then(balance)
+                        .then(server)
+                        .then(events);
+
+        var main =
+                Commands.literal("contribution")
                         .executes(
-                                context ->
-                                        cn.contribution.ui.ContributionDialogs.openDefault(
-                                                context.getSource()))
+                                ctx ->
+                                        ctx.getSource().getPlayer() == null
+                                                ? CommandGuide.show(
+                                                        ctx.getSource(),
+                                                        admin(ctx.getSource())
+                                                                ? Page.ADMIN
+                                                                : Page.HOME)
+                                                : ContributionDialogs.openDefault(ctx.getSource()))
+                        .then(CommandGuide.help(Page.HOME))
+                        .then(Commands.literal("activity").executes(ContributionCommands::activity))
+                        .then(
+                                Commands.literal("leaderboard")
+                                        .executes(
+                                                ctx ->
+                                                        ContributionDialogs.open(
+                                                                ctx.getSource(), "leaderboards")))
+                        .then(
+                                Commands.literal("query")
+                                        .executes(ctx -> query(ctx, self(ctx)))
+                                        .then(
+                                                playerTarget()
+                                                        .executes(
+                                                                ctx ->
+                                                                        queryTarget(
+                                                                                ctx,
+                                                                                StringArgumentType
+                                                                                        .getString(
+                                                                                                ctx,
+                                                                                                "target")))))
+                        .then(
+                                Commands.literal("stats")
+                                        .executes(ctx -> stats(ctx, self(ctx)))
+                                        .then(
+                                                playerTarget()
+                                                        .executes(
+                                                                ctx ->
+                                                                        statsTarget(
+                                                                                ctx,
+                                                                                StringArgumentType
+                                                                                        .getString(
+                                                                                                ctx,
+                                                                                                "target")))))
+                        .then(
+                                Commands.literal("history")
+                                        .executes(ctx -> history(ctx, self(ctx), null, null))
+                                        .then(
+                                                Commands.argument(
+                                                                "request",
+                                                                StringArgumentType.greedyString())
+                                                        .suggests(CommandHints.history(false))
+                                                        .executes(
+                                                                ContributionCommands
+                                                                        ::historyRequest)))
+                        .then(checkin)
+                        .then(administration)
                         .then(
                                 Commands.literal("ui_vanilla")
                                         .executes(
-                                                context ->
-                                                        cn.contribution.ui.ContributionDialogs
-                                                                .openVanilla(context.getSource())))
+                                                ctx ->
+                                                        ContributionDialogs.openVanilla(
+                                                                ctx.getSource())))
                         .then(
                                 Commands.literal("ui")
                                         .executes(
-                                                context ->
-                                                        cn.contribution.ui.ContributionDialogs
-                                                                .openDefault(context.getSource()))
+                                                ctx ->
+                                                        ContributionDialogs.openDefault(
+                                                                ctx.getSource()))
                                         .then(
                                                 Commands.argument(
                                                                 "page",
                                                                 StringArgumentType.greedyString())
                                                         .executes(
-                                                                context ->
-                                                                        cn.contribution.ui
-                                                                                .ContributionDialogs
-                                                                                .open(
-                                                                                        context
-                                                                                                .getSource(),
-                                                                                        StringArgumentType
-                                                                                                .getString(
-                                                                                                        context,
-                                                                                                        "page")))))
-                        .then(
-                                Commands.literal("query")
-                                        .executes(context -> query(context, self(context)))
-                                        .then(
-                                                Commands.argument(
-                                                                "target",
-                                                                StringArgumentType.greedyString())
-                                                        .requires(ContributionCommands::admin)
-                                                        .executes(
-                                                                context ->
-                                                                        queryTarget(
-                                                                                context,
+                                                                ctx ->
+                                                                        ContributionDialogs.open(
+                                                                                ctx.getSource(),
                                                                                 StringArgumentType
                                                                                         .getString(
-                                                                                                context,
-                                                                                                "target")))))
+                                                                                                ctx,
+                                                                                                "page")))));
+        historyLinks(main);
+        // Reuse the same authorized handlers. Old scripts and previously generated buttons still
+        // resolve.
+        balance.getChildren().forEach(main::then);
+        server.getChildren().forEach(main::then);
+        main.then(
+                Commands.literal("account")
+                        .requires(ContributionCommands::admin)
+                        .then(account.getChild("create"))
+                        .then(account.getChild("migrate")));
+        main.then(
+                Commands.literal("accounts")
+                        .requires(ContributionCommands::admin)
+                        .executes(ctx -> accounts(ctx.getSource(), null)));
+        main.then(
+                Commands.literal("accounts-next")
+                        .requires(ContributionCommands::admin)
                         .then(
-                                Commands.literal("accounts")
-                                        .requires(ContributionCommands::admin)
-                                        .executes(context -> accounts(context.getSource(), null)))
+                                Commands.argument("cursor", StringArgumentType.word())
+                                        .executes(ContributionCommands::accountsNext)));
+        main.then(
+                Commands.literal("bot_check")
+                        .requires(ContributionCommands::admin)
+                        .executes(ctx -> bots(ctx.getSource(), false)));
+        dispatcher.register(main);
+        dispatcher.register(StockCommands.command().then(CommandGuide.help(Page.STOCK)));
+        var shop =
+                dispatcher.register(ShopCommands.root(registry).then(CommandGuide.help(Page.SHOP)));
+        var manager = shop.getChild("admin");
+        var put = shop.getChild("put_on");
+        manager.addChild(
+                Commands.literal("put")
+                        .requires(ContributionCommands::admin)
+                        .then(put.getChild("item"))
+                        .then(put.getChild("hand_item"))
+                        .build());
+        manager.addChild(
+                Commands.literal("unlist")
+                        .requires(ContributionCommands::admin)
+                        .then(shop.getChild("take_off").getChild("id"))
+                        .build());
+        manager.addChild(shop.getChild("modify"));
+        cn.contribution.items.WeaponSkins.register(dispatcher);
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> adminPage(String name, Page page) {
+        return Commands.literal(name)
+                .requires(ContributionCommands::admin)
+                .executes(ctx -> CommandGuide.show(ctx.getSource(), page));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, String> playerTarget() {
+        return Commands.argument("target", StringArgumentType.greedyString())
+                .requires(ContributionCommands::admin)
+                .suggests(CommandHints.players());
+    }
+
+    private static LiteralCommandNode<CommandSourceStack> accountBranch() {
+        var migrate =
+                Commands.literal("migrate")
                         .then(
-                                Commands.literal("bot_check")
-                                        .requires(ContributionCommands::admin)
-                                        .executes(
-                                                context -> {
-                                                    CommandSourceStack source = context.getSource();
-                                                    if (ContributionRuntime.database() == null) {
-                                                        failure(source, "数据服务尚未启动");
-                                                        return 0;
-                                                    }
-                                                    AccountIdentityService service =
-                                                            new AccountIdentityService(
-                                                                    ContributionRuntime.database());
-                                                    dispatch(
-                                                            source,
-                                                            service.removeBotAccounts(),
-                                                            count ->
-                                                                    success(
-                                                                            source,
-                                                                            "已清理 "
-                                                                                    + count
-                                                                                    + " 个 bot_"
-                                                                                    + " 假人账户及其玩家关联记录"));
-                                                    return 1;
-                                                }))
-                        .then(
-                                Commands.literal("accounts-next")
-                                        .requires(ContributionCommands::admin)
+                                Commands.argument("sourceUuid", StringArgumentType.word())
                                         .then(
                                                 Commands.argument(
-                                                                "cursor", StringArgumentType.word())
-                                                        .executes(
-                                                                context -> accountsNext(context))))
-                        .then(
-                                Commands.literal("history")
-                                        .executes(
-                                                context ->
-                                                        history(context, self(context), null, null))
-                                        .then(
-                                                Commands.argument(
-                                                                "target",
-                                                                StringArgumentType.greedyString())
-                                                        .requires(ContributionCommands::admin)
-                                                        .executes(
-                                                                context ->
-                                                                        historyTarget(
-                                                                                context,
-                                                                                StringArgumentType
-                                                                                        .getString(
-                                                                                                context,
-                                                                                                "target"),
-                                                                                null))))
-                        .then(
-                                Commands.literal("history-next")
-                                        .then(
-                                                Commands.argument(
-                                                                "cursor", StringArgumentType.word())
-                                                        .executes(
-                                                                context ->
-                                                                        historyNext(context, null))
+                                                                "targetUuid",
+                                                                StringArgumentType.word())
                                                         .then(
-                                                                Commands.argument(
-                                                                                "target",
-                                                                                StringArgumentType
-                                                                                        .greedyString())
-                                                                        .requires(
-                                                                                ContributionCommands
-                                                                                        ::admin)
+                                                                Commands.literal("confirm")
                                                                         .executes(
-                                                                                context ->
-                                                                                        historyNext(
-                                                                                                context,
-                                                                                                StringArgumentType
-                                                                                                        .getString(
-                                                                                                                context,
-                                                                                                                "target"))))))
+                                                                                ContributionCommands
+                                                                                        ::migrateAccount))));
+        return adminPage("account", Page.ACCOUNT)
+                .then(
+                        Commands.literal("list")
+                                .executes(ctx -> accounts(ctx.getSource(), null))
+                                .then(
+                                        Commands.argument("cursor", StringArgumentType.word())
+                                                .executes(ContributionCommands::accountsNext)))
+                .then(
+                        Commands.literal("create")
+                                .then(
+                                        Commands.argument("uuid", StringArgumentType.word())
+                                                .then(
+                                                        Commands.argument(
+                                                                        "name",
+                                                                        StringArgumentType.word())
+                                                                .suggests(CommandHints.players())
+                                                                .executes(
+                                                                        ContributionCommands
+                                                                                ::createAccount))))
+                .then(migrate)
+                .then(
+                        Commands.literal("bots")
+                                .executes(ctx -> bots(ctx.getSource(), false))
+                                .then(
+                                        Commands.literal("clean")
+                                                .then(
+                                                        Commands.literal("confirm")
+                                                                .executes(
+                                                                        ctx ->
+                                                                                bots(
+                                                                                        ctx
+                                                                                                .getSource(),
+                                                                                        true)))))
+                .build();
+    }
+
+    private static void historyLinks(LiteralArgumentBuilder<CommandSourceStack> root) {
+        root.then(
+                Commands.literal("history-next")
                         .then(
-                                Commands.literal("history-search")
+                                Commands.argument("cursor", StringArgumentType.word())
+                                        .executes(ctx -> historyNext(ctx, null))
+                                        .then(
+                                                playerTarget()
+                                                        .executes(
+                                                                ctx ->
+                                                                        historyNext(
+                                                                                ctx,
+                                                                                StringArgumentType
+                                                                                        .getString(
+                                                                                                ctx,
+                                                                                                "target"))))));
+        root.then(
+                Commands.literal("history-search")
+                        .then(
+                                Commands.argument("request", StringArgumentType.greedyString())
+                                        .suggests(CommandHints.history(true))
+                                        .executes(ctx -> historySearch(ctx, null))));
+        root.then(
+                Commands.literal("history-search-next")
+                        .then(
+                                Commands.argument("cursor", StringArgumentType.word())
                                         .then(
                                                 Commands.argument(
                                                                 "request",
                                                                 StringArgumentType.greedyString())
                                                         .executes(
-                                                                context ->
-                                                                        historySearch(
-                                                                                context, null))))
-                        .then(
-                                Commands.literal("history-search-next")
-                                        .then(
-                                                Commands.argument(
-                                                                "cursor", StringArgumentType.word())
-                                                        .then(
-                                                                Commands.argument(
-                                                                                "request",
-                                                                                StringArgumentType
-                                                                                        .greedyString())
-                                                                        .executes(
-                                                                                ContributionCommands
-                                                                                        ::historySearchNext))))
-                        .then(
-                                Commands.literal("stats")
-                                        .executes(context -> stats(context, self(context)))
-                                        .then(
-                                                Commands.argument(
-                                                                "target",
-                                                                StringArgumentType.greedyString())
-                                                        .requires(ContributionCommands::admin)
-                                                        .executes(
-                                                                context ->
-                                                                        statsTarget(
-                                                                                context,
-                                                                                StringArgumentType
-                                                                                        .getString(
-                                                                                                context,
-                                                                                                "target")))))
-                        .then(RewardCommands.checkinCommand())
-                        .then(
-                                Commands.literal("account")
-                                        .requires(ContributionCommands::admin)
-                                        .then(
-                                                Commands.literal("create")
-                                                        .then(
-                                                                Commands.argument(
-                                                                                "uuid",
-                                                                                StringArgumentType
-                                                                                        .word())
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "name",
-                                                                                                StringArgumentType
-                                                                                                        .word())
-                                                                                        .executes(
-                                                                                                ContributionCommands
-                                                                                                        ::createAccount))))
-                                        .then(
-                                                Commands.literal("migrate")
-                                                        .then(
-                                                                Commands.argument(
-                                                                                "sourceUuid",
-                                                                                StringArgumentType
-                                                                                        .word())
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "targetUuid",
-                                                                                                StringArgumentType
-                                                                                                        .word())
-                                                                                        .then(
-                                                                                                Commands
-                                                                                                        .literal(
-                                                                                                                "confirm")
-                                                                                                        .executes(
-                                                                                                                ContributionCommands
-                                                                                                                        ::migrateAccount))))))
-                        .then(balanceCommand("add", true))
-                        .then(
-                                Commands.literal("retry")
-                                        .requires(ContributionCommands::admin)
-                                        .then(
-                                                Commands.argument("id", StringArgumentType.word())
-                                                        .then(
-                                                                Commands.argument(
-                                                                                "target",
-                                                                                StringArgumentType
-                                                                                        .word())
-                                                                        .then(
-                                                                                Commands.argument(
-                                                                                                "amount",
-                                                                                                LongArgumentType
-                                                                                                        .longArg(
-                                                                                                                Integer
-                                                                                                                        .MIN_VALUE,
-                                                                                                                Integer
-                                                                                                                        .MAX_VALUE))
-                                                                                        .then(
-                                                                                                Commands
-                                                                                                        .argument(
-                                                                                                                "reason",
-                                                                                                                StringArgumentType
-                                                                                                                        .string())
-                                                                                                        .then(
-                                                                                                                Commands
-                                                                                                                        .argument(
-                                                                                                                                "affectTotalIncome",
-                                                                                                                                BoolArgumentType
-                                                                                                                                        .bool())
-                                                                                                                        .executes(
-                                                                                                                                context ->
-                                                                                                                                        retry(
-                                                                                                                                                context,
-                                                                                                                                                ""))
-                                                                                                                        .then(
-                                                                                                                                Commands
-                                                                                                                                        .argument(
-                                                                                                                                                "note",
-                                                                                                                                                StringArgumentType
-                                                                                                                                                        .greedyString())
-                                                                                                                                        .executes(
-                                                                                                                                                context ->
-                                                                                                                                                        retry(
-                                                                                                                                                                context,
-                                                                                                                                                                StringArgumentType
-                                                                                                                                                                        .getString(
-                                                                                                                                                                                context,
-                                                                                                                                                                                "note"))))))))))
-                        .then(balanceCommand("remove", false)));
-        dispatcher.register(StockCommands.command());
-        dispatcher.register(ShopCommands.root(registry));
-        cn.contribution.items.WeaponSkins.register(dispatcher);
+                                                                ContributionCommands
+                                                                        ::historySearchNext))));
+    }
+
+    private static int activity(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        if (!permit(source)) return 0;
+        UUID player = source.getPlayerOrException().getUUID();
+        var service = ContributionRuntime.statistics();
+        if (service == null) {
+            failure(source, "统计服务尚未启动");
+            return 0;
+        }
+        dispatch(source, service.activitySummary(player), text -> success(source, text));
+        return 1;
+    }
+
+    private static int bots(CommandSourceStack source, boolean clean) {
+        if (!permit(source)) return 0;
+        var db = ContributionRuntime.database();
+        if (db == null) {
+            failure(source, "数据服务尚未启动");
+            return 0;
+        }
+        var identities = new AccountIdentityService(db);
+        if (clean) {
+            dispatch(
+                    source,
+                    identities.removeBotAccounts(),
+                    count -> success(source, "已清理 " + count + " 个 bot_ 假人账户及其玩家关联记录"));
+        } else {
+            dispatch(
+                    source,
+                    identities.countBotAccounts(),
+                    count -> {
+                        success(source, "找到 " + count + " 个 bot_ 前缀的假人账户，本次检查未删除数据。");
+                        if (count > 0) {
+                            String command = "/contribution admin account bots clean confirm";
+                            source.sendSuccess(
+                                    () ->
+                                            Component.literal(
+                                                            "[贡献值] 清理将删除执行时匹配的账户和关联记录。确认后使用 "
+                                                                    + command)
+                                                    .withStyle(
+                                                            style ->
+                                                                    style.withColor(0xFFD080)
+                                                                            .withClickEvent(
+                                                                                    new ClickEvent
+                                                                                            .SuggestCommand(
+                                                                                            command))),
+                                    false);
+                        }
+                    });
+        }
+        return 1;
     }
 
     private static int createAccount(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         if (!permit(source)) return 0;
         try {
+            if (ContributionRuntime.database() == null) {
+                failure(source, "数据服务尚未启动");
+                return 0;
+            }
             var identities = new AccountIdentityService(ContributionRuntime.database());
-            UUID id = UUID.fromString(StringArgumentType.getString(context, "uuid"));
+            UUID id = uuid(StringArgumentType.getString(context, "uuid"));
             String name = StringArgumentType.getString(context, "name");
             dispatch(
                     source,
@@ -353,7 +386,7 @@ public final class ContributionCommands {
                     });
             return 1;
         } catch (IllegalArgumentException | IllegalStateException error) {
-            failure(source, "UUID 无效或数据服务未就绪");
+            failure(source, "请检查完整 UUID 和数据服务状态");
             return 0;
         }
     }
@@ -372,8 +405,12 @@ public final class ContributionCommands {
             return 0;
         }
         try {
-            UUID from = UUID.fromString(StringArgumentType.getString(context, "sourceUuid"));
-            UUID to = UUID.fromString(StringArgumentType.getString(context, "targetUuid"));
+            UUID from = uuid(StringArgumentType.getString(context, "sourceUuid"));
+            UUID to = uuid(StringArgumentType.getString(context, "targetUuid"));
+            if (ContributionRuntime.database() == null) {
+                failure(source, "数据服务尚未启动");
+                return 0;
+            }
             var identities = new AccountIdentityService(ContributionRuntime.database());
             dispatch(
                     source,
@@ -395,92 +432,157 @@ public final class ContributionCommands {
                 .requires(ContributionCommands::admin)
                 .then(
                         Commands.argument("target", StringArgumentType.word())
-                                .then(
-                                        Commands.argument(
-                                                        "amount",
-                                                        LongArgumentType.longArg(
-                                                                1,
-                                                                add
-                                                                        ? Integer.MAX_VALUE
-                                                                        : 2_147_483_648L))
-                                                .then(
-                                                        Commands.argument(
-                                                                        "reason",
-                                                                        StringArgumentType.string())
-                                                                .then(
-                                                                        Commands.argument(
-                                                                                        "affectTotalIncome",
-                                                                                        BoolArgumentType
-                                                                                                .bool())
-                                                                                .executes(
-                                                                                        context ->
-                                                                                                change(
-                                                                                                        context,
-                                                                                                        add,
-                                                                                                        false,
-                                                                                                        ""))
-                                                                                .then(
-                                                                                        Commands
-                                                                                                .argument(
-                                                                                                        "note",
-                                                                                                        StringArgumentType
-                                                                                                                .greedyString())
-                                                                                                .executes(
-                                                                                                        context ->
-                                                                                                                change(
-                                                                                                                        context,
-                                                                                                                        add,
-                                                                                                                        false,
-                                                                                                                        StringArgumentType
-                                                                                                                                .getString(
-                                                                                                                                        context,
-                                                                                                                                        "note"))))))))
+                                .suggests(CommandHints.players())
+                                .then(amount(add, false, false)))
                 .then(
                         Commands.argument("selected", EntityArgument.player())
-                                .then(
-                                        Commands.argument(
-                                                        "amount",
-                                                        LongArgumentType.longArg(
-                                                                1,
-                                                                add
-                                                                        ? Integer.MAX_VALUE
-                                                                        : 2_147_483_648L))
-                                                .then(
-                                                        Commands.argument(
-                                                                        "reason",
-                                                                        StringArgumentType.string())
-                                                                .then(
-                                                                        Commands.argument(
-                                                                                        "affectTotalIncome",
-                                                                                        BoolArgumentType
-                                                                                                .bool())
-                                                                                .executes(
-                                                                                        context ->
-                                                                                                change(
-                                                                                                        context,
-                                                                                                        add,
-                                                                                                        true,
-                                                                                                        ""))
-                                                                                .then(
-                                                                                        Commands
-                                                                                                .argument(
-                                                                                                        "note",
-                                                                                                        StringArgumentType
-                                                                                                                .greedyString())
-                                                                                                .executes(
-                                                                                                        context ->
-                                                                                                                change(
-                                                                                                                        context,
-                                                                                                                        add,
-                                                                                                                        true,
-                                                                                                                        StringArgumentType
-                                                                                                                                .getString(
-                                                                                                                                        context,
-                                                                                                                                        "note"))))))));
+                                .then(amount(add, true, false)));
     }
 
-    private static boolean admin(CommandSourceStack source) {
+    private static LiteralArgumentBuilder<CommandSourceStack> retryCommand() {
+        return Commands.literal("retry")
+                .requires(ContributionCommands::admin)
+                .then(
+                        Commands.argument("id", StringArgumentType.word())
+                                .then(
+                                        Commands.argument("target", StringArgumentType.word())
+                                                .then(amount(false, false, true))));
+    }
+
+    private static RequiredArgumentBuilder<CommandSourceStack, Long> amount(
+            boolean add, boolean selected, boolean retry) {
+        var flag =
+                Commands.argument("affectTotalIncome", BoolArgumentType.bool())
+                        .executes(ctx -> retry ? retry(ctx, "") : change(ctx, add, selected, ""))
+                        .then(
+                                Commands.argument("note", StringArgumentType.greedyString())
+                                        .executes(
+                                                ctx -> {
+                                                    String note =
+                                                            StringArgumentType.getString(
+                                                                    ctx, "note");
+                                                    return retry
+                                                            ? retry(ctx, note)
+                                                            : change(ctx, add, selected, note);
+                                                }));
+        long min = retry ? Integer.MIN_VALUE : 1;
+        long max = add || retry ? Integer.MAX_VALUE : 2147483648L;
+        return Commands.argument("amount", LongArgumentType.longArg(min, max))
+                .then(Commands.argument("reason", StringArgumentType.string()).then(flag));
+    }
+
+    private static int exportObservations(CommandSourceStack source) {
+        if (!Telemetry.enabled()) {
+            failure(source, Telemetry.status());
+            return 0;
+        }
+        if (!permit(source)) return 0;
+        ContributionRuntime.flushSamples(source.getServer());
+        Telemetry.export()
+                .whenComplete(
+                        (path, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (error != null)
+                                                        failure(
+                                                                source,
+                                                                "导出未完成，请检查磁盘空间与目录权限，两次导出至少间隔 30 秒");
+                                                    else
+                                                        success(
+                                                                source,
+                                                                "已保存到世界目录"
+                                                                    + " contribution/telemetry/server/exports/"
+                                                                        + path.getFileName()
+                                                                        + "。请确认后仅分享"
+                                                                        + " ZIP，内含假名化玩家活动。");
+                                                }));
+        return 1;
+    }
+
+    static boolean admin(CommandSourceStack source) {
         return Commands.hasPermission(Commands.LEVEL_ADMINS).test(source);
+    }
+
+    static UUID uuid(String value) {
+        UUID id = UUID.fromString(value);
+        if (!id.toString().equalsIgnoreCase(value))
+            throw new IllegalArgumentException("请使用完整的 UUID");
+        return id;
+    }
+
+    private static int pageSize(CommandSourceStack source) {
+        return source.getPlayer() == null ? 20 : 8;
+    }
+
+    static Component accountLine(AccountRecord account, boolean console) {
+        String summary =
+                account.playerName()
+                        + " · 余额 "
+                        + account.balance()
+                        + " · 总收入 "
+                        + account.totalIncome();
+        String id = account.playerUuid().toString();
+        if (console) return Component.literal("[贡献值] " + summary + " · " + id);
+        return Component.literal(summary)
+                .append(
+                        Component.literal("  [流水]")
+                                .withStyle(
+                                        style ->
+                                                style.withColor(0x74E0C1)
+                                                        .withHoverEvent(
+                                                                new HoverEvent.ShowText(
+                                                                        Component.literal(
+                                                                                "查看该账户流水\n" + id)))
+                                                        .withClickEvent(
+                                                                new ClickEvent.RunCommand(
+                                                                        "/contribution history "
+                                                                                + id))));
+    }
+
+    static Component historyLine(TransactionRecord row, java.time.ZoneId zone, boolean console) {
+        String amount = (row.amount() > 0 ? "+" : "") + row.amount();
+        String id = row.transactionId().toString();
+        String date = LedgerDisplay.time(row.createdAt(), zone);
+        if (console)
+            return Component.literal(
+                    "[贡献值] "
+                            + date
+                            + " "
+                            + row.playerName()
+                            + " "
+                            + amount
+                            + "，余额 "
+                            + row.balanceAfter()
+                            + "，"
+                            + row.type()
+                            + " · "
+                            + row.reason()
+                            + "，流水 ID "
+                            + id);
+        String details =
+                date + " · " + row.type() + "\n" + row.reason() + "\n流水 ID " + id + "\n点击复制流水 ID";
+        return Component.literal(
+                        LedgerDisplay.shortTime(row.createdAt(), zone)
+                                + " "
+                                + row.playerName()
+                                + " ")
+                .append(Component.literal(amount).withColor(row.amount() > 0 ? 0x74E0C1 : 0xFFAB90))
+                .append(" · 余额 " + row.balanceAfter() + " · " + row.reason())
+                .withStyle(
+                        style ->
+                                style.withHoverEvent(
+                                                new HoverEvent.ShowText(Component.literal(details)))
+                                        .withClickEvent(new ClickEvent.CopyToClipboard(id)));
+    }
+
+    private static Component nextPage(CommandSourceStack source, String label, String command) {
+        if (source.getPlayer() == null) return Component.literal("[贡献值] " + label + "  " + command);
+        return Component.literal("[贡献值] 点击查看" + label)
+                .withStyle(
+                        style ->
+                                style.withColor(0x74E0C1)
+                                        .withClickEvent(new ClickEvent.RunCommand(command)));
     }
 
     private static boolean permit(CommandSourceStack source) {
@@ -497,7 +599,9 @@ public final class ContributionCommands {
     private static AccountTarget target(CommandSourceStack source, String text)
             throws CommandSyntaxException {
         if (text.startsWith("@")) {
-            var selector = new EntitySelectorParser(new StringReader(text), true).parse();
+            var reader = new StringReader(text);
+            var selector = new EntitySelectorParser(reader, true).parse();
+            if (reader.canRead()) throw new IllegalArgumentException("选择器末尾有多余字符");
             List<ServerPlayer> players = selector.findPlayers(source);
             if (players.size() != 1) {
                 throw new IllegalArgumentException("目标选择器必须恰好选择一名玩家");
@@ -505,8 +609,10 @@ public final class ContributionCommands {
             return AccountTarget.byUuid(players.getFirst().getUUID());
         }
         try {
-            return AccountTarget.byUuid(UUID.fromString(text));
+            return AccountTarget.byUuid(uuid(text));
         } catch (IllegalArgumentException ignored) {
+            if (!text.matches("[A-Za-z0-9_]{3,16}"))
+                throw new IllegalArgumentException("请输入玩家名、完整 UUID 或只选择一名玩家的选择器");
             return AccountTarget.byName(text);
         }
     }
@@ -514,7 +620,7 @@ public final class ContributionCommands {
     private static int queryTarget(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         if (value.equals("*")) {
-            failure(context.getSource(), "请使用 /contribution accounts 查看账户列表");
+            failure(context.getSource(), "请使用 /contribution admin account list 查看账户列表");
             return 0;
         }
         try {
@@ -528,7 +634,7 @@ public final class ContributionCommands {
     private static int accountsNext(CommandContext<CommandSourceStack> context) {
         UUID cursor;
         try {
-            cursor = UUID.fromString(StringArgumentType.getString(context, "cursor"));
+            cursor = uuid(StringArgumentType.getString(context, "cursor"));
         } catch (IllegalArgumentException error) {
             failure(context.getSource(), "账户翻页游标无效");
             return 0;
@@ -545,7 +651,7 @@ public final class ContributionCommands {
         }
         dispatch(
                 source,
-                service.allAccountsPage(cursor, 20),
+                service.allAccountsPage(cursor, pageSize(source)),
                 page -> {
                     if (!page.validCursor()) {
                         failure(source, "账户翻页游标无效或已过期");
@@ -555,30 +661,20 @@ public final class ContributionCommands {
                         success(source, "暂无账户");
                     }
                     for (AccountRecord account : page.rows()) {
-                        success(
-                                source,
-                                account.playerName()
-                                        + "：余额 "
-                                        + account.balance()
-                                        + "，历史总收入 "
-                                        + account.totalIncome());
+                        source.sendSuccess(
+                                () -> accountLine(account, source.getPlayer() == null), false);
                     }
                     page.nextCursor()
                             .ifPresent(
                                     next ->
                                             source.sendSuccess(
                                                     () ->
-                                                            Component.literal("[贡献值] 点击查看下一页账户")
-                                                                    .withStyle(
-                                                                            style ->
-                                                                                    style
-                                                                                            .withClickEvent(
-                                                                                                    new ClickEvent
-                                                                                                            .RunCommand(
-                                                                                                            "/contribution"
-                                                                                                                + " accounts-next"
-                                                                                                                + " "
-                                                                                                                    + next))),
+                                                            nextPage(
+                                                                    source,
+                                                                    "下一页账户",
+                                                                    "/contribution admin account"
+                                                                            + " list "
+                                                                            + next),
                                                     false));
                 });
         return 1;
@@ -615,7 +711,7 @@ public final class ContributionCommands {
             throws CommandSyntaxException {
         UUID cursor;
         try {
-            cursor = UUID.fromString(StringArgumentType.getString(context, "cursor"));
+            cursor = uuid(StringArgumentType.getString(context, "cursor"));
         } catch (IllegalArgumentException error) {
             failure(context.getSource(), "流水翻页游标无效");
             return 0;
@@ -629,7 +725,7 @@ public final class ContributionCommands {
             throws CommandSyntaxException {
         UUID cursor;
         try {
-            cursor = UUID.fromString(StringArgumentType.getString(context, "cursor"));
+            cursor = uuid(StringArgumentType.getString(context, "cursor"));
         } catch (IllegalArgumentException error) {
             failure(context.getSource(), "流水翻页游标无效");
             return 0;
@@ -637,23 +733,76 @@ public final class ContributionCommands {
         return historySearch(context, cursor);
     }
 
+    private static int historyRequest(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        String request = StringArgumentType.getString(context, "request").trim();
+        if (request.isEmpty()) {
+            failure(source, "请用 /contribution history 查流水，或追加 type=SHOP_BUY 等筛选条件。");
+            return 0;
+        }
+        if (!request.startsWith("@") && request.split("\\s+", 2)[0].contains("="))
+            return filteredHistory(context, null, "self", request);
+        if (!admin(source)) {
+            failure(source, "只能查自己的流水。示例 /contribution history type=SHOP_BUY");
+            return 0;
+        }
+        var reader = new StringReader(request);
+        if (request.startsWith("@")) new EntitySelectorParser(reader, true).parse();
+        else while (reader.canRead() && !Character.isWhitespace(reader.peek())) reader.skip();
+        String target = reader.getRead();
+        if (reader.canRead() && !Character.isWhitespace(reader.peek())) {
+            failure(source, "选择器后请用空格分隔筛选条件");
+            return 0;
+        }
+        String filters = reader.getRemaining().trim();
+        if (filters.isEmpty()) return historyTarget(context, target, null);
+        // The old search syntax reserves 'self'. An administrator can still address a player named
+        // self.
+        return filteredHistory(context, null, target, filters, false);
+    }
+
     private static int historySearch(CommandContext<CommandSourceStack> context, UUID cursor)
+            throws CommandSyntaxException {
+        String request = StringArgumentType.getString(context, "request").trim();
+        int separator = request.indexOf(' ');
+        if (separator < 1 || separator == request.length() - 1) {
+            failure(
+                    context.getSource(),
+                    "请输入查询范围和筛选条件。查自己可直接用 /contribution history type=SHOP_BUY");
+            return 0;
+        }
+        return filteredHistory(
+                context,
+                cursor,
+                request.substring(0, separator),
+                request.substring(separator + 1).trim());
+    }
+
+    private static int filteredHistory(
+            CommandContext<CommandSourceStack> context, UUID cursor, String scope, String filters)
+            throws CommandSyntaxException {
+        return filteredHistory(context, cursor, scope, filters, true);
+    }
+
+    private static int filteredHistory(
+            CommandContext<CommandSourceStack> context,
+            UUID cursor,
+            String scope,
+            String filters,
+            boolean allowSelf)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         if (!permit(source)) return 0;
+        if (!(allowSelf && scope.equals("self")) && !admin(source)) {
+            failure(source, "只能查自己的流水。示例 /contribution history type=SHOP_BUY");
+            return 0;
+        }
         AccountService service = ContributionRuntime.accounts();
         if (service == null) {
             failure(source, "数据服务尚未启动");
             return 0;
         }
-        String request = StringArgumentType.getString(context, "request").trim();
-        int separator = request.indexOf(' ');
-        if (separator < 1 || separator == request.length() - 1) {
-            failure(source, "用法：/contribution history-search <范围> <筛选条件>");
-            return 0;
-        }
-        String scope = request.substring(0, separator);
-        String filters = request.substring(separator + 1).trim();
         int maxAgeDays = admin(source) ? 365 : 90;
         HistoryFilter filter;
         try {
@@ -662,10 +811,11 @@ public final class ContributionCommands {
             failure(source, error.getMessage());
             return 0;
         }
-        if (scope.equals("self")) {
+        if (allowSelf && scope.equals("self")) {
             dispatch(
                     source,
-                    service.historyPage(self(context), cursor, 20, maxAgeDays, filter),
+                    service.historyPage(
+                            self(context), cursor, pageSize(source), maxAgeDays, filter),
                     result -> {
                         if (result.isEmpty()) {
                             failure(source, "未找到该玩家账户");
@@ -682,24 +832,28 @@ public final class ContributionCommands {
         if (scope.equals("*")) {
             dispatch(
                     source,
-                    service.allHistoryPage(cursor, 20, 365, filter),
+                    service.allHistoryPage(cursor, pageSize(source), 365, filter),
                     page -> displayHistory(source, page, "*", filter));
             return 1;
         }
         try {
-            AccountTarget selected = target(source, scope);
+            AccountTarget selected = target(source, scope.equals("name:self") ? "self" : scope);
             String nextScope =
                     selected.playerUuid() == null
                             ? selected.playerName()
                             : selected.playerUuid().toString();
             dispatch(
                     source,
-                    service.historyPage(selected, cursor, 20, 365, filter),
+                    service.historyPage(selected, cursor, pageSize(source), 365, filter),
                     result -> {
                         if (result.isEmpty()) {
                             failure(source, "未找到该玩家账户");
                         } else {
-                            displayHistory(source, result.get(), nextScope, filter);
+                            displayHistory(
+                                    source,
+                                    result.get(),
+                                    nextScope.equals("self") ? "name:self" : nextScope,
+                                    filter);
                         }
                     });
             return 1;
@@ -718,10 +872,11 @@ public final class ContributionCommands {
             if (service != null) {
                 dispatch(
                         context.getSource(),
-                        service.allHistoryPage(cursor, 20, 365),
+                        service.allHistoryPage(cursor, pageSize(context.getSource()), 365),
                         page -> displayHistory(context.getSource(), page, "*"));
             } else {
                 failure(context.getSource(), "数据服务尚未启动");
+                return 0;
             }
             return 1;
         }
@@ -752,7 +907,7 @@ public final class ContributionCommands {
         int maxAgeDays = admin(context.getSource()) ? 365 : 90;
         dispatch(
                 context.getSource(),
-                service.historyPage(target, cursor, 20, maxAgeDays),
+                service.historyPage(target, cursor, pageSize(context.getSource()), maxAgeDays),
                 result -> {
                     if (result.isEmpty()) {
                         failure(context.getSource(), "未找到该玩家账户");
@@ -778,20 +933,13 @@ public final class ContributionCommands {
             success(source, "暂无流水");
         }
         for (TransactionRecord row : page.rows()) {
-            success(
-                    source,
-                    LedgerDisplay.time(row.createdAt(), ContributionRuntime.displayZone())
-                            + " "
-                            + row.playerName()
-                            + " "
-                            + (row.amount() > 0 ? "+" : "")
-                            + row.amount()
-                            + "，余额 "
-                            + row.balanceAfter()
-                            + "，"
-                            + row.reason()
-                            + "，流水 ID "
-                            + row.transactionId());
+            source.sendSuccess(
+                    () ->
+                            historyLine(
+                                    row,
+                                    ContributionRuntime.displayZone(),
+                                    source.getPlayer() == null),
+                    false);
         }
         page.nextCursor()
                 .ifPresent(
@@ -807,16 +955,7 @@ public final class ContributionCommands {
                                                     + nextTarget
                                                     + " "
                                                     + filter.commandArguments();
-                            source.sendSuccess(
-                                    () ->
-                                            Component.literal("[贡献值] 点击查看下一页")
-                                                    .withStyle(
-                                                            style ->
-                                                                    style.withClickEvent(
-                                                                            new ClickEvent
-                                                                                    .RunCommand(
-                                                                                    command))),
-                                    false);
+                            source.sendSuccess(() -> nextPage(source, "下一页流水", command), false);
                         });
     }
 
@@ -907,7 +1046,7 @@ public final class ContributionCommands {
             }
             var request =
                     new BalanceChangeRequest(
-                            UUID.fromString(StringArgumentType.getString(context, "id")),
+                            uuid(StringArgumentType.getString(context, "id")),
                             target(source, StringArgumentType.getString(context, "target")),
                             (int) LongArgumentType.getLong(context, "amount"),
                             BalanceChangeType.EXTERNAL,
@@ -930,7 +1069,7 @@ public final class ContributionCommands {
                         ? request.target().playerName()
                         : request.target().playerUuid().toString();
         String retry =
-                "/contribution retry "
+                "/contribution admin balance retry "
                         + request.idempotencyId()
                         + " "
                         + who
@@ -943,7 +1082,12 @@ public final class ContributionCommands {
                         + (request.note().isEmpty() ? "" : " " + request.note());
         source.sendSuccess(
                 () ->
-                        Component.literal("[贡献值] 请求 ID " + request.idempotencyId() + " [保留原请求重试]")
+                        Component.literal(
+                                        "[贡献值] 请求 ID "
+                                                + request.idempotencyId()
+                                                + (source.getPlayer() == null
+                                                        ? "\n结果不明时核对后重试  " + retry
+                                                        : " [填入原请求重试]"))
                                 .withStyle(
                                         style ->
                                                 style.withClickEvent(

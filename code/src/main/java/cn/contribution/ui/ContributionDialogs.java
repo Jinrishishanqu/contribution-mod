@@ -109,7 +109,8 @@ public final class ContributionDialogs {
             String target = args.length > 1 ? args[1] : "self";
             switch (args[0]) {
                 case "prepare", "confirm" ->
-                        throw new IllegalArgumentException("账户变动请使用 /contribution add 或 remove");
+                        throw new IllegalArgumentException(
+                                "账户变动请用 /contribution admin balance 查看调账命令");
                 case "home" -> home(source);
                 case "admin" -> adminHome(source);
                 case "account" -> account(source, target);
@@ -236,6 +237,7 @@ public final class ContributionDialogs {
                                         buttons,
                                         false,
                                         2)));
+        UiPage.HOME.sent(source.getPlayer().getUUID(), false);
     }
 
     private static void adminHome(CommandSourceStack source) {
@@ -425,7 +427,7 @@ public final class ContributionDialogs {
                                                                     action("刷新", "account " + who),
                                                             action("返回上级", "back"),
                                                                     action("首页", "home")),
-                                                    "账户变动仅通过管理员 /contribution add、remove 命令"));
+                                                    "管理员调账命令见 /contribution admin balance"));
                                     return;
                                 }
                                 List<String> lines =
@@ -990,6 +992,14 @@ public final class ContributionDialogs {
         boolean hasPrevious = !currentRequest(source.getPlayer().getUUID()).equals("home");
         source.getPlayer()
                 .openDialog(Holder.direct(create(title, lines, inputs, buttons, hasPrevious)));
+        sent(source);
+    }
+
+    private static void sent(CommandSourceStack source) {
+        var player = source.getPlayer().getUUID();
+        var request = currentRequest(player);
+        int split = request.indexOf(' ');
+        UiPage.contribution(split < 0 ? request : request.substring(0, split)).sent(player, false);
     }
 
     private static void showTable(
@@ -1001,6 +1011,7 @@ public final class ContributionDialogs {
         boolean hasPrevious = !currentRequest(source.getPlayer().getUUID()).equals("home");
         source.getPlayer()
                 .openDialog(Holder.direct(createTable(title, lines, inputs, buttons, hasPrevious)));
+        sent(source);
     }
 
     static Dialog createTable(

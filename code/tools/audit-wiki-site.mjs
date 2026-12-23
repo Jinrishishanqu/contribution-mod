@@ -66,6 +66,15 @@ try{
  if (!await desktop.locator('#cmd-stock-portfolio').isVisible()) throw new Error('Command search failed');
  await desktop.fill('#search','/stock portfolio');
  if (await desktop.locator('.cmd:visible').count()!==1) throw new Error('Ambiguous command filter');
+ await desktop.selectOption('#command-role','1');
+ if (await desktop.locator('.cmd:visible').count()) throw new Error('Management filter leaked a player command');
+ await desktop.fill('#search','');
+ for (const role of ['0','1','2','3']) {
+   await desktop.selectOption('#command-role',role);
+   const shown = desktop.locator('.cmd:visible');
+   if (!await shown.count() || !await shown.evaluateAll((nodes, role)=>nodes.every(n=>n.dataset.role===role),role)) throw new Error('Command role filter '+role);
+ }
+ await desktop.selectOption('#command-role','');
  await desktop.fill('#search','unknown-zzzz');
  if (await desktop.locator('.cmd:visible').count()) throw new Error('Command zero matches');
  for (const [file,selector] of [['weapon-skins','.gallery-item'],['recipes-reinforcement','.wiki-section'],['advancement-details','.wiki-section']]) {

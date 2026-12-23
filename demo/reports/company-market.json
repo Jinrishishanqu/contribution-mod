@@ -1,0 +1,24 @@
+{
+  "seeds": 32,
+  "weeks": 12,
+  "hours": 64512,
+  "checks": 8100,
+  "solo": {
+    "hours": 1,
+    "peak": 32,
+    "profit": -4
+  },
+  "project": {
+    "hours": 6,
+    "peak": 37,
+    "profit": 26
+  },
+  "trades": 20023,
+  "denied": 22113,
+  "volume": 1285422,
+  "fees": 14461,
+  "paid": 97,
+  "lowest": 28,
+  "highest": 51,
+  "netChangeAtLiquidationBeforeFinalFee": -8094
+}

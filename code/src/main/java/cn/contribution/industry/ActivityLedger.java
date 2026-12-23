@@ -3,6 +3,7 @@ package cn.contribution.industry;
 import cn.contribution.account.AccountService;
 import cn.contribution.industry.activity.ActivityGroup;
 import cn.contribution.industry.activity.ActivityRule;
+import cn.contribution.telemetry.Telemetry;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -16,7 +17,7 @@ final class ActivityLedger {
     static final long STOCK_LIMIT = 20_000;
     static final long UNDATED = -1;
     private static final int HISTORY = 24;
-    private static final int SCHEMA = 1;
+    private static final int SCHEMA = 2;
     private static final int MAX_REMAINDERS = 8192;
     private static final BuiltInIndustry[] INDUSTRIES = BuiltInIndustry.values();
     private static final ActivityGroup[] GROUPS = ActivityGroup.values();
@@ -73,27 +74,62 @@ final class ActivityLedger {
     }
 
     private static final class Hour {
-        // Only the full-price allowance consumed so far matters for subsequent marginal payouts.
+        // Paid twentieths by group. A v1 counter is converted when decoding the old blob.
         final long[] spent = new long[GROUPS.length];
         final long[] excavation = new long[2];
         final long[] ore = new long[2];
 
-        long award(ActivityGroup group, long points) {
-            int i = group.ordinal();
-            long full = Math.min(points, Math.max(0L, group.limit() - spent[i]));
-            spent[i] += full;
-            return StatisticMath.add(
-                    full * 20, StatisticMath.multiply(points - full, group.twentieths()));
+        long award(
+                ActivityGroup group,
+                long points,
+                long[] day,
+                boolean late,
+                ActivityObservation observation,
+                boolean prospect) {
+            int index = group.ordinal();
+            long hourlyRoom = Math.max(0L, group.hourlyCap() * 20L - spent[index]);
+            long room = Math.max(0L, Math.min(hourlyRoom, group.dailyCap() * 20L - day[index]));
+            if (room == 0 && observation == null) return 0;
+            long fullUnits =
+                    late
+                            ? 0
+                            : Math.min(
+                                    Math.max(0L, group.limit() * 20L - spent[index]),
+                                    StatisticMath.multiply(points, 20));
+            long extra =
+                    StatisticMath.multiply(
+                            Math.max(0L, points - (fullUnits + 19) / 20), group.twentieths());
+            long discounted = StatisticMath.add(fullUnits, extra);
+            long grant = Math.min(room, discounted);
+            if (observation != null) {
+                observation.score(
+                        group,
+                        prospect,
+                        points,
+                        discounted,
+                        Math.min(hourlyRoom, discounted),
+                        grant);
+            }
+            spent[index] += grant;
+            day[index] += grant;
+            return grant;
         }
 
         // Extraction bonus depends on *both* excavation and ore, in either order.
         // No chunk metadata, world scans, piston tracking or guesses about who owns a machine.
-        long prospect(int dimension, long blocks, long potential) {
+        long prospect(int dimension, long blocks, long potential, ActivityObservation observation) {
             long multiplier = dimension == 1 ? 2 : 1;
-            long before = Math.min(excavation[dimension] / multiplier, ore[dimension]);
+            long previousDig = excavation[dimension] / multiplier;
+            long previousOre = ore[dimension];
+            long before = Math.min(previousDig, previousOre);
             excavation[dimension] =
                     Math.min(6000 * multiplier, StatisticMath.add(excavation[dimension], blocks));
             ore[dimension] = Math.min(6000, StatisticMath.add(ore[dimension], potential));
+            if (observation != null) {
+                observation.prospect(
+                        excavation[dimension] / multiplier - previousDig,
+                        ore[dimension] - previousOre);
+            }
             return Math.min(excavation[dimension] / multiplier, ore[dimension]) - before;
         }
     }
@@ -104,16 +140,39 @@ final class ActivityLedger {
         final TreeMap<Long, Hour> hours = new TreeMap<>();
         final long[] raw = new long[INDUSTRIES.length];
 
+        // Keep daily totals even when the earliest hour of a partially retained day is evicted.
+        final TreeMap<Long, long[]> dayUnits = new TreeMap<>();
+        private long[] currentDay;
+
         void accept(long hour, ActivityRule rule, long quantity) {
             accept(hour, rule, quantity, null);
         }
 
         void accept(long hour, ActivityRule rule, long quantity, long[] daily) {
+            accept(hour, rule, quantity, daily, null, UNDATED, null);
+        }
+
+        private void accept(
+                long hour,
+                ActivityRule rule,
+                long quantity,
+                long[] daily,
+                CompanyWork companies,
+                long gameDay,
+                ActivityObservation observation) {
             if (quantity <= 0 || hour < 0 || rule.unitSize() <= 0 || rule.unitValue() <= 0)
                 throw new IllegalArgumentException("Invalid measured activity");
             boolean late = hours.size() >= HISTORY && hour < hours.firstKey();
             Hour bucket = late ? null : hours.computeIfAbsent(hour, unused -> new Hour());
-            if (hours.size() > HISTORY) hours.pollFirstEntry();
+            if (hours.size() > HISTORY) {
+                hours.pollFirstEntry();
+                if (!dayUnits.isEmpty() && dayUnits.firstKey() < hours.firstKey() / 24)
+                    dayUnits.pollFirstEntry();
+            }
+            currentDay =
+                    dayUnits.computeIfAbsent(
+                            (late ? hours.firstKey() : hour) / 24,
+                            ignored -> new long[GROUPS.length]);
             String key = rule.key();
             long count = quantity;
             if (rule.unitSize() != 1) {
@@ -124,7 +183,8 @@ final class ActivityLedger {
                 if (value.remainder() == 0) remainder.remove(key);
                 else remainder.put(key, value.remainder());
             }
-            long bonus = 0;
+            if (observation != null) observation.begin(hour, gameDay, late, rule, count);
+            long bonus = 0, regular;
             if (key.startsWith("premium/")) {
                 int dimension =
                         key.equals("premium/minecraft:ancient_debris")
@@ -136,55 +196,83 @@ final class ActivityLedger {
                             bucket.prospect(
                                     dimension,
                                     0,
-                                    StatisticMath.multiply(count, rule.unitValue() - 1L));
-                credit(bucket, rule.industry(), ActivityGroup.BULK, count, daily);
+                                    StatisticMath.multiply(count, rule.unitValue() - 1L),
+                                    observation);
+                regular =
+                        credit(
+                                bucket,
+                                rule.industry(),
+                                ActivityGroup.BULK,
+                                count,
+                                daily,
+                                observation,
+                                false);
             } else {
                 if (bucket != null) {
                     switch (key) {
-                        case "mine/minecraft:netherrack" -> bonus = bucket.prospect(1, quantity, 0);
+                        case "mine/minecraft:netherrack" ->
+                                bonus = bucket.prospect(1, quantity, 0, observation);
                         case "mine/minecraft:stone",
                                 "mine/minecraft:deepslate",
                                 "mine/minecraft:tuff",
                                 "mine/minecraft:granite",
                                 "mine/minecraft:andesite",
                                 "mine/minecraft:diorite" ->
-                                bonus = bucket.prospect(0, quantity, 0);
+                                bonus = bucket.prospect(0, quantity, 0, observation);
                     }
                 }
-                credit(
-                        bucket,
-                        rule.industry(),
-                        rule.group(),
-                        StatisticMath.multiply(count, rule.unitValue()),
-                        daily);
+                regular =
+                        credit(
+                                bucket,
+                                rule.industry(),
+                                rule.group(),
+                                StatisticMath.multiply(count, rule.unitValue()),
+                                daily,
+                                observation,
+                                false);
             }
-            credit(
-                    bucket,
-                    BuiltInIndustry.MINING_METALLURGY,
-                    ActivityGroup.EXPLORATION,
-                    bonus,
-                    daily);
+            long prospect =
+                    credit(
+                            bucket,
+                            BuiltInIndustry.MINING_METALLURGY,
+                            ActivityGroup.EXPLORATION,
+                            bonus,
+                            daily,
+                            observation,
+                            true);
+            // Split only paid prospecting increments, even when the last action was stone.
+            if (companies != null) companies.record(rule.industry(), regular, prospect);
         }
 
-        private void credit(
+        private long credit(
                 Hour bucket,
                 BuiltInIndustry industry,
                 ActivityGroup group,
                 long amount,
-                long[] daily) {
-            if (amount == 0) return;
+                long[] daily,
+                ActivityObservation observation,
+                boolean prospect) {
+            if (amount == 0) {
+                if (observation != null && !prospect) observation.score(group, false, 0, 0, 0, 0);
+                return 0;
+            }
             raw[industry.ordinal()] = StatisticMath.add(raw[industry.ordinal()], amount);
-            // Older than 24 active hours: replay at the marginal rate, never renew a full
-            // allowance.
+            // Very late replay draws only the marginal rate, from the oldest retained budget.
             long units =
-                    bucket == null
-                            ? StatisticMath.multiply(amount, group.twentieths())
-                            : bucket.award(group, amount);
+                    (bucket == null ? hours.firstEntry().getValue() : bucket)
+                            .award(
+                                    group,
+                                    amount,
+                                    currentDay,
+                                    bucket == null,
+                                    observation,
+                                    prospect);
             earned = StatisticMath.add(earned, units);
             if (daily != null) {
                 int sector = industry.ordinal();
                 daily[sector] += Math.min(units, STOCK_LIMIT - daily[sector]);
             }
+            return units;
         }
 
         byte[] encode() throws IOException {
@@ -207,6 +295,11 @@ final class ActivityLedger {
                     for (long v : h.excavation) out.writeLong(v);
                     for (long v : h.ore) out.writeLong(v);
                 }
+                out.writeInt(dayUnits.size());
+                for (var day : dayUnits.entrySet()) {
+                    out.writeLong(day.getKey());
+                    for (long paid : day.getValue()) out.writeLong(paid);
+                }
             }
             return bytes.toByteArray();
         }
@@ -217,7 +310,9 @@ final class ActivityLedger {
             if (bytes == null && units == 0) return p;
             if (bytes == null || units < 0) throw new IOException("Invalid activity balance");
             try (var in = new DataInputStream(new ByteArrayInputStream(bytes))) {
-                if (in.readInt() != SCHEMA) throw new IOException("Unknown activity format");
+                int schema = in.readInt();
+                if (schema != 1 && schema != SCHEMA)
+                    throw new IOException("Unknown activity format");
                 readArray(in, p.raw);
                 int size = in.readInt();
                 if (size < 0 || size > MAX_REMAINDERS)
@@ -234,10 +329,34 @@ final class ActivityLedger {
                     long hour = in.readLong();
                     Hour h = new Hour();
                     readArray(in, h.spent);
+                    if (schema == 1) {
+                        var day =
+                                p.dayUnits.computeIfAbsent(
+                                        hour / 24, ignored -> new long[GROUPS.length]);
+                        for (var group : GROUPS) {
+                            int index = group.ordinal();
+                            h.spent[index] = 20L * Math.min(group.limit(), h.spent[index]);
+                            day[index] += h.spent[index];
+                        }
+                    }
                     readArray(in, h.excavation);
                     readArray(in, h.ore);
                     if (hour < 0 || p.hours.put(hour, h) != null)
                         throw new IOException("Invalid activity hour");
+                }
+                if (schema == 2) {
+                    int count = in.readInt();
+                    if (count < 0 || count > n) throw new IOException("Invalid activity days");
+                    for (int i = 0; i < count; i++) {
+                        long day = in.readLong();
+                        long[] paid = new long[GROUPS.length];
+                        readArray(in, paid);
+                        if (day < 0 || p.dayUnits.put(day, paid) != null)
+                            throw new IOException("Invalid activity day");
+                    }
+                    for (long hour : p.hours.keySet())
+                        if (!p.dayUnits.containsKey(hour / 24))
+                            throw new IOException("Missing daily activity budget");
                 }
                 if (in.read() != -1) throw new IOException("Trailing activity data");
             }
@@ -322,7 +441,9 @@ final class ActivityLedger {
         // Reuse the already locked player's marginal credits. One row per day and
         // industry in this batch, irrespective of item variety, machine rate or number of events.
         var daily = new TreeMap<Long, long[]>();
-        try (var insert =
+        boolean observe = Telemetry.enabled();
+        try (var companies = new CompanyWork(connection);
+                var insert =
                         connection.prepareStatement(
                                 "INSERT IGNORE INTO player_activity_credit (player_uuid) VALUES"
                                         + " (?)");
@@ -353,6 +474,7 @@ final class ActivityLedger {
                     if (!row.next()) throw new SQLException("Missing activity lock");
                     state = Progress.decode(row.getLong(1), row.getBytes(2));
                 }
+                var observation = observe ? new ActivityObservation(uuid) : null;
                 do {
                     var entry = entries.get(i++);
                     var key = entry.getKey();
@@ -361,8 +483,16 @@ final class ActivityLedger {
                                     ? null
                                     : daily.computeIfAbsent(
                                             key.gameDay(), ignored -> new long[INDUSTRIES.length]);
-                    state.accept(key.hour(), key.rule(), entry.getValue(), scores);
+                    state.accept(
+                            key.hour(),
+                            key.rule(),
+                            entry.getValue(),
+                            scores,
+                            companies.select(player, key.hour()),
+                            key.gameDay(),
+                            observation);
                 } while (i < entries.size() && entries.get(i).getKey().uuid().equals(uuid));
+                if (observation != null) observation.flush();
                 update.setLong(1, state.earned);
                 update.setBytes(2, state.encode());
                 update.setBytes(3, player);
@@ -386,6 +516,7 @@ final class ActivityLedger {
             }
             update.executeBatch();
             if (queued != 0) work.executeBatch();
+            companies.flush();
         } catch (IOException e) {
             throw new SQLException("Activity state could not be saved", e);
         }

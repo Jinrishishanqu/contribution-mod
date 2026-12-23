@@ -39,7 +39,7 @@ dependencies {
 def itemPack = tasks.register('itemResourcePack', Zip) {
     archiveFileName = "CSU-YSU-items-${project.mod_version}-resource-pack.zip"
     destinationDirectory = layout.buildDirectory.dir('libs')
-    from('src/main/resources') { include 'assets/contribution/**', 'assets/minecraft/textures/trims/entity/wings/**' }
+    from('src/main/resources') { include 'assets/contribution/**', 'assets/minecraft/textures/trims/entity/wings/**', 'assets/minecraft/items/middle_finger_left.json', 'assets/minecraft/items/middle_finger_right.json' }
     from('src/itemResourcePack') { include 'pack.mcmeta' }
     preserveFileTimestamps = false
     reproducibleFileOrder = true
@@ -204,6 +204,20 @@ tasks.register('verifyActivity', JavaExec) {
     mainClass = 'cn.contribution.industry.ActivityChecks'
 }
 tasks.check.dependsOn tasks.verifyActivity
+
+tasks.register('verifyObservations', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.telemetry.TelemetryChecks'
+}
+tasks.check.dependsOn tasks.verifyObservations
+
+tasks.register('verifyCommands', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.command.CommandChecks'
+}
+tasks.check.dependsOn tasks.verifyCommands
 tasks.register('activityBenchmark', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath

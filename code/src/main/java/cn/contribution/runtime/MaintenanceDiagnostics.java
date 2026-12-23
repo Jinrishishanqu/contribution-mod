@@ -135,6 +135,30 @@ final class MaintenanceDiagnostics {
         List<String> lines = new ArrayList<>();
         int issues = 0;
         long marketDay = -1;
+        boolean companies = false;
+        try (var query =
+                        connection.prepareStatement(
+                                "SELECT epoch_hour, CURRENT_TIMESTAMP(6) FROM company_clock WHERE"
+                                        + " singleton_id=1");
+                var rows = query.executeQuery()) {
+            if (rows.next()) {
+                companies = true;
+                long hour = rows.getLong(1);
+                long databaseHour =
+                        rows.getTimestamp(
+                                                2,
+                                                java.util.Calendar.getInstance(
+                                                        java.util.TimeZone.getTimeZone("UTC")))
+                                        .toInstant()
+                                        .getEpochSecond()
+                                / 3600;
+                lines.add("公司市场当前小时 " + java.time.Instant.ofEpochSecond(hour * 3600L));
+                if (hour != databaseHour) {
+                    issues++;
+                    lines.add("[等待] 公司市场与数据库时间相差 " + (databaseHour - hour) + " 小时，整点结算完成前暂停交易。");
+                }
+            }
+        }
         try (var query =
                         connection.prepareStatement(
                                 "SELECT game_day, observed_day, observed_time, clock_server_id,"
@@ -166,7 +190,7 @@ final class MaintenanceDiagnostics {
                                     + config.serverId
                                     + "；请统一主服配置，不自动夺取时钟。");
                 }
-                if (marketDay < today) {
+                if (!companies && marketDay < today) {
                     issues++;
                     lines.add("[追赶] 市场落后" + (today - marketDay) + "日，等待行业结算；不会提前开放交易。");
                 }
@@ -236,7 +260,7 @@ final class MaintenanceDiagnostics {
                 if (shown > 16) lines.add("另有" + (shown - 16) + "台统计节点异常，详见服务器配置。");
             }
         }
-        if (marketDay >= 0 && marketDay < today && industryDay >= marketDay) {
+        if (!companies && marketDay >= 0 && marketDay < today && industryDay >= marketDay) {
             try (var query =
                     connection.prepareStatement(
                             "SELECT COUNT(*) FROM industry_daily WHERE game_day=?")) {

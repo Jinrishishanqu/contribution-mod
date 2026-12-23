@@ -201,7 +201,7 @@
             [
               "`server.json` 的任意字段",
               "重启相关实例。身份和奖励变更建议先停全组，再启动主服和其余节点。",
-              "执行 `/contribution diagnose`，检查主服归属和缺失的统计节点。"
+              "在相关节点执行 `/contribution admin server diagnose`，核对主服归属、统计节点和复查报告。"
             ],
             [
               "内置行业统计标签与事件映射",

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="用 /contribution 管理账户和签到，/stock 查行情，/shop 选外观，三个入口都支持原版客户端。"><title>界面操作 · 贡献值维基 0.3.2</title>
+<meta name="description" content="用 /contribution 管理账户和签到，/stock 查行情，/shop 选外观，三个入口都支持原版客户端。"><title>界面操作 · 贡献值维基 0.6.2</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="interface"><a class="skip-link" href="#interface">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -37,7 +37,7 @@
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
-<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">武器皮肤</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
 <a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
 <a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
@@ -87,6 +87,7 @@
           <section class="wiki-section" id="interface-两套界面如何选择">
 <h2>为什么我的页面和队友的不一样</h2>
 <p>原版客户端直接打开游戏自带的对话框，安装同版模组和匹配的 Fabric API 后会自动使用专用页面。切换界面不改变账户、持仓、解锁记录或权限。</p>
+<p>想留在聊天栏操作，可用 <code>/contribution help</code>、<code>/stock help</code> 或 <code>/shop help</code>。帮助中的青色入口点击后直接查看，金色入口把命令填到输入框。悬停查看参数，按 Tab 补全，再自行发送。文字订单发出后直接执行，发送前先核对数量和目标。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">你的客户端</th><th scope="col">看到的内容</th></tr></thead>
 <tbody>
@@ -113,12 +114,13 @@
 <tr><td>比较个人累计值</td><td>排行榜</td><td>余额、历史总收入、总建设度和各行业排名</td></tr>
 </tbody>
 </table></div>
-<p>如果想查行动奖励的累计进度，直接输入 <code>/contribution activity</code>。要看股价使用的行业有效分和今天的扶持行业，输入 <code>/stock sectors</code>。</p>
-<details class="source-details"><summary>管理员查找玩家</summary><p>管理员首页另有「管理员功能」。账户列表每页 8 人，可按名称前缀或完整唯一标识符查找。专用页在停止输入约 450 毫秒后搜索，原版页面需要点「筛选」。点账户看详情，也可查全服流水。余额调整仍通过 <code>/contribution add</code> 和 <code>/contribution remove</code> 提交。</p></details>
+<p>行动奖励累计进度见 <code>/contribution activity</code>。要比较公司近 24 小时和 7 天的有效分，或查看今天的扶持行业，请输入 <code>/stock sectors</code>。公司业绩按现实整点结算，行业扶持按游戏日统计。</p>
+<details class="source-details"><summary>管理员查找玩家</summary><p>管理员首页另有「管理员功能」。界面的账户列表每页 8 人，可按名称前缀或完整唯一标识符查找。专用页在停止输入约 450 毫秒后搜索，原版页面需要点「筛选」。点账户看详情，也可查全服流水。</p>
+<p>在聊天栏输入 <code>/contribution admin account list</code>，每页列出 8 人，点击「流水」可查该账户的交易记录。确需修改余额时，先查目标账户，再从 <code>/contribution admin balance</code> 填入增加或扣减命令。详见<a class="wikilink" href="commands-account.html#commands-account">调账与重试</a>。</p></details>
 </section>
 <section class="wiki-section" id="interface-筛选与分页">
 <h2>筛选流水，找到上次买入的记录</h2>
-<ol><li>打开「我的流水」，选择「股票买入」。原版界面也可选「全部流水」「股票卖出」「管理员调整」或「退市返还」。</li><li>需要进一步查找时，用类型、来源、子服或日期缩小范围。例如输入 <code>/contribution history-search self source=contribution:stock</code> 查看股票相关收支。</li><li>用「下一页」继续往前查，用「上一页」回到刚才的记录。翻页会保留筛选条件。</li></ol>
+<ol><li>打开「我的流水」，选择「股票买入」。原版界面也可选「全部流水」「股票卖出」「管理员调整」或「退市返还」。</li><li>用 <code>/contribution history source=contribution:stock</code> 查看买卖、分红、项目清算和返还的记录。想核对某一次分红，请看公司名、金额及流水原因。</li><li>用「下一页」继续往前查，用「上一页」回到刚才的记录。翻页会保留筛选条件。</li></ol>
 <p>筛选日期按 <code>UTC</code> 计算，包含结束日。显示时间按服务器配置的时区换算。普通玩家默认可查最近 90 天的本人记录，管理员可查更早的归档，每次跨度最多 365 天。<code>type</code>、<code>source</code>、<code>server</code>、<code>from</code> 和 <code>to</code> 的写法见<a class="wikilink" href="account.html#account">账户流水</a>。</p>
 </section>
 <section class="wiki-section" id="interface-导航模型">
@@ -127,7 +129,7 @@
 <thead><tr><th scope="col">当前操作</th><th scope="col">如何返回</th></tr></thead>
 <tbody>
 <tr><td>看贡献值流水或账户详情</td><td>按 <code>Esc</code> 返回上一级。「上一页」只负责翻页。也可用底部的「首页」或「关闭」</td></tr>
-<tr><td>核对股票订单</td><td>需要改股数时返回详情。单股详情可回原来的市场或持仓列表</td></tr>
+<tr><td>核对股票订单</td><td>返回详情修改股数，再返回原来的行情或持仓列表。确认后请看交易回执。</td></tr>
 <tr><td>管理商店商品</td><td>编辑页返回商品管理，商品管理返回商店</td></tr>
 <tr><td>已经在首页或市场列表</td><td>按 <code>Esc</code> 退出</td></tr>
 </tbody>
@@ -135,10 +137,11 @@
 </section>
 <section class="wiki-section" id="interface-布局与控件细节">
 <h2>用鼠标看行情和选外观</h2>
-<p>在<a class="wikilink" href="stock.html#stock">股票市场</a>中，上涨用红色、下跌用绿色。专用页面单击股票行查看近 30 日行情，点左侧方框则加入批量选择。筛选后不再显示的股票会取消勾选。股票列表和详情都可用滚轮或拖动滚动条浏览。</p>
-<p>原版股票页面可翻页查询。打开一只股票，先看可买卖股数及受限原因，再选「走势」或「风险与持仓」。两种界面都先核对订单，提交后查看回执。</p>
+<p>在<a class="wikilink" href="stock.html#stock">股票市场</a>中，红色表示上涨，绿色表示下跌。专用客户端单击公司行查看近 30 天走势，点左侧方框加入批量交易。切换筛选时，列表外的公司会取消勾选。</p>
+<p>原版对话框点开股票后，先看可买卖股数和限制原因。常驻股点「业绩与分红」，项目股点「业绩与清算」。两端都会在确认前列出整笔金额和手续费。价格按股数分档，尤其要看卖出后的净得金额。</p>
+<p>原版对话框点「市场公告」或「公告与规则」看项目预告，点「公司与行业简报」比较业绩。专用客户端点「简报与公告」。常驻股显示本周预算和合格持股，项目股显示状态。搜索「项目股」可以筛出在市项目。</p>
 <p>在<a class="wikilink" href="shop.html#shop">商店</a>中，专用页面点商品卡片看大图和说明。原版页面把鼠标停在商品上看提示，再点开查看可执行的操作。</p>
-<details class="source-details"><summary>内容看不全时</summary><p>在专用账户页用滚轮查看下方统计。表格中较长的内容可悬停查看。专用界面打开时，单人世界仍会继续运行，股票核算日和价格可能在浏览期间变化。</p></details>
+<details class="source-details"><summary>内容看不全时</summary><p>专用页面上的长列表可用滚轮浏览，股票市场和详情还有可拖动的滚动条。页面打开时不会暂停单人世界。交易跨过现实整点，或整笔报价发生变化时，请刷新再核对。</p></details>
 </section>
 <section class="wiki-section" id="interface-补充资料">
 <h2>按钮暂时没有反应怎么办</h2>

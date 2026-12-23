@@ -28,10 +28,11 @@ public record StockOrder(
                 int boughtToday,
                 boolean bought,
                 boolean sold) {
+            boolean company = listing.report() != null;
             String blocked = "";
             if (!fresh) blocked = "市场时钟不可用";
-            else if (day != (time < 2000 ? clockDay - 1 : clockDay)) blocked = "等待股价核算";
-            else if (day < 2) blocked = "第 3 日开放";
+            else if (!company && day != (time < 2000 ? clockDay - 1 : clockDay)) blocked = "等待股价核算";
+            else if (!company && day < 2) blocked = "第 3 日开放";
             else if (balance == null) blocked = "账户不可用";
             else if ("DELISTED".equals(listing.status())) blocked = "已退市";
             String buy = blocked;
@@ -40,34 +41,41 @@ public record StockOrder(
             int maxSell = 0;
             if (blocked.isEmpty()) {
                 int price = listing.price();
-                boolean open = StockTrading.canTrade(listing.status(), time);
+                boolean open = StockTrading.canTrade(listing, time);
                 int shares = StockTrading.MAX_SHARES - listing.owned();
                 long room = StockTrading.MAX_PORTFOLIO - totalValue;
                 long sector = StockTrading.MAX_INDUSTRY - industryValue;
                 if (!"ACTIVE".equals(listing.status())) buy = "待退市仅可卖出";
                 else if (!open) buy = "交易时段已过";
-                else if (bought) buy = "今日已买入";
+                else if (bought) buy = company ? "本小时已买入" : "今日已买入";
                 else if (shares <= 0) buy = "持股已达上限";
                 else if (balance < price) buy = "余额不足";
                 else if (remainingBuy < price) buy = "24h 买入额度不足";
-                else if (room < price) buy = "总持仓额度不足";
-                else if (sector < price) buy = "行业持仓额度不足";
+                else if (room < listing.markIncrease(1)) buy = "总持仓额度不足";
+                else if (sector < listing.markIncrease(1)) buy = "行业持仓额度不足";
                 else {
                     long budget = Math.min(Math.min(balance, remainingBuy), Math.min(room, sector));
                     maxBuy = (int) Math.min(shares, budget / price);
+                    if (company) {
+                        while (maxBuy > 0
+                                && (listing.markIncrease(maxBuy) > Math.min(room, sector)
+                                        || listing.gross(true, maxBuy)
+                                                > Math.min(balance, remainingBuy))) maxBuy--;
+                    }
                 }
 
                 if (!open) sell = "退市日 14:00 前可卖";
-                else if (sold) sell = "今日已卖出";
+                else if (sold) sell = company ? "本小时已卖出" : "今日已卖出";
                 else if (listing.owned() == 0) sell = "暂无持仓";
-                else if (listing.owned() <= boughtToday) sell = "当日买入次日可卖";
+                else if (listing.owned() <= boughtToday)
+                    sell = company ? "本小时买入，下小时可卖" : "当日买入次日可卖";
                 else {
-                    maxSell = sellLimit(price, listing.owned() - boughtToday, balance);
+                    maxSell = sellLimit(listing, listing.owned() - boughtToday, balance);
                     if (maxSell == 0) sell = "卖出将超余额上限";
                 }
             }
             return new StockOrder(
-                    day,
+                    company ? listing.report().hour() : day,
                     balance == null ? 0 : balance,
                     remainingBuy,
                     totalValue,
@@ -81,15 +89,15 @@ public record StockOrder(
     }
 
     // Net proceeds are monotone, including the minimum fee and a one-point zero-net sale.
-    private static int sellLimit(int price, int available, int balance) {
+    private static int sellLimit(StockView.Listing listing, int available, int balance) {
         long room = Math.min(Integer.MAX_VALUE, Integer.MAX_VALUE - (long) balance);
         int hi = Math.min(StockTrading.MAX_SHARES, available);
-        long gross = (long) price * hi;
+        long gross = listing.gross(false, hi);
         if (gross - StockTrading.fee(false, gross) <= room) return hi;
         int lo = 0;
         while (lo + 1 < hi) {
             int mid = (lo + hi) >>> 1;
-            gross = (long) price * mid;
+            gross = listing.gross(false, mid);
             if (gross - StockTrading.fee(false, gross) <= room) lo = mid;
             else hi = mid;
         }
