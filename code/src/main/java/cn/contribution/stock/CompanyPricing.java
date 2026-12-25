@@ -31,4 +31,26 @@ public final class CompanyPricing {
         int upper = buy ? Math.addExact(supply, qty) : supply;
         return (long) fair * qty + curve(upper) - curve(lower);
     }
+
+    /** Current week's allocation before account balance limits, shared with settlement. */
+    public static int dividend(int budget, int eligible, long allEligible) {
+        if (budget < 0 || eligible < 0 || allEligible < eligible)
+            throw new IllegalArgumentException("Invalid dividend allocation");
+        if (eligible == 0) return 0;
+        return (int) Math.min(eligible, (long) budget * eligible / allEligible);
+    }
+
+    /** Divide before multiplying, since the whole market's proceeds times shares may overflow. */
+    static long redemptionShare(long pool, int supply, int shares) {
+        if (pool < 0 || shares < 0 || supply < shares)
+            throw new IllegalArgumentException("Invalid project allocation");
+        if (shares == 0) return 0;
+        return (pool / supply) * shares + (pool % supply) * shares / supply;
+    }
+
+    /** Hypothetical net proceeds if all holders redeemed now at the given fair value. */
+    public static long redemptionNet(int fair, int supply, int shares) {
+        long amount = redemptionShare(gross(fair, supply, false, supply), supply, shares);
+        return amount - StockTrading.fee(false, amount);
+    }
 }

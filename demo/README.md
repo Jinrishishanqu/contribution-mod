@@ -1,5 +1,7 @@
 # 贡献值与公司股票模拟
 
+[打开两年经济模拟看板](reports/long-economy.html) · [查看 84 人规模、活动假设、逐笔核验和复现方法](docs/long-economy.md)。
+
 0.5.0 的[动态上市演示](companies.html)与[项目评测](docs/project-market.md)覆盖双来源业绩、42 个候选、两席轮换和到期清算。
 
 [查看经济模拟对照](economy.html)，可切换计分阶段、玩家类型与目标价格。[打开当前公司市场](companies.html)即可在桌面浏览器离线试买、施工、推进整点和结算分红。当前正式模型、验收方式和已知局限见[评测记录](docs/company-market.md)。批量重放从零余额开始，交互页面提供 500 点试用金。

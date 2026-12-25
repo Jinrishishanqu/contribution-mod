@@ -141,7 +141,7 @@ window.addEventListener('load', function(){
 
 def main() -> int:
     html = io.open(WIKI, encoding='utf-8').read()
-    html = html.replace('../wiki/assets/', (Path(ROOT) / 'wiki/assets').as_uri() + '/')
+    html = html.replace('../docs/assets/', (Path(ROOT) / 'docs/assets').as_uri() + '/')
     os.makedirs(PREVIEW, exist_ok=True)
     probe_path = os.path.join(PREVIEW, '_audit.html')
     io.open(probe_path, 'w', encoding='utf-8', newline='\n').write(html.replace('</body>', PROBE))

@@ -96,12 +96,32 @@ final class CommandGuide {
             case HOME -> {
                 rows.add(
                         List.of(
+                                view("待办与收藏", "/contribution hub"),
+                                view("我的月报", "/monthly"),
+                                view("时间轴", "/chronicle timeline")));
+                rows.add(
+                        List.of(
+                                view("个人主页", "/profile"),
+                                view("设施管理", "/facility"),
+                                view("大事记", "/chronicle")));
+                rows.add(
+                        List.of(
+                                view("服务器邮局", "/mail"),
+                                view("活动中心", "/event"),
+                                view("服务器周报", "/weekly")));
+                rows.add(
+                        List.of(
+                                view("全服挑战", "/task challenge"),
+                                view("社区", "/contribution ui community")));
+                rows.add(
+                        List.of(
                                 view("首页", "/contribution"),
                                 view("我的余额", "/contribution query"),
                                 view("排行榜", "/contribution leaderboard")));
                 rows.add(
                         List.of(
-                                view("活跃进度", "/contribution activity"),
+                                view("贡献回执", "/contribution activity"),
+                                view("任务大厅", "/task"),
                                 view("行业统计", "/contribution stats")));
                 rows.add(
                         List.of(
@@ -115,6 +135,16 @@ final class CommandGuide {
                 rows.add(List.of(view("原版界面", "/contribution ui_vanilla")));
             }
             case STOCK -> {
+                rows.add(
+                        List.of(
+                                view("区间比较", "/stock compare"),
+                                view("投资报告", "/stock record detail"),
+                                view("公司大事", "/stock events")));
+                rows.add(
+                        List.of(
+                                view("市场快讯", "/stock news"),
+                                view("自选股", "/stock watch"),
+                                view("周赛", "/stock contest")));
                 rows.add(
                         List.of(
                                 view("市场", "/stock"),
@@ -137,12 +167,22 @@ final class CommandGuide {
             case SHOP -> {
                 rows.add(
                         List.of(
+                                fill("核对购买", "/shop review", "<编号> <份数>"),
+                                fill("查原单", "/shop order", "<订单号>")));
+                rows.add(
+                        List.of(
+                                view("拍卖场", "/shop auction"),
+                                view("抽奖", "/shop lottery"),
+                                view("称号", "/honor")));
+                rows.add(
+                        List.of(
                                 view("商店", "/shop"),
                                 view("我的展示", "/shop showcase"),
                                 view("原版界面", "/shop ui_vanilla")));
                 rows.add(
                         List.of(
                                 fill("预览", "/shop preview", "<编号>"),
+                                fill("试穿", "/shop try", "<编号>"),
                                 fill("购买", "/shop buy", "<商品> <数量> [版本号]"),
                                 fill("领取待发物品", "/shop claim", "")));
                 rows.add(
@@ -166,6 +206,10 @@ final class CommandGuide {
                 }
             }
             case ADMIN -> {
+                rows.add(
+                        List.of(
+                                view("经济看板", "/contribution admin economy"),
+                                view("交付待核实", "/shop admin pending")));
                 rows.add(
                         List.of(
                                 view("玩家帮助", "/contribution help"),

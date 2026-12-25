@@ -315,6 +315,9 @@ final class ProjectMarket {
         int high = 0, low = Integer.MAX_VALUE;
         Value last = issue.def.value(windows, until);
         int price = last.fair() + premium;
+        // A delayed opening and expiry can be processed together. Do not make up the open.
+        MarketTape.observe(
+                c, issue.id, until, price, last.fair(), until == issue.opens() || until % DAY == 0);
         // At most two live projects. On the usual path, only one closed hour per project.
         try (var q =
                 c.prepareStatement(

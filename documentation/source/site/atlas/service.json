@@ -1,0 +1,58 @@
+[
+  {
+    "title": "两种客户端，一套账户",
+    "page": "interface",
+    "command": "/contribution",
+    "summary": "从首页进入账户、任务、商店、股票和社区。选装同版模组可用分组首页、社区目录、市场、商店和试衣间等专用页面。原版客户端直接使用游戏对话框。",
+    "detail": "用 `/contribution ui_vanilla` 查看原版布局。部分跨系统详情支持返回来源页，返回时重新取数，不会再次执行交易。",
+    "group": "server"
+  },
+  {
+    "title": "外观资源包",
+    "page": "resourcepack",
+    "command": "资源包设置",
+    "summary": "仅安装服务端模组也能使用核心功能。原版玩家加载同版本外观包后，可以看到装备皮肤和趣味物品模型。导航图标直接取自游戏。",
+    "detail": "原版玩家看到的仍是原生控件。外观包只负责显示，购买、解锁和试穿资格由服务端判断。",
+    "group": "server"
+  },
+  {
+    "title": "命令与管理权限",
+    "page": "permissions",
+    "command": "/contribution admin",
+    "summary": "管理员可查询账户、核对流水和调账，维护活动、称号与社区秩序。商品上下架、商品编辑等操作从 `/shop admin` 进入。",
+    "detail": "玩家可在各系统查帮助。管理入口还会按操作检查权限，能看见命令提示不代表有权提交。",
+    "group": "server"
+  },
+  {
+    "title": "单服与群组服",
+    "page": "config",
+    "command": "config/contribution/server.json",
+    "summary": "独立服务器可使用内置 H2。Velocity 群组服让后端连接同一套 MySQL，统一身份和业务记录，指定唯一主服与参与统计的节点。",
+    "detail": "玩家换服后按同一 UUID 查账。主服负责迁移和集中结算，各节点仍有各自的运行配置，坐标也要结合服务器和维度阅读。",
+    "group": "server"
+  },
+  {
+    "title": "备份、升级与恢复",
+    "page": "data",
+    "command": "停服备份",
+    "summary": "同时保留业务数据库、各服配置和世界目录内尚未提交的统计日志。数据库有存量账户、交易、任务与社区资料。",
+    "detail": "升级前用副本核验结构和关键余额，先启动主服完成迁移。仅复制主世界不能备份共享 MySQL。",
+    "group": "server"
+  },
+  {
+    "title": "诊断与实服观测",
+    "page": "operations",
+    "command": "/contribution admin server diagnose",
+    "summary": "检查数据库状态、时钟、统计积压和结算进度。调查单笔异常时，先核对请求编号和流水。",
+    "detail": "用 `/contribution admin server telemetry export` 导出本服记录。客户端观测另存本地，不自动上传。查看界面响应和服务器负载要分开取样。",
+    "group": "server"
+  },
+  {
+    "title": "其他模组接入",
+    "page": "api",
+    "command": "逻辑服务端",
+    "summary": "其他 Fabric 模组可以通过公开接口提交奖励、扣款和退款，异步接收处理结果。",
+    "detail": "同一业务的重试要沿用请求编号和原始参数。超时并不说明扣款失败，先核对结果再决定是否重试。",
+    "group": "server"
+  }
+]

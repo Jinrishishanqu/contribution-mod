@@ -1,6 +1,7 @@
 package cn.contribution.ui;
 
 import cn.contribution.industry.BuiltInIndustry;
+import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockPricing;
 import cn.contribution.stock.StockTrading;
 import cn.contribution.stock.StockView;
@@ -168,11 +169,22 @@ public final class StockBriefing {
     }
 
     public static String quote(StockView.Listing row, int quantity) {
+        return quote(row, null, quantity);
+    }
+
+    public static String quote(StockView.Listing row, StockOrder order, int quantity) {
         if (settled(row)) return "项目已清算，无法交易";
         if (row.report() == null)
             return quote(row.price(), quantity, !"ACTIVE".equals(row.status()));
         if (quantity < 1 || quantity > StockTrading.MAX_SHARES) return "请检查股数";
-        String buy = closing(row) ? "已停买" : "买付 " + row.gross(true, quantity);
+        String buy =
+                closing(row)
+                        ? "已停买"
+                        : order != null && quantity > order.maxBuy()
+                                ? "买入受限"
+                                : "买付 " + row.gross(true, quantity);
+        if (order != null && quantity > order.maxSell())
+            return buy + " · 可卖 " + order.maxSell() + " 股";
         if (quantity > row.owned()) return buy + " · 可卖不足 " + quantity + " 股";
         long sell = row.gross(false, quantity);
         long fee = StockTrading.fee(false, sell);

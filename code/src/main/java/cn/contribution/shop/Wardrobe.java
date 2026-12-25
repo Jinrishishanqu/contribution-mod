@@ -13,11 +13,13 @@ import net.minecraft.world.item.equipment.Equippable;
 import java.util.Optional;
 
 /**
- * Pure stack transformations, called on the server thread only after ownership has been checked.
+ * Pure stack transformations. Previews use detached copies. Equipping real items requires
+ * server-side ownership checks.
  */
 public final class Wardrobe {
     private static final String PREFIX = "wardrobe/";
     private static final String ARMOR_MODEL = PREFIX + "skin/armor/";
+    private static final String HAT_MODEL = PREFIX + "skin/hat/";
     private static final String BACKUP = "contribution:wardrobe_original_model";
     private static final String EMPTY_DATA = "contribution:wardrobe_empty_data";
 
@@ -51,7 +53,7 @@ public final class Wardrobe {
     public static ItemStack apply(ItemStack original, Cosmetic skin) {
         if (original.isEmpty() || original.getCount() != 1 || !skin.skin()) return ItemStack.EMPTY;
         Identifier type = BuiltInRegistries.ITEM.getKey(original.getItem());
-        if (skin.armor()) return armor(original, type, skin);
+        if (skin.armor() || skin.hat()) return armor(original, type, skin);
         if (!matches(type, skin.family())) return ItemStack.EMPTY;
         ItemStack changed = original.copy();
         var model = original.get(DataComponents.ITEM_MODEL);
@@ -80,7 +82,7 @@ public final class Wardrobe {
         if (original.isEmpty()) return ItemStack.EMPTY;
         var model = original.get(DataComponents.ITEM_MODEL);
         if (!inWardrobe(model)) return ItemStack.EMPTY;
-        if (model.getPath().startsWith(ARMOR_MODEL))
+        if (model.getPath().startsWith(ARMOR_MODEL) || model.getPath().startsWith(HAT_MODEL))
             return armor(original, BuiltInRegistries.ITEM.getKey(original.getItem()), null);
         ItemStack changed = original.copy();
         var tags = original.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
@@ -141,7 +143,8 @@ public final class Wardrobe {
     private static ItemStack armor(ItemStack stack, Identifier type, Cosmetic skin) {
         if (stack.getCount() != 1 || !type.getNamespace().equals("minecraft"))
             return ItemStack.EMPTY;
-        if (skin != null && !Cosmetic.catalog().containsKey(skin.key())) return ItemStack.EMPTY;
+        if (skin != null && !skin.equals(Cosmetic.catalog().get(skin.key())))
+            return ItemStack.EMPTY;
         String path = type.getPath();
         int separator = path.indexOf('_');
         if (separator < 1) return ItemStack.EMPTY;
@@ -163,6 +166,8 @@ public final class Wardrobe {
             }
         }
 
+        boolean helmet = part.equals("helmet");
+        if (skin != null && skin.hat() && !helmet) return ItemStack.EMPTY;
         boolean wings = stack.has(DataComponents.GLIDER);
         if (wings && !part.equals("chestplate")) return ItemStack.EMPTY;
         var defaults = stack.getItem().components();
@@ -173,9 +178,8 @@ public final class Wardrobe {
                 || current == null
                 || model == null
                 || current.slot() != base.slot()
-                || current.assetId().isEmpty()
                 || base.assetId().isEmpty()) return ItemStack.EMPTY;
-        Identifier asset = current.assetId().get().identifier();
+        Identifier asset = current.assetId().map(ResourceKey::identifier).orElse(null);
         Identifier baseModel =
                 wings
                         ? Identifier.fromNamespaceAndPath("contribution", "winged/" + material)
@@ -190,18 +194,29 @@ public final class Wardrobe {
                         && model.equals(asset)
                         && model.equals(Identifier.parse("contribution:winged/diamond"));
         if (wearing) {
-            if (appliedSuit(model, asset, part, wingSuffix) == null) return ItemStack.EMPTY;
+            if (asset == null) {
+                if (!helmet || !appliedHead(model)) return ItemStack.EMPTY;
+            } else {
+                var previous = appliedSuit(model, asset, part, wingSuffix);
+                if (previous == null || (helmet && previous.modeledHead())) return ItemStack.EMPTY;
+            }
         } else if (skin == null
-                || (!oldWings && (!model.equals(baseModel) || !asset.equals(baseAsset)))) {
+                || (!oldWings && (!model.equals(baseModel) || !baseAsset.equals(asset)))) {
             // Do not overwrite hats, gesture items, themed suits or other custom armor assets.
             return ItemStack.EMPTY;
         }
 
         if (skin != null) {
-            String set = skin.key().substring("skin/armor/".length());
-            baseModel =
-                    Identifier.fromNamespaceAndPath("contribution", ARMOR_MODEL + set + "_" + part);
-            baseAsset = Identifier.fromNamespaceAndPath("contribution", set + wingSuffix);
+            String pathForPart = PREFIX + skin.key() + (skin.hat() ? "" : "_" + part);
+            baseModel = Identifier.fromNamespaceAndPath("contribution", pathForPart);
+            // With no equipment asset, vanilla's CustomHeadLayer renders the item in HEAD
+            // context. Keep the slot, sound, durability and all other components unchanged.
+            baseAsset =
+                    helmet && skin.modeledHead()
+                            ? null
+                            : Identifier.fromNamespaceAndPath(
+                                    "contribution",
+                                    skin.key().substring("skin/armor/".length()) + wingSuffix);
         }
         var sound = current.equipSound();
         if (material.equals("netherite") && sound.equals(SoundEvents.ARMOR_EQUIP_DIAMOND)) {
@@ -215,7 +230,8 @@ public final class Wardrobe {
                 new Equippable(
                         current.slot(),
                         sound,
-                        Optional.of(ResourceKey.create(EquipmentAssets.ROOT_ID, baseAsset)),
+                        Optional.ofNullable(baseAsset)
+                                .map(id -> ResourceKey.create(EquipmentAssets.ROOT_ID, id)),
                         current.cameraOverlay(),
                         current.allowedEntities(),
                         current.dispensable(),
@@ -225,6 +241,15 @@ public final class Wardrobe {
                         current.canBeSheared(),
                         current.shearingSound()));
         return result;
+    }
+
+    private static boolean appliedHead(Identifier model) {
+        String path = model.getPath();
+        if (path.startsWith(ARMOR_MODEL) && path.endsWith("_helmet")) {
+            path = path.substring(0, path.length() - "_helmet".length());
+        } else if (!path.startsWith(HAT_MODEL)) return false;
+        var previous = Cosmetic.catalog().get(path.substring(PREFIX.length()));
+        return previous != null && previous.modeledHead();
     }
 
     private static boolean inWardrobe(Identifier model) {

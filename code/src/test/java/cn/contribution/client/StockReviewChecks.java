@@ -16,6 +16,12 @@ public final class StockReviewChecks {
     }
 
     private static void displaySnapshot() {
+        check(
+                !StockReview.canConfirm(349_999_999L, true, false)
+                        && StockReview.canConfirm(350_000_000L, true, false)
+                        && !StockReview.canConfirm(800_000_000L, false, false)
+                        && !StockReview.canConfirm(800_000_000L, true, true),
+                "reject opening gesture, expired quote and a second submission");
         var flat =
                 new java.util.AbstractList<StockView.PricePoint>() {
                     int reads;
@@ -99,12 +105,15 @@ public final class StockReviewChecks {
                         && StockDisplay.amount("0") == -1
                         && StockDisplay.amount("1") == 1
                         && StockDisplay.amount("10000") == 10000
+                        && StockDisplay.amount("100000") == -1
+                        && StockDisplay.amount("000001") == -1
                         && StockDisplay.amount("10001") == -1,
                 "batch quantity parsing bounds");
     }
 
     public static void run() {
         displaySnapshot();
+        reviewOutlook();
         var first = listing(1, "采矿", 25, 5);
         var same = listing(2, "采矿", 25, 5);
         var other = listing(3, "工程", 25, 5);
@@ -186,6 +195,62 @@ public final class StockReviewChecks {
             for (int height : new int[] {240, 241, 360, 1080})
                 for (int content : new int[] {0, 48, 99, 112, 113, 5000})
                     checkLayout(width, height, content);
+    }
+
+    private static void reviewOutlook() {
+        var permanent =
+                new StockView.Listing(
+                        21,
+                        "minecraft:brick",
+                        "天际建筑",
+                        "土建园林",
+                        33,
+                        32,
+                        "ACTIVE",
+                        3,
+                        20000,
+                        new StockView.Company(32, 6, 0, 8000, 4, 3, "建筑施工", 480000));
+        var project =
+                new StockView.Listing(
+                        22,
+                        "minecraft:stone",
+                        "桥梁施工",
+                        "土建园林",
+                        34,
+                        32,
+                        "RETIRING",
+                        3,
+                        20000,
+                        new StockView.Company(32, 9, 0, 0, 0, 0, "@R:480072:桥梁施工", 480000));
+        var qualified = new StockOrder(480000, 500, 300, 201, 201, 0, 0, 3, "行业持仓额度不足", "", 4L);
+        var retiring = new StockOrder(480000, 500, 300, 201, 201, 0, 0, 3, "待退市仅可卖出", "");
+        var mixed =
+                StockReview.calculate(
+                        List.of(permanent, project),
+                        Map.of(21L, qualified, 22L, retiring),
+                        3,
+                        false);
+        String weekly = String.join(" ", mixed.lines().getFirst().outlook());
+        String closing = String.join(" ", mixed.lines().getLast().outlook());
+        check(
+                mixed.problem().isEmpty()
+                        && mixed.projectedBalance() == 694
+                        && weekly.contains("本周预计分红 3 → 0 点")
+                        && weekly.contains("全服合格 4 → 1 股")
+                        && closing.contains("我的 3 股预计净得 96 点")
+                        && closing.contains("比不交易多 2 点")
+                        && !closing.contains("分红"),
+                "batch projects only executed cash, per-stock cards include separate estimates");
+        var impossible = StockReview.calculate(List.of(project), Map.of(22L, retiring), 1, true);
+        check(
+                !impossible.problem().isEmpty()
+                        && impossible.lines().getFirst().outlook().isEmpty(),
+                "blocked purchase has no hypothetical benefits");
+        var last = new StockOrder(480000, 500, 300, 99, 99, 0, 1, 3, "", "", 3L);
+        var alone = StockReview.calculate(List.of(permanent), Map.of(21L, last), 3, false);
+        check(
+                String.join(" ", alone.lines().getFirst().outlook()).contains("全服合格 3 → 0 股"),
+                "last eligible owner exits without division by zero");
     }
 
     private static void companies() {

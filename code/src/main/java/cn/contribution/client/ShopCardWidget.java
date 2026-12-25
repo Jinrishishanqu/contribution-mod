@@ -49,6 +49,7 @@ final class ShopCardWidget extends AbstractWidget {
                         : !next.listed() ? "已下架" : next.price() + " 点";
         color = next.owned() ? UiKit.JADE : next.listed() ? UiKit.GOLD : UiKit.RED;
         boolean armor = next.cosmetic() != null && next.cosmetic().armor();
+        boolean hat = next.cosmetic() != null && next.cosmetic().hat();
         setMessage(
                 Component.literal(
                         next.name()
@@ -56,9 +57,14 @@ final class ShopCardWidget extends AbstractWidget {
                                 + status
                                 + "  #"
                                 + next.id()
-                                + (armor ? "\n整套解锁四部位 · 主手逐件换装" : "")));
+                                + (hat
+                                        ? "\n独立头饰 · 主手持头盔或海龟壳"
+                                        : armor ? "\n整套解锁四部位 · 主手逐件换装" : "")));
         setTooltip(
-                armor || font.width(next.name()) > width - 8 || font.width(status) > width - 8
+                hat
+                                || armor
+                                || font.width(next.name()) > width - 8
+                                || font.width(status) > width - 8
                         ? Tooltip.create(getMessage())
                         : null);
     }
@@ -80,25 +86,23 @@ final class ShopCardWidget extends AbstractWidget {
         if (offer == null) return;
         boolean hover = isHoveredOrFocused();
         if (hover) g.requestCursor(CursorTypes.POINTING_HAND);
-        UiKit.panel(
-                g,
-                getX(),
-                getY(),
-                width,
-                height,
+        int left = getX(), top = getY();
+        g.fillGradient(
+                left,
+                top,
+                getRight(),
+                getBottom(),
                 selected ? UiKit.SELECTED : hover ? UiKit.RAISED : UiKit.PANEL,
-                selected ? UiKit.JADE : hover ? UiKit.GOLD : UiKit.EDGE);
-        if (selected) {
-            g.fill(getX() + 4, getY() + 4, getX() + 11, getY() + 6, UiKit.JADE);
-            g.fill(getX() + 4, getY() + 6, getX() + 6, getY() + 11, UiKit.JADE);
-        }
-        int side = Math.min(height - 30, width - 12);
+                selected ? UiKit.PANEL : UiKit.ALT);
+        if (selected) g.fill(left, top, getRight(), top + 2, UiKit.GOLD);
+        if (hover) g.outline(left, top, width, height, UiKit.GOLD);
+        int side = Math.min(height - 34, width - 12);
         if (!item.isEmpty()) {
             int ix = getX() + (width - side) / 2;
-            WeaponSkinScreen.largeItem(g, item, ix, getY() + 3, side);
+            WeaponSkinScreen.largeItem(g, item, ix, getY() + (height - 26 - side) / 2, side);
         }
-        center(g, offer.name(), getBottom() - 24, selected ? UiKit.JADE : UiKit.TEXT);
-        center(g, status, getBottom() - 12, color);
+        center(g, offer.name(), getBottom() - 25, selected ? UiKit.GOLD : UiKit.TEXT);
+        center(g, status, getBottom() - 13, color);
     }
 
     private void center(GuiGraphicsExtractor g, String text, int y, int color) {

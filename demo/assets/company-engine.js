@@ -33,11 +33,12 @@
   const geometric = (left,right) => Math.floor(Math.sqrt(left*right));
   const emptyHolding = () => ({shares:0,cost:0,eligible:0,bought:-1,sold:-1,locked:0});
   function create(options={}) {
+    const names = options.names ?? ['阿青','小麦','北辰'];
     const firms = companies.map(([id,name,icon,sector,business,base])=>({
       id,name,icon,sector,business,base,fair:base,price:base,supply:0,day:0,week:0,
       project:false,factor:id==='mill'?8:id==='camp'?3:1,opening:base,
       priceDayUnits:0,priceWeekUnits:0,
-      earned:0,budget:0,history:[base],work:new Array(168).fill(0),pending:[0,0,0]
+      earned:0,budget:0,history:[base],work:new Array(168).fill(0),pending:new Array(names.length).fill(0)
     }));
     const permanent = new Map(firms.map(c=>[c.id,c]));
     const projects = options.projects === true;
@@ -45,7 +46,7 @@
       ? require('./project-catalog.js') : root.ProjectCatalog) : [];
     const projectEvents=[], closedAt=new Map();
     let preview=null, lastNotice=-Infinity;
-    const players = ['阿青','小麦','北辰'].map(name=>({
+    const players = names.map(name=>({
       name,cash:500,dividends:0,spent:[],
       holdings:new Map(firms.map(c=>[c.id,emptyHolding()]))
     }));

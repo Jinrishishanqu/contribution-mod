@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="其他 Fabric 模组可在逻辑服务端发放奖励、扣除贡献值或退款。本页用一次任务奖励说明怎么提交、辨认成功和处理超时。"><title>公共接口 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="api"><a class="skip-link" href="#api">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="api" data-page-title="公共接口">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>开发与维护</div>
+        <h1>公共接口</h1>
+        <div class="prose">
+          <p class="lead">其他 Fabric 模组可在逻辑服务端发放奖励、扣除贡献值或退款。本页用一次任务奖励说明怎么提交、辨认成功和处理超时。</p>
+          <dl class="facts"><div><dt>环境</dt><dd>逻辑服务端</dd></div><div><dt>入口</dt><dd><code>ContributionApi</code></dd></div><div><dt>执行方式</dt><dd>异步请求</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#api-入口与依赖">接入服务端</a><a href="#api-请求字段">为一笔业务准备请求</a><a href="#api-异步与线程规则">发放任务奖励并接收结果</a><a href="#api-返回状态">根据返回状态决定下一步</a><a href="#api-幂等与重试">在测试服验证重试</a><a href="#api-信任边界与-api-边界">客户端输入与接口边界</a></details>
+
+          <section class="wiki-section" id="api-入口与依赖">
+<h2>接入服务端</h2>
+<p>把与服务器同版的模组主文件放到调用方的 <code>libs/</code>，用 Gradle 的 <code>compileOnly</code> 引用。运行时由服务器安装模组及其依赖。若调用方必须依赖贡献值，在自己的 <code>fabric.mod.json</code> 的 <code>depends</code> 中声明 <code>contribution</code>。安装条件见<a class="wikilink" href="installation.html#installation">运行环境</a>。</p>
+<pre class="code" data-language="groovy"><code>dependencies {
+    compileOnly files(&quot;libs/CSU-YSU-contribution-system-0.12.1.jar&quot;)
+}</code></pre>
+<p>公开类型位于 <code>cn.contribution.api</code>。服务端运行时初始化后，使用 <code>ContributionApi.getInstance()</code> 取得入口，所有增减都走同一个方法。</p>
+<pre class="code" data-language="java"><code>CompletableFuture&lt;BalanceChangeResult&gt; changeBalance(BalanceChangeRequest request);</code></pre>
+<p>若抛出 <code>IllegalStateException</code> 并提示 <code>Contribution server runtime is not ready</code>，先检查是否在模组初始化阶段、客户端或停服后调用，再检查服务器的启动日志。不要主动调用 <code>install</code> 或跨存档缓存服务实例。</p>
+</section>
+<section class="wiki-section" id="api-请求字段">
+<h2>为一笔业务准备请求</h2>
+<p>例如玩家完成一次任务，应得 12 点。先在任务记录中保存本次领取的唯一编号、玩家标识和完整请求，再提交。领取编号只生成一次，同一任务的下一次独立领取另用新编号。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">构造参数（按顺序）</th><th scope="col">类型</th><th scope="col">要求</th></tr></thead>
+<tbody>
+<tr><td><code>idempotencyId</code></td><td><code>UUID</code></td><td>一次业务操作的全局唯一编号。由调用方保存，需与返回的流水编号区分。</td></tr>
+<tr><td><code>target</code></td><td><code>AccountTarget</code></td><td>用 <code>byUuid(uuid)</code> 或 <code>byName(name)</code> 选一个账户。名称须匹配 <code>[A-Za-z0-9_]{3,16}</code>，不支持选择器。</td></tr>
+<tr><td><code>amount</code></td><td><code>int</code></td><td>正数增加，负数扣减，不能为 0。</td></tr>
+<tr><td><code>type</code></td><td><code>BalanceChangeType</code></td><td><code>EXTERNAL</code> 可增可减。<code>REFUND</code> 只接受正数。</td></tr>
+<tr><td><code>source</code></td><td><code>Identifier</code></td><td>来自 <code>net.minecraft.resources</code>。含命名空间在内最多 128 个字符，例如 <code>quest_mod:quest_reward</code>。</td></tr>
+<tr><td><code>reason</code></td><td><code>String</code></td><td>必填，不能全为空白，最多 64 个 Unicode 码点。</td></tr>
+<tr><td><code>note</code></td><td><code>String</code></td><td>最多 64 个 Unicode 码点。没有备注传 <code>&quot;&quot;</code>，传 <code>null</code> 会被拒绝。</td></tr>
+<tr><td><code>affectTotalIncome</code></td><td><code>boolean</code></td><td>为 <code>true</code> 时把同一带符号的变动量加到历史总收入。退款必须传 <code>false</code>。</td></tr>
+</tbody>
+</table></div>
+<p>八参数构造器可明确控制历史总收入。省略最后一项时，正向 <code>EXTERNAL</code> 默认计入，负向 <code>EXTERNAL</code> 和退款默认不计入。一般消费扣余额即可。撤销曾计入收入的奖励时，用负向 <code>EXTERNAL</code> 并显式传 <code>true</code>，余额和历史总收入均需足够。</p>
+</section>
+<section class="wiki-section" id="api-异步与线程规则">
+<h2>发放任务奖励并接收结果</h2>
+<p>下面的 <code>claimId</code> 和 <code>playerId</code> 都是已保存的 <code>UUID</code>，<code>server</code> 是当前 <code>MinecraftServer</code>。示例只反馈结果。实际接入时还需保存业务完成状态，处理玩家已经离线的情况。</p>
+<pre class="code" data-language="java"><code>var request = new BalanceChangeRequest(
+        claimId, AccountTarget.byUuid(playerId), 12,
+        BalanceChangeType.EXTERNAL,
+        Identifier.fromNamespaceAndPath(&quot;quest_mod&quot;, &quot;quest_reward&quot;),
+        &quot;完成任务&quot;, &quot;&quot;, true);
+
+ContributionApi.getInstance().changeBalance(request)
+        .whenComplete((result, error) -&gt; server.execute(() -&gt; {
+            var player = server.getPlayerList().getPlayer(playerId);
+            if (player == null) return;
+            String text;
+            if (error != null) {
+                text = &quot;领取结果待确认，请勿重复领取&quot;;
+            } else if (result.successful()) {
+                text = &quot;该笔奖励入账后余额 &quot; + result.balanceAfter().orElseThrow();
+            } else {
+                text = result.message();
+            }
+            player.sendSystemMessage(Component.literal(text));
+        }));</code></pre>
+<p>示例中的 <code>Component</code> 来自 <code>net.minecraft.network.chat</code>。服务端主线程不能用 <code>join()</code> 或 <code>get()</code> 等待数据库。完成回调可能运行在工作线程，访问玩家、世界或发送消息时用 <code>server.execute(...)</code> 切回服务器线程。业务记录的持久化也要避免阻塞主线程。</p>
+</section>
+<section class="wiki-section" id="api-返回状态">
+<h2>根据返回状态决定下一步</h2>
+<p>先按 <code>BalanceChangeResult.status()</code> 分支。<code>successful()</code> 只在 <code>SUCCESS</code> 时成立。业务失败会正常返回结果，异常完成需要另行处理。<code>message()</code> 用于反馈，程序不要靠匹配中文文案做判断。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col"><code>BalanceChangeStatus</code></th><th scope="col">下一步</th></tr></thead>
+<tbody>
+<tr><td><code>SUCCESS</code></td><td>记录 <code>transactionId()</code> 和结算结果，按业务编号完成一次交付。若 <code>replayed()</code> 为 <code>true</code>，这是原成功结果。</td></tr>
+<tr><td><code>ACCOUNT_NOT_FOUND</code></td><td>核对目标名称或唯一标识。确认玩家已经建账，再决定是否重新受理。</td></tr>
+<tr><td><code>INVALID_AMOUNT</code></td><td>检查请求、编号、目标和类型是否齐全，再检查零值、退款方向和收入开关。</td></tr>
+<tr><td><code>INVALID_TEXT</code></td><td>检查来源长度、原因是否为空白、备注是否为 <code>null</code> 以及两个文本的长度。</td></tr>
+<tr><td><code>INSUFFICIENT_BALANCE</code></td><td>查看提示区分可用余额不足和历史总收入不足，停止本次扣除。</td></tr>
+<tr><td><code>BALANCE_OVERFLOW</code></td><td>结果将超过 <code>2,147,483,647</code>。核对余额和历史总收入，勿拆单规避。</td></tr>
+<tr><td><code>DATABASE_UNAVAILABLE</code></td><td>保留待确认记录，数据服务恢复后用原请求核对。</td></tr>
+<tr><td><code>IN_PROGRESS</code></td><td>为兼容保留。当前实现不会主动返回，收到时仍按待确认处理。</td></tr>
+<tr><td><code>IDEMPOTENCY_CONFLICT</code></td><td>停下重试，核对同一编号下的请求字段及业务记录。</td></tr>
+</tbody>
+</table></div>
+<p><code>idempotencyId()</code> 对应本次请求。<code>transactionId()</code> 是 <code>Optional&lt;UUID&gt;</code>，<code>balanceBefore()</code> 和 <code>balanceAfter()</code> 是 <code>OptionalInt</code>。拒绝时这些可选值为空。重放得到的是当时的余额快照，之后发生的消费或奖励要另查<a class="wikilink" href="account.html#account">账户流水</a>。对未知状态保留待核对分支。</p>
+</section>
+<section class="wiki-section" id="api-幂等与重试">
+<h2>在测试服验证重试</h2>
+<ul><li>记录测试账户余额和历史总收入，提交示例中的 12 点奖励。两项都应增加 12，保存返回的流水编号。</li><li>原样再提交一次。预期仍为 <code>SUCCESS</code>，<code>replayed()</code> 为 <code>true</code>，流水编号相同，账户只有一笔新增流水。</li><li>保留相同编号，把金额改为 13 再提交。预期为 <code>IDEMPOTENCY_CONFLICT</code>，余额不变。</li><li>另用新业务编号测试退款。传正数和 <code>REFUND</code>，并设置 <code>affectTotalIncome=false</code>。核对余额增加、历史总收入不变。</li></ul>
+<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">超时后先保留请求</span><span class="msgbox-text">超时、异常完成或断线时，首笔操作可能已提交。恢复后重用原编号和完全相同的参数，包括目标的指定方式、原因、备注和收入开关。每次重新生成 <code>UUID</code> 会创建独立交易，可能重复发放或扣款。</span></div></div>
+<p>贡献值流水只约束余额变动。调用方若还要发物品、推进任务或解锁奖励，应以同一业务编号记录交付状态。即使收到了重放成功，也要检查首次交付是否完成。</p>
+</section>
+<section class="wiki-section" id="api-信任边界与-api-边界">
+<h2>客户端输入与接口边界</h2>
+<p>从客户端只接收任务编号等必要信息。服务端根据连接确定玩家，检查任务资格和领取记录，再从服务端配置读取数量、来源与类型。<code>source</code> 用于审计，同一进程内的模组可以自行构造这个值。</p>
+<p>对接只依赖 <code>cn.contribution.api</code>。让贡献值模组负责账户锁、余额校验、流水编号和事务提交。直接改表、借用内部数据库连接或先查余额再自行写入都会破坏并发校验。接口兼容约定覆盖同一主版本内的已公开类型与签名，调用方应能处理新增状态。</p>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="operations.html#operations"><small>上一篇</small>服务器维护</a><a href="documentation.html#documentation"><small>下一篇</small>维基维护</a></footer>
+      </article>
+      <nav class="toc" id="toc-api" aria-label="本页目录"><strong>本页目录</strong><a href="#api-入口与依赖">接入服务端</a><a href="#api-请求字段">为一笔业务准备请求</a><a href="#api-异步与线程规则">发放任务奖励并接收结果</a><a href="#api-返回状态">根据返回状态决定下一步</a><a href="#api-幂等与重试">在测试服验证重试</a><a href="#api-信任边界与-api-边界">客户端输入与接口边界</a><a class="to-top" href="#api">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1190,5 +1190,133 @@
     "price": 270,
     "description": "星月纹饰的兜帽与长衣。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
     "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_longyuan",
+    "name": "龙渊套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "玉色札甲，分枝金角下的龙睛泛起水光。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_apiary",
+    "name": "蜜匠套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "蜂巢护目镜、蜜蜡肩甲与背后的双翅纹。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_kiln",
+    "name": "炉心套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "铸铁锅炉、黄铜管路和忽明忽暗的炉窗。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_tundra",
+    "name": "踏雪套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "银狼兜帽、厚毛领和交叠的蓝灰皮革。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_jackal",
+    "name": "砂海司仪套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "黑曜长耳、青金石条带与太阳眼金饰。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_kitsune",
+    "name": "稻荷祭套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "朱砂狐面、白绢广袖与背后的大结绳。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_raven",
+    "name": "夜巡鸦套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "鸦喙面具、紫羽肩披和束腰长衣。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_morel",
+    "name": "菌林邮差套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "红点菇伞、青苔斗篷和斜挎的小邮袋。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_reef",
+    "name": "珊瑚颂套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "贝母胸甲、珊瑚枝和两侧的薄蓝鳍。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/armor/crest_orrery",
+    "name": "星仪师套装",
+    "category": "盔甲套装",
+    "price": 270,
+    "description": "弯尖大檐帽、月相披风和会发光的星石。含动态立体头盔和三件护甲。需配套资源包。",
+    "icon": "minecraft:diamond_chestplate"
+  },
+  {
+    "key": "skin/hat/loaf",
+    "name": "橘猫趴趴",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "毛茸茸的橘猫偶尔会眨眼。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/hat/axolotl",
+    "name": "美西螈抱抱",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "粉红外鳃和一条翘起的小尾巴。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/hat/steam",
+    "name": "飞行员风镜",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "黄铜镜片上划过一线反光。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/hat/sprout",
+    "name": "长草了",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "头顶一方泥土，嫩芽间盛开小黄花。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/hat/cavalier",
+    "name": "翎羽礼帽",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "墨紫缎带和一羽孔雀蓝。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/hat/kettle",
+    "name": "开水壶",
+    "category": "立体头饰",
+    "price": 100,
+    "description": "一只搪瓷水壶，壶嘴冒出小气泡。仅限头盔或海龟壳。需配套资源包。",
+    "icon": "minecraft:diamond_helmet"
   }
 ]

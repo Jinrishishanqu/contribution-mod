@@ -62,7 +62,8 @@ final class ShopInterfaceChecks {
             offers.add(offer);
             check(
                     ShopSection.SKINS.includes(offer, false) == cosmetic.skin()
-                            && ShopSection.ARMOR.includes(offer, false) == cosmetic.armor()
+                            && ShopSection.ARMOR.includes(offer, false)
+                                    == (cosmetic.armor() || cosmetic.hat())
                             && ShopSection.DISPLAY.includes(offer, false) != cosmetic.skin()
                             && ShopSection.matches(offer, cosmetic.category())
                             && ShopSection.matches(offer, cosmetic.key())
@@ -72,6 +73,13 @@ final class ShopInterfaceChecks {
                 if (armor < 0) armor = index;
                 suits.add(cosmetic.key());
                 verifyArmor(lookup, offer);
+            } else if (cosmetic.hat()) {
+                check(
+                        ShopSection.matches(offer, "帽子")
+                                && ShopSection.matches(offer, "海龟壳")
+                                && !ShopSection.matches(offer, "护腿")
+                                && ShopSection.cosmeticAction(offer).contains("头饰"),
+                        "hat filter");
             }
             if (ShopSection.animated(offer)) {
                 if (atlas < 0) atlas = index;
@@ -107,47 +115,96 @@ final class ShopInterfaceChecks {
                 "ordinary product");
         check(
                 offers.size() == ShopCatalog.MAX_PRODUCTS
-                        && offers.size() == 409
+                        && offers.size() == 433
                         && offers.stream().filter(o -> ShopSection.SKINS.includes(o, false)).count()
-                                == 135
-                        && suits.equals(
+                                == 151
+                        && suits.size() == 14
+                        && suits.containsAll(
                                 Set.of(
                                         "skin/armor/diver",
                                         "skin/armor/oni",
                                         "skin/armor/rose",
                                         "skin/armor/astral"))
-                        && families.size() == 10
-                        && offers.stream().filter(ShopSection::animated).count() == 40,
-                "135 skins including four armor sets, 14 display items, four toys and all custom"
-                        + " slots");
+                        && families.size() == 12
+                        && offers.stream().filter(ShopSection::animated).count() == 56,
+                "151 skins including fourteen armor sets and six hats, 14 display items, twelve"
+                        + " toys and all custom slots");
         int pages = ShopDialogs.pageCount(offers.size());
         check(
-                pages == 52 && ShopDialogs.pageCount(0) == 1 && ShopDialogs.pageCount(8) == 1,
+                pages == 55 && ShopDialogs.pageCount(0) == 1 && ShopDialogs.pageCount(8) == 1,
                 "native page capacity");
-        String home = page(offers, 0, false);
+        String home = page(offers, 0);
         check(
-                home.contains("动态皮肤")
+                home.contains("/contribution ui home")
+                        && home.contains("/shop auction")
+                        && home.contains("/shop lottery")
+                        && home.contains("动态皮肤")
                         && home.contains("/shop page " + (atlas / 8))
                         && home.contains("盔甲套装")
+                        && home.contains("立体头饰")
                         && home.contains("/shop page " + (armor / 8))
-                        && page(offers, 0, true).contains("/shop admin page " + (armor / 8))
+                        && !home.contains("/shop admin")
                         && home.contains("趣味实物")
                         && home.contains("/shop page " + (toys / 8)),
                 "native jumps reflect actual offer order");
-        String newSkins = page(offers, atlas / 8, false);
+        String newSkins = page(offers, atlas / 8);
         check(newSkins.contains("/shop preview " + (atlas + 1)), "new skins open preview");
         check(
-                page(offers, armor / 8, false).contains("/shop preview " + (armor + 1)),
-                "armor catalog opens a preview before purchase");
-        String lastPage = page(offers, pages - 1, false);
+                newSkins.contains("contribution.dialog.preview")
+                        && newSkins.contains("%2$s")
+                        && newSkins.contains("contribution:item/"),
+                "vanilla catalog carries a pack sprite and a fallback");
         check(
-                lastPage.contains("/shop buy " + offers.size() + " 1 7")
+                page(offers, armor / 8).contains("/shop preview " + (armor + 1)),
+                "armor catalog opens a preview before purchase");
+        String lastPage = page(offers, pages - 1);
+        check(
+                lastPage.contains("/shop review " + offers.size() + " 1 7")
                         && !lastPage.contains("下一页")
                         && lastPage.contains("/shop page 0"),
                 "last physical item can be purchased");
         check(
-                page(offers, pages - 1, true).contains("/shop admin edit " + offers.size()),
-                "last item is editable by administrators");
+                !lastPage.contains("/shop admin") && !lastPage.contains("/shop buy "),
+                "native catalog contains neither admin nor direct purchase actions");
+        var token = java.util.UUID.randomUUID();
+        var offer = offers.getFirst();
+        var review = new cn.contribution.shop.ShopReview(token, offer, 3, 100, false, "");
+        var confirmation = ShopDialogs.reviewDialog(review);
+        var json = Dialog.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, confirmation).getOrThrow();
+        Dialog.DIRECT_CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        check(
+                json.toString().contains("/shop confirm " + token)
+                        && json.toString().contains("/shop back")
+                        && json.toString().contains("合计 30 点")
+                        && json.toString().contains("100 → 70 点")
+                        && json.toString().contains("/shop review 1 2 1")
+                        && !json.toString().contains("/shop buy "),
+                "native review binds quantity, total and balance");
+        var denied =
+                ShopDialogs.reviewDialog(
+                        new cn.contribution.shop.ShopReview(null, offer, 3, 0, true, "余额不足"));
+        check(
+                !Dialog.DIRECT_CODEC
+                        .encodeStart(JsonOps.INSTANCE, denied)
+                        .getOrThrow()
+                        .toString()
+                        .contains("/shop confirm "),
+                "no payment action on invalid review");
+        var wire =
+                new ShopUiNetwork.Snapshot("review", 100, List.of(), false, null, "", review, null);
+        check(
+                new Gson()
+                        .fromJson(new Gson().toJson(wire), ShopUiNetwork.Snapshot.class)
+                        .review()
+                        .equals(review),
+                "dedicated review metadata");
+        var physical =
+                ShopDialogs.previewDialog(offer, ItemStackSpec.parse(lookup, offer.itemSpec()));
+        check(
+                physical.actions().stream()
+                        .anyMatch(
+                                action -> DialogStyle.command(action).equals("shop review 1 1 1")),
+                "physical product details route to review");
         for (int width : new int[] {320, 480, 640, 960}) {
             for (int height : new int[] {240, 270, 360, 720}) {
                 var layout = ShopLayout.of(width, height);
@@ -169,7 +226,8 @@ final class ShopInterfaceChecks {
         for (String query : List.of("盔甲套装", "头盔", "胸甲", "护腿", "靴子", "海龟壳", "添翼"))
             check(ShopSection.matches(offer, query), "find full set by " + query);
         check(
-                !ShopSection.animated(offer) && !ShopSection.PERSONAL.includes(offer, false),
+                ShopSection.animated(offer) == offer.cosmetic().modeledHead()
+                        && !ShopSection.PERSONAL.includes(offer, false),
                 "unowned armor set");
 
         var preview = ItemStackSpec.parse(lookup, offer.itemSpec());
@@ -187,11 +245,15 @@ final class ShopInterfaceChecks {
                         && model.equals(preview.get(DataComponents.ITEM_MODEL))
                         && ItemStack.matches(original, preview),
                 "both clients preview an intact full-set icon");
-        String buy = "shop buy " + offer.id() + " 1 " + offer.revision();
+        String buy = "shop review " + offer.id() + " 1 " + offer.revision();
         check(
                 ShopSection.cosmeticCommand(offer).equals(buy)
                         && json.toString().contains("/" + buy)
                         && json.toString().contains("永久解锁整套")
+                        && json.toString().indexOf("/shop try ") >= 0
+                        && json.toString().indexOf("/shop try ")
+                                < json.toString().indexOf("/" + buy)
+                        && json.toString().contains("/shop back")
                         && !json.toString().contains("/shop equip "),
                 "one revision-checked unlock buys all four parts");
 
@@ -229,8 +291,8 @@ final class ShopInterfaceChecks {
                 "an owned retired set can still dress one item and be restored");
     }
 
-    private static String page(List<ShopOffer> offers, int page, boolean admin) {
-        var dialog = ShopDialogs.catalogDialog(offers, page, admin, "", admin);
+    private static String page(List<ShopOffer> offers, int page) {
+        var dialog = ShopDialogs.catalogDialog(offers, page, "");
         var json = Dialog.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, dialog).getOrThrow();
         Dialog.DIRECT_CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         var buffer = Unpooled.buffer();

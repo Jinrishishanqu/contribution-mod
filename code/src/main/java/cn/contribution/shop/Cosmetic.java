@@ -14,7 +14,7 @@ public record Cosmetic(
         String key, String name, String category, int price, String description, String icon) {
     private static final Pattern KEY =
             Pattern.compile(
-                    "(skin/(sword|axe|pickaxe|hoe|shovel|spear|bow|crossbow|fishing_rod|mace|armor)|vanity)/[a-z0-9_]+");
+                    "(skin/(sword|axe|pickaxe|hoe|shovel|spear|bow|crossbow|fishing_rod|mace|armor|hat)|vanity)/[a-z0-9_]+");
     private static final Map<String, Cosmetic> CATALOG = load();
 
     public static Map<String, Cosmetic> catalog() {
@@ -27,6 +27,15 @@ public record Cosmetic(
 
     public boolean armor() {
         return key.startsWith("skin/armor/");
+    }
+
+    public boolean hat() {
+        return key.startsWith("skin/hat/");
+    }
+
+    /** A head-slot item model replaces the equipment layer for these skins only. */
+    public boolean modeledHead() {
+        return hat() || key.startsWith("skin/armor/crest_");
     }
 
     public String family() {

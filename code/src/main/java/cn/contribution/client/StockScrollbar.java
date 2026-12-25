@@ -71,6 +71,27 @@ final class StockScrollbar {
             return width < 440;
         }
 
+        // Keep an entire non-compact table beside the inspector, or show a single column.
+        int tableWidth() {
+            return width >= 612 && height >= 280 ? width - Math.clamp(width / 4, 172, 238) : width;
+        }
+
+        boolean orderRail() {
+            return width >= 520 && height >= 282;
+        }
+
+        int detailWidth() {
+            return orderRail() ? width - Math.clamp(width / 3, 184, 228) : width;
+        }
+
+        int chartBottom() {
+            return orderRail() ? footerY() - 5 : detailBottom();
+        }
+
+        int railInputY() {
+            return Math.clamp((chartBottom() - 210) / 3, 0, 32) + 126;
+        }
+
         int optionW() {
             return Math.min(112, (width - 40 - Math.clamp(width / 4, 74, 206)) / 4);
         }
@@ -142,29 +163,33 @@ final class StockScrollbar {
         }
 
         int footerY() {
-            return height - 26;
+            return StockNavigation.bottom(height);
+        }
+
+        int orderFieldX() {
+            return StockNavigation.LEFT + StockNavigation.WIDTH + StockNavigation.GAP;
         }
 
         int orderW() {
-            return Math.min(78, (width - 24 - FIELD_W - 6 * 4) / 6);
+            return Math.min(78, (width - orderFieldX() - FIELD_W - 12 - 5 * 4) / 5);
         }
 
         int orderX(int index) {
-            return index < 4
-                    ? 16 + FIELD_W + index * (orderW() + 4)
-                    : width - 12 - orderW() - (5 - index) * (orderW() + 4);
+            return index < 2
+                    ? orderFieldX() + FIELD_W + 4 + index * (orderW() + 4)
+                    : width - 12 - orderW() - (4 - index) * (orderW() + 4);
         }
 
         int tabW() {
-            return Math.min(90, (width - 44) / 6);
+            return Math.min(90, (width - orderFieldX() - 12 - 5 * 4) / 6);
         }
 
         int tabX(int index) {
-            return (width - 6 * tabW() - 20) / 2 + index * (tabW() + 4);
+            return orderFieldX() + index * (tabW() + 4);
         }
 
         int detailBottom() {
-            return height - 82;
+            return height - 86;
         }
 
         int plotH() {
@@ -172,7 +197,7 @@ final class StockScrollbar {
         }
 
         int detailControlsX() {
-            return (width - 284) / 2;
+            return (width - 252) / 2;
         }
     }
 
@@ -194,6 +219,18 @@ final class StockScrollbar {
                 long lastDay,
                 int width,
                 int height) {
+            this(points, firstDay, lastDay, width, height, 0, 0, false);
+        }
+
+        Plot(
+                List<StockView.PricePoint> points,
+                long firstDay,
+                long lastDay,
+                int width,
+                int height,
+                int sharedLow,
+                int sharedHigh,
+                boolean paired) {
             this.width = width;
             this.height = height;
             int size = points.size();
@@ -204,15 +241,17 @@ final class StockScrollbar {
                 min = Math.min(min, point.price());
                 max = Math.max(max, point.price());
             }
-            low = size == 0 ? 0 : min;
-            high = size == 0 ? 0 : max;
+            low = paired ? sharedLow : size == 0 ? 0 : min;
+            high = paired ? sharedHigh : size == 0 ? 0 : max;
             Pen pen = new Pen();
             for (int i = 0; i < size; i++) {
                 var point = points.get(i);
                 xs[i] = StockLineRaster.dayX(point.day(), firstDay, lastDay, 0, width);
                 ys[i] = y(point.price());
-                if (i == 0) pen.draw(xs[0], ys[0]);
-                else StockLineRaster.traceConnected(xs[i - 1], ys[i - 1], xs[i], ys[i], pen);
+                if (i == 0 || paired && point.day() != points.get(i - 1).day() + 1) {
+                    pen.flush();
+                    pen.draw(xs[i], ys[i]);
+                } else StockLineRaster.traceConnected(xs[i - 1], ys[i - 1], xs[i], ys[i], pen);
             }
             pen.flush();
             strokes = pen.runs.toArray(Stroke[]::new);
@@ -261,6 +300,7 @@ final class StockScrollbar {
                                     Math.min(y0, y1),
                                     Math.max(x0, x1) + 1,
                                     Math.max(y0, y1) + 1));
+                x0 = -1;
             }
         }
     }

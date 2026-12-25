@@ -22,6 +22,10 @@ final class CompanyLedgerChecks {
         var before = c.setSavepoint();
         try {
             pricing();
+            var beforeOpening = StockAnalysis.compare(c, 30, java.util.List.of());
+            check(
+                    beforeOpening.last() == -1 && beforeOpening.lines().isEmpty(),
+                    "an uninitialized company clock must not become January 1970");
             projects(c);
             replay(c);
             CompanyLedger.refresh(c, MONDAY);
@@ -35,6 +39,7 @@ final class CompanyLedgerChecks {
             expect(c, "SELECT COUNT(*) FROM stock_daily_price WHERE game_day=" + MONDAY / 24, 10);
             long sky = number(c, "SELECT stock_id" + SKY);
             long red = number(c, "SELECT stock_id" + RED);
+            StockAnalysisChecks.run(c, MONDAY, sky, red);
             quietUpdates(c, sky);
             for (int i = 0; i < 3; i++) {
                 account(c, i, i == 0 ? 100 : Integer.MAX_VALUE - (2 - i));
@@ -113,33 +118,36 @@ final class CompanyLedgerChecks {
         }
     }
 
+    static Connection trace(Connection connection, java.util.function.Consumer<String> prepared) {
+        return (Connection)
+                Proxy.newProxyInstance(
+                        CompanyLedgerChecks.class.getClassLoader(),
+                        new Class<?>[] {Connection.class},
+                        (proxy, method, args) -> {
+                            if (method.getName().equals("prepareStatement"))
+                                prepared.accept((String) args[0]);
+                            try {
+                                return method.invoke(connection, args);
+                            } catch (InvocationTargetException e) {
+                                throw e.getCause();
+                            }
+                        });
+    }
+
     /** Count only quote-table write preparations, without relying on a timing threshold. */
     private static void quietUpdates(Connection c, long sky) throws SQLException {
         var savepoint = c.setSavepoint();
         try {
             int[] writes = new int[3];
             Connection traced =
-                    (Connection)
-                            Proxy.newProxyInstance(
-                                    CompanyLedgerChecks.class.getClassLoader(),
-                                    new Class<?>[] {Connection.class},
-                                    (proxy, method, args) -> {
-                                        if (method.getName().equals("prepareStatement")) {
-                                            String sql = (String) args[0];
-                                            if (sql.startsWith("UPDATE stock_company SET"))
-                                                writes[0]++;
-                                            if (sql.startsWith("UPDATE stock_listing SET"))
-                                                writes[1]++;
-                                            if (sql.startsWith("INSERT INTO stock_daily_price ")
-                                                    || sql.startsWith("UPDATE stock_daily_price "))
-                                                writes[2]++;
-                                        }
-                                        try {
-                                            return method.invoke(c, args);
-                                        } catch (InvocationTargetException e) {
-                                            throw e.getCause();
-                                        }
-                                    });
+                    trace(
+                            c,
+                            sql -> {
+                                if (sql.startsWith("UPDATE stock_company SET")) writes[0]++;
+                                if (sql.startsWith("UPDATE stock_listing SET")) writes[1]++;
+                                if (sql.startsWith("INSERT INTO stock_daily_price ")
+                                        || sql.startsWith("UPDATE stock_daily_price ")) writes[2]++;
+                            });
             CompanyLedger.refresh(traced, MONDAY + 1);
             check(writes[0] == 0 && writes[1] == 0 && writes[2] == 0, "idle hour rewrote quotes");
             expect(c, "SELECT epoch_hour FROM company_clock", MONDAY + 1);

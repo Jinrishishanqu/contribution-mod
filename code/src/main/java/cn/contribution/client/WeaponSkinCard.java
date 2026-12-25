@@ -47,16 +47,15 @@ final class WeaponSkinCard extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
         boolean hover = isHoveredOrFocused();
         if (hover) g.requestCursor(CursorTypes.POINTING_HAND);
-        UiKit.panel(
-                g,
+        g.fillGradient(
                 getX(),
                 getY(),
-                width,
-                height,
-                hover ? UiKit.SELECTED : UiKit.PANEL,
-                hover ? UiKit.JADE : UiKit.EDGE);
+                getRight(),
+                getBottom(),
+                hover ? UiKit.RAISED : UiKit.PANEL,
+                UiKit.ALT);
+        if (hover) g.outline(getX(), getY(), width, height, UiKit.GOLD);
         int titleY = getBottom() - 25;
-        g.fill(getX() + 5, titleY, getRight() - 5, titleY + 1, hover ? UiKit.JADE : UiKit.EDGE);
         int side = Math.max(8, Math.min(width - 12, height - 33));
         WeaponSkinScreen.largeItem(
                 g, item, getX() + (width - side) / 2, getY() + (height - 25 - side) / 2, side);
@@ -68,7 +67,7 @@ final class WeaponSkinCard extends AbstractWidget {
                     line,
                     getX() + (width - font.width(line)) / 2,
                     titleY + (count == 1 ? 9 : 3) + i * 10,
-                    hover ? UiKit.JADE : UiKit.TEXT,
+                    hover ? UiKit.GOLD : UiKit.TEXT,
                     false);
         }
     }

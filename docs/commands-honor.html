@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从图鉴选择或用编号佩戴称号。管理员只能授予、撤回五种特别称号。"><title>称号命令 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-honor"><a class="skip-link" href="#commands-honor">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-honor" data-page-title="称号命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>称号命令</h1>
+        <div class="prose">
+          <p class="lead">从图鉴选择或用编号佩戴称号。管理员只能授予、撤回五种特别称号。</p>
+          <dl class="facts"><div><dt>入口</dt><dd><code>/honor</code></dd></div><div><dt>特别授予</dt><dd><code>/honor admin</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-honor-个人">查看条件与佩戴</a><a href="#commands-honor-授予">给已有账户授予称号</a><a href="#commands-honor-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-honor-个人">
+<h2>查看条件与佩戴</h2>
+<pre class="code" data-language="mcfunction"><code>/honor detail spark
+/honor equip spark
+/honor card</code></pre>
+<p>依次查看「第一粒红石」的进度、佩戴和预览。未达到条件时保留原展示。旧版购买的称号也在<a class="wikilink" href="titles.html#titles">称号图鉴</a>。</p>
+</section>
+<section class="wiki-section" id="commands-honor-授予">
+<h2>给已有账户授予称号</h2>
+<pre class="code" data-language="mcfunction"><code>/honor admin grant Steve mentor</code></pre>
+<p>仅管理员可操作。可为离线玩家授予「萌新引路人」，玩家自行决定是否佩戴。撤回时将 <code>grant</code> 改为 <code>revoke</code>。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">编号</th><th scope="col">称号</th></tr></thead>
+<tbody>
+<tr><td><code>pioneer</code></td><td>开荒先遣队</td></tr>
+<tr><td><code>mentor</code></td><td>萌新引路人</td></tr>
+<tr><td><code>rescue</code></td><td>抢修小队</td></tr>
+<tr><td><code>inventor</code></td><td>奇械发明家</td></tr>
+<tr><td><code>festival</code></td><td>庆典总导演</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="commands-honor-命令路径"><h2>命令一览</h2>
+<p>共 14 种写法。模板中的尖括号和参数名要一起替换。</p>
+<div class="cmd-list">
+<article class="cmd" data-role="0" data-search="称号 /honor 玩家常用 · 查看自己的称号和佩戴状态。 玩家 /honor 称号只在名片和展柜展示，可随时摘下。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己的称号和佩戴状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor</code></dd>
+<dt>使用说明</dt><dd>称号只在名片和展柜展示，可随时摘下。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor card 玩家常用 · 查看自己或在线玩家的名片。 玩家 /honor card 仅请求者看到名片，展示玩家名和有效的佩戴称号。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor card</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己或在线玩家的名片。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor card</code></dd>
+<dt>使用说明</dt><dd>仅请求者看到名片，展示玩家名和有效的佩戴称号。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor card &lt;player&gt; 玩家常用 · 查看自己或在线玩家的名片。 玩家 /honor card steve 仅请求者看到名片，展示玩家名和有效的佩戴称号。 player: 玩家选择器;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor card &lt;player&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己或在线玩家的名片。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor card Steve</code></dd>
+<dt>使用说明</dt><dd>仅请求者看到名片，展示玩家名和有效的佩戴称号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 玩家选择器;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor clear 玩家常用 · 摘下当前称号。 玩家 /honor clear 已拥有的称号仍可重新佩戴。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor clear</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 摘下当前称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor clear</code></dd>
+<dt>使用说明</dt><dd>已拥有的称号仍可重新佩戴。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor detail &lt;key&gt; 玩家常用 · 查看指定称号的进度和条件。 玩家 /honor detail spark 编号从图鉴或 tab 补全选择。 key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor detail &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看指定称号的进度和条件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor detail spark</code></dd>
+<dt>使用说明</dt><dd>编号从图鉴或 Tab 补全选择。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>key: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor equip &lt;key&gt; 玩家常用 · 佩戴自己已解锁的称号。 玩家 /honor equip spark 与商店称号共用一个展示位，失去排行资格后暂停展示。 key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor equip &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 佩戴自己已解锁的称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor equip spark</code></dd>
+<dt>使用说明</dt><dd>与商店称号共用一个展示位，失去排行资格后暂停展示。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>key: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor help 玩家常用 · 查看称号用法。 玩家 /honor help 管理员用 /honor admin 查看手动授予编号。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看称号用法。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor help</code></dd>
+<dt>使用说明</dt><dd>管理员用 /honor admin 查看手动授予编号。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor list 玩家常用 · 查看全部 30 款称号。 玩家 /honor list 悬停或进入详情查看达成条件。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor list</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看全部 30 款称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor list</code></dd>
+<dt>使用说明</dt><dd>悬停或进入详情查看达成条件。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor list &lt;page&gt; 玩家常用 · 查看全部 30 款称号。 玩家 /honor list 2 悬停或进入详情查看达成条件。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor list &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看全部 30 款称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor list 2</code></dd>
+<dt>使用说明</dt><dd>悬停或进入详情查看达成条件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor owned 玩家常用 · 浏览已获得的称号。 玩家 /honor owned 每页六款，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor owned</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览已获得的称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor owned</code></dd>
+<dt>使用说明</dt><dd>每页六款，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="称号 /honor owned &lt;page&gt; 玩家常用 · 浏览已获得的称号。 玩家 /honor owned 2 每页六款，页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor owned &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览已获得的称号。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/honor owned 2</code></dd>
+<dt>使用说明</dt><dd>每页六款，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="称号管理 /honor admin 管理操作 · 查看特别授予类编号。 管理员 /honor admin 可对已有账户离线操作。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看特别授予类编号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin</code></dd>
+<dt>使用说明</dt><dd>可对已有账户离线操作。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="称号管理 /honor admin grant &lt;name&gt; &lt;key&gt; 管理操作 · 授予特别称号。 管理员 /honor admin grant steve mentor 由玩家自行决定是否佩戴。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin grant &lt;name&gt; &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 授予特别称号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin grant Steve mentor</code></dd>
+<dt>使用说明</dt><dd>由玩家自行决定是否佩戴。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="称号管理 /honor admin revoke &lt;name&gt; &lt;key&gt; 管理操作 · 撤回特别称号。 管理员 /honor admin revoke steve mentor 撤回时自动摘下该称号。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin revoke &lt;name&gt; &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 撤回特别称号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin revoke Steve mentor</code></dd>
+<dt>使用说明</dt><dd>撤回时自动摘下该称号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+</article>
+</div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-market.html#commands-market"><small>上一篇</small>拍卖与抽奖命令</a><a href="commands-account.html#commands-account"><small>下一篇</small>账户管理命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-honor" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-honor-个人">查看条件与佩戴</a><a href="#commands-honor-授予">给已有账户授予称号</a><a href="#commands-honor-命令路径">命令一览</a><a class="to-top" href="#commands-honor">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

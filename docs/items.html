@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="工作台可直接把原木做成箱子、用投掷器合成发射器，还能复制鞘翅。锻造台用于胸甲添翼、装备强化和制作变形帽子。制作这些物品只消耗配方材料。"><title>物品与装备 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="items"><a class="skip-link" href="#items">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="items" data-page-title="物品与装备">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>物品与进度</div>
+        <h1>物品与装备</h1>
+        <div class="prose">
+          <p class="lead">工作台可直接把原木做成箱子、用投掷器合成发射器，还能复制鞘翅。锻造台用于胸甲添翼、装备强化和制作变形帽子。制作这些物品只消耗配方材料。</p>
+          <dl class="facts"><div><dt>获取</dt><dd>工作台、锻造台、商店</dd></div><div><dt>制作资料</dt><dd><a class="wikilink" href="recipes.html#recipes">配方目录</a></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#items-工作台便利与获取配方">工作台常用配方</a><a href="#items-胸甲添翼-七个锻造配方">穿胸甲滑翔</a><a href="#items-添翼耐久规则">飞行前检查耐久</a><a href="#items-下界合金强度强化-61-个锻造配方">保留原材质，强化装备</a><a href="#items-三套主题盔甲-15-个配方">制作主题盔甲与带翅膀的主题胸甲</a><a href="#items-变形帽子-37-个锻造配方">把铁砧、盾牌或王冠戴在头上</a><a href="#items-特殊物品">其他工具与展示方式</a><a href="#items-详细制作与操作入口">按物品查图</a><a href="#items-加载方式与兼容">配方没有结果或显示不对</a><a href="#items-补充资料">配方书里找不到时</a><a href="#items-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="items-工作台便利与获取配方">
+<h2>工作台常用配方</h2>
+<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/elytra.png" alt="鞘翅" width="16" height="16" loading="lazy" decoding="async"><figcaption>鞘翅</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/heart_of_the_sea.png" alt="海洋之心" width="16" height="16" loading="lazy" decoding="async"><figcaption>海洋之心</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-chest.png" alt="箱子" width="128" height="128" loading="lazy" decoding="async"><figcaption>箱子</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/stick.png" alt="木棍" width="16" height="16" loading="lazy" decoding="async"><figcaption>木棍</figcaption></figure></div></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">产物</th><th scope="col">材料和摆法</th><th scope="col">一次得到</th></tr></thead>
+<tbody>
+<tr><td>箱子</td><td>用 8 个原木围一圈，中间留空。</td><td>4 个箱子</td></tr>
+<tr><td>木棍</td><td>用 2 个原木上下竖放。</td><td>16 根木棍</td></tr>
+<tr><td>投掷器</td><td>用 7 个深板岩圆石围一圈，中央留空，底行中间放红石粉。</td><td>1 个投掷器</td></tr>
+<tr><td>发射器</td><td>用 3 根木棍和 3 根线摆出弓的形状，中央放 1 个投掷器。无需先合成弓。</td><td>1 个发射器</td></tr>
+<tr><td>海洋之心</td><td>把已有的海洋之心放在中央，外围放 8 个海晶砂粒。</td><td>2 个海洋之心</td></tr>
+<tr><td>鞘翅</td><td>中央放鞘翅。上排依次放下界合金碎片、下界之星、下界合金碎片。中排和下排的左右各放 1 张幻翼膜，下排中央留空。</td><td>新鞘翅 1 件，原鞘翅返还</td></tr>
+</tbody>
+</table></div>
+<p>复制鞘翅时，结果槽只显示新的一件。取走结果后再检查中央格和背包。原件保留名称和附魔，两件都只剩 1 点耐久，起飞前先修理。准确槽位见<a class="wikilink" href="recipes-basics.html#recipes-basics">基础配方图</a>。</p>
+</section>
+<section class="wiki-section" id="items-胸甲添翼-七个锻造配方">
+<h2>穿胸甲滑翔</h2>
+<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-contribution-winged-leather.png" alt="皮革添翼" width="128" height="128" loading="lazy" decoding="async"><figcaption>皮革添翼</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/winged/iron.png" alt="铁质添翼" width="16" height="16" loading="lazy" decoding="async"><figcaption>铁质添翼</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/winged/diamond.png" alt="钻石添翼胸甲" width="16" height="16" loading="lazy" decoding="async"><figcaption>钻石添翼胸甲</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/winged/netherite.png" alt="下界合金添翼" width="16" height="16" loading="lazy" decoding="async"><figcaption>下界合金添翼</figcaption></figure></div></figure>
+<ol><li>准备下界合金升级锻造模板、胸甲和鞘翅各 1 件。皮革、锁链、铜、铁、金、钻石、下界合金胸甲均可使用。</li><li>打开锻造台，从左到右依次放模板、要保留的胸甲、鞘翅。确认结果有「添翼」提示后再取出。材料各消耗 1 件。</li><li>将成品穿到胸部槽，按使用鞘翅的方式开始滑翔。七种材质见<a class="wikilink" href="recipes-wings.html#recipes-wings">添翼配方</a>。</li></ol>
+<p>成品保留胸甲的材质、名称、附魔、损耗、染色、纹饰和已有强化，最大耐久变为 592。掉落后的装备物品抗火，这项属性不为穿戴者提供抗火效果。</p>
+<p>想同时看到主题盔甲和翅膀，请直接使用下文的「主题翼装」配方。普通胸甲添翼时保留已应用的商店套装。还原商店外观后显示对应材质的添翼款。</p>
+</section>
+<section class="wiki-section" id="items-添翼耐久规则">
+<h2>飞行前检查耐久</h2>
+<p>添翼胸甲只有一条耐久。滑翔和受击都可能消耗它，即使在空中受击也按盔甲规则判定。滑翔消耗耐久时，「耐久」附魔按工具规则生效。</p>
+<p>添翼不会修复原本已经损耗的耐久。长距离运货前先检查剩余耐久，按胸甲原来的材质修理。钻石添翼胸甲继续升级为下界合金时会保留滑翔能力。</p>
+</section>
+<section class="wiki-section" id="items-下界合金强度强化-61-个锻造配方">
+<h2>保留原材质，强化装备</h2>
+<p>在锻造台依次放下界合金升级锻造模板、要保留的装备、同类的完整下界合金装备。第三格需要成品装备。取出结果会消耗右侧装备，名称、皮肤、附魔等要保留的内容应放在中间那件上。</p>
+<p>例如，用金镐作基底，右侧放下界合金镐。得到的仍是金镐，最大耐久为 2,031，保留金质工具的挖掘速度和修复材料，并具备下界合金级采集能力。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">基底</th><th scope="col">支持的材质或种类</th></tr></thead>
+<tbody>
+<tr><td>剑、矛、镐、斧、锹、锄</td><td>木、石、铜、铁、金、钻石。强化后的镐、斧、锹、锄保留原材质的挖掘速度，依次为 2、4、5、6、12、8。</td></tr>
+<tr><td>头盔、胸甲、护腿、靴子</td><td>皮革、锁链、铜、铁、金、钻石。海龟壳也能用下界合金头盔强化。</td></tr>
+</tbody>
+</table></div>
+<p>胸甲可以先强化再添翼，也可以先添翼再强化。重复强化不会叠加属性。材料和槽位见<a class="wikilink" href="recipes-reinforcement.html#recipes-reinforcement">全部 61 个强化配方</a>。</p>
+<details class="source-details"><summary>查看强化后的最大耐久和属性</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">装备</th><th scope="col">最大耐久</th><th scope="col">属性</th></tr></thead>
+<tbody>
+<tr><td>头盔与海龟壳</td><td>407</td><td>护甲 3、韧性 3、击退抗性 0.1</td></tr>
+<tr><td>胸甲</td><td>592</td><td>护甲 8、韧性 3、击退抗性 0.1</td></tr>
+<tr><td>护腿</td><td>555</td><td>护甲 6、韧性 3、击退抗性 0.1</td></tr>
+<tr><td>靴子</td><td>481</td><td>护甲 3、韧性 3、击退抗性 0.1</td></tr>
+<tr><td>剑</td><td>2031</td><td>攻击伤害修正 +7，攻击速度修正 −2.4</td></tr>
+<tr><td>镐</td><td>2031</td><td>攻击伤害修正 +5，攻击速度修正 −2.8</td></tr>
+<tr><td>斧</td><td>2031</td><td>攻击伤害修正 +9，攻击速度修正 −3</td></tr>
+<tr><td>锹</td><td>2031</td><td>攻击伤害修正 +5.5，攻击速度修正 −3</td></tr>
+<tr><td>锄</td><td>2031</td><td>攻击伤害修正 0，攻击速度修正 0</td></tr>
+<tr><td>矛</td><td>2031</td><td>攻击伤害修正 +4，攻击速度修正约 −3.130435。刺击参数与下界合金矛相同</td></tr>
+</tbody>
+</table></div>
+<p>工具表中列的是装备对攻击伤害和攻击速度的修正值。游戏面板还会算入玩家自身的基础值。</p></details>
+</section>
+<section class="wiki-section" id="items-三套主题盔甲-15-个配方">
+<h2>制作主题盔甲与带翅膀的主题胸甲</h2>
+<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/armor/mark_6_chestplate.png" alt="马克六型胸甲" width="16" height="16" loading="lazy" decoding="async"><figcaption>马克六型胸甲</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/armor/nano_chestplate.png" alt="纳米胸甲" width="16" height="16" loading="lazy" decoding="async"><figcaption>纳米胸甲</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-contribution-armor-quantum_chestplate.png" alt="量子胸甲" width="128" height="128" loading="lazy" decoding="async"><figcaption>量子胸甲</figcaption></figure></div></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">主题</th><th scope="col">使用的主题材料</th></tr></thead>
+<tbody>
+<tr><td>马克六型（游戏内为 <code>Mark 6</code>）</td><td>铁锭</td></tr>
+<tr><td>纳米</td><td>恶魂之泪</td></tr>
+<tr><td>量子</td><td>末影珍珠</td></tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要做的款式</th><th scope="col">操作</th></tr></thead>
+<tbody>
+<tr><td>普通主题盔甲</td><td>工作台中放 1 件下界合金头盔、胸甲、护腿或靴子，再放 1 份主题材料。任意摆放即可。</td></tr>
+<tr><td>主题翼装</td><td>锻造台左格放主题材料，中格放下界合金胸甲，右格放鞘翅。以量子翼装为例，左格要放末影珍珠。</td></tr>
+</tbody>
+</table></div>
+<p>主题款保留原装备的附魔、损耗、修复惩罚和战斗属性。普通主题款给已添翼的胸甲换装时，滑翔能力仍在，穿戴外观却没有翅膀。需要可见翅膀时请按<a class="wikilink" href="recipes-armor.html#recipes-armor">主题盔甲配方</a>选择翼装款。</p>
+</section>
+<section class="wiki-section" id="items-变形帽子-37-个锻造配方">
+<h2>把铁砧、盾牌或王冠戴在头上</h2>
+<figure class="media-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-minecraft-anvil.png" alt="铁砧帽子" width="128" height="128" loading="lazy" decoding="async"><figcaption>铁砧帽子</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-minecraft-azalea.png" alt="杜鹃帽子" width="128" height="128" loading="lazy" decoding="async"><figcaption>杜鹃帽子</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-minecraft-decorated_pot.png" alt="饰纹陶罐帽子" width="128" height="128" loading="lazy" decoding="async"><figcaption>饰纹陶罐帽子</figcaption></figure><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/model-minecraft-shield.png" alt="盾牌帽子" width="128" height="128" loading="lazy" decoding="async"><figcaption>盾牌帽子</figcaption></figure></div></figure>
+<p>打开锻造台，在模板槽放线。37 种变形帽子中，王冠用下界合金头盔和金锭，其余 36 款用皮革帽子和对应的造型物品。</p>
+<p>例如从左到右放线、皮革帽子、铁砧，可制成铁砧帽子。将成品放进头部槽即可显示外形。每件单独占一格，保留基底的其他属性。完整对应关系见<a class="wikilink" href="recipes-hats.html#recipes-hats">帽子配方</a>。</p>
+</section>
+<section class="wiki-section" id="items-特殊物品">
+<h2>其他工具与展示方式</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">想做什么</th><th scope="col">需要什么</th></tr></thead>
+<tbody>
+<tr><td>把副手物品展示给全服</td><td>主手使用公示喇叭。副手的物品和数量会出现在聊天中。</td></tr>
+<tr><td>播放点燃声</td><td>手持哑炮使用，只有音效。</td></tr>
+<tr><td>获得另一位玩家的头颅</td><td>主手拿精准采集镐，副手拿一个头颅。先征得对方同意，再按<a class="wikilink" href="special-items.html#special-items">头颅采集步骤</a>操作。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="items-详细制作与操作入口">
+<h2>按物品查图</h2>
+<p>工作台摆法、锻造台槽位和产量都列在<a class="wikilink" href="recipes.html#recipes">配方目录</a>。要给已有工具换外观，可在<a class="wikilink" href="weapon-skins.html#weapon-skins">皮肤图鉴</a>选款，再到<a class="wikilink" href="shop.html#shop">系统商店</a>解锁。</p>
+</section>
+<section class="wiki-section" id="items-加载方式与兼容">
+<h2>配方没有结果或显示不对</h2>
+<ul><li>先确认使用的是工作台还是锻造台。锻造台左格可能要放升级模板、主题材料或线，取决于所选配方。</li><li>强化时检查中格和右格是不是同类装备。金镐配下界合金镐，海龟壳配下界合金头盔。</li><li>如果功能正常但贴图异常，请检查<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a>。旧物品保留当初制作时的数据，升级模组不会自动重做已有成品。</li></ul>
+</section>
+<section class="wiki-section" id="items-补充资料">
+<h2>配方书里找不到时</h2>
+<details class="source-details" id="items-26-3-数据格式基线"><summary>检查配方书和制作条件</summary><p>服务器加载世界时会启用内置配方，新老玩家均可自动解锁。先关闭配方书里的「仅显示可合成」筛选，再按配方图手动摆放材料。</p>
+<p>内置配方共 128 个，包括 6 个基础配方、7 个添翼配方、61 个强化配方、15 个主题盔甲配方、37 个变形帽子配方，以及喇叭和哑炮各 1 个。若多个玩家按图摆放都没有结果，请把配方名称和槽位截图发给管理员核对服务端版本。</p></details>
+</section>
+<section class="wiki-section" id="items-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/craft.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/craft.png" alt="原木合成箱子，八块原木围成一圈，中间留空。一次可以取出四个箱子。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原木合成箱子</strong><small>安装模组 · 2560 × 1351</small></div>八块原木围成一圈，中间留空。一次可以取出四个箱子。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/armor.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/armor.png" alt="深潜者套装，试衣间的正面视图，预览本身不扣贡献值。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>深潜者套装</strong><small>安装模组 · 2560 × 1351</small></div>试衣间的正面视图，预览本身不扣贡献值。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="swan.html#swan"><small>上一篇</small>行业扶持</a><a href="special-items.html#special-items"><small>下一篇</small>特殊道具</a></footer>
+      </article>
+      <nav class="toc" id="toc-items" aria-label="本页目录"><strong>本页目录</strong><a href="#items-工作台便利与获取配方">工作台常用配方</a><a href="#items-胸甲添翼-七个锻造配方">穿胸甲滑翔</a><a href="#items-添翼耐久规则">飞行前检查耐久</a><a href="#items-下界合金强度强化-61-个锻造配方">保留原材质，强化装备</a><a href="#items-三套主题盔甲-15-个配方">制作主题盔甲与带翅膀的主题胸甲</a><a href="#items-变形帽子-37-个锻造配方">把铁砧、盾牌或王冠戴在头上</a><a href="#items-特殊物品">其他工具与展示方式</a><a href="#items-详细制作与操作入口">按物品查图</a><a href="#items-加载方式与兼容">配方没有结果或显示不对</a><a href="#items-补充资料">配方书里找不到时</a><a href="#items-screens">游戏实拍</a><a class="to-top" href="#items">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

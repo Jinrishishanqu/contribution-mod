@@ -1,6 +1,7 @@
 package cn.contribution.client;
 
 import cn.contribution.stock.StockChart;
+import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockPricing;
 import cn.contribution.stock.StockTrading;
 import cn.contribution.stock.StockView;
@@ -14,6 +15,24 @@ final class StockDisplay {
     private StockDisplay() {}
 
     record Holding(String average, String percent) {}
+
+    record TradeQuote(String buy, String sell) {}
+
+    static TradeQuote tradeQuote(StockView.Listing listing, int amount, StockOrder order) {
+        String buy = "买入支付    —", sell = "卖出净得    —";
+        if (order != null && amount > 0 && amount <= StockTrading.MAX_SHARES) {
+            if (amount <= order.maxBuy() && !StockBriefing.closing(listing)) {
+                long payment = listing.gross(true, amount);
+                buy = "买入支付    " + (payment + StockTrading.fee(true, payment)) + " 点";
+            }
+            if (amount <= order.maxSell()) {
+                long gross = listing.gross(false, amount);
+                long fee = StockTrading.fee(false, gross);
+                sell = "卖出净得    " + (gross - fee) + " 点    手续费 " + fee;
+            }
+        }
+        return new TradeQuote(buy, sell);
+    }
 
     static Holding holding(StockView.Listing row, StockView.PositionInfo position) {
         if (row.owned() <= 0 || position == null) return null;
@@ -58,7 +77,7 @@ final class StockDisplay {
             var row = detail.listing();
             var position = detail.position();
             int previous = detail.previousPrice();
-            change = changeText(previous == 0 ? 0 : (row.price() - previous) * 100.0 / previous);
+            change = changeText(dailyPercent(row.price(), previous));
             direction = movement(row.price(), previous, detail.prices(), detail.lastDirection());
             axis = axis(row.report() != null, detail.prices());
             listed = StockBriefing.date(row, row.listedDay());
@@ -83,6 +102,7 @@ final class StockDisplay {
     }
 
     static int amount(String text) {
+        if (text.isEmpty() || text.length() > 5 || text.charAt(0) == '+') return -1;
         try {
             int value = Integer.parseInt(text);
             return value >= 1 && value <= StockTrading.MAX_SHARES ? value : -1;
@@ -91,7 +111,15 @@ final class StockDisplay {
         }
     }
 
-    private static String signed(long value) {
+    static double dailyPercent(int price, int previous) {
+        return previous == 0 ? 0 : (price - previous) * 100.0 / previous;
+    }
+
+    static int gainColor(long value) {
+        return value > 0 ? UiKit.RED : value < 0 ? UiKit.GREEN : UiKit.TEXT;
+    }
+
+    static String signed(long value) {
         return value >= 0 ? "+" + value : String.valueOf(value);
     }
 

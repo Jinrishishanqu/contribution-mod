@@ -115,26 +115,52 @@ public final class ShopCommands {
                                                                                                                 context),
                                                                                                         "")))))
                         .then(
-                                Commands.literal("page")
+                                Commands.literal("pending")
+                                        .executes(x -> pending(x, 1, null))
                                         .then(
                                                 Commands.argument(
                                                                 "page",
-                                                                IntegerArgumentType.integer(0))
-                                                        .suggests(CommandHints.choices("0"))
+                                                                IntegerArgumentType.integer(
+                                                                        1, 1000000))
                                                         .executes(
-                                                                context ->
-                                                                        ui(
-                                                                                context,
-                                                                                () ->
-                                                                                        ShopDialogs
-                                                                                                .management(
-                                                                                                        context
-                                                                                                                .getSource(),
-                                                                                                        IntegerArgumentType
-                                                                                                                .getInteger(
-                                                                                                                        context,
-                                                                                                                        "page"),
-                                                                                                        "")))))
+                                                                x ->
+                                                                        pending(
+                                                                                x,
+                                                                                IntegerArgumentType
+                                                                                        .getInteger(
+                                                                                                x,
+                                                                                                "page"),
+                                                                                null))))
+                        .then(
+                                Commands.literal("receipt")
+                                        .then(
+                                                Commands.argument(
+                                                                "handoff",
+                                                                StringArgumentType.word())
+                                                        .executes(
+                                                                x ->
+                                                                        pending(
+                                                                                x,
+                                                                                1,
+                                                                                string(
+                                                                                        x,
+                                                                                        "handoff")))))
+                        .then(
+                                Commands.literal("resolve")
+                                        .then(
+                                                Commands.argument(
+                                                                "handoff",
+                                                                StringArgumentType.word())
+                                                        .then(
+                                                                Commands.argument(
+                                                                                "inserted",
+                                                                                IntegerArgumentType
+                                                                                        .integer(
+                                                                                                0,
+                                                                                                2304))
+                                                                        .executes(
+                                                                                ShopCommands
+                                                                                        ::resolve))))
                         .then(Commands.literal("publish").then(editorArguments(registry, false)))
                         .then(
                                 Commands.literal("save")
@@ -150,6 +176,32 @@ public final class ShopCommands {
                                                                                         registry,
                                                                                         true)))));
         return Commands.literal("shop")
+                .then(cn.contribution.ui.MarketDialogs.auctionCommand())
+                .then(cn.contribution.ui.MarketDialogs.lotteryCommand())
+                .then(
+                        Commands.literal("try")
+                                .then(
+                                        Commands.literal("stop")
+                                                .executes(
+                                                        ctx -> {
+                                                            cn.contribution.shop.SkinPreview.stop(
+                                                                    ctx.getSource());
+                                                            return 1;
+                                                        }))
+                                .then(
+                                        Commands.argument("id", LongArgumentType.longArg(1))
+                                                .executes(
+                                                        ctx ->
+                                                                ui(
+                                                                        ctx,
+                                                                        () ->
+                                                                                cn.contribution.shop
+                                                                                        .SkinPreview
+                                                                                        .request(
+                                                                                                ctx
+                                                                                                        .getSource(),
+                                                                                                id(
+                                                                                                        ctx))))))
                 .then(
                         Commands.literal("preview")
                                 .then(
@@ -223,6 +275,38 @@ public final class ShopCommands {
                                                                 ShopUiNetwork.back(
                                                                         context.getSource()))))
                 .then(
+                        Commands.literal("review")
+                                .then(
+                                        Commands.argument("id", LongArgumentType.longArg(1))
+                                                .then(
+                                                        Commands.argument(
+                                                                        "quantity",
+                                                                        IntegerArgumentType.integer(
+                                                                                1, 64))
+                                                                .suggests(CommandHints.choices("1"))
+                                                                .executes(ctx -> review(ctx, false))
+                                                                .then(
+                                                                        Commands.argument(
+                                                                                        "revision",
+                                                                                        LongArgumentType
+                                                                                                .longArg(
+                                                                                                        0))
+                                                                                .executes(
+                                                                                        ctx ->
+                                                                                                review(
+                                                                                                        ctx,
+                                                                                                        true))))))
+                .then(
+                        Commands.literal("confirm")
+                                .then(
+                                        Commands.argument("orderId", StringArgumentType.word())
+                                                .executes(ctx -> order(ctx, true))))
+                .then(
+                        Commands.literal("order")
+                                .then(
+                                        Commands.argument("orderId", StringArgumentType.word())
+                                                .executes(ctx -> order(ctx, false))))
+                .then(
                         Commands.literal("buy")
                                 .then(
                                         Commands.argument("offer", StringArgumentType.word())
@@ -294,11 +378,40 @@ public final class ShopCommands {
                                         context -> {
                                             var player = context.getSource().getPlayerOrException();
                                             if (!allow(context)) return 0;
-                                            ContributionRuntime.deliveries().claim(player);
-                                            context.getSource()
-                                                    .sendSuccess(
-                                                            () -> Component.literal("正在领取待发物品"),
-                                                            false);
+                                            var deliveries = ContributionRuntime.deliveries();
+                                            var source = context.getSource();
+                                            deliveries
+                                                    .pending(player.getUUID())
+                                                    .whenComplete(
+                                                            (message, error) ->
+                                                                    source.getServer()
+                                                                            .execute(
+                                                                                    () -> {
+                                                                                        if (player
+                                                                                                .hasDisconnected())
+                                                                                            return;
+                                                                                        if (error
+                                                                                                != null) {
+                                                                                            fail(
+                                                                                                    source,
+                                                                                                    "待发队列暂时不可用，请稍后再试");
+                                                                                            return;
+                                                                                        }
+                                                                                        source
+                                                                                                .sendSuccess(
+                                                                                                        () ->
+                                                                                                                Component
+                                                                                                                        .literal(
+                                                                                                                                message),
+                                                                                                        false);
+                                                                                        ShopUiNetwork
+                                                                                                .feedback(
+                                                                                                        source,
+                                                                                                        message);
+                                                                                        deliveries
+                                                                                                .claim(
+                                                                                                        player);
+                                                                                    }));
                                             return 1;
                                         }))
                 .then(admin)
@@ -591,12 +704,14 @@ public final class ShopCommands {
                                                         if (updated.isEmpty()) {
                                                             fail(
                                                                     source,
-                                                                    item.armor()
-                                                                            ? ShopSection
-                                                                                    .ARMOR_GUIDE
-                                                                            : "请在主手持有一件可用的"
-                                                                                    + item
-                                                                                            .category());
+                                                                    item.hat()
+                                                                            ? ShopSection.HAT_GUIDE
+                                                                            : item.armor()
+                                                                                    ? ShopSection
+                                                                                            .ARMOR_GUIDE
+                                                                                    : "请在主手持有一件可用的"
+                                                                                            + item
+                                                                                                    .category());
                                                             return;
                                                         }
                                                         player.setItemInHand(
@@ -696,6 +811,114 @@ public final class ShopCommands {
         return 1;
     }
 
+    private static int review(CommandContext<CommandSourceStack> context, boolean versioned) {
+        return ui(
+                context,
+                () ->
+                        ShopUiNetwork.review(
+                                context.getSource(),
+                                id(context),
+                                IntegerArgumentType.getInteger(context, "quantity"),
+                                versioned ? LongArgumentType.getLong(context, "revision") : null));
+    }
+
+    private static int pending(
+            CommandContext<CommandSourceStack> context, int page, String lookup) {
+        var source = context.getSource();
+        if (!ShopUiNetwork.admin(source) || !allow(context)) return 0;
+        UUID token;
+        try {
+            token = lookup == null ? null : parseOrder(lookup);
+        } catch (IllegalArgumentException bad) {
+            return fail(source, "交接号应为完整 UUID");
+        }
+        ContributionRuntime.deliveries()
+                .review(page, token)
+                .whenComplete(
+                        (message, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (!ShopUiNetwork.admin(source)) return;
+                                                    if (error != null) fail(source, "查询失败，请稍后重试");
+                                                    else
+                                                        source.sendSuccess(
+                                                                () -> Component.literal(message),
+                                                                false);
+                                                }));
+        return 1;
+    }
+
+    private static int resolve(CommandContext<CommandSourceStack> context) {
+        var source = context.getSource();
+        if (!ShopUiNetwork.admin(source) || !allow(context)) return 0;
+        UUID token;
+        try {
+            token = parseOrder(string(context, "handoff"));
+        } catch (IllegalArgumentException invalid) {
+            return fail(source, "交接号应为完整 UUID");
+        }
+        int inserted = IntegerArgumentType.getInteger(context, "inserted");
+        ContributionRuntime.deliveries()
+                .resolve(
+                        token,
+                        inserted,
+                        source.getEntity() instanceof net.minecraft.server.level.ServerPlayer actor
+                                ? actor.getUUID().toString()
+                                : "console")
+                .whenComplete(
+                        (message, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (error != null) {
+                                                        fail(source, "核对结果待确认，请先查交付记录");
+                                                        return;
+                                                    }
+                                                    source.sendSuccess(
+                                                            () ->
+                                                                    Component.literal(
+                                                                            "交接号 " + token + "  "
+                                                                                    + message),
+                                                            true);
+                                                }));
+        return 1;
+    }
+
+    private static int order(CommandContext<CommandSourceStack> context, boolean confirm)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = source.getPlayerOrException();
+        if (!allow(context)) return 0;
+        UUID order;
+        try {
+            order = parseOrder(string(context, "orderId"));
+        } catch (IllegalArgumentException invalid) {
+            return fail(source, invalid.getMessage());
+        }
+        if (confirm) return submit(source, player, order, null, 0, true, null);
+        ContributionRuntime.shop()
+                .orderStatus(player.getUUID(), order)
+                .whenComplete(
+                        (message, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (player.hasDisconnected()) return;
+                                                    if (error != null) {
+                                                        fail(source, "订单查询暂不可用，勿重新下单");
+                                                        return;
+                                                    }
+                                                    source.sendSuccess(
+                                                            () ->
+                                                                    Component.literal(
+                                                                            order + "  " + message),
+                                                            false);
+                                                    ShopUiNetwork.feedback(source, message);
+                                                }));
+        return 1;
+    }
+
     private static int buy(
             CommandContext<CommandSourceStack> context, boolean retry, boolean revision)
             throws CommandSyntaxException {
@@ -711,60 +934,79 @@ public final class ShopCommands {
         } catch (IllegalArgumentException invalid) {
             return fail(source, invalid.getMessage());
         }
-        String retryCommand = retryCommand(order, offer, quantity);
-        // Suggesting the exact request is intentional. Executing it may buy at today's price if
-        // the first transaction never committed. Never perform an automatic retry.
+        return submit(
+                source,
+                player,
+                order,
+                offer,
+                quantity,
+                retry,
+                revision ? LongArgumentType.getLong(context, "revision") : null);
+    }
+
+    private static int submit(
+            CommandSourceStack source,
+            net.minecraft.server.level.ServerPlayer player,
+            UUID order,
+            String offer,
+            int quantity,
+            boolean retry,
+            Long revision) {
+        String retryCommand =
+                offer == null ? "/shop confirm " + order : retryCommand(order, offer, quantity);
         source.sendSuccess(
                 () ->
-                        Component.literal(
-                                        "商店订单 " + order + "  商品 " + offer + " × " + quantity + "  ")
+                        Component.literal("订单 " + order + "  ")
                                 .append(
-                                        Component.literal("[填入原单重试]")
+                                        Component.literal("[查订单]")
                                                 .withStyle(
-                                                        style ->
-                                                                style.withClickEvent(
+                                                        s ->
+                                                                s.withClickEvent(
+                                                                        new ClickEvent.RunCommand(
+                                                                                "/shop order "
+                                                                                        + order))))
+                                .append(
+                                        Component.literal("  [填入原单重试]")
+                                                .withStyle(
+                                                        s ->
+                                                                s.withClickEvent(
                                                                         new ClickEvent
                                                                                 .SuggestCommand(
-                                                                                retryCommand))))
-                                .append(" 未成交时重试按当前售价购买"),
+                                                                                retryCommand)))),
                 false);
-        ContributionRuntime.shop()
-                .purchase(
-                        player.getUUID(),
-                        offer,
-                        quantity,
-                        order,
-                        revision ? LongArgumentType.getLong(context, "revision") : null)
-                .whenComplete(
-                        (receipt, error) ->
-                                source.getServer()
-                                        .execute(
-                                                () -> {
-                                                    if (error != null) {
-                                                        fail(
-                                                                source,
-                                                                "订单结果待确认，请先查 /contribution"
-                                                                    + " history。确认当前价格后可用原单重试，勿重复下单");
-                                                        return;
-                                                    }
-                                                    if (!receipt.success()) {
-                                                        fail(
-                                                                source,
-                                                                purchaseFailure(receipt.message()));
-                                                        return;
-                                                    }
-                                                    source.sendSuccess(
-                                                            () ->
-                                                                    Component.literal(
-                                                                            receipt.message()),
-                                                            false);
-                                                    if (!player.hasDisconnected()) {
-                                                        if (receipt.physical())
-                                                            ContributionRuntime.deliveries()
-                                                                    .claim(player);
-                                                        ShopUiNetwork.refresh(source);
-                                                    }
-                                                }));
+        var shop = ContributionRuntime.shop();
+        var response =
+                retry
+                        ? shop.retry(player.getUUID(), order, offer, quantity)
+                        : shop.purchase(player.getUUID(), offer, quantity, order, revision);
+        response.whenComplete(
+                (receipt, error) ->
+                        source.getServer()
+                                .execute(
+                                        () -> {
+                                            if (error != null) {
+                                                fail(
+                                                        source,
+                                                        "订单结果待确认，请先查 /shop order "
+                                                                + order
+                                                                + "，勿重复下单");
+                                                return;
+                                            }
+                                            if (!receipt.success()) {
+                                                String message = purchaseFailure(receipt.message());
+                                                source.sendFailure(Component.literal(message));
+                                                ShopUiNetwork.rejected(source, order, message);
+                                                return;
+                                            }
+                                            source.sendSuccess(
+                                                    () -> Component.literal(receipt.message()),
+                                                    false);
+                                            if (!player.hasDisconnected()) {
+                                                if (receipt.physical())
+                                                    ContributionRuntime.deliveries().claim(player);
+                                                ShopUiNetwork.refresh(source);
+                                            }
+                                        }));
         return 1;
     }
 

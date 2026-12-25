@@ -41,7 +41,7 @@ export function conditionDescriptions(names) {
 }
 
 export async function loadEditorial(root) {
-  return JSON.parse(await fs.readFile(path.join(root, 'wiki/content/editorial.json'), 'utf8'));
+  return JSON.parse(await fs.readFile(path.join(root, 'documentation/source/site/editorial.json'), 'utf8'));
 }
 
 /** Reject obsolete prose terminology while allowing exact commands, formulas and names. */

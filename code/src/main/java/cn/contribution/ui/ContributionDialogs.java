@@ -4,13 +4,14 @@ import cn.contribution.account.*;
 import cn.contribution.api.AccountTarget;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
+import cn.contribution.hub.HubCommands;
+import cn.contribution.hub.HubService;
 import cn.contribution.runtime.ContributionRuntime;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -37,6 +38,7 @@ public final class ContributionDialogs {
         long lastHome;
         Object pendingQuery;
         boolean vanilla;
+        boolean adminOnly;
     }
 
     private static PageSession session(UUID player) {
@@ -60,6 +62,8 @@ public final class ContributionDialogs {
     }
 
     public static void forget(UUID player) {
+        HubCommands.forget(player);
+        CommunityDialogs.forget(player);
         SESSIONS.remove(player);
     }
 
@@ -75,6 +79,8 @@ public final class ContributionDialogs {
         }
         try {
             UUID playerId = source.getPlayer().getUUID();
+            if (request.startsWith("visit "))
+                return DialogLinks.visit(source, request.substring(6));
             PageSession session = session(playerId);
             long now = System.nanoTime();
             if (!request.equals("close") && !request.equals("back") && !request.equals("home")) {
@@ -104,6 +110,7 @@ public final class ContributionDialogs {
             }
             if (!previousPage) navigation.visit(request);
             session.page = request;
+            session.adminOnly = false;
             String[] args =
                     request.isBlank() ? new String[] {"home"} : request.trim().split("\\s+", 5);
             String target = args.length > 1 ? args[1] : "self";
@@ -112,6 +119,24 @@ public final class ContributionDialogs {
                         throw new IllegalArgumentException(
                                 "账户变动请用 /contribution admin balance 查看调账命令");
                 case "home" -> home(source);
+                case "shop" -> {
+                    if (session.vanilla) ShopDialogs.openVanilla(source);
+                    else ShopDialogs.open(source);
+                }
+                case "stock" -> {
+                    if (session.vanilla) cn.contribution.stock.StockUiNetwork.openVanilla(source);
+                    else cn.contribution.stock.StockUiNetwork.openDefault(source);
+                }
+                case "activity", "activity_raw" -> activity(source, args[0].equals("activity_raw"));
+                case "community" -> {
+                    return CommunityDialogs.home(source);
+                }
+                case "honors" -> {
+                    return cn.contribution.title.TitleCommands.open(source);
+                }
+                case "tasks" -> {
+                    return TaskDialogs.open(source);
+                }
                 case "admin" -> adminHome(source);
                 case "account" -> account(source, target);
                 case "stats" -> account(source, target);
@@ -146,11 +171,12 @@ public final class ContributionDialogs {
     }
 
     private static boolean admin(CommandSourceStack source) {
-        return Commands.hasPermission(Commands.LEVEL_ADMINS).test(source);
+        return clientUi(source) && CommunityDialogs.adminUi(source);
     }
 
     private static void requireAdmin(CommandSourceStack source) {
-        if (!admin(source)) throw new IllegalArgumentException("仅管理员可查询他人或全服数据");
+        if (!admin(source)) throw new IllegalArgumentException("请使用模组客户端并确保拥有管理员权限");
+        session(source.getPlayer().getUUID()).adminOnly = true;
     }
 
     private static AccountTarget target(CommandSourceStack source, String value) {
@@ -168,32 +194,62 @@ public final class ContributionDialogs {
         return ContributionRuntime.accounts();
     }
 
+    private record Home(Optional<AccountRecord> account, HubService.Focus focus) {}
+
     private static void home(CommandSourceStack source) {
         var accounts = ContributionRuntime.accounts();
-        if (accounts == null) {
-            renderHome(source, Optional.empty());
-            return;
-        }
+        var hub = ContributionRuntime.hub();
+        UUID id = source.getPlayer().getUUID();
+        var record =
+                accounts == null
+                        ? CompletableFuture.completedFuture(Optional.<AccountRecord>empty())
+                        : accounts.account(AccountTarget.byUuid(id))
+                                .exceptionally(error -> Optional.empty());
+        var focus =
+                hub == null
+                        ? CompletableFuture.completedFuture((HubService.Focus) null)
+                        : hub.focus(id, false).exceptionally(error -> null);
         query(
                 source,
-                accounts.account(AccountTarget.byUuid(source.getPlayer().getUUID()))
-                        .exceptionally(error -> Optional.empty()),
-                account -> renderHome(source, account));
+                record.thenCombine(focus, Home::new),
+                data -> renderHome(source, data.account, data.focus));
     }
 
-    private static void renderHome(CommandSourceStack source, Optional<AccountRecord> record) {
+    static List<ContributionUiNetwork.Action> homeActions(boolean admin) {
         var actions =
                 new ArrayList<>(
                         List.of(
                                 action("我的账户", "account self"),
                                 action("我的流水", "history self"),
+                                action("贡献回执", "activity"),
+                                action("我的称号", "honors"),
+                                action("任务大厅", "tasks"),
+                                action("每日签到", "checkin"),
+                                action("系统商店", "shop"),
+                                action("股票市场", "stock"),
                                 action("行业建设度", "industries"),
-                                action("每日签到与活动", "checkin"),
-                                action("排行榜", "leaderboards")));
-        if (admin(source)) actions.add(action("管理员功能", "admin"));
+                                action("排行榜", "leaderboards"),
+                                action("服务器社区", "community")));
+        if (admin) actions.add(action("管理员功能", "admin"));
+        return List.copyOf(actions);
+    }
+
+    private static void renderHome(
+            CommandSourceStack source, Optional<AccountRecord> record, HubService.Focus focus) {
+        var summary = focus == null ? "待办暂不可用" : focus.summary();
+        var rows = new ArrayList<List<String>>();
+        var actions = homeActions(admin(source));
         String name = source.getPlayer().getGameProfile().name();
         String balance = record.map(a -> Integer.toString(a.balance())).orElse("—");
         String earned = record.map(a -> Integer.toString(a.totalIncome())).orElse("—");
+        rows.add(List.of(name, balance, earned));
+        rows.add(
+                List.of(
+                        summary,
+                        focus == null ? "jade" : focus.theme(),
+                        focus != null && focus.motion() ? "animate" : "still"));
+        if (focus != null)
+            for (var item : focus.links()) rows.add(List.of(item.name(), item.command()));
         if (clientUi(source)) {
             ContributionUiNetwork.send(
                     source.getPlayer(),
@@ -201,7 +257,7 @@ public final class ContributionDialogs {
                             "贡献值系统",
                             "home",
                             List.of(),
-                            List.of(List.of(name, balance, earned)),
+                            rows,
                             actions,
                             record.isPresent() ? "" : "账户数据暂不可用"));
             return;
@@ -214,9 +270,15 @@ public final class ContributionDialogs {
                                                 a.label(),
                                                 a.command().substring("contribution ui ".length())))
                         .toList();
+        var shortcuts = new ArrayList<ActionButton>();
+        shortcuts.add(external("待办 · 搜索与收藏", "contribution hub"));
+        if (focus != null)
+            for (var item : focus.links())
+                shortcuts.add(external(DialogStyle.cut(item.name(), 18), item.command()));
+        shortcuts.addAll(buttons);
         var profile =
                 Component.empty()
-                        .append(DialogStyle.icon("home"))
+                        .append(DialogStyle.icon("account"))
                         .append("  ")
                         .append(Component.literal(name).withColor(DialogStyle.JADE));
         var totals =
@@ -225,19 +287,44 @@ public final class ContributionDialogs {
                         .append(Component.literal(balance).withColor(DialogStyle.GOLD))
                         .append(Component.literal("     ·     累计收入  ").withColor(DialogStyle.MUTED))
                         .append(Component.literal(earned).withColor(DialogStyle.TEXT));
-        source.getPlayer()
-                .openDialog(
-                        Holder.direct(
-                                createBodies(
-                                        "贡献值系统",
-                                        List.of(
-                                                new PlainMessage(profile, DialogStyle.WIDTH),
-                                                new PlainMessage(totals, DialogStyle.WIDTH)),
-                                        List.of(),
-                                        buttons,
-                                        false,
-                                        2)));
+        showDialog(
+                source,
+                createBodies(
+                        "贡献值系统",
+                        List.of(
+                                new PlainMessage(profile, DialogStyle.WIDTH),
+                                new PlainMessage(totals, DialogStyle.WIDTH),
+                                DialogStyle.line(summary, DialogStyle.MUTED)),
+                        List.of(),
+                        shortcuts,
+                        false,
+                        2));
         UiPage.HOME.sent(source.getPlayer().getUUID(), false);
+    }
+
+    private static ActionButton external(String label, String command) {
+        return new ActionButton(
+                DialogStyle.action(label),
+                Optional.of(new StaticAction(new ClickEvent.RunCommand("/" + command))));
+    }
+
+    private static void activity(CommandSourceStack source, boolean raw) {
+        var stats = ContributionRuntime.statistics();
+        if (stats == null) {
+            message(source, "贡献回执", "统计服务尚未启动");
+            return;
+        }
+        query(
+                source,
+                stats.activityReceipt(source.getPlayer().getUUID()),
+                receipt -> {
+                    var page = ActivityReceiptView.page(receipt, raw);
+                    if (clientUi(source)) ContributionUiNetwork.send(source.getPlayer(), page);
+                    else {
+                        showDialog(source, ActivityReceiptView.dialog(page));
+                        sent(source);
+                    }
+                });
     }
 
     private static void adminHome(CommandSourceStack source) {
@@ -588,22 +675,27 @@ public final class ContributionDialogs {
                 source,
                 service.status(source.getPlayer().getUUID())
                         .thenCombine(
-                                events.list(),
+                                events.listFor(source.getPlayer().getUUID()),
                                 (status, list) -> new AbstractMap.SimpleEntry<>(status, list)),
                 result -> {
+                    var today = java.time.LocalDate.now(service.zone());
                     if (clientUi(source)) {
                         List<List<String>> rows = new ArrayList<>();
                         List<String> rowCommands = new ArrayList<>();
-                        for (var event : result.getValue()) {
+                        for (var entry : result.getValue()) {
+                            var event = entry.event();
+                            String reason = entry.unavailable(today);
                             rows.add(
                                     List.of(
-                                            event.title(),
+                                            reason.isEmpty()
+                                                    ? event.title()
+                                                    : reason + " · " + event.title(),
                                             event.start() + "—" + event.end(),
-                                            "贡献 "
-                                                    + event.contribution()
-                                                    + " · 物品 "
-                                                    + event.itemCount()));
-                            rowCommands.add("contribution checkin claim " + event.id());
+                                            eventRewards(event)));
+                            rowCommands.add(
+                                    reason.isEmpty()
+                                            ? "contribution checkin claim " + event.id()
+                                            : "");
                         }
                         ContributionUiNetwork.send(
                                 source.getPlayer(),
@@ -613,7 +705,7 @@ public final class ContributionDialogs {
                                         List.of("活动", "期限", "奖励"),
                                         rows,
                                         List.of(action("刷新", "checkin"), action("首页", "home")),
-                                        result.getKey() + " · 点击活动行领取；在线满 10 分钟自动每日签到",
+                                        result.getKey() + " · " + service.zone(),
                                         List.of(),
                                         rowCommands));
                         return;
@@ -621,18 +713,20 @@ public final class ContributionDialogs {
                     List<String> lines = new ArrayList<>();
                     List<ActionButton> actions = new ArrayList<>();
                     lines.add(result.getKey());
-                    lines.add("在线满 10 分钟自动每日签到；时区由服务端配置");
-                    for (var event : result.getValue()) {
+                    lines.add("在线达标后自动签到 · " + service.zone());
+                    for (var entry : result.getValue()) {
+                        var event = entry.event();
+                        String reason = entry.unavailable(today);
                         lines.add(
                                 event.title()
                                         + " · "
                                         + event.start()
                                         + "—"
                                         + event.end()
-                                        + " · 贡献 "
-                                        + event.contribution()
-                                        + " · 物品 "
-                                        + event.itemCount());
+                                        + " · "
+                                        + eventRewards(event)
+                                        + (reason.isEmpty() ? "" : " · " + reason));
+                        if (!reason.isEmpty()) continue;
                         actions.add(
                                 new ActionButton(
                                         DialogStyle.action("领取 " + event.title()),
@@ -649,6 +743,14 @@ public final class ContributionDialogs {
                 });
     }
 
+    private static String eventRewards(cn.contribution.reward.EventCheckinService.Event event) {
+        var rewards = new StringJoiner(" · ");
+        if (event.contribution() > 0) rewards.add("贡献 +" + event.contribution());
+        if (event.itemCount() > 0) rewards.add(event.itemId() + " ×" + event.itemCount());
+        if (event.rewardKey() != null) rewards.add("扩展奖励 " + event.rewardKey());
+        return rewards.toString();
+    }
+
     private static void accounts(CommandSourceStack source, UUID cursor, String prefix) {
         requireAdmin(source);
         query(
@@ -657,70 +759,50 @@ public final class ContributionDialogs {
                         ? service().allAccountsPage(cursor, DIALOG_PAGE_SIZE)
                         : service().searchAccounts(prefix, DIALOG_PAGE_SIZE),
                 page -> {
-                    if (clientUi(source)) {
-                        List<List<String>> rows =
-                                page.rows().stream()
-                                        .map(
-                                                row ->
-                                                        List.of(
-                                                                row.playerName(),
-                                                                String.valueOf(row.balance()),
-                                                                row.playerUuid().toString()))
-                                        .toList();
-                        List<String> rowCommands =
-                                page.rows().stream()
-                                        .map(row -> "contribution ui account " + row.playerUuid())
-                                        .toList();
-                        List<ContributionUiNetwork.Action> actions = new ArrayList<>();
-                        actions.add(action("全服流水", "history *"));
-                        actions.add(
-                                new ContributionUiNetwork.Action(
-                                        "查询玩家", "contribution ui account $(target)"));
-                        actions.add(
-                                new ContributionUiNetwork.Action(
-                                        "上一页", cursor == null ? "" : "contribution ui previous"));
-                        actions.add(
-                                new ContributionUiNetwork.Action(
-                                        "下一页",
-                                        page.nextCursor()
-                                                .map(next -> "contribution ui accounts " + next)
-                                                .orElse("")));
-                        if (cursor != null || !prefix.isBlank())
-                            actions.add(action("重置列表", "admin"));
-                        ContributionUiNetwork.send(
-                                source.getPlayer(),
-                                new ContributionUiNetwork.Snapshot(
-                                        "管理员功能 · 账户列表",
-                                        "admin",
-                                        List.of("玩家", "余额", "UUID"),
-                                        rows,
-                                        actions,
-                                        page.validCursor() ? "点击玩家行查看账户" : "翻页位置已失效",
-                                        List.of(
-                                                new ContributionUiNetwork.Field(
-                                                        "target", "筛选玩家名称或 UUID", prefix, 64)),
-                                        rowCommands));
-                        return;
-                    }
-                    List<ActionButton> actions = new ArrayList<>();
-                    actions.add(template("筛选玩家", "contribution ui admin_search $(target)"));
-                    actions.add(button("全服流水", "history *"));
-                    for (AccountRecord row : page.rows())
-                        actions.add(
-                                button(
-                                        row.playerName() + "：" + row.balance(),
-                                        "account " + row.playerUuid()));
-                    if (cursor != null) actions.add(button("上一页", "previous"));
-                    page.nextCursor()
-                            .ifPresent(next -> actions.add(button("下一页", "accounts " + next)));
-                    if (cursor != null || !prefix.isBlank()) actions.add(button("重置列表", "admin"));
-                    actions.add(button("首页", "home"));
-                    show(
-                            source,
-                            "管理员功能 · 账户列表",
-                            List.of(page.validCursor() ? "点击账户查看详情" : "翻页位置已失效，请重置列表"),
-                            List.of(input("target", "筛选玩家名称或 UUID", prefix, 64)),
-                            actions);
+                    if (!admin(source)) return;
+                    List<List<String>> rows =
+                            page.rows().stream()
+                                    .map(
+                                            row ->
+                                                    List.of(
+                                                            row.playerName(),
+                                                            String.valueOf(row.balance()),
+                                                            row.playerUuid().toString()))
+                                    .toList();
+                    List<String> rowCommands =
+                            page.rows().stream()
+                                    .map(row -> "contribution ui account " + row.playerUuid())
+                                    .toList();
+                    List<ContributionUiNetwork.Action> actions = new ArrayList<>();
+                    actions.add(action("全服流水", "history *"));
+                    actions.add(
+                            new ContributionUiNetwork.Action("经济看板", "contribution admin economy"));
+                    actions.add(
+                            new ContributionUiNetwork.Action(
+                                    "查询玩家", "contribution ui account $(target)"));
+                    actions.add(
+                            new ContributionUiNetwork.Action(
+                                    "上一页", cursor == null ? "" : "contribution ui previous"));
+                    actions.add(
+                            new ContributionUiNetwork.Action(
+                                    "下一页",
+                                    page.nextCursor()
+                                            .map(next -> "contribution ui accounts " + next)
+                                            .orElse("")));
+                    if (cursor != null || !prefix.isBlank()) actions.add(action("重置列表", "admin"));
+                    ContributionUiNetwork.send(
+                            source.getPlayer(),
+                            new ContributionUiNetwork.Snapshot(
+                                    "管理员功能 · 账户列表",
+                                    "admin",
+                                    List.of("玩家", "余额", "UUID"),
+                                    rows,
+                                    actions,
+                                    page.validCursor() ? "点击玩家行查看账户" : "翻页位置已失效",
+                                    List.of(
+                                            new ContributionUiNetwork.Field(
+                                                    "target", "筛选玩家名称或 UUID", prefix, 64)),
+                                    rowCommands));
                 });
     }
 
@@ -920,6 +1002,9 @@ public final class ContributionDialogs {
                                                                         : "共享 MySQL"
                                                                               + " 未就绪，请检查数据库服务与连接配置";
                                                 message(source, "数据服务", detail);
+                                            } else if (session.adminOnly && !admin(source)) {
+                                                source.sendFailure(
+                                                        Component.literal("管理员权限已变更，请重新打开首页"));
                                             } else success.accept(result);
                                         }));
     }
@@ -990,9 +1075,17 @@ public final class ContributionDialogs {
             return;
         }
         boolean hasPrevious = !currentRequest(source.getPlayer().getUUID()).equals("home");
-        source.getPlayer()
-                .openDialog(Holder.direct(create(title, lines, inputs, buttons, hasPrevious)));
+        showDialog(source, create(title, lines, inputs, buttons, hasPrevious));
         sent(source);
+    }
+
+    private static void showDialog(CommandSourceStack source, Dialog dialog) {
+        var player = source.getPlayer();
+        player.openDialog(
+                Holder.direct(
+                        session(player.getUUID()).vanilla
+                                ? DialogStyle.nativeView(dialog)
+                                : dialog));
     }
 
     private static void sent(CommandSourceStack source) {
@@ -1009,8 +1102,7 @@ public final class ContributionDialogs {
             List<Input> inputs,
             List<ActionButton> buttons) {
         boolean hasPrevious = !currentRequest(source.getPlayer().getUUID()).equals("home");
-        source.getPlayer()
-                .openDialog(Holder.direct(createTable(title, lines, inputs, buttons, hasPrevious)));
+        showDialog(source, createTable(title, lines, inputs, buttons, hasPrevious));
         sent(source);
     }
 
@@ -1049,10 +1141,26 @@ public final class ContributionDialogs {
         return createBodies(title, bodies, inputs, buttons, hasPrevious, columns);
     }
 
+    static MultiActionDialog create(
+            String key,
+            String title,
+            List<String> lines,
+            List<Input> inputs,
+            List<ActionButton> buttons,
+            int columns) {
+        return DialogStyle.page(
+                key,
+                title,
+                DialogStyle.paragraph(lines, false),
+                inputs,
+                buttons,
+                new ActionButton(DialogStyle.action("关闭"), Optional.empty()),
+                columns);
+    }
+
     static Dialog cancelTo(Dialog dialog, ActionButton parent) {
         MultiActionDialog page = (MultiActionDialog) dialog;
-        return new MultiActionDialog(
-                page.common(), page.actions(), Optional.of(parent), page.columns());
+        return DialogStyle.withExit(page.common(), page.actions(), parent, page.columns());
     }
 
     private static Dialog createBodies(
@@ -1062,25 +1170,19 @@ public final class ContributionDialogs {
             List<ActionButton> buttons,
             boolean hasPrevious,
             int columns) {
-        var common =
-                new CommonDialogData(
-                        DialogStyle.title(title),
-                        Optional.empty(),
-                        true,
-                        false,
-                        DialogAction.CLOSE,
-                        bodies,
-                        inputs);
         ActionButton exit =
                 hasPrevious
                         ? button("返回上级", "back")
                         : new ActionButton(DialogStyle.action("关闭"), Optional.empty());
         var controls = new ArrayList<>(buttons);
         if (hasPrevious) controls.add(button("关闭", "close"));
-        return new MultiActionDialog(common, controls, Optional.of(exit), columns);
+        return DialogStyle.page(
+                DialogStyle.section(title), title, bodies, inputs, controls, exit, columns);
     }
 
     public static void clear() {
+        HubCommands.clear();
+        CommunityDialogs.clear();
         SESSIONS.clear();
     }
 }

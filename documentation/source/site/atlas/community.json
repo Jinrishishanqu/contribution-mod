@@ -1,0 +1,106 @@
+[
+  {
+    "title": "服务器社区",
+    "page": "interface",
+    "command": "/contribution",
+    "summary": "首页点「服务器社区」，可以查设施、找玩家、收信、报名、读周报，也能直达全服挑战、市场快讯和纪念册。",
+    "detail": "输入 `/contribution ui community` 可直达社区。从周报预告打开活动时，页尾的「返回周报」会带你回到原来那一期。",
+    "group": "identity"
+  },
+  {
+    "title": "称号与名片",
+    "page": "titles",
+    "command": "/honor",
+    "summary": "查阅 30 款称号的条件和进度，选择一款佩戴。历史收入、排行、挖掘与放置、活跃进度、行业建设、商店购买和管理员授予都能解锁称号。",
+    "detail": "用 `/honor card` 预览名片。消费不会降低历史收入，跌出榜位会暂停展示对应的排行称号。",
+    "group": "identity"
+  },
+  {
+    "title": "个人主页与留言板",
+    "page": "profiles",
+    "command": "/profile",
+    "summary": "写签名、展示称号和展柜小物，或用 `/profile view <name>` 访问朋友的主页。对方离线时也能给他留言。",
+    "detail": "点赞、点踩和问号只能选一项，再点同一项即可取消。主人可关闭新留言，访客在主页看不到主人的余额和持仓。",
+    "group": "identity"
+  },
+  {
+    "title": "收藏图鉴",
+    "page": "profiles",
+    "command": "/profile album",
+    "summary": "按类别查看已收集和缺少的款式。151 款装备皮肤、11 款展柜小物与 30 款称号合计 192 款，一套盔甲算一款。",
+    "detail": "挑战纪念章、活动纪念票和股东纪念册单独陈列。图鉴默认仅自己可见，公开后访客也能查看这些收藏。",
+    "group": "identity"
+  },
+  {
+    "title": "设施目录与登记",
+    "page": "landmarks",
+    "command": "/facility",
+    "summary": "按名称、署名、服号、类别或参观状态查找机器和建筑。站在入口用 `/facility new` 登记，系统预填所在服、维度、方块坐标和当前时间。",
+    "detail": "创建者和管理员可填写建设者、设计者，另设最多四位共同编辑人。署名不会授予编辑权，参观状态也不会隐藏坐标。",
+    "group": "facility"
+  },
+  {
+    "title": "产物查找、手册与交接",
+    "page": "landmarks",
+    "command": "/facility lookup",
+    "summary": "例如输入 `/facility lookup 海晶灯`，找出手册里登记这种主产物或副产物的设施，再查开关、挂机点、取货点和停机步骤。",
+    "detail": "结果来自手册，库存和效率以现场为准。创建者、共同编辑人和管理员维护手册，任何玩家都能给在用设施补写交接记录。",
+    "group": "facility"
+  },
+  {
+    "title": "方块监控与操作历史",
+    "page": "landmarks",
+    "command": "/facility monitor <id>",
+    "summary": "每处设施可监控一个长方体，每边最多 16 格，总计最多 256 格。查按钮时能区分玩家按下与自动弹起，还能查区域调整记录。",
+    "detail": "两角填相同坐标即可只看一格。高频变化会合并计数，来源不明的变化归入自动类，容器内物品不在记录范围内。",
+    "group": "facility"
+  },
+  {
+    "title": "报修、待办与公告栏",
+    "page": "landmarks",
+    "command": "/facility todo",
+    "summary": "从设施详情写明故障并指定维修人。对方可离线，修好后由指定维修人完成待办，申报人会收到邮件。",
+    "detail": "报修和修复都会自动登上 `/facility board` 公告栏。故障描述公开，玩家还可以用 `/facility announce` 发布手写公告。",
+    "group": "facility"
+  },
+  {
+    "title": "设施归档与还原",
+    "page": "landmarks",
+    "command": "/facility history",
+    "summary": "旧机器退役时，创建者或管理员可以把设施移到公开历史，保留手册和各类记录，暂停监控与待办。还原后可继续维护。",
+    "detail": "需要限制查阅时由管理员封存。登记错误才用永久删除，确认后相关记录无法恢复，世界里的方块不受影响。",
+    "group": "facility"
+  },
+  {
+    "title": "服务器邮局",
+    "page": "mail",
+    "command": "/mail",
+    "summary": "给已有账户的离线队友寄文字信、回信、归档，或从系统通知打开报修单、活动和周报。只有管理员能寄全服公告。",
+    "detail": "用 `/mail accept off` 拒收新的玩家来信，系统通知和全服公告仍会送达。信件不能夹带物品或贡献值。",
+    "group": "social"
+  },
+  {
+    "title": "活动中心与现场签到",
+    "page": "events",
+    "command": "/event",
+    "summary": "仅管理员能发布、修改或取消活动。玩家报名后，在活动期间前往指定服务器和维度，进入集合点 32 格内，打开详情点「现场签到」。",
+    "detail": "报名不等于到场。活动正常结束且有人签到时会写入大事记，到场者获得电子纪念票。现场签到与每日签到分开，不发贡献值。",
+    "group": "social"
+  },
+  {
+    "title": "服务器大事记与纪念票",
+    "page": "chronicle",
+    "command": "/chronicle",
+    "summary": "按时间回看管理员手记、全服里程碑、达成的挑战和已结束的活动。打开条目可查参与者，并前往关联的设施页面。",
+    "detail": "管理员补录竣工故事时可为参与者署名。署名和活动签到所得的电子纪念票都能在 `/chronicle tickets` 中查看。",
+    "group": "social"
+  },
+  {
+    "title": "服务器周报",
+    "page": "weekly",
+    "command": "/weekly",
+    "summary": "按北京时间周一 08:00 换周，发行后由邮局送达。查看任务奖励、全服挑战和公司表现，再从公共动态前往新设施、维修记录与活动预告。",
+    "detail": "用 `/weekly now` 看本周预览，用 `/weekly archive` 翻阅往期。往期保留统计摘要，打开时只显示仍公开的关联条目。",
+    "group": "social"
+  }
+]

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="给离线的队友留封信，或从系统通知直接回到维修单、活动和周报。输入 /mail 打开个人收件箱。"><title>服务器邮局 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="mail"><a class="skip-link" href="#mail">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="mail" data-page-title="服务器邮局">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器社区</div>
+        <h1>服务器邮局</h1>
+        <div class="prose">
+          <p class="lead">给离线的队友留封信，或从系统通知直接回到维修单、活动和周报。输入 <code>/mail</code> 打开个人收件箱。</p>
+          <dl class="facts"><div><dt>收件箱</dt><dd><code>/mail</code></dd></div><div><dt>给玩家写信</dt><dd><code>/mail write</code></dd></div><div><dt>分类与设置</dt><dd><code>/mail folders</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#mail-查收">找到要看的信</a><a href="#mail-写信">给队友寄一封信</a><a href="#mail-设置">拒收来信和全服公告</a><a href="#mail-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="mail-查收">
+<h2>找到要看的信</h2>
+<p>上线后若有未读邮件，可以点聊天里的「打开信箱」。◆ 表示未读，悬停看摘要，点击看全文。提醒不会显示正文，也不会替你读信。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">想找的内容</th><th scope="col">打开方式</th><th scope="col">在哪里找</th></tr></thead>
+<tbody>
+<tr><td>全部收件</td><td><code>/mail</code></td><td>每页六封，最新的在前，使用北京时间。</td></tr>
+<tr><td>漏看的信</td><td><code>/mail unread</code></td><td>打开即标为已读。「全部标为已读」只处理本页最新编号及之前的邮件。</td></tr>
+<tr><td>朋友的信</td><td><code>/mail letters</code></td><td>打开后点「回信」。回复前请核对玩家现在使用的名字。</td></tr>
+<tr><td>系统通知</td><td><code>/mail notices</code></td><td>看拍卖退款、股票结算、任务到账、维修进度、主页留言提醒和管理组公告等。</td></tr>
+<tr><td>自己寄出的信</td><td><code>/mail sent</code></td><td>可看信件原文。对方是否已读只对本人显示。</td></tr>
+<tr><td>收好的旧信</td><td><code>/mail archive</code></td><td>打开信件点「恢复到原信箱」。归档不会改变别人的信箱。</td></tr>
+</tbody>
+</table></div>
+<p>收到<a class="wikilink" href="events.html#events">活动邀请</a>或<a class="wikilink" href="weekly.html#weekly">服务器周报</a>时，点「查看相关内容」打开详情。邮件保留发出当时的信息，当前状态请以详情页面为准。</p>
+</section>
+<section class="wiki-section" id="mail-写信">
+<h2>给队友寄一封信</h2>
+<p>例如想告诉 Steve 仓库取货口改到了东侧，输入 <code>/mail write Steve</code>。写好主题和正文，点下一步核对，再确认寄出。也可以从 <code>/mail write</code> 开始填写收件人。</p>
+<ul><li>对方要在服务器上有账户。输入完整游戏名，收件人可以离线。</li><li>主题最多 32 字，正文最多 140 字，写成单行，不使用竖线。每 20 秒可以寄一封。</li><li>只寄文字，不能夹带物品或贡献值。写信和确认页面五分钟内有效，离开服务器后要重新填写。</li><li>普通玩家只有收发双方能查看这封信。服务器数据库会保存正文，请勿填写密码等敏感信息。</li></ul>
+</section>
+<section class="wiki-section" id="mail-设置">
+<h2>拒收来信和全服公告</h2>
+<p>用 <code>/mail folders</code> 切换分类和收信设置。<code>/mail accept off</code> 停收新的玩家来信，<code>/mail accept on</code> 恢复。系统通知和管理组公告仍会送达。</p>
+<p>管理员在游戏里用 <code>/mail admin new</code> 给全服发署名公告。全服信对后来加入的玩家也可见，每个人单独标记已读或归档。</p>
+</section>
+<section class="wiki-section" id="mail-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/inbox.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/inbox.png" alt="收件箱，系统通知和玩家来信都能在邮局查阅。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>收件箱</strong><small>安装模组 · 2560 × 1351</small></div>系统通知和玩家来信都能在邮局查阅。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/letter.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/letter.png" alt="活动通知，查看活动中心来信，点「查看相关内容」回到对应活动。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>活动通知</strong><small>安装模组 · 2560 × 1351</small></div>查看活动中心来信，点「查看相关内容」回到对应活动。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/write.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/write.png" alt="给玩家写信，填写完整游戏名、主题和正文。发送前还可核对。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>给玩家写信</strong><small>安装模组 · 2560 × 1351</small></div>填写完整游戏名、主题和正文。发送前还可核对。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="tasks.html#tasks"><small>上一篇</small>任务大厅</a><a href="events.html#events"><small>下一篇</small>活动中心</a></footer>
+      </article>
+      <nav class="toc" id="toc-mail" aria-label="本页目录"><strong>本页目录</strong><a href="#mail-查收">找到要看的信</a><a href="#mail-写信">给队友寄一封信</a><a href="#mail-设置">拒收来信和全服公告</a><a href="#mail-screens">游戏实拍</a><a class="to-top" href="#mail">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

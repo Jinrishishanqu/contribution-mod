@@ -134,6 +134,42 @@ final class MaintenanceDiagnostics {
     static Report read(Connection connection, ServerConfig config, long today) throws SQLException {
         List<String> lines = new ArrayList<>();
         int issues = 0;
+        String local = cn.contribution.network.BuildIdentity.ID;
+        lines.add("本服 " + config.serverId + " · 构建 " + local + " · 上次成功连接记录不代表节点在线");
+        try (var st =
+                        connection.prepareStatement(
+                                "SELECT node_id,build_id,schema_level,main_node,registered_at FROM"
+                                    + " contribution_node_build ORDER BY registered_at DESC LIMIT"
+                                    + " 32");
+                var rows = st.executeQuery()) {
+            while (rows.next()) {
+                boolean same =
+                        local.equals(rows.getString(2))
+                                && rows.getInt(3) == cn.contribution.network.BuildIdentity.SCHEMA;
+                if (!same) issues++;
+                lines.add(
+                        (same ? "" : "[构建不同] ")
+                                + rows.getString(1)
+                                + (rows.getBoolean(4) ? " 主服 " : " 子服 ")
+                                + rows.getString(2)
+                                + " V"
+                                + rows.getInt(3)
+                                + " · "
+                                + rows.getObject(5, java.time.LocalDateTime.class)
+                                + " UTC");
+            }
+        }
+        try (var st =
+                        connection.prepareStatement(
+                                "SELECT COUNT(*) FROM reward_delivery WHERE status='CLAIMING' AND"
+                                        + " handoff_token IS NOT NULL AND"
+                                        + " lease_until<CURRENT_TIMESTAMP(6)");
+                var rows = st.executeQuery()) {
+            if (rows.next() && rows.getLong(1) > 0) {
+                issues++;
+                lines.add("[需人工处理] " + rows.getLong(1) + " 笔交付待核实 · /shop admin pending");
+            }
+        }
         long marketDay = -1;
         boolean companies = false;
         try (var query =

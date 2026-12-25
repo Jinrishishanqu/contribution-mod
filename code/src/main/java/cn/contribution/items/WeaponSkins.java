@@ -1,6 +1,7 @@
 package cn.contribution.items;
 
 import cn.contribution.command.RequestLimiter;
+import cn.contribution.ui.DialogSprites;
 import cn.contribution.ui.DialogStyle;
 import cn.contribution.ui.UiPage;
 
@@ -18,6 +19,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -358,13 +360,27 @@ public final class WeaponSkins {
         List<ActionButton> buttons = new ArrayList<>();
         for (int i = page * PAGE_SIZE;
                 i < Math.min((page + 1) * PAGE_SIZE, session.family().names().size());
-                i++)
-            buttons.add(button(session.family().names().get(i), "preview", session.token(), i));
+                i++) {
+            String label = session.family().names().get(i);
+            var icon = DialogSprites.legacy(session.family().type(), label);
+            var caption =
+                    Component.empty()
+                            .append(icon)
+                            .append(" ")
+                            .append(Component.literal(label).withColor(DialogStyle.TEXT));
+            buttons.add(
+                    new ActionButton(
+                            new CommonButtonData(
+                                    caption,
+                                    Optional.of(Component.literal(label)),
+                                    DialogStyle.HALF),
+                            button(label, "preview", session.token(), i).action()));
+        }
         if (page > 0) buttons.add(button("上一页", "page", session.token(), page - 1));
         if (page + 1 < pages) buttons.add(button("下一页", "page", session.token(), page + 1));
         var common =
                 new net.minecraft.server.dialog.CommonDialogData(
-                        DialogStyle.title("选择" + session.family().label() + "的外观"),
+                        DialogStyle.header("skin", "选择" + session.family().label() + "的外观"),
                         Optional.empty(),
                         true,
                         false,
@@ -418,7 +434,7 @@ public final class WeaponSkins {
                         96);
         var common =
                 new net.minecraft.server.dialog.CommonDialogData(
-                        DialogStyle.title(family.names().get(index)),
+                        DialogStyle.header("skin", family.names().get(index)),
                         Optional.empty(),
                         true,
                         false,

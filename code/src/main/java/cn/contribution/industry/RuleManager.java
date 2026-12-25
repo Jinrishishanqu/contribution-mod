@@ -7,17 +7,16 @@ import cn.contribution.database.DatabaseState;
 
 import net.minecraft.server.MinecraftServer;
 
-import java.util.*;
+import java.util.Arrays;
 
 /**
  * Main-server publication of immutable rule epochs; all participants use the same database
  * snapshot.
  */
 public final class RuleManager {
-    private static volatile RuleSnapshot active;
-    private static final Map<String, RuleSnapshot> KNOWN =
-            new java.util.concurrent.ConcurrentHashMap<>();
-    private static RuleSnapshot candidate;
+    private static volatile RuleEpochStore store = new RuleEpochStore();
+    private static volatile RuleEpochStore.Version active;
+    private static RuleEpochStore.Version candidate;
     private static long candidateDay;
     private static long activeDay = -1;
     private static boolean running;
@@ -39,9 +38,8 @@ public final class RuleManager {
     public static void start(MinecraftServer server, ServerConfig config) {
         mainServer = config.mainServer;
         observedDay = 0;
-        KNOWN.clear();
-        active = RuleSnapshot.capture(server);
-        remember(active);
+        store = new RuleEpochStore();
+        active = store.remember(RuleSnapshot.capture(server));
         activeDay = -1;
         historyReady = false;
         candidate = active;
@@ -50,12 +48,9 @@ public final class RuleManager {
         nextAttempt = 0;
     }
 
-    private static void remember(RuleSnapshot snapshot) {
-        KNOWN.put(HexFormat.of().formatHex(snapshot.hash()), snapshot);
-    }
-
     public static RuleSnapshot current() {
-        return active;
+        var current = active;
+        return current == null ? null : current.snapshot();
     }
 
     public static boolean settlementWindow(MinecraftServer server) {
@@ -83,7 +78,7 @@ public final class RuleManager {
     }
 
     public static RuleSnapshot snapshot(byte[] hash) {
-        return KNOWN.get(HexFormat.of().formatHex(hash));
+        return store.snapshot(hash);
     }
 
     public static boolean collecting(MinecraftServer server) {
@@ -97,11 +92,10 @@ public final class RuleManager {
             return;
         }
         try {
-            RuleSnapshot value = RuleSnapshot.capture(server);
+            var value = store.remember(RuleSnapshot.capture(server));
             if (!Arrays.equals(value.hash(), active.hash())) {
                 candidate = value;
                 candidateDay = day(server) + 1;
-                remember(value);
             } else candidate = null;
             ContributionMod.LOGGER.info(
                     "Industry rule reload validated; effective accounting day={}", candidateDay);
@@ -119,7 +113,7 @@ public final class RuleManager {
             StatisticsService statistics) {
         if (database == null || database.state() != DatabaseState.AVAILABLE) return;
         long today = day(server);
-        RuleSnapshot proposed = candidate != null && candidateDay <= today ? candidate : active;
+        var proposed = candidate != null && candidateDay <= today ? candidate : active;
         if ((mainServer && activeDay == today)
                 || running
                 || server.getTickCount() < nextAttempt
@@ -130,100 +124,43 @@ public final class RuleManager {
         running = true;
         nextAttempt = server.getTickCount() + 100;
         boolean loadHistory = !historyReady;
+        RuleEpochStore session = store;
         database.transaction(
                         connection -> {
-                            // Loading historical snapshots also makes distance journals replayable
-                            // after rule changes.
-                            if (loadHistory)
-                                try (var query =
-                                                connection.prepareStatement(
-                                                        "SELECT snapshot_json FROM"
-                                                                + " contribution_rule_snapshot");
-                                        var rows = query.executeQuery()) {
-                                    while (rows.next())
-                                        remember(RuleSnapshot.parse(rows.getString(1)));
-                                }
-                            if (config.mainServer) {
-                                try (var query =
-                                                connection.prepareStatement(
-                                                        "SELECT MAX(game_day) FROM"
-                                                                + " contribution_rule_epoch");
-                                        var rows = query.executeQuery()) {
-                                    rows.next();
-                                    if (rows.getLong(1) > today)
-                                        throw new java.sql.SQLException(
-                                                "Main world clock is behind the recorded accounting"
-                                                        + " day");
-                                }
-                                try (var insert =
-                                        connection.prepareStatement(
-                                                "INSERT IGNORE INTO contribution_rule_snapshot"
-                                                        + " (config_hash, snapshot_json) VALUES (?,"
-                                                        + " ?)")) {
-                                    insert.setBytes(1, proposed.hash());
-                                    insert.setString(2, proposed.json());
-                                    insert.executeUpdate();
-                                }
-                                try (var insert =
-                                        connection.prepareStatement(
-                                                "INSERT IGNORE INTO contribution_rule_epoch"
-                                                    + " (game_day, config_hash) VALUES (?, ?)")) {
-                                    insert.setLong(1, today);
-                                    insert.setBytes(2, proposed.hash());
-                                    insert.executeUpdate();
-                                }
-                            }
-                            try (var query =
-                                    connection.prepareStatement(
-                                            "SELECT e.game_day, s.snapshot_json FROM"
-                                                    + " contribution_rule_epoch e JOIN"
-                                                    + " contribution_rule_snapshot s USING"
-                                                    + " (config_hash) ORDER BY e.game_day DESC"
-                                                    + " LIMIT 1")) {
-                                try (var rows = query.executeQuery()) {
-                                    return rows.next()
-                                            ? new Epoch(
-                                                    rows.getLong(1),
-                                                    RuleSnapshot.parse(rows.getString(2)))
-                                            : null;
-                                }
-                            }
+                            if (loadHistory) session.loadHistory(connection);
+                            if (config.mainServer) session.publish(connection, today, proposed);
+                            return session.latest(connection);
                         })
                 .whenComplete(
                         (epoch, error) ->
                                 server.execute(
                                         () -> {
+                                            if (store != session) return;
                                             running = false;
-                                            if (error != null && server.getTickCount() % 1200 < 100)
-                                                ContributionMod.LOGGER.warn(
-                                                        "Industry epoch synchronization is pending;"
-                                                            + " collection remains on its confirmed"
-                                                            + " epoch",
-                                                        error);
-                                            if (error == null) historyReady = true;
-                                            if (error == null && epoch != null) {
-                                                observedDay = epoch.day;
-                                                remember(epoch.snapshot);
-                                                boolean sameRules =
-                                                        Arrays.equals(
-                                                                active.hash(),
-                                                                epoch.snapshot.hash());
-                                                if (activeDay != epoch.day
-                                                        && canActivate(
-                                                                statistics.isDrained(),
-                                                                active.hash(),
-                                                                epoch.snapshot.hash())) {
-                                                    active = epoch.snapshot;
-                                                    activeDay = epoch.day;
-                                                    if (!sameRules) statistics.activate(active);
-                                                    if (candidate != null
-                                                            && Arrays.equals(
-                                                                    candidate.hash(),
-                                                                    active.hash()))
-                                                        candidate = null;
-                                                }
+                                            if (error != null) {
+                                                if (server.getTickCount() % 1200 < 100)
+                                                    ContributionMod.LOGGER.warn(
+                                                            "Industry epoch synchronization is"
+                                                                + " pending; collection remains on"
+                                                                + " its confirmed epoch",
+                                                            error);
+                                                return;
                                             }
+                                            historyReady = true;
+                                            if (epoch != null) observe(epoch, statistics);
                                         }));
+    }
+
+    private static void observe(RuleEpochStore.Epoch epoch, StatisticsService statistics) {
+        observedDay = epoch.day();
+        if (activeDay == observedDay) return;
+        var next = epoch.version();
+        if (!canActivate(statistics.isDrained(), active.hash(), next.hash())) return;
+        if (!Arrays.equals(active.hash(), next.hash()))
+            statistics.activate(next.snapshot(), next.hash());
+        active = next;
+        activeDay = observedDay;
+        if (candidate != null && Arrays.equals(candidate.hash(), next.hash())) candidate = null;
     }
 
     /** A date-only advance preserves dated batches; actual rule changes require a full drain. */
@@ -253,6 +190,4 @@ public final class RuleManager {
             return rows.getLong(1);
         }
     }
-
-    private record Epoch(long day, RuleSnapshot snapshot) {}
 }

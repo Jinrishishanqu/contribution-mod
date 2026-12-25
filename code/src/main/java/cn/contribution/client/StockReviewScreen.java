@@ -17,6 +17,7 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /** Confirm one quote snapshot. The parent keeps its search, selection and quantity fields. */
 final class StockReviewScreen extends Screen {
@@ -33,6 +34,9 @@ final class StockReviewScreen extends Screen {
     private final String balance;
     private final String projected;
     private final List<Card> cards = new ArrayList<>();
+    private final BooleanSupplier current;
+    private final long openedAt = System.nanoTime();
+    private Button confirm, back;
     private Runnable submit;
     private Layout layout;
     private int scroll;
@@ -43,12 +47,14 @@ final class StockReviewScreen extends Screen {
             Map<Long, StockOrder> orders,
             int amount,
             boolean buy,
+            BooleanSupplier current,
             Runnable submit) {
         super(Component.literal(buy ? "核对买入" : "核对卖出"));
         this.parent = parent;
         this.submit = submit;
+        this.current = current;
         review = StockReview.calculate(rows, orders, amount, buy);
-        count = rows.size() + " 笔  ·  每只 " + amount + " 股";
+        count = rows.size() == 1 ? amount + " 股" : rows.size() + " 笔  ·  每只 " + amount + " 股";
         notice =
                 !review.problem().isEmpty()
                         ? review.problem()
@@ -60,7 +66,10 @@ final class StockReviewScreen extends Screen {
         settlement = Long.toString(review.settlement());
         fee = Long.toString(review.fee());
         balance = review.balance() == null ? "—" : review.balance().toString();
-        projected = review.balance() == null ? "—" : review.projectedBalance().toString();
+        projected =
+                review.balance() == null || !review.problem().isEmpty()
+                        ? "—"
+                        : review.projectedBalance().toString();
     }
 
     Screen parent() {
@@ -79,16 +88,24 @@ final class StockReviewScreen extends Screen {
 
     @Override
     protected void init() {
+        addRenderableWidget(UiKit.closeButton(width - 8, StockScreen::exitMarket));
+        addRenderableWidget(UiKit.homeButton(width - 8));
         cards.clear();
         int content = 0;
         int index = 0;
         for (var entry : review.lines()) {
             var stock = entry.stock();
             var lines = new ArrayList<Text>();
+            index++;
             wrap(
                     lines,
-                    ++index + "  " + stock.name() + "  ·  " + stock.industry() + "  #" + stock.id(),
-                    UiKit.TEXT);
+                    (review.lines().size() > 1 ? index + "  " : "")
+                            + stock.name()
+                            + "  ·  "
+                            + stock.industry()
+                            + "  #"
+                            + stock.id(),
+                    UiKit.GOLD);
             wrap(
                     lines,
                     StockBriefing.orderAmount(stock, review.amount(), entry.gross())
@@ -96,13 +113,14 @@ final class StockReviewScreen extends Screen {
                             + entry.fee()
                             + (review.buy() ? "  ·  付款 " : "  ·  净得 ")
                             + entry.settlement(),
-                    UiKit.JADE);
+                    UiKit.TEXT);
             boolean blocked = !entry.problem().isEmpty();
             int next = stock.owned() + (review.buy() ? review.amount() : -review.amount());
             wrap(
                     lines,
                     blocked ? entry.problem() : "持仓 " + stock.owned() + " → " + next + " 股",
-                    blocked ? UiKit.RED : UiKit.MUTED);
+                    blocked ? UiKit.RED : UiKit.JADE);
+            for (String line : entry.outlook()) wrap(lines, line, UiKit.TEXT);
             if (!blocked && stock.report() != null)
                 wrap(
                         lines,
@@ -125,37 +143,59 @@ final class StockReviewScreen extends Screen {
         }
         layout = new Layout(width, height, content);
         scroll = Math.min(scroll, layout.maxScroll());
-        addRenderableWidget(
-                UiKit.button(Component.literal(submit == null ? "返回" : "返回修改"), b -> onClose())
-                        .bounds(
-                                layout.left(),
-                                layout.buttonY(),
-                                layout.buttonWidth(),
-                                Layout.BUTTON_H)
-                        .build());
-        Button confirm =
+        back =
                 addRenderableWidget(
-                        UiKit.primary(
-                                        Component.literal(
-                                                submit == null
-                                                        ? "已提交"
-                                                        : review.buy() ? "确认买入" : "确认卖出"),
-                                        this::confirm)
+                        UiKit.button(
+                                        Component.literal(submit == null ? "查看行情" : "返回修改"),
+                                        b -> onClose())
+                                .bounds(
+                                        layout.left(),
+                                        layout.buttonY(),
+                                        layout.buttonWidth(),
+                                        Layout.BUTTON_H)
+                                .build());
+        String action = review.buy() ? "确认买入" : "确认卖出";
+        String captionText =
+                submit == null
+                        ? "已提交"
+                        : !review.problem().isEmpty()
+                                ? "暂不可提交"
+                                : action + "  ·  " + settlement + " 点";
+        Component caption =
+                Component.literal(
+                        font.width(captionText) <= layout.buttonWidth() - 12
+                                ? captionText
+                                : action);
+        confirm =
+                addRenderableWidget(
+                        (review.buy()
+                                        ? UiKit.primary(caption, this::confirm)
+                                        : UiKit.danger(caption, this::confirm))
                                 .bounds(
                                         layout.right() - layout.buttonWidth(),
                                         layout.buttonY(),
                                         layout.buttonWidth(),
                                         Layout.BUTTON_H)
                                 .build());
-        confirm.active = submit != null && review.problem().isEmpty();
+        confirm.active = canConfirm();
+    }
+
+    private boolean canConfirm() {
+        return canConfirm(current.getAsBoolean());
+    }
+
+    private boolean canConfirm(boolean valid) {
+        return StockReview.canConfirm(
+                System.nanoTime() - openedAt, review.problem().isEmpty() && valid, submit == null);
     }
 
     private void confirm(Button button) {
-        if (submit == null || !review.problem().isEmpty()) return;
+        if (!canConfirm() || minecraft.gui.screen() != this) return;
         Runnable action = submit;
         submit = null;
         button.active = false;
         button.setMessage(Component.literal("已提交"));
+        back.setMessage(Component.literal("查看行情"));
         action.run();
     }
 
@@ -200,15 +240,25 @@ final class StockReviewScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         UiKit.background(g, width, height);
+        boolean valid = current.getAsBoolean();
+        confirm.active = canConfirm(valid);
         int left = layout.left(), right = layout.right();
-        int y = layout.top() - 20;
-        UiKit.icon(g, "stock", left, y - 4);
-        g.text(font, title, left + 21, y, UiKit.GOLD, false);
-        g.text(font, count, right - font.width(count), y, UiKit.MUTED, false);
+        UiKit.header(
+                g,
+                font,
+                0,
+                0,
+                width,
+                "stock",
+                getTitle().getString(),
+                width - 88,
+                count,
+                UiKit.MUTED);
         drawCards(g);
-        y = layout.summaryY();
+        int y = layout.summaryY();
         UiKit.panel(g, left, y, right - left, Layout.SUMMARY_H, UiKit.RAISED, UiKit.EDGE);
         int mid = (left + right) / 2;
+        g.fill(mid, y + 5, mid + 1, y + 19, UiKit.EDGE);
         metric(g, left + 8, mid - 9, y + 7, "手续费", fee, UiKit.TEXT);
         metric(
                 g,
@@ -220,16 +270,33 @@ final class StockReviewScreen extends Screen {
                 UiKit.GOLD);
         metric(g, left + 8, mid - 9, y + 24, "可用余额", balance, UiKit.TEXT);
         g.text(font, "→", mid - font.width("→") / 2, y + 24, UiKit.MUTED, false);
-        boolean blocked = !review.problem().isEmpty();
-        metric(g, mid + 9, right - 8, y + 24, "预计余额", projected, blocked ? UiKit.RED : UiKit.JADE);
+        boolean expired = submit != null && review.problem().isEmpty() && !valid;
+        boolean blocked = !review.problem().isEmpty() || expired;
+        metric(
+                g,
+                mid + 9,
+                right - 8,
+                y + 24,
+                "预计余额",
+                blocked ? "—" : projected,
+                blocked ? UiKit.RED : UiKit.JADE);
+        String message =
+                submit == null ? "已提交，等待服务器回执。可返回查看行情" : expired ? "报价已过期或交易窗口已关闭，请返回刷新" : notice;
         UiKit.label(
                 g,
                 font,
-                submit == null ? "已提交，等待服务器回执。可返回查看行情" : notice,
+                message,
                 left,
                 layout.messageY(),
                 right - left,
-                blocked ? UiKit.RED : UiKit.GOLD);
+                blocked ? UiKit.RED : UiKit.MUTED);
+        if (submit != null
+                && mouseY >= layout.messageY() - 2
+                && mouseY < layout.buttonY()
+                && mouseX >= left
+                && mouseX < right
+                && font.width(message) > right - left)
+            g.setTooltipForNextFrame(font, Component.literal(message), mouseX, mouseY);
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
@@ -248,6 +315,7 @@ final class StockReviewScreen extends Screen {
                     card.height(),
                     UiKit.PANEL,
                     card.blocked() ? UiKit.RED : UiKit.EDGE);
+            g.fill(left + 1, y + 4, left + 3, y + 15, card.blocked() ? UiKit.RED : UiKit.GOLD);
             y += 6;
             for (var text : card.lines()) {
                 g.text(font, text.line(), left + 9, y, text.color(), false);

@@ -35,6 +35,11 @@ public final class CompanyMarket {
         }
     }
 
+    /** Only company_clock contains UTC epoch hours. Preserve the uninitialized sentinel. */
+    static long quoteDay(Connection c) throws SQLException {
+        return Math.floorDiv(hour(c), 24);
+    }
+
     static List<StockView.News> news(Connection c, long clock) throws SQLException {
         return news(c, clock, hour(c));
     }
@@ -104,6 +109,7 @@ public final class CompanyMarket {
         // A trade inside a price step changes future orders, but not the current mark or candle.
         if (premium == CompanyPricing.premium(previous)) return;
         int price = fair + premium;
+        MarketTape.observe(c, id, hour, price, fair, false);
         try (var update =
                 c.prepareStatement(
                         "UPDATE stock_listing SET price=?, high_price=GREATEST(high_price,?),"
@@ -121,6 +127,7 @@ public final class CompanyMarket {
             update.setLong(2, id);
             update.setLong(3, hour / 24);
             update.executeUpdate();
+            MarketJournal.alerts(c, hour, id);
         }
     }
 

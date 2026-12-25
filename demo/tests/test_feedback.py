@@ -97,6 +97,60 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn("无分配金额", zero)
         self.assertNotIn("名活跃玩家", zero)
 
+    def test_task_payments_and_activity_receipts(self):
+        def task(action, player=PLAYER, goal="stone", reward=11):
+            return dict(kind="task", player=player, action=action, goal=goal, reward=reward)
+
+        rows = [task("posted"), task("posted"), task("accepted", SECOND), task("abandoned", SECOND),
+                task("accepted", SECOND), task("cancelled"), task("paid", SECOND), task("refunded"),
+                task("paid", THIRD, "hidden_text", 5),
+                dict(kind="wallet", type="TASK_POST", flow="TASK_POST", delta=-11),
+                dict(kind="wallet", type="TASK_POST", delta=-11),
+                dict(kind="wallet", type="TASK_FEE", delta=-2),
+                dict(kind="wallet", type="TASK_FEE", delta=-2),
+                dict(kind="wallet", type="TASK_REFUND", delta=11),
+                dict(kind="wallet", type="TASK_REWARD", delta=11, player=SECOND),
+                dict(kind="wallet", type="TASK_REWARD", delta=5, player=THIRD),
+                dict(kind="ui_present", surface="contribution", mode="vanilla", page="activity"),
+                dict(kind="ui_present", surface="contribution", mode="client", page="activity")]
+        server = self.pack("tasks", rows)
+        client = self.pack("activity", [dict(kind="client_ui_wait", surface="contribution",
+                                             to_page="activity", wait_ms=700)], side="client")
+        text = self.summary(server, server, client)
+        for fragment in ["2 名活跃玩家", "未识别事件 0 条", "## 任务与委托", "| 合计 | 7 | 27 | 26 | 1 |",
+                         "| 任务托管 | 2 | 0 | 22 | -22 |", "| 任务手续费 | 2 | 0 | 4 | -4 |",
+                         "| 任务退款 | 1 | 11 | 0 | 11 |", "| 任务奖励 | 2 | 16 | 0 | 16 |",
+                         "| 挖掘石头 | 2 | 2 | 1 | 1 | 1 | 1 |", "| 未收录任务 | 0 | 0 | 0 | 0 | 1 | 0 |",
+                         "个人贡献回执发往原版对话框 1 次，发往专用客户端 1 次", "贡献值 · 个人贡献回执 | 1 | 700.0 | 1"]:
+            self.assertIn(fragment, text)
+        offline = self.summary(self.pack("offline", [task("paid"), task("refunded"),
+            task("hidden_text"), task("posted", reward=4), task("paid", reward=201),
+            task("accepted", reward=True)]))
+        self.assertIn("格式错误 4 条", offline)
+        self.assertNotIn("名活跃玩家", offline)
+        self.assertNotIn("| 合计 |", offline)
+        self.assertNotIn("## 任务与委托", self.summary(self.pack("old", [dict(kind="join")])))
+
+    def test_escrow_and_income_are_separate(self):
+        rows = [dict(kind="wallet", type=t, delta=v, income_delta=income) for t, v, income in (
+            ("TASK_POST", -11, 0), ("TASK_FEE", -2, 0), ("TASK_REWARD", 11, 0),
+            ("TASK_REWARD", 5, 5), ("AUCTION_BID", -50, 0), ("AUCTION_REFUND", 50, 0),
+            ("AUCTION_BID", -51, 0), ("LOTTERY_DRAW", -10, 0))]
+        rows.extend(dict(kind="auction", action=k, amount=v, cosmetic="hidden_text")
+                    for k, v in (("bid", 50), ("bid", 51), ("outbid", 50), ("won", 51)))
+        text = self.summary(self.pack("escrow", rows))
+        for expected in ("系统增发 5 点，玩家委托转入 11 点，手续费 2 点", "委托本金托管净增 0 点",
+                         "| 合计 | 8 | 66 | 124 | -58 |", "中标金额 51 点", "拍卖托管", "拍卖退款", "商店抽奖"):
+            self.assertIn(expected, text)
+        only = self.summary(self.pack("older", [
+            dict(kind="wallet", type="TASK_REWARD", delta=5),
+            dict(kind="wallet", type="TASK_REWARD", delta=5, income_delta=True),
+            dict(kind="wallet", type="TASK_REWARD", delta=11, income_delta=5),
+            dict(kind="auction", action="won", amount=7)]))
+        self.assertIn("未确认的流水净额 21 点", only)
+        self.assertNotIn("委托本金托管净增", only)
+        self.assertNotIn("名活跃玩家", only)
+
     def test_project_closes_and_snapshots_are_separate(self):
         def phase(stage, stock, hour, end):
             return dict(kind="project_lifecycle", project="quarry", stock_id=stock,

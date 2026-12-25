@@ -1,0 +1,32 @@
+{
+  "id": "commands-market",
+  "title": "拍卖与抽奖命令",
+  "summary": "出价和抽奖都先打开核对页。确定金额和奖品后再确认。",
+  "sections": [
+    {
+      "id": "出价",
+      "title": "用拍品编号出价",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/shop auction bid 17 105",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "核对第 17 号拍品的总报价 105 点。拍品编号与普通商品编号各自独立。领先后加价仍填写总价，核对页会计算差额。详见[拍卖场](page:auction)。"
+        }
+      ]
+    },
+    {
+      "id": "凭据",
+      "title": "付款后断线怎么办",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "确认凭据由页面产生。不要照抄其他人的确认命令。先查 `/shop auction mine` 或 `/shop lottery mine`，拍卖待退款用 `/shop auction claim`，抽到的实物用 `/shop claim`。详见[商店抽奖](page:lottery)。"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,34 @@
     const format = n => n.toLocaleString('zh-CN');
     const signed = n => n === 0 ? '0' : (n > 0 ? '+' : '−') + format(Math.abs(n));
     const profiles = activity.profiles;
+    const cases = activity.scenarios.serverMean;
+    const labels = {shop:'仅商店', daily:'加系统任务', jobs:'再加玩家委托', replace:'半价起拍 · 替代直购',
+        extra:'半价起拍 · 额外收藏', floor65:'65% 起拍 · 替代直购', stocks:'半价替代 + 股票周转'};
+    const money = n => (n || 0).toLocaleString('zh-CN', {minimumFractionDigits:2,maximumFractionDigits:2});
+    const spent = p => p.shop + (p.won || 0);
+    const wallet = select('#wallet tbody');
+    wallet.innerHTML = Object.entries(labels).map(([key, label]) => {
+        const p = cases[key];
+        const values = [p.daily,p.fee,p.shop,p.won,p.fun,spent(p),p.unlocks,p.cash];
+        return '<tr><td><button data-scenario="'+key+'">'+label+'</button></td>'+
+            values.map(v => '<td>'+money(v)+'</td>').join('')+'</tr>';
+    }).join('');
+    const buttons = document.querySelectorAll('[data-scenario]');
+    function scenario(key) {
+        buttons.forEach(btn => {
+            const active = btn.dataset.scenario === key;
+            btn.setAttribute('aria-pressed',String(active));
+            btn.closest('tr').classList.toggle('active',active);
+        });
+        const p = cases[key];
+        const change = 100 * (spent(p) / spent(cases.jobs) - 1);
+        const detail = p.lots ? '六件一期共 '+p.lots+' 席，平均成交 '+money(p.wins)+' 席。出价扣款 '+money(p.bid)+'，退款 '+money(p.refund)+'，成交 '+money(p.won)+'。'
+            : '签到与行为共 '+money(p.base)+' 点，系统单增发 '+money(p.daily)+' 点。委托转移 '+money(p.transfer)+' 点，只有手续费从全服余额中扣除。';
+        select('#scenario-result').innerHTML = '<strong>'+labels[key]+'</strong>　'+detail+' 与两类任务均开放、不开拍卖相比，外观消费'+
+            (change === 0 ? '持平' : (change > 0 ? '增加 ' : '减少 ')+Math.abs(change).toFixed(1)+'%')+'。';
+    }
+    buttons.forEach(btn => btn.onclick = () => scenario(btn.dataset.scenario));
+    scenario('replace');
     const notes = [
         '每小时的全额分用完后，仍可一直按折扣累积。持续敲钟、刷怪和批量生产，都可能超过参与建设的周收入。',
         '只加小时上限能压低高频放置和制作。刷怪仍算批量行为，没有达到这组的小时上限，收入几乎不受影响。',

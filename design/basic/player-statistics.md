@@ -2,7 +2,7 @@
 
 `/contribution activity` 展示已提交的九行业原始活跃分、折算后累计个人奖励进度和其中的扶持小计。`/stock sectors` 汇总已结算的行业有效分。它和本页原始操作量、建设度分开保存，详见[个人行为奖励](activity.md)。
 
-> 当前实现基线为 0.5.2。命令和权限见[离线 Wiki](../../wiki/index.html)和[命令表](../../documentation/commands.xlsx)。功能变更时同步代码、本文和统一文档源。
+> 当前实现基线为 0.5.2。命令和权限见[离线 Wiki](../../docs/index.html)和[命令表](../../documentation/commands.xlsx)。功能变更时同步代码、本文和统一文档源。
 
 ## 系统定位
 

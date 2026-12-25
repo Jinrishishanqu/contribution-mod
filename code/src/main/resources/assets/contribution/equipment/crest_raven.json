@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "contribution:wardrobe/crest_raven"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "contribution:wardrobe/crest_raven"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "contribution:wardrobe/crest_raven"
+      }
+    ]
+  }
+}

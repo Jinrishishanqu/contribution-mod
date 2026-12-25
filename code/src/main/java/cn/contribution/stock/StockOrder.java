@@ -11,7 +11,34 @@ public record StockOrder(
         int maxBuy,
         int maxSell,
         String buyReason,
-        String sellReason) {
+        String sellReason,
+        Long eligibleTotal) {
+
+    /** Older JSON snapshots and callers omit the denominator. Missing is not a zero-share week. */
+    public StockOrder(
+            long day,
+            int balance,
+            long remainingBuy,
+            long totalValue,
+            long industryValue,
+            int boughtToday,
+            int maxBuy,
+            int maxSell,
+            String buyReason,
+            String sellReason) {
+        this(
+                day,
+                balance,
+                remainingBuy,
+                totalValue,
+                industryValue,
+                boughtToday,
+                maxBuy,
+                maxSell,
+                buyReason,
+                sellReason,
+                null);
+    }
 
     /** Shared by all symbols in a snapshot. Null balance distinguishes a missing account. */
     record Window(
@@ -28,6 +55,16 @@ public record StockOrder(
                 int boughtToday,
                 boolean bought,
                 boolean sold) {
+            return quote(listing, industryValue, boughtToday, bought, sold, null);
+        }
+
+        StockOrder quote(
+                StockView.Listing listing,
+                long industryValue,
+                int boughtToday,
+                boolean bought,
+                boolean sold,
+                Long eligibleTotal) {
             boolean company = listing.report() != null;
             String blocked = "";
             if (!fresh) blocked = "市场时钟不可用";
@@ -84,7 +121,8 @@ public record StockOrder(
                     maxBuy,
                     maxSell,
                     buy,
-                    sell);
+                    sell,
+                    eligibleTotal);
         }
     }
 

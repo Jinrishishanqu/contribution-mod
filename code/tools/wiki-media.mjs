@@ -3,15 +3,26 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 
 export async function loadMedia(root) {
-  const catalog = JSON.parse(await fs.readFile(path.join(root, 'wiki/content/media.json'), 'utf8'));
-  for (const {source} of Object.values(catalog.sources)) {
+  const catalog = JSON.parse(await fs.readFile(path.join(root, 'documentation/source/site/media.json'), 'utf8'));
+  const visible = new Set(Object.values(catalog.icons).filter(icon=>icon.kind==='original').map(icon=>icon.src));
+  const prefix = 'assets/images/source/';
+  for (const [key, {source,sha256}] of Object.entries(catalog.sources)) {
     if (!/^(assets\/minecraft|code\/src\/main\/resources\/assets\/contribution)\//.test(source) || source.includes('..')) {
       throw new Error(`Non-portable media source: ${source}`);
     }
+    if (!key.startsWith(prefix) || key.includes('..') || key.includes('\\')) throw new Error('Invalid media key: '+key);
+    const file = visible.has(key) ? path.join(root,'docs',key)
+      : path.join(root,'documentation/source/media',key.slice(prefix.length));
+    const actual = createHash('sha256').update(await fs.readFile(file)).digest('hex');
+    if (actual !== sha256) throw new Error('Original asset changed: '+key);
   }
   const cosmetics = JSON.parse(await fs.readFile(path.join(root,'code/src/main/resources/contribution/cosmetics.json'),'utf8'));
   for (const {key} of cosmetics.filter(item => item.key.startsWith('skin/armor/'))) {
-    catalog.icons[key] = {src:'assets/images/'+key.slice(5)+'.png',kind:'model',width:32,height:32};
+    const size = key.startsWith('skin/armor/crest_') ? 40 : 32;
+    catalog.icons[key] = {src:'assets/images/'+key.slice(5)+'.png',kind:'model',width:size,height:size};
+  }
+  for (const {key} of cosmetics.filter(item => item.key.startsWith('skin/hat/'))) {
+    catalog.icons[key] = {src:'assets/images/armor/'+key.split('/').at(-1)+'.png',kind:'model',width:16,height:16};
   }
   const variants = cosmetics
     .filter(item => item.key.includes('/atlas_')).map(item => item.key.slice(5).replace('/atlas_', '/'));
@@ -19,16 +30,11 @@ export async function loadMedia(root) {
     catalog.icons['atlas:'+id] = {src:'assets/images/atlas/'+id+'.png',kind:'model',width:32,height:32};
   }
   catalog.icons['model:contribution:middle_finger'] = {src:'assets/images/gesture/middle_finger.png',kind:'model',width:16,height:16};
-  const checked = new Set();
   for (const [key, icon] of Object.entries(catalog.icons)) {
     if (!/^assets\/images\/[a-zA-Z0-9_\-/\u0080-\uffff.]+\.png$/.test(icon.src) || icon.src.includes('..')) throw new Error(`Unsafe wiki image: ${key}`);
-    const file = path.join(root,'wiki',icon.src);
-    if (icon.kind === 'original') {
-      if (checked.has(icon.src)) continue;
-      const digest = createHash('sha256').update(await fs.readFile(file)).digest('hex');
-      if (catalog.sources[icon.src]?.sha256 !== digest) throw new Error(`Changed original texture: ${icon.src}`);
-      checked.add(icon.src);
-    } else await fs.access(file);
+    const file = path.join(root,'docs',icon.src);
+    if (icon.kind === 'original' && !catalog.sources[icon.src]) throw new Error('Missing original texture: '+icon.src);
+    await fs.access(file);
   }
   if (Object.keys(catalog.unresolved).length) throw new Error(`Unresolved wiki media: ${JSON.stringify(catalog.unresolved)}`);
   return catalog;

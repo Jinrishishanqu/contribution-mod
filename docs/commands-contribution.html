@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="输入 /contribution help 打开命令帮助，从聊天栏查余额、筛选流水或核对活跃奖励。"><title>贡献值命令 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-contribution"><a class="skip-link" href="#commands-contribution">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-contribution" data-page-title="贡献值命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>贡献值命令</h1>
+        <div class="prose">
+          <p class="lead">输入 <code>/contribution help</code> 打开命令帮助，从聊天栏查余额、筛选流水或核对活跃奖励。</p>
+          <dl class="facts"><div><dt>命令根</dt><dd><code>/contribution</code></dd></div><div><dt>本人流水</dt><dd><code>/contribution history</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-contribution-用途">该查哪个数字</a><a href="#commands-contribution-示例">找回上次买皮肤的扣款</a><a href="#commands-contribution-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-contribution-用途">
+<h2>该查哪个数字</h2>
+<p>游戏内输入 <code>/contribution</code> 打开首页，输入 <code>/contribution help</code> 在聊天栏查看命令。青色入口点击后直接查看，金色入口只把命令填入聊天栏。把鼠标悬停在入口上查看参数，输入时按 Tab 补全。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">想知道什么</th><th scope="col">输入</th><th scope="col">看哪里</th></tr></thead>
+<tbody>
+<tr><td>现在能花多少</td><td><code>/contribution query</code></td><td>看可用余额，累计收入包含过去已花掉的部分。</td></tr>
+<tr><td>再做多少能拿奖励</td><td><code>/contribution activity</code></td><td>看本小时已得分、各组额度及距下一点的差额。勘探附加分在同一小时内配对。</td></tr>
+<tr><td>任务完成了吗</td><td><code>/task mine</code></td><td>在<a class="wikilink" href="tasks.html#tasks">任务大厅</a>核对本次已确认数量和待收款。</td></tr>
+<tr><td>累计挖了多少方块</td><td><code>/contribution stats</code></td><td>看挖掘次数，再分行业查个人建设度。</td></tr>
+<tr><td>谁的建设度最高</td><td><code>/contribution leaderboard</code></td><td>从排行榜切换到总建设度或指定行业。</td></tr>
+<tr><td>最近发生了哪些收支</td><td><code>/contribution history</code></td><td>按时间核对金额与变动原因。</td></tr>
+</tbody>
+</table></div>
+<p>想切回原版对话界面，输入 <code>/contribution ui_vanilla</code>。查买卖股票或购买外观的命令，可从帮助第一行切换到 <code>/stock help</code> 和 <code>/shop help</code>。详见<a class="wikilink" href="interface.html#interface">界面操作</a>。</p>
+<p>管理员输入 <code>/contribution admin</code>，从「账户」「调账」「活动」「运维」选择分组。导出本服记录用 <code>/contribution admin server telemetry export</code>。选装客户端模组的玩家可用本地命令 <code>/contributionexport</code> 导出界面记录，见<a class="wikilink" href="operations.html#operations">服务器维护</a>。</p>
+</section>
+<section class="wiki-section" id="commands-contribution-示例">
+<h2>找回上次买皮肤的扣款</h2>
+<pre class="code" data-language="mcfunction"><code>/contribution history type=SHOP_BUY</code></pre>
+<p>查自己时把筛选条件直接写在 <code>history</code> 后面。上面的命令只看商店购买。输入空格再按 Tab，可继续加 <code>server=</code>、<code>source=</code>、<code>from=</code> 或 <code>to=</code>。每种条件只能写一次。点「下一页流水」会保留筛选条件。</p>
+<p>管理员可以在筛选条件前指定目标。例如 <code>/contribution history Steve type=SHOP_BUY</code> 查 Steve 的购买，<code>/contribution history * type=SHOP_BUY</code> 查全服。起止日期按 <code>UTC</code> 计算，显示时间使用服务器配置的时区，详见<a class="wikilink" href="account.html#account">账户流水</a>。</p>
+</section>
+<section class="wiki-section" id="commands-contribution-命令路径"><h2>命令一览</h2>
+<p>共 24 种写法。模板中的尖括号和参数名要一起替换。</p>
+<div class="cmd-list">
+<article class="cmd" data-role="0" data-search="贡献值 /contribution 玩家常用 · 打开统一首页，查看余额与累计收入，进入任务、商店、股票和服务器社区等页面。 玩家或控制台 /contribution 专用首页左侧是个人资料和账户入口，右侧是每日活动、交易市场和服务器。原版客户端用游戏对话框，控制台显示分组帮助。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开统一首页，查看余额与累计收入，进入任务、商店、股票和服务器社区等页面。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution</code></dd>
+<dt>使用说明</dt><dd>专用首页左侧是个人资料和账户入口，右侧是每日活动、交易市场和服务器。原版客户端用游戏对话框，控制台显示分组帮助。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution activity 玩家常用 · 查看个人贡献回执，核对本小时进度、距下一点的分数、各组额度和勘探配对。 玩家 /contribution activity 按已提交数据计算。小时和当日进度不含扶持，已发和待发含旧建设度。实际到账查 /contribution history type=develop。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution activity</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看个人贡献回执，核对本小时进度、距下一点的分数、各组额度和勘探配对。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution activity</code></dd>
+<dt>使用说明</dt><dd>按已提交数据计算。小时和当日进度不含扶持，已发和待发含旧建设度。实际到账查 /contribution history type=DEVELOP。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution help 玩家常用 · 查看贡献值命令帮助。 玩家或控制台 /contribution help 青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看贡献值命令帮助。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution help</code></dd>
+<dt>使用说明</dt><dd>青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution history 玩家常用 · 查看自己的流水，省略参数时显示最近记录。 玩家 /contribution history 普通玩家查询窗口 90 天。管理员最长 365 天。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己的流水，省略参数时显示最近记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution history</code></dd>
+<dt>使用说明</dt><dd>普通玩家查询窗口 90 天。管理员最长 365 天。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution history &lt;request&gt; 玩家常用 · 按条件筛选流水，管理员也可指定玩家或全服。 玩家可查自己，管理员可查他人或全服 /contribution history type=shop_buy 可组合 type、source、server、from、to，日期按 utc，格式 yyyy-mm-dd。玩家最多查 90 天。管理员最多查 365 天，可用 /contribution history steve type=admin 或 /contribution history *。 request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history &lt;request&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按条件筛选流水，管理员也可指定玩家或全服。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>示例</dt><dd><code class="example">/contribution history type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>可组合 type、source、server、from、to，日期按 UTC，格式 YYYY-MM-DD。玩家最多查 90 天。管理员最多查 365 天，可用 /contribution history Steve type=ADMIN 或 /contribution history *。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>request: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution leaderboard 玩家常用 · 打开排行榜，默认展示按当前贡献余额排序的富豪榜。 玩家 /contribution leaderboard 首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution leaderboard</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开排行榜，默认展示按当前贡献余额排序的富豪榜。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution leaderboard</code></dd>
+<dt>使用说明</dt><dd>首页也有入口。可切换历史总收入、总建设度和九行业榜。每榜前 100 名、每页 8 名、缓存 15 秒。未提交的建设度暂不计入。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution query 玩家常用 · 查看当前可用余额和累计收入。 玩家 /contribution query 省略目标时查询自己。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution query</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看当前可用余额和累计收入。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution query</code></dd>
+<dt>使用说明</dt><dd>省略目标时查询自己。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution stats 玩家常用 · 查看原始放置/挖掘次数与九行业累计建设度。 玩家 /contribution stats 界面已合并账户与统计。命令仍保留。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution stats</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看原始放置/挖掘次数与九行业累计建设度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution stats</code></dd>
+<dt>使用说明</dt><dd>界面已合并账户与统计。命令仍保留。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="贡献值 /contribution ui_vanilla 玩家常用 · 在原版对话框打开贡献值首页。 玩家 /contribution ui_vanilla 仅提供玩家界面。重新输入 /contribution 恢复自动选择。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution ui_vanilla</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 在原版对话框打开贡献值首页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>仅提供玩家界面。重新输入 /contribution 恢复自动选择。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="贡献值 /contribution query &lt;target&gt; 管理操作 · 查看当前可用余额和累计收入。 管理员 /contribution query steve 指定目标时需要管理员权限。目标可用玩家名或唯一标识符。 target: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution query &lt;target&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看当前可用余额和累计收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution query Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。目标可用玩家名或唯一标识符。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="贡献值 /contribution stats &lt;target&gt; 管理操作 · 查看原始放置/挖掘次数与九行业累计建设度。 管理员 /contribution stats steve 指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。 target: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution stats &lt;target&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看原始放置/挖掘次数与九行业累计建设度。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution stats Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。界面已合并账户与统计。命令仍保留。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="贡献值 /contribution history-search &lt;request&gt; 兼容写法 · 按范围、类型和时间筛选流水。 玩家可查自己，管理员可查他人或全服 /contribution history-search self type=shop_buy 推荐 /contribution history type=shop_buy。旧写法需在条件前指定 self、玩家或 *。 request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search &lt;request&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 按范围、类型和时间筛选流水。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>示例</dt><dd><code class="example">/contribution history-search self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>推荐 /contribution history type=SHOP_BUY。旧写法需在条件前指定 self、玩家或 *。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>request: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-next &lt;cursor&gt; 界面与回执 · 用上一页返回的游标继续查流水。 玩家 /contribution history-next &lt;游标&gt; 游标由上一页提供。 cursor: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt;</code></dd>
+<dt>使用说明</dt><dd>游标由上一页提供。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-next &lt;cursor&gt; &lt;target&gt; 界面与回执 · 用上一页返回的游标继续查流水。 管理员 /contribution history-next &lt;游标&gt; steve 指定目标时需要管理员权限。游标由上一页提供。 cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-next &lt;cursor&gt; &lt;target&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用上一页返回的游标继续查流水。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-next &lt;游标&gt; Steve</code></dd>
+<dt>使用说明</dt><dd>指定目标时需要管理员权限。游标由上一页提供。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; target: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution history-search-next &lt;cursor&gt; &lt;request&gt; 界面与回执 · 在相同筛选条件下继续游标分页。 玩家可查自己，管理员可查他人或全服 /contribution history-search-next &lt;游标&gt; self type=shop_buy 保留原查询条件。 cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution history-search-next &lt;cursor&gt; &lt;request&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 在相同筛选条件下继续游标分页。</dd>
+<dt>权限</dt><dd>玩家可查自己，管理员可查他人或全服</dd>
+<dt>模板</dt><dd><code class="example">/contribution history-search-next &lt;游标&gt; self type=SHOP_BUY</code></dd>
+<dt>使用说明</dt><dd>保留原查询条件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）; request: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution ui 界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui 可用 home、account self、history self、activity、tasks、shop、stock、checkin、honors、community、industries、leaderboards、leaderboard_industries、ranking &lt;类别&gt; &lt;页码&gt;、admin、accounts、admin_search、back、previous、close。跨页按钮的 visit 编号由服务器生成，仅本人可用一次。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution ui</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui</code></dd>
+<dt>使用说明</dt><dd>可用 home、account self、history self、activity、tasks、shop、stock、checkin、honors、community、industries、leaderboards、leaderboard_industries、ranking &lt;类别&gt; &lt;页码&gt;、admin、accounts、admin_search、back、previous、close。跨页按钮的 visit 编号由服务器生成，仅本人可用一次。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="3" data-search="贡献值 /contribution ui &lt;page&gt; 界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。 玩家，管理页另需管理员权限 /contribution ui home 可用 home、account self、history self、activity、tasks、shop、stock、checkin、honors、community、industries、leaderboards、leaderboard_industries、ranking &lt;类别&gt; &lt;页码&gt;、admin、accounts、admin_search、back、previous、close。跨页按钮的 visit 编号由服务器生成，仅本人可用一次。 page: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution ui &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 打开指定页面或执行导航。主要供界面按钮使用。</dd>
+<dt>权限</dt><dd>玩家，管理页另需管理员权限</dd>
+<dt>示例</dt><dd><code class="example">/contribution ui home</code></dd>
+<dt>使用说明</dt><dd>可用 home、account self、history self、activity、tasks、shop、stock、checkin、honors、community、industries、leaderboards、leaderboard_industries、ranking &lt;类别&gt; &lt;页码&gt;、admin、accounts、admin_search、back、previous、close。跨页按钮的 visit 编号由服务器生成，仅本人可用一次。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="待办与收藏 /contribution hub 玩家常用 · 查看待办、快捷收藏和搜索框。 玩家 /contribution hub 未读信件、在手任务、维修和最近一场报名活动按需查询。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看待办、快捷收藏和搜索框。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub</code></dd>
+<dt>使用说明</dt><dd>未读信件、在手任务、维修和最近一场报名活动按需查询。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="待办与收藏 /contribution hub features 玩家常用 · 浏览并收藏常用功能。 玩家 /contribution hub features 选中一项查看说明，打开功能或加入收藏。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub features</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览并收藏常用功能。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub features</code></dd>
+<dt>使用说明</dt><dd>选中一项查看说明，打开功能或加入收藏。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="待办与收藏 /contribution hub find &lt;keyword&gt; 玩家常用 · 按关键词分组搜索。 玩家 /contribution hub find 服务器 支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。 keyword: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub find &lt;keyword&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按关键词分组搜索。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub find 服务器</code></dd>
+<dt>使用说明</dt><dd>支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>keyword: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="待办与收藏 /contribution hub saved 玩家常用 · 查看或取消跨服收藏。 玩家 /contribution hub saved 最多 16 条。归档或下架后不会显示旧内容，仍可移除。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub saved</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看或取消跨服收藏。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub saved</code></dd>
+<dt>使用说明</dt><dd>最多 16 条。归档或下架后不会显示旧内容，仍可移除。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="待办与收藏 /contribution hub style 玩家常用 · 预览主题、名片和布局。 玩家 /contribution hub style 翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub style</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 预览主题、名片和布局。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub style</code></dd>
+<dt>使用说明</dt><dd>翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="3" data-search="待办与收藏 /contribution hub action &lt;choice&gt; 界面与回执 · 处理当前页面中的选择。 玩家 /contribution hub action sort 由待办界面生成。收藏和移除只接受当前结果中的项目。 choice: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub action &lt;choice&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 处理当前页面中的选择。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub action sort</code></dd>
+<dt>使用说明</dt><dd>由待办界面生成。收藏和移除只接受当前结果中的项目。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>choice: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="待办与收藏 /contribution hub results 界面与回执 · 回到最近的搜索结果或收藏页。 玩家 /contribution hub results 在当前连接中保留条件和页码，再次查询可见内容。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub results</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 回到最近的搜索结果或收藏页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub results</code></dd>
+<dt>使用说明</dt><dd>在当前连接中保留条件和页码，再次查询可见内容。</dd>
+</dl>
+
+</article>
+</div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands.html#commands"><small>上一篇</small>命令速查</a><a href="commands-checkin.html#commands-checkin"><small>下一篇</small>签到命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-contribution" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-contribution-用途">该查哪个数字</a><a href="#commands-contribution-示例">找回上次买皮肤的扣款</a><a href="#commands-contribution-命令路径">命令一览</a><a class="to-top" href="#commands-contribution">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

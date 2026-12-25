@@ -5,10 +5,10 @@ import cn.contribution.industry.CompletedCombat;
 import cn.contribution.industry.IndustryMatcher;
 import cn.contribution.industry.IndustryRegistry;
 import cn.contribution.runtime.ContributionRuntime;
+import cn.contribution.runtime.PlayerSessions;
 import cn.contribution.shop.ShopSnapshotPayload;
 import cn.contribution.stock.StockSnapshotPayload;
 import cn.contribution.telemetry.ServerSamples;
-import cn.contribution.telemetry.Telemetry;
 import cn.contribution.ui.ContributionSnapshotPayload;
 
 import net.fabricmc.api.ModInitializer;
@@ -18,7 +18,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 
 import org.slf4j.Logger;
@@ -39,6 +38,10 @@ public final class ContributionMod implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay()
                 .register(StockSnapshotPayload.TYPE, StockSnapshotPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
+                .register(
+                        cn.contribution.stock.StockAnalysisPayload.TYPE,
+                        cn.contribution.stock.StockAnalysisPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay()
                 .register(ShopSnapshotPayload.TYPE, ShopSnapshotPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
                 .register(ContributionSnapshotPayload.TYPE, ContributionSnapshotPayload.CODEC);
@@ -53,48 +56,12 @@ public final class ContributionMod implements ModInitializer {
                         cn.contribution.industry.RuleManager.stage(server);
                 });
         ServerLifecycleEvents.SERVER_STOPPING.register(ContributionRuntime::stop);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> CompletedCombat.clear());
-        ServerLifecycleEvents.SERVER_STOPPING.register(
-                server -> cn.contribution.items.WeaponSkins.clear());
         ServerTickEvents.START_SERVER_TICK.register(ServerSamples::beginTick);
         ServerTickEvents.END_SERVER_TICK.register(ContributionRuntime::tick);
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registry, selection) ->
                         ContributionCommands.register(dispatcher, registry));
-        ServerPlayConnectionEvents.JOIN.register(
-                (handler, sender, server) -> {
-                    if (ContributionRuntime.stocks() != null)
-                        ContributionRuntime.stocks().invalidateOnlinePlayers();
-                    if (cn.contribution.account.AccountIdentityService.isBotName(
-                            handler.player.getGameProfile().name())) return;
-                    if (ContributionRuntime.checkins() != null)
-                        ContributionRuntime.checkins().joined(handler.player.getUUID());
-                    if (Telemetry.enabled())
-                        Telemetry.event(
-                                "join",
-                                handler.player.getUUID(),
-                                "custom_ui",
-                                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(
-                                        handler.player, ContributionSnapshotPayload.TYPE));
-                    ContributionRuntime.registerOnlinePlayer(server, handler.player);
-                });
-        ServerPlayConnectionEvents.DISCONNECT.register(
-                (handler, server) -> {
-                    if (Telemetry.enabled()
-                            && !cn.contribution.account.AccountIdentityService.isBotName(
-                                    handler.player.getGameProfile().name()))
-                        Telemetry.event("leave", handler.player.getUUID());
-                    CompletedCombat.forget(handler.player.getUUID());
-                    cn.contribution.items.WeaponSkins.forget(handler.player.getUUID());
-                    if (ContributionRuntime.stocks() != null)
-                        ContributionRuntime.stocks().invalidateOnlinePlayers();
-                    cn.contribution.command.RequestLimiter.forget(handler.player.getUUID());
-                    if (ContributionRuntime.checkins() != null)
-                        ContributionRuntime.checkins().left(handler.player.getUUID());
-                    cn.contribution.ui.ContributionDialogs.forget(handler.player.getUUID());
-                    cn.contribution.stock.StockUiNetwork.forget(handler.player.getUUID());
-                    cn.contribution.shop.ShopUiNetwork.forget(handler.player.getUUID());
-                });
+        PlayerSessions.register();
         PlayerBlockBreakEvents.AFTER.register(
                 (level, player, pos, state, entity) -> {
                     if (player instanceof ServerPlayer serverPlayer

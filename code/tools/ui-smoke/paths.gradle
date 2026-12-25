@@ -1,0 +1,25 @@
+// Run with -I tools/ui-smoke/paths.gradle uiSmokePaths. No game is launched.
+allprojects { p ->
+    p.afterEvaluate {
+        if (p.tasks.findByName('runClient') == null) return
+        p.tasks.register('uiSmokePaths') {
+            doLast {
+                def out = p.layout.buildDirectory.dir('ui-smoke/paths').get().asFile
+                out.mkdirs()
+                def external = { File f ->
+                    f.isFile() && f.name.endsWith('.jar') && !f.toPath().startsWith(p.layout.buildDirectory.get().asFile.toPath())
+                }
+                def api = p.configurations.runtimeClasspath.files.find { it.name.startsWith('fabric-api-0.') }
+                if (!api) throw new GradleException('Fabric API missing from runtimeClasspath')
+                def paths = [
+                    client: p.tasks.runClient.classpath.filter(external).asPath,
+                    server: p.tasks.verifyPackagedServer.classpath.filter(external).asPath,
+                    api: api.absolutePath,
+                    archive: p.tasks.jar.archiveFile.get().asFile.absolutePath,
+                    minecraft: p.minecraft_version
+                ]
+                new File(out, 'paths.json').setText(groovy.json.JsonOutput.toJson(paths), 'UTF-8')
+            }
+        }
+    }
+}

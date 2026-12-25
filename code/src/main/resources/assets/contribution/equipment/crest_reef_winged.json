@@ -1,0 +1,25 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "contribution:wardrobe/crest_reef"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "contribution:wardrobe/crest_reef"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "contribution:wardrobe/crest_reef"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "minecraft:elytra",
+        "use_player_texture": true
+      }
+    ]
+  }
+}

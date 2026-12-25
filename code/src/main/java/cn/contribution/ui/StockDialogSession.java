@@ -62,10 +62,14 @@ final class StockDialogSession {
     }
 
     static CommonButtonData side(String label, boolean buy) {
+        return side(label, buy, DialogStyle.HALF);
+    }
+
+    static CommonButtonData side(String label, boolean buy, int width) {
         return new CommonButtonData(
                 Component.literal(label).withColor(buy ? DialogStyle.GOLD : DialogStyle.RED),
                 Optional.empty(),
-                137);
+                width);
     }
 
     record Request(String verb, String argument) {}

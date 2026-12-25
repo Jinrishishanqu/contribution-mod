@@ -70,6 +70,7 @@ final class StockDialogOrders {
                             + order.maxSell()
                             + " 股"
                             + (order.maxSell() > 0 ? "" : " · " + order.sellReason()));
+            lines.addAll(StockOutlook.current(row, order));
             if (maxBuy > 0 || order.maxSell() > 0) {
                 inputs =
                         List.of(
@@ -94,15 +95,23 @@ final class StockDialogOrders {
                             + signed(
                                     (long) row.price() * row.owned()
                                             - detail.position().costBasis()));
-        if (!info.isBlank()) lines.add(info);
+        if (!info.isBlank()) lines.addFirst(info);
         buttons.add(s.button("走势 · " + range(s.range), "chart " + s.range));
+        if (row.report() != null)
+            buttons.add(CommunityDialogs.link("日 K 与成交量", "stock candles " + row.id()));
         buttons.add(s.button(StockBriefing.metricsTitle(row), "metrics"));
+        if (row.report() != null && !StockBriefing.settled(row))
+            buttons.add(
+                    CommunityDialogs.link(
+                            StockBriefing.project(row) ? "项目动态与自选" : "季报与自选",
+                            "stock report " + row.id()));
         buttons.add(s.button("公告与规则", "rules"));
         buttons.add(s.button("公司与行业简报", "sectors"));
         buttons.add(s.button("刷新报价", "quote"));
         buttons.add(s.button(s.holdings ? "前往市场" : "我的股票", s.holdings ? "market" : "holdings"));
         return ContributionDialogs.cancelTo(
-                ContributionDialogs.create(row.name() + "  #" + row.id(), lines, inputs, buttons),
+                ContributionDialogs.create(
+                        "stock", row.name() + "  #" + row.id(), lines, inputs, buttons, 2),
                 s.button(s.parent(), "home"));
     }
 
@@ -141,6 +150,7 @@ final class StockDialogOrders {
         if (buy)
             lines.add(
                     "24h 买入剩余 " + limit.remainingBuy() + "  →  " + (limit.remainingBuy() - gross));
+        lines.addAll(StockOutlook.trade(row, limit, buy, s.quantity, delta));
         lines.add(
                 company
                         ? StockBriefing.COMPANY_RULES
@@ -149,8 +159,7 @@ final class StockDialogOrders {
             lines.add(StockBriefing.benefits(row));
             lines.add(StockBriefing.deadline(row));
             lines.add(StockBriefing.CLEARING);
-        } else if (company && !buy && row.report().eligible() > 0)
-            lines.add("卖出后本周仍合格 " + Math.max(0, row.report().eligible() - s.quantity) + " 股");
+        }
         if (!company && !buy && row.status().equals("RETIRING")) lines.add("14:00 自动退市返还免手续费");
         var ticket =
                 new StockTicket(
@@ -163,11 +172,15 @@ final class StockDialogOrders {
                         0);
         var confirm =
                 StockDialogSession.command(
-                        StockDialogSession.side("确认" + side, buy), ticket.command());
+                        StockDialogSession.side(
+                                "确认" + side + " · " + (buy ? "付 " : "得 ") + Math.abs(delta) + " 点",
+                                buy,
+                                DialogStyle.WIDTH),
+                        ticket.command());
         var back = s.button("返回修改股数", "return");
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
-                        "核对" + side, lines, List.of(), List.of(confirm), false, 1),
+                        "stock", "核对" + side, lines, List.of(), List.of(confirm), 1),
                 back);
     }
 
@@ -194,7 +207,12 @@ final class StockDialogOrders {
             buttons.add(s.button((s.range == span ? "当前 · " : "") + range(span), "chart " + span));
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
-                        row.name() + " · " + range(s.range) + "走势", lines, List.of(), buttons),
+                        "stock",
+                        row.name() + " · " + range(s.range) + "走势",
+                        lines,
+                        List.of(),
+                        buttons,
+                        2),
                 s.button("返回详情", "return"));
     }
 
@@ -205,6 +223,7 @@ final class StockDialogOrders {
         if (row.report() != null) {
             lines.add(StockBriefing.hour(row.report().hour()));
             lines.addAll(StockBriefing.report(row));
+            lines.addAll(StockOutlook.current(row, d.order()));
             if (StockBriefing.project(row)) {
                 lines.add(StockBriefing.SOURCES);
                 lines.add(StockBriefing.EXIT);
@@ -276,10 +295,12 @@ final class StockDialogOrders {
         }
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
+                        "stock",
                         row.name() + " · " + StockBriefing.metricsTitle(row),
                         lines,
                         List.of(),
-                        List.of(s.button("股价走势", "chart " + s.range), s.button("公告与规则", "rules"))),
+                        List.of(s.button("股价走势", "chart " + s.range), s.button("公告与规则", "rules")),
+                        2),
                 s.button("返回详情", "return"));
     }
 }

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从 /contribution admin 进入账户或调账分组，给指定玩家补发或扣回贡献值，并用原请求编号核对结果。"><title>账户管理命令 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-account"><a class="skip-link" href="#commands-account">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-account" data-page-title="账户管理命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>账户管理命令</h1>
+        <div class="prose">
+          <p class="lead">从 <code>/contribution admin</code> 进入账户或调账分组，给指定玩家补发或扣回贡献值，并用原请求编号核对结果。</p>
+          <dl class="facts"><div><dt>命令根</dt><dd><code>/contribution</code></dd></div><div><dt>权限</dt><dd>管理员，迁移仅限主服控制台</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-account-用途">先确认目标和累计收入</a><a href="#commands-account-看板">管理员如何读经济看板</a><a href="#commands-account-示例">给 Steve 发放 100 点活动奖励</a><a href="#commands-account-账户维护">开户、迁移和检查假人</a><a href="#commands-account-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-account-用途">
+<h2>先确认目标和累计收入</h2>
+<p>先用 <code>/contribution admin account list</code> 查看账户，再用 <code>/contribution query Steve</code> 核对余额和历史总收入。目标可以是已开户的玩家名、完整 <code>UUID</code> 或只选中一名玩家的选择器。Tab 提示在线玩家，离线账户可手动输入名称或标识符。</p>
+<p>输入 <code>/contribution admin balance</code>，点金色的「增加余额」或「扣减余额」把命令填入聊天栏。补全参数，核对后再发送。控制台会打印用法。</p>
+<ul><li><code>add</code> 增加余额，<code>remove</code> 扣减余额，两者都填正整数。中文或含空格的原因用英文双引号括起来。原因必填，备注可省略，各最多 64 个字符。</li><li>发放奖励时填 <code>true</code> 会同步增加历史总收入。撤销一笔当时计入收入的误发奖励，也应在扣减时填 <code>true</code>。只修正可用余额时填 <code>false</code>。</li><li>余额和历史总收入都必须在 0 到 2,147,483,647 之间。任一数值越界，整笔调整都会失败。</li></ul>
+</section>
+<section class="wiki-section" id="commands-account-看板">
+<h2>管理员如何读经济看板</h2>
+<p><code>/contribution admin economy</code> 查看近期发行、回收、收益与余额。追加 <code>daily</code> 查看每日流水分类，<code>balances</code> 查看余额分布，<code>sales</code> 查看近 30 天销量和首款皮肤直购耗时。</p>
+<p>按 UTC 的自然日统计，今天尚未结束。委托托管、竞拍冻结、退款和玩家之间的委托报酬各有分类。核对货币变化时切勿把退款算作额外发行。</p>
+</section>
+<section class="wiki-section" id="commands-account-示例">
+<h2>给 Steve 发放 100 点活动奖励</h2>
+<pre class="code" data-language="mcfunction"><code>/contribution query Steve
+/contribution admin balance add Steve 100 &quot;服务器活动&quot; true
+/contribution history Steve type=ADMIN</code></pre>
+<p>逐行执行。第二行只发一次，保存请求编号。若 Steve 原有 50 点余额、300 点历史总收入，成功后应分别为 150 和 400。第三行只查管理员调整，按原因、金额、交易后余额和流水编号核对。</p>
+<div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">收到请求编号但没等到结果</span><span class="msgbox-text">先核对流水。仍无法确认时，点原消息中的「保留原请求重试」，检查预填的 <code>/contribution admin balance retry</code>。保留原请求编号、目标、带符号的金额、原因、收入开关和备注。扣减 100 的原命令填 <code>100</code>，重试金额是 <code>-100</code>。重新发一条 <code>add</code> 或 <code>remove</code> 会生成新请求，可能重复记账。</span></div></div>
+</section>
+<section class="wiki-section" id="commands-account-账户维护">
+<h2>开户、迁移和检查假人</h2>
+<p>首次进服通常会自动开户。确需提前开户时用 <code>/contribution admin account create &lt;UUID&gt; &lt;名称&gt;</code>。若同一个玩家换了身份，先看<a class="wikilink" href="permissions.html#permissions">账户迁移条件</a>，不要用新发余额代替迁移。</p>
+<ol><li>执行 <code>/contribution admin account bots</code> 查看名称以 <code>bot_</code> 开头的账户数。旧命令 <code>/contribution bot_check</code> 现在也只统计，不删除记录。</li><li>查账户列表，核实没有真人使用该前缀。匹配忽略大小写。先做<a class="wikilink" href="data.html#data">完整备份</a>，再检查一次数量。</li><li>确要删除时才输入 <code>/contribution admin account bots clean confirm</code>。点击检查消息中的清理提示只会填入命令，发送后立即按当时存储的名称重新筛选并清理。</li></ol>
+<div class="msgbox msgbox-danger"><span class="msgbox-icon" aria-hidden="true">✖</span><div class="msgbox-body"><span class="msgbox-title">检查结果不会锁定名单</span><span class="msgbox-text">清理会删除执行时所有匹配的账户和关联记录，包含流水、持仓和奖励，模组内无法撤销。已汇总的服务器建设度会保留。</span></div></div>
+</section>
+<section class="wiki-section" id="commands-account-命令路径"><h2>命令一览</h2>
+<p>共 44 种写法。模板中的尖括号和参数名要一起替换。</p>
+<div class="cmd-list">
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin 管理操作 · 按任务查看管理命令。 管理员等级 3 或控制台 /contribution admin 分为账户、调账、活动和运维。商品管理另用 /shop admin。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 按任务查看管理命令。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin</code></dd>
+<dt>使用说明</dt><dd>分为账户、调账、活动和运维。商品管理另用 /shop admin。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account 管理操作 · 查看账户管理命令。 管理员等级 3 或控制台 /contribution admin account 列出账户、核对流水、创建账户、检查假人或迁移身份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看账户管理命令。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin account</code></dd>
+<dt>使用说明</dt><dd>列出账户、核对流水、创建账户、检查假人或迁移身份。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account bots 管理操作 · 统计名称以 bot_ 开头的账户数量。 管理员等级 3 或控制台 /contribution admin account bots 只读取数量，不区分大小写。删除前先用账户列表核对并备份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account bots</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 统计名称以 bot_ 开头的账户数量。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin account bots</code></dd>
+<dt>使用说明</dt><dd>只读取数量，不区分大小写。删除前先用账户列表核对并备份。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account bots clean confirm 管理操作 · 删除符合前缀条件的账户及关联记录。 管理员等级 3 或控制台 /contribution admin account bots clean confirm 危险操作。先核对当前名称以 bot_ 开头的账户并备份。执行时重新匹配，删除无法撤销。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account bots clean confirm</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 删除符合前缀条件的账户及关联记录。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin account bots clean confirm</code></dd>
+<dt>使用说明</dt><dd>危险操作。先核对当前名称以 bot_ 开头的账户并备份。执行时重新匹配，删除无法撤销。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account create &lt;uuid&gt; &lt;name&gt; 管理操作 · 用玩家的唯一标识符和名称创建账户。 管理员 /contribution admin account create &lt;唯一标识符&gt; playername 先核对玩家身份。迁移已有数据请查阅 account migrate。 uuid: 单词（不能含空格）; name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account create &lt;uuid&gt; &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 用玩家的唯一标识符和名称创建账户。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution admin account create &lt;唯一标识符&gt; PlayerName</code></dd>
+<dt>使用说明</dt><dd>先核对玩家身份。迁移已有数据请查阅 account migrate。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>uuid: 单词（不能含空格）; name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account list 管理操作 · 按唯一标识符游标分页列出账户。 管理员 /contribution admin account list 聊天每页 8 人，点击流水查看该账户。控制台每页 20 人，打印完整唯一标识符。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account list</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 按唯一标识符游标分页列出账户。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin account list</code></dd>
+<dt>使用说明</dt><dd>聊天每页 8 人，点击流水查看该账户。控制台每页 20 人，打印完整唯一标识符。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin account migrate &lt;sourceuuid&gt; &lt;targetuuid&gt; confirm 管理操作 · 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。 仅主服控制台，须无人在线 /contribution admin account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm 执行前备份。目标须满足空账户/身份约束，不是合并余额。 sourceuuid: 单词（不能含空格）; targetuuid: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。</dd>
+<dt>权限</dt><dd>仅主服控制台，须无人在线</dd>
+<dt>模板</dt><dd><code class="example">/contribution admin account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm</code></dd>
+<dt>使用说明</dt><dd>执行前备份。目标须满足空账户/身份约束，不是合并余额。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>sourceUuid: 单词（不能含空格）; targetUuid: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance 管理操作 · 查看调账命令。 管理员等级 3 或控制台 /contribution admin balance 金额填正数。原因有中文或空格时用英文双引号包住。重试时从原回执填入。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看调账命令。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance</code></dd>
+<dt>使用说明</dt><dd>金额填正数。原因有中文或空格时用英文双引号包住。重试时从原回执填入。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 管理操作 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution admin balance add @p 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance add @p 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 管理操作 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution admin balance add @p 100 &quot;活动奖励&quot; true 例行核对 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance add @p 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 管理操作 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution admin balance add caozei 100 &quot;活动奖励&quot; true 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 管理操作 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution admin balance add steve 100 &quot;活动奖励&quot; true 例行核对 金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance add Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 管理操作 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution admin balance remove @p 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance remove @p 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 管理操作 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution admin balance remove @p 50 &quot;管理扣款&quot; false 例行核对 金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance remove @p 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 管理操作 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution admin balance remove caozei 50 &quot;管理扣款&quot; false 金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin balance remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 管理操作 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution admin balance remove steve 50 &quot;管理扣款&quot; false 例行核对 金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin balance remove Steve 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin economy 管理操作 · 查看余额、发行、回收、托管和投资收益。 管理员模组端或控制台 /contribution admin economy 可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 utc 日划分，快照缓存 60 秒。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin economy</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看余额、发行、回收、托管和投资收益。</dd>
+<dt>权限</dt><dd>管理员模组端或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin economy</code></dd>
+<dt>使用说明</dt><dd>可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 UTC 日划分，快照缓存 60 秒。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin economy &lt;tab&gt; 管理操作 · 查看余额、发行、回收、托管和投资收益。 管理员模组端或控制台 /contribution admin economy daily 可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 utc 日划分，快照缓存 60 秒。 tab: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin economy &lt;tab&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看余额、发行、回收、托管和投资收益。</dd>
+<dt>权限</dt><dd>管理员模组端或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin economy daily</code></dd>
+<dt>使用说明</dt><dd>可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 UTC 日划分，快照缓存 60 秒。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>tab: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin economy &lt;tab&gt; &lt;page&gt; 管理操作 · 查看余额、发行、回收、托管和投资收益。 管理员模组端或控制台 /contribution admin economy balances 2 可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 utc 日划分，快照缓存 60 秒。 tab: 单词（不能含空格）; page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin economy &lt;tab&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看余额、发行、回收、托管和投资收益。</dd>
+<dt>权限</dt><dd>管理员模组端或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin economy balances 2</code></dd>
+<dt>使用说明</dt><dd>可选 summary、daily、balances、sales 和从 1 开始的页码。统计按 UTC 日划分，快照缓存 60 秒。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>tab: 单词（不能含空格）; page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin server 管理操作 · 查看诊断和数据导出命令。 管理员等级 3 或控制台 /contribution admin server 观测状态和导出文件仅覆盖当前实例。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin server</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看诊断和数据导出命令。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin server</code></dd>
+<dt>使用说明</dt><dd>观测状态和导出文件仅覆盖当前实例。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin server diagnose 管理操作 · 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。 原版管理员等级 3 或控制台 /contribution admin server diagnose 每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin server diagnose</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。</dd>
+<dt>权限</dt><dd>原版管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin server diagnose</code></dd>
+<dt>使用说明</dt><dd>每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin server telemetry 管理操作 · 查看本服观测状态、写入量、队列和丢弃数。 管理员等级 3 或控制台 /contribution admin server telemetry 每台服务器在自己的世界目录中独立记录。关闭时请检查 contribution/telemetry/server/settings.json。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin server telemetry</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看本服观测状态、写入量、队列和丢弃数。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin server telemetry</code></dd>
+<dt>使用说明</dt><dd>每台服务器在自己的世界目录中独立记录。关闭时请检查 contribution/telemetry/server/settings.json。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="账户管理 /contribution admin server telemetry export 管理操作 · 把本服保留期内的实服记录导出为 zip。 原版管理员等级 3 或控制台 /contribution admin server telemetry export 世界目录 contribution/telemetry/server/exports/。成功后只分享已检查的压缩包，每 30 秒最多发起一次。不会上传。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin server telemetry export</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 把本服保留期内的实服记录导出为 ZIP。</dd>
+<dt>权限</dt><dd>原版管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution admin server telemetry export</code></dd>
+<dt>使用说明</dt><dd>世界目录 contribution/telemetry/server/exports/。成功后只分享已检查的压缩包，每 30 秒最多发起一次。不会上传。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution account create &lt;uuid&gt; &lt;name&gt; 兼容写法 · 用玩家的唯一标识符和名称创建账户。 管理员 /contribution account create &lt;唯一标识符&gt; playername 推荐使用 /contribution admin account create。先核对玩家身份。迁移已有数据请查阅 account migrate。 uuid: 单词（不能含空格）; name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution account create &lt;uuid&gt; &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 用玩家的唯一标识符和名称创建账户。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution account create &lt;唯一标识符&gt; PlayerName</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin account create。先核对玩家身份。迁移已有数据请查阅 account migrate。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>uuid: 单词（不能含空格）; name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution account migrate &lt;sourceuuid&gt; &lt;targetuuid&gt; confirm 兼容写法 · 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。 仅主服控制台，须无人在线 /contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm 推荐使用 /contribution admin account migrate。执行前备份。目标须满足空账户/身份约束，不是合并余额。 sourceuuid: 单词（不能含空格）; targetuuid: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution account migrate &lt;sourceUuid&gt; &lt;targetUuid&gt; confirm</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 把源唯一标识符的账户及关联数据迁移到目标唯一标识符。</dd>
+<dt>权限</dt><dd>仅主服控制台，须无人在线</dd>
+<dt>模板</dt><dd><code class="example">/contribution account migrate &lt;源唯一标识符&gt; &lt;目标唯一标识符&gt; confirm</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin account migrate。执行前备份。目标须满足空账户/身份约束，不是合并余额。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>sourceUuid: 单词（不能含空格）; targetUuid: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution accounts 兼容写法 · 按唯一标识符游标分页列出账户。 管理员 /contribution accounts 推荐使用 /contribution admin account list。聊天每页 8 人，点击流水查看该账户。控制台每页 20 人，打印完整唯一标识符。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 按唯一标识符游标分页列出账户。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution accounts</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin account list。聊天每页 8 人，点击流水查看该账户。控制台每页 20 人，打印完整唯一标识符。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution accounts-next &lt;cursor&gt; 兼容写法 · 从指定唯一标识符游标继续账户列表。 管理员 /contribution accounts-next &lt;上一页返回的唯一标识符&gt; 推荐使用 /contribution admin account list。翻页时使用上一页提供的游标。 cursor: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution accounts-next &lt;cursor&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 从指定唯一标识符游标继续账户列表。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution accounts-next &lt;上一页返回的唯一标识符&gt;</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin account list。翻页时使用上一页提供的游标。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 兼容写法 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add @p 100 &quot;活动奖励&quot; true 推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution add @p 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 兼容写法 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add @p 100 &quot;活动奖励&quot; true 例行核对 推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 selected: 玩家选择器; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution add @p 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 兼容写法 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add caozei 100 &quot;活动奖励&quot; true 推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution add CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 兼容写法 · 增加贡献值，可指定是否增加历史总收入。 管理员 /contribution add steve 100 &quot;活动奖励&quot; true 例行核对 推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。 target: 单词（不能含空格）; amount: longarg(1, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution add &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 增加贡献值，可指定是否增加历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution add Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance add。金额≥1 且≤2147483647。原因及备注最多 64 字符。目标支持名称、唯一标识符或单人选择器。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution bot_check 兼容写法 · 只读检查假人账户数量。 管理员 /contribution bot_check 从 0.5.1 起不再删除。推荐使用 /contribution admin account bots，确认前先检查账户名并备份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution bot_check</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 只读检查假人账户数量。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution bot_check</code></dd>
+<dt>使用说明</dt><dd>从 0.5.1 起不再删除。推荐使用 /contribution admin account bots，确认前先检查账户名并备份。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution diagnose 兼容写法 · 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。 原版管理员等级 3 或控制台 /contribution diagnose 推荐使用 /contribution admin server diagnose。每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution diagnose</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 诊断数据库、市场时钟、规则、统计和核算，自动触发安全恢复并反馈聊天报告。</dd>
+<dt>权限</dt><dd>原版管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution diagnose</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin server diagnose。每实例一个会话、15 秒冷却。异步查询，约 100 游戏刻后复查。仅重连与正常任务重试，不删数据、不跳过关账、不强制解锁。配置冲突等需人工处理。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 兼容写法 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove @p 50 &quot;管理扣款&quot; false 推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove @p 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 兼容写法 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove @p 50 &quot;管理扣款&quot; false 例行核对 推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 selected: 玩家选择器; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;selected&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove @p 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>selected: 玩家选择器; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 兼容写法 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove caozei 50 &quot;管理扣款&quot; false 推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove CaoZei 50 &quot;管理扣款&quot; false</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 兼容写法 · 扣除贡献值，可指定是否减少历史总收入。 管理员 /contribution remove steve 50 &quot;管理扣款&quot; false 例行核对 推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。 target: 单词（不能含空格）; amount: longarg(1, 2147483648); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution remove &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 扣除贡献值，可指定是否减少历史总收入。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/contribution remove Steve 50 &quot;管理扣款&quot; false 例行核对</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance remove。金额≥1 且≤2147483648。余额不可为负。选择器只能选一名玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>target: 单词（不能含空格）; amount: longArg(1, 2147483648); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 兼容写法 · 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; caozei 100 &quot;活动奖励&quot; true 推荐使用 /contribution admin balance retry。金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution retry &lt;唯一标识符&gt; CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance retry。金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 兼容写法 · 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution retry &lt;唯一标识符&gt; steve 100 &quot;活动奖励&quot; true 例行核对 推荐使用 /contribution admin balance retry。金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution retry &lt;唯一标识符&gt; Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin balance retry。金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution telemetry 兼容写法 · 查看本服观测状态、写入量、队列和丢弃数。 管理员等级 3 或控制台 /contribution telemetry 推荐使用 /contribution admin server telemetry。每台服务器在自己的世界目录中独立记录。关闭时请检查 contribution/telemetry/server/settings.json。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution telemetry</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 查看本服观测状态、写入量、队列和丢弃数。</dd>
+<dt>权限</dt><dd>管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution telemetry</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin server telemetry。每台服务器在自己的世界目录中独立记录。关闭时请检查 contribution/telemetry/server/settings.json。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="账户管理 /contribution telemetry export 兼容写法 · 把本服保留期内的实服记录导出为 zip。 原版管理员等级 3 或控制台 /contribution telemetry export 推荐使用 /contribution admin server telemetry。世界目录 contribution/telemetry/server/exports/。成功后只分享已检查的压缩包，每 30 秒最多发起一次。不会上传。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution telemetry export</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 把本服保留期内的实服记录导出为 ZIP。</dd>
+<dt>权限</dt><dd>原版管理员等级 3 或控制台</dd>
+<dt>示例</dt><dd><code class="example">/contribution telemetry export</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /contribution admin server telemetry。世界目录 contribution/telemetry/server/exports/。成功后只分享已检查的压缩包，每 30 秒最多发起一次。不会上传。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="3" data-search="账户管理 /contribution admin account list &lt;cursor&gt; 界面与回执 · 从指定唯一标识符游标继续账户列表。 管理员 /contribution admin account list &lt;上一页返回的唯一标识符&gt; 翻页时使用上一页提供的游标。 cursor: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin account list &lt;cursor&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 从指定唯一标识符游标继续账户列表。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution admin account list &lt;上一页返回的唯一标识符&gt;</code></dd>
+<dt>使用说明</dt><dd>翻页时使用上一页提供的游标。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>cursor: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="账户管理 /contribution admin balance retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; 界面与回执 · 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution admin balance retry &lt;唯一标识符&gt; caozei 100 &quot;活动奖励&quot; true 金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution admin balance retry &lt;唯一标识符&gt; CaoZei 100 &quot;活动奖励&quot; true</code></dd>
+<dt>使用说明</dt><dd>金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="账户管理 /contribution admin balance retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affecttotalincome&gt; &lt;note&gt; 界面与回执 · 沿用原请求唯一标识符重试不确定结果的账户变动。 管理员 /contribution admin balance retry &lt;唯一标识符&gt; steve 100 &quot;活动奖励&quot; true 例行核对 金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。 id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longarg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affecttotalincome: true|false; note: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution admin balance retry &lt;id&gt; &lt;target&gt; &lt;amount&gt; &lt;reason&gt; &lt;affectTotalIncome&gt; &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 沿用原请求唯一标识符重试不确定结果的账户变动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>模板</dt><dd><code class="example">/contribution admin balance retry &lt;唯一标识符&gt; Steve 100 &quot;活动奖励&quot; true 例行核对</code></dd>
+<dt>使用说明</dt><dd>金额带符号。目标、金额、原因、收入标志、备注必须与原请求完全一致。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; target: 单词（不能含空格）; amount: longArg(-2147483648, 2147483647); reason: 字符串（空格需引号）; affectTotalIncome: true|false; note: 尾部文本（可含空格）;</code></details>
+</article>
+</div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-honor.html#commands-honor"><small>上一篇</small>称号命令</a><a href="commands-shop-admin.html#commands-shop-admin"><small>下一篇</small>商店管理命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-account" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-account-用途">先确认目标和累计收入</a><a href="#commands-account-看板">管理员如何读经济看板</a><a href="#commands-account-示例">给 Steve 发放 100 点活动奖励</a><a href="#commands-account-账户维护">开户、迁移和检查假人</a><a href="#commands-account-命令路径">命令一览</a><a class="to-top" href="#commands-account">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

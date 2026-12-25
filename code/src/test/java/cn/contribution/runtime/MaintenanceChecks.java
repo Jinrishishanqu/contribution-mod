@@ -56,7 +56,29 @@ public final class MaintenanceChecks {
                                                 + " observed_at=CURRENT_TIMESTAMP(6)-INTERVAL '10'"
                                                 + " SECOND");
                                 }
+                                try (var other =
+                                        connection.prepareStatement(
+                                                "INSERT INTO"
+                                                    + " contribution_node_build(node_id,build_id,schema_level,main_node,registered_at)"
+                                                    + " VALUES"
+                                                    + " ('test-other','old-test',50,FALSE,CURRENT_TIMESTAMP(6))")) {
+                                    other.executeUpdate();
+                                }
                                 var invalid = MaintenanceDiagnostics.read(connection, config, 1);
+                                check(
+                                        invalid.lines().stream()
+                                                .anyMatch(
+                                                        line ->
+                                                                line.contains("构建不同")
+                                                                        && line.contains(
+                                                                                "test-other")),
+                                        "build drift");
+                                try (var other =
+                                        connection.prepareStatement(
+                                                "DELETE FROM contribution_node_build WHERE"
+                                                        + " node_id='test-other'")) {
+                                    other.executeUpdate();
+                                }
                                 check(
                                         invalid.lines().stream()
                                                 .anyMatch(line -> line.contains("不自动夺取时钟")),

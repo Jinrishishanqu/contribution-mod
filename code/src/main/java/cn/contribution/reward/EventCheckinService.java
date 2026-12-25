@@ -72,23 +72,42 @@ public final class EventCheckinService {
     }
 
     public CompletableFuture<List<Event>> list() {
+        return listFor(null).thenApply(entries -> entries.stream().map(Entry::event).toList());
+    }
+
+    /** One bounded read, with the existing (event_id, player_uuid) key for personal status. */
+    public CompletableFuture<List<Entry>> listFor(UUID player) {
         return database.transaction(
                 connection -> {
                     RewardConfigGuard.require(connection, config);
-                    List<Event> events = new ArrayList<>();
+                    List<Entry> events = new ArrayList<>();
                     try (PreparedStatement query =
                             connection.prepareStatement(
-                                    "SELECT event_id, title, starts_on, ends_on,"
-                                        + " contribution_amount, item_id, item_count, reward_key,"
-                                        + " reward_data FROM checkin_event WHERE ends_on >= ? ORDER"
-                                        + " BY starts_on, event_id LIMIT 50")) {
-                        query.setObject(1, database.rewardDates().store(LocalDate.now(zone)));
+                                    "SELECT e.event_id, e.title, e.starts_on, e.ends_on,"
+                                        + " e.contribution_amount, e.item_id, e.item_count,"
+                                        + " e.reward_key, e.reward_data, c.event_id FROM"
+                                        + " checkin_event e LEFT JOIN checkin_event_claim c ON"
+                                        + " c.event_id=e.event_id AND c.player_uuid=? WHERE"
+                                        + " e.ends_on >= ? ORDER BY e.starts_on, e.event_id LIMIT"
+                                        + " 50")) {
+                        query.setBytes(1, player == null ? null : AccountService.uuidBytes(player));
+                        query.setObject(2, database.rewardDates().store(LocalDate.now(zone)));
                         try (ResultSet row = query.executeQuery()) {
-                            while (row.next()) events.add(read(row));
+                            while (row.next())
+                                events.add(new Entry(read(row), row.getString(10) != null));
                         }
                     }
                     return List.copyOf(events);
                 });
+    }
+
+    public record Entry(Event event, boolean claimed) {
+        public String unavailable(LocalDate today) {
+            if (claimed) return "已领取";
+            if (today.isBefore(event.start())) return "未开始";
+            if (today.isAfter(event.end())) return "已结束";
+            return "";
+        }
     }
 
     public CompletableFuture<String> claim(UUID player, String id) {

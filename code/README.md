@@ -1,21 +1,21 @@
-# CSU-YSU Contribution System 0.6.2
+# CSU-YSU Contribution System 0.10.1
 
 Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25。
 
-当前玩法、指令和参数见[离线 Wiki](../wiki/index.html)与[指令 XLSX](../documentation/commands.xlsx)。本轮的风格、生命周期与性能整理见[审查报告](docs/AUDIT-0.1.8.md)，文档同步与格式化工作流见[维护规范](docs/CODE_STYLE.md)。构建前会自动更新 Wiki/XLSX，直接 Gradle check 会拒绝过期输出。
+当前玩法、指令和参数见[离线 Wiki](../docs/index.html)与[指令 XLSX](../documentation/commands.xlsx)。本轮的风格、生命周期与性能整理见[审查报告](docs/AUDIT-0.1.8.md)，文档同步与格式化工作流见[维护规范](docs/CODE_STYLE.md)。构建前会自动更新 Wiki/XLSX，直接 Gradle check 会拒绝过期输出。
 
 ## 安装与使用
 
-将 `build/libs/CSU-YSU-contribution-system-0.6.2.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock` 或 `/shop` 打开对应界面。两套界面共用服务端数据和权限校验。
+将 `build/libs/CSU-YSU-contribution-system-0.10.1.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock`、`/shop`、`/task` 或 `/honor` 打开对应界面。两套界面共用服务端数据和权限校验。
 
-- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。没有资源包时，导航入口使用原版物品图标。加载 0.6.2 外观包后可见专用图标、盔甲套装、动态皮肤和趣味实物贴图。
-- **可选客户端模组**与服务端使用同一份 JAR 和匹配的 Fabric API，内置界面图标和外观。贡献值首页用两列或三列入口卡片展示功能，账户、流水、签到和排行沿用统一样式。专用股票页提供行情图、筛选和交易预估，商店与管理员目录按窗口宽度调整商品列数。旧原初物品可从皮肤卡片打开大图确认页。
+- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。导航入口始终使用原版物品图标。加载 0.10.1 外观包后可见盔甲套装、动态皮肤和趣味实物贴图。
+- **可选客户端模组**与服务端使用同一份 JAR 和匹配的 Fabric API，专用界面的导航直接显示原版物品和立体方块模型。贡献值首页用两列或三列入口卡片展示功能，账户、流水、签到和排行沿用统一样式。专用股票页提供行情图、筛选和交易预估，商店与管理员目录按窗口宽度调整商品列数。旧原初物品可从皮肤卡片打开大图确认页。
 
-服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-0.6.2.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-0.6.2-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
+服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-0.10.1.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-0.10.1-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
 
-合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。专用导航图标还依赖 `textures/gui/sprites/ui/` 和 `lang/en_us.json` 中的 `contribution.ui.symbol`。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
+合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。导航图标无需额外文件。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
 
-使用 `/contribution ui_vanilla`、`/stock ui_vanilla`、`/shop ui_vanilla` 可分别打开原版对话框。重新输入对应主命令恢复自动选择。切换界面仍使用已加载的资源，检查原版物品图标时需使用未装模组且未加载外观包的客户端。文字查询和管理员命令继续可用，完整列表见[命令速查](docs/COMMANDS.md)。
+使用 `/contribution ui_vanilla`、`/stock ui_vanilla`、`/shop ui_vanilla` 可分别打开原版对话框。重新输入对应主命令恢复自动选择。切换到原版对话框后，按钮使用原版物品贴图，已经加载的装备外观仍可正常显示。文字查询和管理员命令继续可用，完整列表见[命令速查](docs/COMMANDS.md)。
 
 单人游戏和单服开箱即用：首次启动自动在当前世界的 `contribution/contribution.mv.db` 建立本地数据库和业务表，不用安装 MySQL，也不需填写数据库配置。旧版生成的 `database.enabled=false` 配置会自动按新的本地模式读取；无需手动改开关。
 
@@ -33,13 +33,31 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 管理员在游戏中执行 `/loot give @s loot contribution:items/middle_finger`。手套支持染色、按住使用键和手动头戴。可用 `node tools/create-gesture.mjs` 生成两只手及共用贴图，运行 `verifyWeaponSkins` 校验方块网格和各个面的纹理尺寸。详见[手势模型](../design/extensions/fun-items.md#中指手套)。
 
-## 0.6.2 商品目录
+## 0.10.1 界面更新
 
-新服默认 153 件商品。0.6.2 增加[盔甲套装](../design/extensions/weapon-skins.md#盔甲套装)，分别为深潜者、赤鬼、白蔷薇、逐星者。每套默认 270 贡献值，解锁一次就能给头盔、胸甲、护腿和靴子分别换装。自备盔甲，每次把一件拿到主手，选同一套装的「主手单件换装」或输入 `/shop equip <编号>`。可以混搭，`/shop restore` 只还原主手这一件。
+首页新增商店与股票入口，社区、活动、任务和市场共用导航与操作配色。选装客户端会给本模组的原版多按钮页面加上深色切角主题。服务端保留纯原版客户端兼容，数据结构继续使用 V46。
+
+## 0.10.0 社区与试穿
+
+`/mail` 收发信件，`/event` 报名活动，`/weekly` 读周报。管理员用 `/event admin new` 发布活动，`/mail admin new` 寄全服信。使用 `/shop try <编号>` 预览皮肤。群组服正常停服并备份，主服完成 V46 后启动同版本副服。
+
+## 0.9.0 设施管理
+
+`/facility` 管理公共设施，按产物反查、记录交接、查验按钮操作、指派维修与发布公告。群组服统一升级至 V43，使用[设施管理说明](../design/extensions/landmarks.md)和[监控边界](../design/extensions/facility-monitor.md)。
+
+## 0.8.0 社区与市场
+
+从首页进入服务器社区，或使用 `/profile`、`/landmark`、`/chronicle`。任务大厅的 `/task challenge` 自动记录符合条件的操作。`/stock news` 打开快讯、自选提醒、季报、投资档案和每周模拟赛。群组服按[升级说明](../design/infrastructure/data-consistency.md)先备份，再由唯一主服迁移至 V40，其他节点使用相同版本。
+
+## 0.7.0 商品目录
+
+新服默认 161 件商品。开服时主服发布抽奖配置并维护拍卖，旧配置默认关闭抽奖。运行 `verifyTasks verifyAuction verifyMarket verifyTitles` 可验证任务、托管、抽奖与称号。
+
+包含[盔甲套装](../design/extensions/weapon-skins.md#盔甲套装)，分别为深潜者、赤鬼、白蔷薇、逐星者。每套默认 270 贡献值，解锁一次就能给头盔、胸甲、护腿和靴子分别换装。自备盔甲，每次把一件拿到主手，选同一套装的「主手单件换装」或输入 `/shop equip <编号>`。可以混搭，`/shop restore` 只还原主手这一件。
 
 原有 91 款皮肤和 14 款展柜小物保留。潮汐、熔日、蔷薇、星轨各增加 10 款[动态皮肤](../design/extensions/weapon-skins.md)。剑、斧、镐、锄、铲、矛保留原有材质要求，新增弓、弩、钓鱼竿和重锤四类。玩家按款购买，持有对应装备时可重复装备和还原，权益随账号保存。
 
-方糖骰子、日月硬币、星屑棱镜和青羽风铃是[可重复使用的实物](../design/extensions/fun-items.md)。购买后自动尝试交付，需要补领时使用 `/shop claim`。主服启动时按稳定键补齐缺项，已有编号、管理员改价、下架状态和已付订单保留。内置商品与 256 个自定义商品名额分开计算。群组服升级后用 `/shop admin` 核对新商品和原目录，详见[商店设计](../design/extensions/marketplace.md)。
+方糖骰子、日月硬币、星屑棱镜、青羽风铃和八件新玩具均为[可重复使用的实物](../design/extensions/fun-items.md)。购买后自动尝试交付，需要补领时使用 `/shop claim`。主服启动时按稳定键补齐缺项，已有编号、管理员改价、下架状态和已付订单保留。内置商品与 256 个自定义商品名额分开计算。群组服升级后用 `/shop admin` 核对新商品和原目录，详见[商店设计](../design/extensions/marketplace.md)。
 
 ## Basic 实现范围
 
@@ -81,7 +99,7 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 0.0.11 为股票市场、持仓列表和详情页增加可拖动滚动条，并把详情“股数”标签放在输入框左侧。贡献值专用客户端页使用固定像素列绘制账户、流水、统计和行业建设度；原版 Dialog 后备页也有标题行，流水每笔仅占一行。玩家统计的原版页压缩为放置/挖掘一行、每行三个行业。流水保存时间仍为 UTC，界面按 `rewards.timeZone` 显示到分钟（默认北京时间），筛选日期暂仍按 UTC 日界线计算。股票原版页增加涨跌、退市风险和持仓信息，以及更多排序；商店客户端页压缩布局，避免控件互相遮挡。
 
-本版实现建设度贡献值定期发放、现实日自动签到、活动签到和系统商店。默认建设权重均为 1/1000，每 300 秒核算；每日累计在线满 10 分钟自动签到，7 日奖励为 10/10/10/10/15/25/25。`/shop` 提供商品购买，默认导入面包、火把和铁镐。商品改为共享数据库目录，通过 `/shop admin` 或上架/下架/修改命令维护；配置中的 `rewards.shopOffers` 仅作第一次导入。其他奖励和时区仍在 `config/contribution/server.json` 的 `rewards` 部分配置，各服须同步，模组会校验奖励配置指纹。不包含回收、拍卖、抽奖和自定义行业。完整行为见 [design](../design/README.md)。
+本版实现建设度贡献值定期发放、现实日自动签到、活动签到和系统商店。默认建设权重均为 1/1000，每 300 秒核算；每日累计在线满 10 分钟自动签到，7 日奖励为 10/10/10/10/15/25/25。`/shop` 提供商品购买，新服默认提供外观和趣味实物。商品改为共享数据库目录，通过 `/shop admin` 或上架/下架/修改命令维护；配置中的 `rewards.shopOffers` 仅作第一次导入。其他奖励和时区仍在 `config/contribution/server.json` 的 `rewards` 部分配置，各服须同步，模组会校验奖励配置指纹。三日拍卖自动运行，商店抽奖默认关闭。完整行为见 [design](../design/README.md)。
 
 0.1.0 统一贡献值客户端的管理员、签到、账户列表、变动确认和错误页导航；商店商品行可直接点选。股票滚动条只显示位置，继续使用滚轮滚动，不再响应点击或拖动。商店原版 Dialog 也可通过调试命令直接打开。
 
@@ -89,7 +107,7 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 0.1.2 将九行业默认建设度发放权重改为 1/1000；旧配置只有九项仍全是旧默认值时才自动升级。新增主服务器黑天鹅事件：随机在线玩家和三个行业，等待两个游戏小时后判定建设贡献。新一轮间隔随机 6—80 游戏日。客户端股票页中间滚动三游戏日事件消息，原版客户端 Dialog 显示文字消息。
 
-0.1.3 将坏天鹅改为每个坏事件行业仅随机一只股票下跌 40%；好天鹅仍对该行业所有股票上涨 40%，均受价格上限约束。商店改用真实可点击控件、宽面板与双列目录，增加商品编号、描述、客户端和原版管理员表单，以及 `put_on`、`take_off`、`modify` 命令。V17 自动导入旧商品配置一次；目录由共享数据库统一管理，编辑与购买校验版本，避免旧价格成交或并发覆盖。升级群组服时全部节点应更新同一版本，主服执行迁移；先备份数据库。
+0.1.3 将坏天鹅改为每个坏事件行业仅随机一只股票下跌 40%；好天鹅仍对该行业所有股票上涨 40%，均受价格上限约束。商店改用真实可点击控件、宽面板与双列目录，增加商品编号、描述和管理员表单（当前仅模组端提供），以及 `put_on`、`take_off`、`modify` 命令。V17 自动导入旧商品配置一次；目录由共享数据库统一管理，编辑与购买校验版本，避免旧价格成交或并发覆盖。升级群组服时全部节点应更新同一版本，主服执行迁移；先备份数据库。
 
 ## 规则资源
 
@@ -140,3 +158,7 @@ JAR 已内嵌 H2、MySQL 驱动、连接池及迁移依赖；不要安装 source
 0.3.1 更新原版对话框和可选客户端界面。原版对话框增加首页摘要、入口图标和股票、商品悬停说明。专用界面统一采用墨青底、青玉高亮和淡金标题。自动化布局与对话框编解码检查的范围不包含真实客户端的渲染、缩放和鼠标操作。
 
 0.3.2 更新股票市场、持仓与个股页。两套界面都增加交易可用量、订单核对和结果回执。专用股票界面恢复可拖动滚动条，原版股票界面按页浏览。
+
+## 本轮回归
+
+`verifyHub` 覆盖 30 日经济统计、收藏和搜索，`verifyMonthly` 覆盖个人月报和荣誉记录。V47 至 V50 由群组主服执行。普通玩家不需要模组，管理员使用匹配的客户端。界面测试使用[隔离实机驱动](tools/ui-smoke/README.md)。命令由服务端真实命令树导出，入口见[待办与收藏](../design/basic/player-hub.md)。

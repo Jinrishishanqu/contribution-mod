@@ -26,13 +26,16 @@ record FunEffect(
         RING,
         STAR,
         MAJOR,
-        MINOR
+        MINOR,
+        HEART,
+        LOOP
     }
 
     private static final String[] NOTES = {"宫", "商", "角", "徵", "羽"};
     private static final float[] PITCHES = {0.75f, 0.841f, 0.945f, 1.124f, 1.262f};
 
-    static FunEffect draw(FunItems.Entry item, boolean sneak, RandomGenerator random) {
+    static FunEffect draw(
+            FunItems.Entry item, boolean sneak, RandomGenerator random, PocketTools.Pose player) {
         String title = item.name() + " · ";
         return switch (item.key()) {
             case "sugar_die" -> {
@@ -82,7 +85,15 @@ record FunEffect(
                         PITCHES[note],
                         sneak ? Pattern.MINOR : Pattern.MAJOR);
             }
-            default -> throw new IllegalArgumentException("Unknown fun item");
+            case "heart_box" ->
+                    new FunEffect(
+                            title + (sneak ? "无限" : "心动"),
+                            0xff98b3,
+                            ParticleTypes.CHERRY_LEAVES,
+                            SoundEvents.NOTE_BLOCK_CHIME,
+                            sneak ? 1.3f : 1.1f,
+                            sneak ? Pattern.LOOP : Pattern.HEART);
+            default -> PocketTools.use(item, sneak, random, player);
         };
     }
 
@@ -99,7 +110,10 @@ record FunEffect(
         }
         Vec3 forward = player.getLookAngle();
         Vec3 center = player.getEyePosition().add(forward.scale(1.25));
-        if (pattern == Pattern.RING || pattern == Pattern.STAR) {
+        if (pattern == Pattern.RING
+                || pattern == Pattern.STAR
+                || pattern == Pattern.HEART
+                || pattern == Pattern.LOOP) {
             // Derive the horizontal axis from yaw so looking straight up still draws a circle.
             Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
             Vec3 up = right.cross(forward).normalize();
@@ -107,9 +121,20 @@ record FunEffect(
                 double angle = Math.PI * i / 4;
                 boolean inner = pattern == Pattern.STAR && (i & 1) != 0;
                 double radius = inner ? .12 : .29;
-                var point =
-                        center.add(right.scale(radius * Math.cos(angle)))
-                                .add(up.scale(radius * Math.sin(angle)));
+                double x = radius * Math.cos(angle), y = radius * Math.sin(angle);
+                if (pattern == Pattern.HEART) {
+                    x = .36 * Math.pow(Math.sin(angle), 3);
+                    y =
+                            .021
+                                    * (13 * Math.cos(angle)
+                                            - 5 * Math.cos(2 * angle)
+                                            - 2 * Math.cos(3 * angle)
+                                            - Math.cos(4 * angle));
+                } else if (pattern == Pattern.LOOP) {
+                    x = .4 * Math.sin(angle);
+                    y = .17 * Math.sin(2 * angle);
+                }
+                var point = center.add(right.scale(x)).add(up.scale(y));
                 player.level()
                         .sendParticles(
                                 player,

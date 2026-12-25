@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="常驻股按本公司施工定价，项目股看两家来源。这里可以查 42 个项目分别需要哪两家公司、业绩怎样换成报价，以及清算和分红如何区分。"><title>股价计算 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="stock-mechanics"><a class="skip-link" href="#stock-mechanics">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="stock-mechanics" data-page-title="股价计算">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>股价计算</h1>
+        <div class="prose">
+          <p class="lead">常驻股按本公司施工定价，项目股看两家来源。这里可以查 42 个项目分别需要哪两家公司、业绩怎样换成报价，以及清算和分红如何区分。</p>
+          <dl class="facts"><div><dt>核算</dt><dd>每个现实整点</dd></div><div><dt>基础价</dt><dd>28 至 38 点</dd></div><div><dt>最高加价</dt><dd>业绩 14 点，持股 8 点</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#stock-mechanics-变量与参数">哪家公司受你的施工影响</a><a href="#stock-mechanics-行业排名修正">整点更新的业绩怎么算</a><a href="#stock-mechanics-限时项目">42 个候选项目怎样选出</a><a href="#stock-mechanics-每日更新公式">买五股要付多少</a><a href="#stock-mechanics-价格边界速查">常驻公司什么时候发周分红</a><a href="#stock-mechanics-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="stock-mechanics-变量与参数">
+<h2>哪家公司受你的施工影响</h2>
+<p>每一笔<a class="wikilink" href="rewards.html#rewards">个人活跃分</a>只直接记入一家常驻公司。比如挖掘远古残骸，基础分算给深岩矿业，和下界岩掘进配对后多出的勘探分算给远古资源。项目股再引用两家的实际业绩，玩家不会因此多领一次奖励。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">公司</th><th scope="col">行业</th><th scope="col">基础价</th><th scope="col">主要来源</th></tr></thead>
+<tbody>
+<tr><td>天际建筑</td><td>土建园林</td><td>32</td><td>建筑施工、园林布置与装饰</td></tr>
+<tr><td>深岩矿业</td><td>采矿冶金</td><td>30</td><td>掘进与一般采矿的基础工作量</td></tr>
+<tr><td>远古资源</td><td>采矿冶金</td><td>38</td><td>矿物采集与真实掘进配对产生的勘探奖励</td></tr>
+<tr><td>烈焰能源</td><td>能源化工</td><td>33</td><td>燃料与化工生产</td></tr>
+<tr><td>精工制造</td><td>加工制造</td><td>34</td><td>加工、锻造与工具制造</td></tr>
+<tr><td>红石智造</td><td>科技魔法</td><td>36</td><td>红石元件、设备调试与附魔</td></tr>
+<tr><td>麦浪农业</td><td>农林牧渔</td><td>28</td><td>农林采集、繁育与钓鱼</td></tr>
+<tr><td>远征补给</td><td>军工食药</td><td>31</td><td>武器、食物与药品</td></tr>
+<tr><td>星轨物流</td><td>流通服务</td><td>35</td><td>交通出行与交易</td></tr>
+<tr><td>典藏书社</td><td>文教民生</td><td>29</td><td>教育、文化与生活互动</td></tr>
+</tbody>
+</table></div>
+<p>每个现实小时，每位玩家给同一家常驻公司最多贡献 1,000 分，全服合计最多 2,000 分。超出的部分不再增加公司业绩。玩家个人奖励仍按自己的规则计算。机器独自产出的物品、签到、<a class="wikilink" href="swan.html#swan">行业扶持</a>加分和繁荣度都不提高报价。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-行业排名修正">
+<h2>整点更新的业绩怎么算</h2>
+<p>公司每个现实整点更新一次，近 24 小时和 168 小时分别求和。近期工作可以同时影响两段时间，到期后移出。先求每段时间的定价分，再计算下表各项。</p>
+<p>大部分常驻公司直接使用窗口内的实际分数。精工制造和远征补给有低产补偿，按每小时全服实分分别乘 8、乘 3，最多补到 1,000 分。原本达到 1,000 分时保持实分。逐小时处理后再按窗口求和，最后向下取整。</p>
+<details class="source-details"><summary>补偿是否会增加分红或项目业绩</summary><p>补偿只影响这两家常驻公司的定价分。界面展示、项目来源、分红预算和个人奖励都按各自规则使用实分。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">某小时实分</th><th scope="col">精工制造定价分</th><th scope="col">远征补给定价分</th><th scope="col">其他常驻公司定价分</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>800</td><td>300</td><td>100</td></tr>
+<tr><td>500</td><td>1,000</td><td>1,000</td><td>500</td></tr>
+<tr><td>1,000</td><td>1,000</td><td>1,000</td><td>1,000</td></tr>
+<tr><td>1,600</td><td>1,600</td><td>1,600</td><td>1,600</td></tr>
+</tbody>
+</table></div></details>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">部分</th><th scope="col">算法</th><th scope="col">最多加价</th></tr></thead>
+<tbody>
+<tr><td>近 24 小时</td><td>用近 24 小时定价分乘 7，再除以该分数加 7,000 的和，向下取整</td><td>6 点</td></tr>
+<tr><td>近 168 小时</td><td>用近 168 小时定价分乘 9，再除以该分数加 18,000 的和，向下取整</td><td>8 点</td></tr>
+<tr><td>全服持股</td><td>每满 4 股增加 1 点，成交后立即重算</td><td>8 点</td></tr>
+</tbody>
+</table></div>
+<p>把前两项加到基础价上得到基本价值，再加全服持股带来的溢价，得到下一股的买入报价。天际建筑的基础价是 32 点。假设之前一周无人施工，接着连续六小时各有 1,000 分入账，基本价值就会增加 3 加 2 共 5 点，变成 37 点。单独一小时的 1,000 分还不足以让它涨价。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-限时项目">
+<h2>42 个候选项目怎样选出</h2>
+<p>每天协调世界时零点检查一次。预告、正常交易和仅可卖出的项目合计最多 2 个。先清算到期仓位，再让已预告的项目开盘、检查退市条件，最后评选新项目。两次预告至少间隔 7 天，每次只预告 1 个。</p>
+<ol><li>两家来源近 7 天的实际分数各满 1,000 分，未在市也未预告。曾经退市的项目还要从清算起等满 28 天。</li><li>优先选从未上市的项目，否则先选上一次退市最早的项目。</li><li>仍有多个候选时，近 7 天项目分较高者优先。分数也相同，按系统内置项目键的字典顺序决定。</li></ol>
+<p>项目基础价为 32 点。对每个窗口，先取两家来源各自的实际整分，再将两数相乘、开平方并向下取整。例如近 7 天两家各有 4,000 分、1,000 分，项目近 7 天为 2,000 分。若近 24 小时只有一家施工，项目近 24 小时得 0 分。</p>
+<p>预告后 24 小时开盘，首价反映开盘时已结算的两个窗口。项目没有周分红。第一家来源决定主行业和持仓额度，开山营造就与天际建筑共用土建园林的 200 点上限。</p>
+<details class="source-details"><summary>按第一家来源查全部项目</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">第一家来源</th><th scope="col">第二家来源</th><th scope="col">主行业</th></tr></thead>
+<tbody>
+<tr><td>开山营造</td><td>天际建筑</td><td>深岩矿业</td><td>土建园林</td></tr>
+<tr><td>智能建筑</td><td>天际建筑</td><td>红石智造</td><td>土建园林</td></tr>
+<tr><td>典藏园林</td><td>天际建筑</td><td>典藏书社</td><td>土建园林</td></tr>
+<tr><td>极光照明</td><td>天际建筑</td><td>烈焰能源</td><td>土建园林</td></tr>
+<tr><td>水道工程</td><td>天际建筑</td><td>星轨物流</td><td>土建园林</td></tr>
+<tr><td>边境要塞</td><td>天际建筑</td><td>远征补给</td><td>土建园林</td></tr>
+<tr><td>林场营造</td><td>天际建筑</td><td>麦浪农业</td><td>土建园林</td></tr>
+<tr><td>远古遗迹</td><td>天际建筑</td><td>远古资源</td><td>土建园林</td></tr>
+<tr><td>深层机械</td><td>深岩矿业</td><td>红石智造</td><td>采矿冶金</td></tr>
+<tr><td>钢铁加工</td><td>深岩矿业</td><td>精工制造</td><td>采矿冶金</td></tr>
+<tr><td>下界勘探</td><td>远古资源</td><td>烈焰能源</td><td>采矿冶金</td></tr>
+<tr><td>合金工程</td><td>远古资源</td><td>红石智造</td><td>采矿冶金</td></tr>
+<tr><td>熔炉工业</td><td>烈焰能源</td><td>深岩矿业</td><td>能源化工</td></tr>
+<tr><td>生物燃料</td><td>烈焰能源</td><td>麦浪农业</td><td>能源化工</td></tr>
+<tr><td>动力装置</td><td>烈焰能源</td><td>红石智造</td><td>能源化工</td></tr>
+<tr><td>星火运输</td><td>烈焰能源</td><td>星轨物流</td><td>能源化工</td></tr>
+<tr><td>装配工坊</td><td>精工制造</td><td>天际建筑</td><td>加工制造</td></tr>
+<tr><td>远古锻造</td><td>精工制造</td><td>远古资源</td><td>加工制造</td></tr>
+<tr><td>高温窑业</td><td>精工制造</td><td>烈焰能源</td><td>加工制造</td></tr>
+<tr><td>农产加工</td><td>精工制造</td><td>麦浪农业</td><td>加工制造</td></tr>
+<tr><td>远征装备</td><td>精工制造</td><td>远征补给</td><td>加工制造</td></tr>
+<tr><td>矩阵仓储</td><td>红石智造</td><td>星轨物流</td><td>科技魔法</td></tr>
+<tr><td>永动机械</td><td>红石智造</td><td>精工制造</td><td>科技魔法</td></tr>
+<tr><td>防御工事</td><td>红石智造</td><td>远征补给</td><td>科技魔法</td></tr>
+<tr><td>自动农场</td><td>麦浪农业</td><td>红石智造</td><td>农林牧渔</td></tr>
+<tr><td>丰收货运</td><td>麦浪农业</td><td>星轨物流</td><td>农林牧渔</td></tr>
+<tr><td>土壤改良</td><td>麦浪农业</td><td>深岩矿业</td><td>农林牧渔</td></tr>
+<tr><td>麦田食坊</td><td>麦浪农业</td><td>远征补给</td><td>农林牧渔</td></tr>
+<tr><td>远征考察</td><td>远征补给</td><td>典藏书社</td><td>军工食药</td></tr>
+<tr><td>矿区救援</td><td>远征补给</td><td>深岩矿业</td><td>军工食药</td></tr>
+<tr><td>合金军备</td><td>远征补给</td><td>远古资源</td><td>军工食药</td></tr>
+<tr><td>炼药工房</td><td>远征补给</td><td>烈焰能源</td><td>军工食药</td></tr>
+<tr><td>天穹航空</td><td>星轨物流</td><td>典藏书社</td><td>流通服务</td></tr>
+<tr><td>矿道交通</td><td>星轨物流</td><td>深岩矿业</td><td>流通服务</td></tr>
+<tr><td>稀材专运</td><td>星轨物流</td><td>远古资源</td><td>流通服务</td></tr>
+<tr><td>运输设备</td><td>星轨物流</td><td>精工制造</td><td>流通服务</td></tr>
+<tr><td>前线物流</td><td>星轨物流</td><td>远征补给</td><td>流通服务</td></tr>
+<tr><td>地质研究</td><td>典藏书社</td><td>深岩矿业</td><td>文教民生</td></tr>
+<tr><td>文物修复</td><td>典藏书社</td><td>远古资源</td><td>文教民生</td></tr>
+<tr><td>造纸工坊</td><td>典藏书社</td><td>精工制造</td><td>文教民生</td></tr>
+<tr><td>机关研究</td><td>典藏书社</td><td>红石智造</td><td>文教民生</td></tr>
+<tr><td>植物研究</td><td>典藏书社</td><td>麦浪农业</td><td>文教民生</td></tr>
+</tbody>
+</table></div></details>
+<p>想了解停买条件、清算时间和到账金额，查看<a class="wikilink" href="stock.html#stock">股票市场</a>。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-每日更新公式">
+<h2>买五股要付多少</h2>
+<p>假设天际建筑的基本价值是 32 点，开头没人持有。你买入的前四股各付 32 点，第五股付 33 点，合计 161 点。买完后看到的 33 点是下一股的买价。按现价计算的持仓市值是 165 点。</p>
+<p>等下一个现实整点过后，假如业绩与其他人的持股不变，你全部卖出时依次收到 33、32、32、32、32 点。161 点扣除 3 点手续费，到账 158 点。账面上增加的市值不能直接按相同价格全部兑现。</p>
+<p>每人每家公司每现实小时限买、卖各一次。近 24 小时买入总额最多 300 点。按买完后的新报价重算持仓，总市值最多 600 点，同行业最多 200 点。两家矿业公司共用行业额度。涨价导致超额时仍可卖出。回到<a class="wikilink" href="stock.html#stock">股票市场</a>查看操作。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-价格边界速查">
+<h2>常驻公司什么时候发周分红</h2>
+<p>仅常驻股参加周分红。每周一协调世界时零点，也就是北京时间周一早上八点，结算刚结束的一周。上周开始就有、且一直持有的股份才有资格。卖出先扣有资格的股数，后来买回来也要重新等满一周。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">常驻公司当周实分</th><th scope="col">可分给全部股东的贡献值</th></tr></thead>
+<tbody>
+<tr><td>不足 1,000</td><td>0 点</td></tr>
+<tr><td>1,000 至 3,999</td><td>1 点</td></tr>
+<tr><td>4,000 至 5,999</td><td>2 点</td></tr>
+<tr><td>6,000 及以上</td><td>每多 2,000 分增加 1 点，24,000 分起封顶 12 点</td></tr>
+</tbody>
+</table></div>
+<p>按合格股数占比分配，每人向下取整，每股最多 1 点，剩余预算不结转。比如预算 3 点，两人分别有 4 股和 2 股合格，分别领 2 点和 1 点。如果两人各有 1 股而预算只有 1 点，两人这次都领不到。</p>
+<p>股东离线也会收到分红。余额已满时，腾出空间后可用 <code>/stock claim</code> 领取余款。周分红与卖出回款都不会提高历史总收入。</p>
+</section>
+<section class="wiki-section" id="stock-mechanics-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/detail.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/detail.png" alt="股票详情，在详情页选择时间范围并核对交易条件。示例市场刚开市，价格图上只有一个观测点。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>股票详情</strong><small>安装模组 · 2560 × 1351</small></div>在详情页选择时间范围并核对交易条件。示例市场刚开市，价格图上只有一个观测点。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/estimate.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/estimate.png" alt="核对买入，示例以 29 点买入 1 股，余额将从 1,800 变为 1,771。截图停在核对页，尚未提交。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>核对买入</strong><small>安装模组 · 2560 × 1351</small></div>示例以 29 点买入 1 股，余额将从 1,800 变为 1,771。截图停在核对页，尚未提交。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="market-news.html#market-news"><small>上一篇</small>方块财经</a><a href="swan.html#swan"><small>下一篇</small>行业扶持</a></footer>
+      </article>
+      <nav class="toc" id="toc-stock-mechanics" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-mechanics-变量与参数">哪家公司受你的施工影响</a><a href="#stock-mechanics-行业排名修正">整点更新的业绩怎么算</a><a href="#stock-mechanics-限时项目">42 个候选项目怎样选出</a><a href="#stock-mechanics-每日更新公式">买五股要付多少</a><a href="#stock-mechanics-价格边界速查">常驻公司什么时候发周分红</a><a href="#stock-mechanics-screens">游戏实拍</a><a class="to-top" href="#stock-mechanics">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

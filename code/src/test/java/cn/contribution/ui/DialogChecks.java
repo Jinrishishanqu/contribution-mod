@@ -1,15 +1,20 @@
 package cn.contribution.ui;
 
+import cn.contribution.items.FunItems;
+import cn.contribution.shop.Cosmetic;
+import cn.contribution.shop.ShopOffer;
 import cn.contribution.stock.StockChart;
 import cn.contribution.stock.StockView;
+import cn.contribution.task.TaskGoal;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 
 import io.netty.buffer.Unpooled;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.locale.Language;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.ObjectContents;
@@ -19,12 +24,14 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.MultiActionDialog;
 import net.minecraft.server.dialog.action.StaticAction;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Items;
 
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 
 /** Verifies the actual production builder against vanilla's JSON and network codecs. */
 public final class DialogChecks {
@@ -33,13 +40,11 @@ public final class DialogChecks {
         var first = new java.util.UUID(0, 1);
         var second = new java.util.UUID(0, 2);
         long catalog = requests.begin(first);
-        requests.rememberPage(first, 15, false);
-        requests.rememberPage(first, 3, true);
+        requests.rememberPage(first, 15);
         long parallel = requests.begin(second);
         long preview = requests.begin(first);
-        if (requests.page(first, false) != 15
-                || requests.page(first, true) != 3
-                || requests.page(second, false) != 0
+        if (requests.page(first) != 15
+                || requests.page(second) != 0
                 || requests.current(first, catalog)
                 || !requests.current(first, preview)
                 || !requests.current(second, parallel)
@@ -47,8 +52,7 @@ public final class DialogChecks {
             throw new AssertionError("Only the latest shop navigation for each player can open");
         requests.forget(first);
         long rejoined = requests.begin(first);
-        if (requests.page(first, false) != 0
-                || requests.page(first, true) != 0
+        if (requests.page(first) != 0
                 || requests.current(first, preview)
                 || !requests.current(first, rejoined)
                 || !requests.current(second, parallel))
@@ -65,6 +69,7 @@ public final class DialogChecks {
         checkShopRequests();
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        cn.contribution.runtime.PlayerSessionsChecks.run();
         var lookup =
                 net.minecraft.data.registries.VanillaRegistries.createReloadableLookup(
                         net.minecraft.data.registries.VanillaRegistries.createWorldLookup());
@@ -73,9 +78,15 @@ public final class DialogChecks {
                 .forEach(
                         net.minecraft.core.component.DataComponentInitializers.PendingComponents
                                 ::apply);
+        previewSprites();
         ShopInterfaceChecks.run(lookup);
+        ActivityReceiptViewChecks.run();
         checkHomeLayouts();
+        cn.contribution.client.AccountLayoutChecks.run();
+        cn.contribution.client.ShopPreviewChecks.run();
+        cn.contribution.client.PageLayoutChecks.run();
         checkNativeStyle();
+        DialogNavigationChecks.run();
         var dialog =
                 ContributionDialogs.create(
                         "贡献值系统",
@@ -96,7 +107,7 @@ public final class DialogChecks {
         try {
             Dialog.CONTEXT_FREE_STREAM_CODEC.encode(buffer, dialog);
             var decoded = Dialog.CONTEXT_FREE_STREAM_CODEC.decode(buffer);
-            if (!decoded.common().title().getString().equals("贡献值系统"))
+            if (!decoded.common().title().getString().equals("  贡献值系统"))
                 throw new AssertionError("Dialog title round-trip");
             if (!(decoded instanceof MultiActionDialog page)
                     || !page.actions().getFirst().button().label().getString().strip().equals("首页")
@@ -107,6 +118,7 @@ public final class DialogChecks {
             buffer.release();
         }
         stockNavigation();
+        StockPreviewChecks.run();
         var market =
                 new StockView.Market(
                         8,
@@ -259,28 +271,6 @@ public final class DialogChecks {
         if (decodedUi.fields().size() != 1
                 || !decodedUi.actions().getFirst().command().contains("$(target)"))
             throw new AssertionError("Optional client form snapshot round-trip");
-        for (var editor :
-                List.of(
-                        ShopDialogs.editorDialog(null, ""),
-                        ShopDialogs.editorDialog(
-                                new cn.contribution.shop.ShopOffer(
-                                        4, "测试商品", "minecraft:torch", 16, 20, "描述正文", true, 0, 3),
-                                ""))) {
-            Dialog.DIRECT_CODEC
-                    .parse(
-                            JsonOps.INSTANCE,
-                            Dialog.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, editor).getOrThrow())
-                    .getOrThrow();
-            var editorBuffer = Unpooled.buffer();
-            try {
-                Dialog.CONTEXT_FREE_STREAM_CODEC.encode(editorBuffer, editor);
-                Dialog.CONTEXT_FREE_STREAM_CODEC.decode(editorBuffer);
-            } finally {
-                editorBuffer.release();
-            }
-            if (editor.common().inputs().size() != 6)
-                throw new AssertionError("Native shop editor fields");
-        }
         var shopSnapshot =
                 new cn.contribution.shop.ShopUiNetwork.Snapshot(
                         "edit",
@@ -751,8 +741,8 @@ public final class DialogChecks {
     }
 
     private static void checkHomeLayouts() {
-        // Players see five destinations. Administrators also see account management.
-        for (int count : new int[] {5, 6}) {
+        // Preserve legacy snapshots alongside the new receipt and task destinations.
+        for (int count : new int[] {5, 6, 7, 8, 9, 10, 11, 12}) {
             for (int width : new int[] {320, 321, 453, 454, 480, 640, 1280}) {
                 for (int height : new int[] {240, 270, 279, 280, 360, 720}) {
                     var frame = HomeLayout.fit(width, height, count);
@@ -766,7 +756,10 @@ public final class DialogChecks {
                     for (int i = 0; i < count; i++) {
                         var tile = frame.tile(i);
                         if (tile.width() < 130
-                                || tile.height() < 40
+                                || tile.height()
+                                        < (count > 8
+                                                ? (frame.columns() == 2 ? 21 : 31)
+                                                : count > 6 && frame.columns() == 2 ? 31 : 40)
                                 || tile.x() < frame.x()
                                 || tile.x() + tile.width() > frame.x() + frame.width()
                                 || tile.y() < frame.y() + frame.hero() + frame.gap()
@@ -789,48 +782,37 @@ public final class DialogChecks {
     }
 
     private static void checkNativeStyle() {
-        var translations = new HashMap<String, String>();
-        try (var stream =
-                DialogChecks.class.getResourceAsStream("/assets/contribution/lang/en_us.json")) {
-            if (stream == null) throw new AssertionError("Missing optional icon translations");
-            Language.loadFromJson(stream, translations::put);
-        } catch (IOException error) {
-            throw new AssertionError(error);
-        }
-        for (String key :
-                List.of(
-                        "home",
-                        "account",
-                        "history",
-                        "industries",
-                        "checkin",
-                        "ranking",
-                        "admin",
-                        "shop",
-                        "stock",
-                        "skin")) {
-            var icon = DialogStyle.icon(key);
-            if (!(icon.getContents() instanceof TranslatableContents translation)
-                    || !"%1$s".equals(translation.getFallback())
-                    || !"%2$s".equals(translations.get(translation.getKey()))
-                    || translation.getArgs().length != 2)
-                throw new AssertionError(
-                        "Vanilla selects first sprite and optional pack selects second: " + key);
-            var vanilla = sprite(translation.getArgs()[0]);
-            var custom = sprite(translation.getArgs()[1]);
-            if (!vanilla.atlas().toString().equals("minecraft:items")
-                    || !vanilla.sprite().toString().startsWith("minecraft:item/")
+        var blocks = Set.of("home", "admin", "shop", "facility", "chronicle", "auction");
+        if (!DialogStyle.iconKeys().containsAll(blocks) || DialogStyle.iconKeys().size() < 25)
+            throw new AssertionError("Missing navigation icons");
+        // Check both paths against the pinned game JAR, including the clock's static frame.
+        for (String key : DialogStyle.iconKeys()) {
+            var inline = sprite(DialogStyle.icon(key));
+            var itemId = DialogStyle.inventoryItem(key);
+            var item = BuiltInRegistries.ITEM.getValue(itemId);
+            if (!inline.atlas().toString().equals("minecraft:items")
+                    || !inline.sprite().toString().startsWith("minecraft:item/")
                     || DialogChecks.class.getResource(
                                     "/assets/minecraft/textures/"
-                                            + vanilla.sprite().getPath()
+                                            + inline.sprite().getPath()
                                             + ".png")
                             == null
-                    || !custom.atlas().toString().equals("minecraft:gui")
-                    || !custom.sprite().toString().equals("contribution:ui/" + key)
+                    || !itemId.getNamespace().equals("minecraft")
+                    || item == Items.AIR
                     || DialogChecks.class.getResource(
-                                    "/assets/contribution/textures/gui/sprites/ui/" + key + ".png")
-                            == null) throw new AssertionError("Missing or misplaced icon: " + key);
+                                    "/assets/minecraft/items/" + itemId.getPath() + ".json")
+                            == null
+                    || (blocks.contains(key) && !(item instanceof BlockItem)))
+                throw new AssertionError("Invalid inventory model or inline sprite: " + key);
         }
+        if (!DialogStyle.inventoryItem("checkin").getPath().equals("clock")
+                || !DialogStyle.vanillaItem("checkin").equals("clock_00")
+                || !DialogStyle.inventoryItem("unknown").equals(DialogStyle.inventoryItem("home")))
+            throw new AssertionError("Clock and default navigation resources");
+        System.out.println(
+                "VANILLA_ICONS_PASS: "
+                        + DialogStyle.iconKeys().size()
+                        + " native sprites and inventory models");
         for (String label :
                 List.of(
                         "首页", "我的账户", "我的流水", "行业建设度", "每日签到与活动", "排行榜", "管理员功能", "我的股票", "我的展柜",
@@ -852,9 +834,87 @@ public final class DialogChecks {
             throw new AssertionError("Long captions need a full tooltip");
     }
 
-    private static AtlasSprite sprite(Object argument) {
-        if (argument instanceof Component component
-                && component.getContents() instanceof ObjectContents object
+    private static void previewSprites() throws Exception {
+        try (var in = DialogChecks.class.getResourceAsStream("/contribution/dialog-sprites.json")) {
+            var index =
+                    JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+            for (var entry : index.entrySet()) {
+                var ref = entry.getValue().getAsString().split(":", 2);
+                if (!Set.of("minecraft", "contribution").contains(ref[0])
+                        || !ref[1].matches("(item|block)/[a-z0-9_./-]+")
+                        || DialogChecks.class.getResource(
+                                        "/assets/" + ref[0] + "/textures/" + ref[1] + ".png")
+                                == null)
+                    throw new AssertionError("Missing sprite for " + entry.getKey());
+            }
+            for (var c : Cosmetic.catalog().values()) {
+                if (!c.skin()) continue;
+                checkPreview(DialogSprites.cosmetic(c), index.get(c.key()).getAsString());
+                checkPreview(
+                        DialogSprites.legacy(c.family(), c.name()),
+                        index.get(c.key()).getAsString());
+            }
+            for (var toy : FunItems.catalog()) {
+                var offer =
+                        new ShopOffer(
+                                1,
+                                toy.name(),
+                                toy.itemId(),
+                                1,
+                                toy.price(),
+                                "",
+                                true,
+                                0,
+                                1,
+                                toy.spec());
+                checkPreview(
+                        DialogSprites.offer(offer), index.get("fun/" + toy.key()).getAsString());
+            }
+            for (var goal : TaskGoal.values()) {
+                String item = goal.iconItem().replace("minecraft:", "");
+                if (!index.has("minecraft:" + item))
+                    throw new AssertionError("Missing template icon: " + item);
+            }
+            for (var lang : List.of("en_us", "zh_cn")) {
+                try (var stream =
+                        DialogChecks.class.getResourceAsStream(
+                                "/assets/contribution/lang/" + lang + ".json")) {
+                    var data =
+                            JsonParser.parseString(
+                                            new String(
+                                                    stream.readAllBytes(), StandardCharsets.UTF_8))
+                                    .getAsJsonObject();
+                    if (!"%1$s".equals(data.get("contribution.dialog.preview").getAsString()))
+                        throw new AssertionError("Missing pack selector for " + lang);
+                }
+            }
+            if (!sprite(DialogSprites.item("sea_lantern", "shop"))
+                            .atlas()
+                            .toString()
+                            .equals("minecraft:blocks")
+                    || !sprite(DialogSprites.item("missing:id", "shop"))
+                            .equals(sprite(DialogStyle.icon("shop"))))
+                throw new AssertionError("Block sprite or unknown item fallback");
+            System.out.println(
+                    "DIALOG_SPRITES_PASS: "
+                            + index.size()
+                            + " texture references, skin and toy selections, vanilla fallbacks");
+        }
+    }
+
+    private static void checkPreview(Component caption, String expected) {
+        if (!(caption.getContents() instanceof TranslatableContents t)
+                || !t.getKey().equals("contribution.dialog.preview")
+                || !"%2$s".equals(t.getFallback())
+                || t.getArgs().length != 2
+                || !sprite((Component) t.getArgs()[0]).sprite().toString().equals(expected)
+                || !sprite((Component) t.getArgs()[1]).sprite().getNamespace().equals("minecraft"))
+            throw new AssertionError("Preview or vanilla fallback for " + expected);
+    }
+
+    private static AtlasSprite sprite(Component component) {
+        if (component.getContents() instanceof ObjectContents object
                 && object.contents() instanceof AtlasSprite sprite) return sprite;
         throw new AssertionError("Expected native atlas sprite");
     }

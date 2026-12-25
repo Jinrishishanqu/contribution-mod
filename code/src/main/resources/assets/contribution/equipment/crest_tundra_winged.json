@@ -1,0 +1,25 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "contribution:wardrobe/crest_tundra"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "contribution:wardrobe/crest_tundra"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "contribution:wardrobe/crest_tundra"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "minecraft:elytra",
+        "use_player_texture": true
+      }
+    ]
+  }
+}

@@ -40,7 +40,7 @@ public final class StockCommands {
     private StockCommands() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
-        return Commands.literal("stock")
+        return cn.contribution.ui.InsightDialogs.attach(Commands.literal("stock"))
                 .executes(
                         context -> {
                             StockUiNetwork.openDefault(context.getSource());

@@ -83,6 +83,7 @@ public final class ContributionCommands {
         checkin.getChild("event").getChildren().forEach(events::then);
         var administration =
                 adminPage("admin", Page.ADMIN)
+                        .then(cn.contribution.hub.HubCommands.economy())
                         .then(account)
                         .then(balance)
                         .then(server)
@@ -144,6 +145,7 @@ public final class ContributionCommands {
                                                         .executes(
                                                                 ContributionCommands
                                                                         ::historyRequest)))
+                        .then(cn.contribution.hub.HubCommands.hub())
                         .then(checkin)
                         .then(administration)
                         .then(
@@ -195,6 +197,15 @@ public final class ContributionCommands {
                         .requires(ContributionCommands::admin)
                         .executes(ctx -> bots(ctx.getSource(), false)));
         dispatcher.register(main);
+        TaskCommands.register(dispatcher);
+        cn.contribution.profile.ProfileCommands.register(dispatcher);
+        cn.contribution.landmark.LandmarkCommands.register(dispatcher);
+        cn.contribution.mail.MailCommands.register(dispatcher);
+        cn.contribution.event.EventCommands.register(dispatcher);
+        cn.contribution.weekly.WeeklyCommands.register(dispatcher);
+        cn.contribution.monthly.MonthlyCommands.register(dispatcher);
+        dispatcher.register(cn.contribution.ui.ChronicleDialogs.command());
+        cn.contribution.title.TitleCommands.register(dispatcher);
         dispatcher.register(StockCommands.command().then(CommandGuide.help(Page.STOCK)));
         var shop =
                 dispatcher.register(ShopCommands.root(registry).then(CommandGuide.help(Page.SHOP)));
@@ -316,14 +327,8 @@ public final class ContributionCommands {
             throws CommandSyntaxException {
         var source = context.getSource();
         if (!permit(source)) return 0;
-        UUID player = source.getPlayerOrException().getUUID();
-        var service = ContributionRuntime.statistics();
-        if (service == null) {
-            failure(source, "统计服务尚未启动");
-            return 0;
-        }
-        dispatch(source, service.activitySummary(player), text -> success(source, text));
-        return 1;
+        source.getPlayerOrException();
+        return ContributionDialogs.open(source, "activity");
     }
 
     private static int bots(CommandSourceStack source, boolean clean) {

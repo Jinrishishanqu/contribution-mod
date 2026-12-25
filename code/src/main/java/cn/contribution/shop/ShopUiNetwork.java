@@ -34,7 +34,19 @@ public final class ShopUiNetwork {
             List<ShopOffer> offers,
             boolean admin,
             ShopOffer editing,
-            String message) {}
+            String message,
+            ShopReview review,
+            UUID rejectedOrder) {
+        public Snapshot(
+                String view,
+                int balance,
+                List<ShopOffer> offers,
+                boolean admin,
+                ShopOffer editing,
+                String message) {
+            this(view, balance, offers, admin, editing, message, null, null);
+        }
+    }
 
     public static boolean admin(CommandSourceStack source) {
         return Commands.hasPermission(Commands.LEVEL_ADMINS).test(source);
@@ -84,6 +96,16 @@ public final class ShopUiNetwork {
             send(source, new Snapshot("notice", -1, List.of(), admin(source), null, message));
     }
 
+    public static void rejected(CommandSourceStack source, UUID order, String message) {
+        var player = source.getPlayer();
+        if (player != null && !player.hasDisconnected() && clientUi(player)) {
+            send(
+                    source,
+                    new Snapshot(
+                            "rejected", -1, List.of(), admin(source), null, message, null, order));
+        }
+    }
+
     private static void catalog(CommandSourceStack source, String view) {
         var player = source.getPlayer();
         if (!ready(source)) return;
@@ -117,16 +139,66 @@ public final class ShopUiNetwork {
                                                 }));
     }
 
+    public static void review(CommandSourceStack source, long id, int quantity, Long revision) {
+        if (!ready(source)) return;
+        var player = source.getPlayer();
+        long request = request(player);
+        ContributionRuntime.shop()
+                .review(player.getUUID(), id, quantity, revision)
+                .whenComplete(
+                        (review, error) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (!current(player, request)) return;
+                                                    if (error != null || review == null) {
+                                                        String message =
+                                                                error != null
+                                                                        ? "无法核对订单，请稍后重试"
+                                                                        : "商品未上架或账户不可用，请刷新商店";
+                                                        source.sendFailure(
+                                                                Component.literal(message));
+                                                        feedback(source, message);
+                                                        return;
+                                                    }
+                                                    if (clientUi(player))
+                                                        send(
+                                                                source,
+                                                                new Snapshot(
+                                                                        "review",
+                                                                        review.balance(),
+                                                                        List.of(),
+                                                                        admin(source),
+                                                                        null,
+                                                                        "",
+                                                                        review,
+                                                                        null));
+                                                    else ShopDialogs.review(source, review);
+                                                }));
+    }
+
+    // A forced player-only native catalog must never make admin payloads visible to vanilla.
+    private static boolean adminUi(CommandSourceStack source) {
+        if (!ready(source) || !admin(source)) return false;
+        var player = source.getPlayer();
+        if (!admin(player.createCommandSourceStack())) {
+            source.sendFailure(Component.literal("商品管理权限已失效"));
+            return false;
+        }
+        if (!ServerPlayNetworking.canSend(player, ShopSnapshotPayload.TYPE)) {
+            source.sendFailure(Component.literal("商品管理界面需要安装本模组，请使用管理员命令操作"));
+            return false;
+        }
+        VANILLA.remove(player.getUUID());
+        return true;
+    }
+
     public static void management(CommandSourceStack source) {
         management(source, "");
     }
 
     public static void management(CommandSourceStack source, String message) {
-        if (!ready(source) || !admin(source)) return;
-        if (!clientUi(source.getPlayer())) {
-            ShopDialogs.management(source, -1, message);
-            return;
-        }
+        if (!adminUi(source)) return;
         var player = source.getPlayer();
         long request = request(player);
         ContributionRuntime.shop()
@@ -148,7 +220,7 @@ public final class ShopUiNetwork {
     }
 
     public static void edit(CommandSourceStack source, long id, String message) {
-        if (!ready(source) || !admin(source)) return;
+        if (!adminUi(source)) return;
         var player = source.getPlayer();
         long request = request(player);
         ContributionRuntime.shop()
@@ -163,8 +235,6 @@ public final class ShopUiNetwork {
                                                     else if (offer == null)
                                                         source.sendFailure(
                                                                 Component.literal("商品不存在"));
-                                                    else if (!clientUi(player))
-                                                        ShopDialogs.editor(source, offer, message);
                                                     else
                                                         send(
                                                                 source,
@@ -175,21 +245,17 @@ public final class ShopUiNetwork {
     }
 
     public static void create(CommandSourceStack source) {
-        if (!ready(source) || !admin(source)) return;
+        if (!adminUi(source)) return;
         request(source.getPlayer());
-        if (!clientUi(source.getPlayer())) {
-            ShopDialogs.editor(source, null, "");
-            return;
-        }
         send(source, new Snapshot("create", -1, List.of(), true, null, ""));
     }
 
-    public static void rememberPage(ServerPlayer player, int page, boolean admin) {
-        REQUESTS.rememberPage(player.getUUID(), page, admin);
+    public static void rememberPage(ServerPlayer player, int page) {
+        REQUESTS.rememberPage(player.getUUID(), page);
     }
 
-    public static int lastPage(ServerPlayer player, boolean admin) {
-        return REQUESTS.page(player.getUUID(), admin);
+    public static int lastPage(ServerPlayer player) {
+        return REQUESTS.page(player.getUUID());
     }
 
     public static long request(ServerPlayer player) {
@@ -221,7 +287,47 @@ public final class ShopUiNetwork {
     private static void send(CommandSourceStack source, Snapshot snapshot) {
         var player = source.getPlayer();
         if (player == null) return;
+        boolean management = List.of("admin", "edit", "create").contains(snapshot.view());
+        if (management && !adminUi(source)) return;
         String json = JSON.toJson(snapshot);
+        if (management && !ShopSnapshotPayload.fits(json)) {
+            // Keep every offer editable. Full components and descriptions arrive with /shop admin
+            // edit.
+            if (!snapshot.offers().isEmpty()) {
+                var compact =
+                        snapshot.offers().stream()
+                                .map(
+                                        o ->
+                                                new ShopOffer(
+                                                        o.id(),
+                                                        o.name(),
+                                                        o.itemId(),
+                                                        o.itemCount(),
+                                                        o.price(),
+                                                        "",
+                                                        o.listed(),
+                                                        o.sortOrder(),
+                                                        o.revision(),
+                                                        o.itemId(),
+                                                        o.cosmeticKey(),
+                                                        false,
+                                                        false))
+                                .toList();
+                json =
+                        JSON.toJson(
+                                new Snapshot(
+                                        "admin",
+                                        -1,
+                                        compact,
+                                        true,
+                                        null,
+                                        "目录过大，已简化预览。编辑时读取完整内容。" + snapshot.message()));
+            }
+            if (!ShopSnapshotPayload.fits(json)) {
+                failure(source);
+                return;
+            }
+        }
         if (!ShopSnapshotPayload.fits(json)) {
             if (snapshot.offers().isEmpty()) {
                 failure(source);
@@ -230,12 +336,7 @@ public final class ShopUiNetwork {
             // Component-rich catalogs can exceed the custom-payload byte limit. Reuse the same
             // query and let vanilla paginate instead of dropping late entries or disconnecting.
             VANILLA.add(player.getUUID());
-            ShopDialogs.present(
-                    source,
-                    snapshot.offers(),
-                    0,
-                    snapshot.view().equals("admin"),
-                    "目录较大，已切换原版分页。" + snapshot.message());
+            ShopDialogs.present(source, snapshot.offers(), 0, "目录较大，已切换原版分页。" + snapshot.message());
             return;
         }
         ServerPlayNetworking.send(player, new ShopSnapshotPayload(json));

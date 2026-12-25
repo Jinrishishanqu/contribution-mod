@@ -108,7 +108,7 @@ for (const {from,to,faces} of [...elements].sort((a,b)=>a.to[2]-b.to[2])) {
     icon[dst+3]=255;
   }
 }
-const iconPath=fileURLToPath(new URL('../../wiki/assets/images/gesture/middle_finger.png',import.meta.url));
+const iconPath=fileURLToPath(new URL('../../docs/assets/images/gesture/middle_finger.png',import.meta.url));
 mkdirSync(dirname(iconPath),{recursive:true});
 writeFileSync(iconPath,png(16,icon));
 

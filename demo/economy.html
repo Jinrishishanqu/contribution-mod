@@ -9,6 +9,19 @@
 .wrap {width:min(1280px,96%);min-width:970px}
 main {display:grid;grid-template-columns:1fr 1.05fr;gap:16px;padding-top:20px}
 #weekly {grid-row:span 2}
+#scenarios {grid-column:1/-1}
+#scenarios .line {gap:16px}
+#scenarios table {margin:12px 0}
+#scenarios tbody td:nth-child(7) {color:var(--gold)}
+#scenarios tbody tr.active {background:#1e4141;box-shadow:inset 3px 0 var(--jade)}
+#scenarios td:first-child,#scenarios th:first-child {padding-left:12px}
+#scenarios button {font-weight:500;padding:0 10px;font-size:13px}
+#scenarios button[aria-pressed=true] {border-color:var(--jade);color:var(--jade)}
+#scenarios small {color:var(--muted)}
+#scenarios .rule {margin-top:10px}
+#scenarios .rule p {font-size:14px}
+#scenarios .rule strong {color:var(--gold)}
+#scenarios a {color:var(--jade)}
 h2 {font-size:18px}
 p {font-size:13px;line-height:1.65;margin:9px 0}
 label {display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted)}
@@ -44,10 +57,17 @@ small {font-size:13px}
 </head>
 <body>
 <header><div class="wrap bar">
-    <div class="brand"><img src="assets/company-icons/golden_apple.png" alt=""><h1>经济评测</h1><span>贡献值与公司市场 · 0.4.0</span></div>
+    <div class="brand"><img src="assets/company-icons/golden_apple.png" alt=""><h1>经济评测</h1><span>任务、拍卖与公司市场 · 0.7.0</span></div>
     <div class="actions"><small>模拟数据　32 组 × 3 人 × 84 天</small>　<a href="companies.html">进入公司模拟盘 →</a></div>
 </div></header>
 <main class="wrap">
+    <section id="scenarios" class="panel">
+        <div class="line"><h2><img src="assets/company-icons/golden_apple.png" alt="">拍卖会让玩家多买外观，还是等打折</h2><small>每组三人合计 · 84 天均值 · 单位为点</small></div>
+        <p>同一批玩家、同样的上线和操作记录。每人约两周买一次 100 点外观，周日尝试买一件小物。每天三选一，做完加 5 点。每三天上架六款，抽奖关闭。点击情景比较收支。</p>
+        <table id="wallet"><thead><tr><th>消费情景</th><th>系统任务</th><th>委托费</th><th>正价外观</th><th>拍卖成交</th><th>实物消费</th><th>外观合计</th><th>解锁数</th><th>期末余额</th></tr></thead><tbody></tbody></table>
+        <div class="rule"><p id="scenario-result" aria-live="polite"></p></div>
+        <p>“替代”指拿中标外观替代原定直购，“额外收藏”允许在原有购买计划外出价。股票周转只模拟短期占款及手续费。下方股票表单独复用基础收入。<a href="docs/wallet-scenarios.md">查看模拟假设与观察指标 ↗</a></p>
+    </section>
     <section id="weekly" class="panel">
         <div class="line"><h2><img src="assets/company-icons/iron_pickaxe.png" alt="">七天能领多少贡献值</h2><small>含连续签到 105 点</small></div>
         <fieldset aria-label="计分方案">
@@ -65,8 +85,8 @@ small {font-size:13px}
     </section>
     <section class="panel">
         <div class="line"><h2><img src="assets/company-icons/book.png" alt="">攒够一件外观要多久</h2>
-            <label>目标价格 <select id="price"><option>10</option><option>35</option><option selected>100</option><option>210</option></select> 点</label></div>
-        <p>按最终方案从零开始。表中是各类玩家 84 天累计收入和首次攒够目标金额的中位数，假设此前没有消费。</p>
+            <label>目标价格 <select id="price"><option>10</option><option>35</option><option>65</option><option selected>100</option><option>210</option><option>270</option></select> 点</label></div>
+        <p>只计签到和行为，从零开始。表中是各类玩家 84 天累计收入和首次攒够目标金额的中位数，假设此前没有消费。</p>
         <table id="afford"><thead><tr><th>玩家</th><th>每日上线概率</th><th>签到收入</th><th>行为收入</th><th>攒够时间</th></tr></thead><tbody></tbody></table>
         <p id="role">施工和采掘玩家每次在线 2 小时，轻量玩家 1 小时。每天的操作数量和是否上线由固定随机种子决定。</p>
     </section>

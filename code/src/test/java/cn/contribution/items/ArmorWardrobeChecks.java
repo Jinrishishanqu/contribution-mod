@@ -36,7 +36,9 @@ final class ArmorWardrobeChecks {
     static void verify(HolderLookup.Provider lookup, RegistryOps<JsonElement> ops)
             throws Exception {
         var suits = Cosmetic.catalog().values().stream().filter(Cosmetic::armor).toList();
-        check(suits.size() == 4, "four suits");
+        check(
+                suits.size() == 14 && suits.stream().filter(Cosmetic::modeledHead).count() == 10,
+                "four classic and ten modeled suits");
         for (String id : List.of("diver", "oni", "rose", "astral")) {
             var suit = Cosmetic.catalog().get("skin/armor/" + id);
             check(
@@ -83,6 +85,32 @@ final class ArmorWardrobeChecks {
             }
         }
         roundTrip(new ItemStack(Items.TURTLE_HELMET), "helmet", suits);
+        var hats = Cosmetic.catalog().values().stream().filter(Cosmetic::hat).toList();
+        check(hats.size() == 6, "individual hats");
+        for (var hat : hats) {
+            var base = new ItemStack(Items.DIAMOND_HELMET);
+            base.setDamageValue(7);
+            var styled = Wardrobe.apply(Wardrobe.apply(base, suits.getLast()), hat);
+            check(
+                    hat.price() == 100
+                            && styled.get(DataComponents.EQUIPPABLE).assetId().isEmpty()
+                            && model(styled).equals("contribution:wardrobe/" + hat.key())
+                            && ItemStack.matches(base, Wardrobe.restore(styled))
+                            && ItemStack.matches(
+                                    base,
+                                    Wardrobe.restore(Wardrobe.apply(styled, suits.getFirst())))
+                            && !Wardrobe.apply(new ItemStack(Items.TURTLE_HELMET), hat).isEmpty()
+                            && Wardrobe.apply(new ItemStack(Items.DIAMOND_CHESTPLATE), hat)
+                                    .isEmpty()
+                            && Wardrobe.apply(new ItemStack(Items.ELYTRA), hat).isEmpty(),
+                    "only ordinary helmets accept " + hat.key());
+            styled.set(
+                    DataComponents.ITEM_MODEL,
+                    Identifier.parse("contribution:wardrobe/skin/hat/unknown"));
+            check(
+                    Wardrobe.apply(styled, hat).isEmpty() && Wardrobe.restore(styled).isEmpty(),
+                    "foreign head model");
+        }
         var original =
                 ItemStackSpec.parse(lookup, "minecraft:diamond_chestplate[custom_data={sample:1}]");
         original.set(DataComponents.CUSTOM_NAME, Component.literal("保留名称"));
@@ -164,13 +192,15 @@ final class ArmorWardrobeChecks {
                     !current.isEmpty()
                             && model(current)
                                     .equals("contribution:wardrobe/" + suit.key() + "_" + part)
-                            && asset(current)
-                                    .equals(
-                                            "contribution:"
-                                                    + set
-                                                    + (original.has(DataComponents.GLIDER)
-                                                            ? "_winged"
-                                                            : "")),
+                            && (suit.modeledHead() && part.equals("helmet")
+                                    ? current.get(DataComponents.EQUIPPABLE).assetId().isEmpty()
+                                    : asset(current)
+                                            .equals(
+                                                    "contribution:"
+                                                            + set
+                                                            + (original.has(DataComponents.GLIDER)
+                                                                    ? "_winged"
+                                                                    : ""))),
                     "per-part visuals " + suit.key() + " " + part);
             var same = current.copy();
             same.set(DataComponents.ITEM_MODEL, original.get(DataComponents.ITEM_MODEL));

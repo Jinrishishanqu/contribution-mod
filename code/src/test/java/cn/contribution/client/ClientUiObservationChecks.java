@@ -98,9 +98,35 @@ public final class ClientUiObservationChecks {
         check(
                 logged.size() == 3 && logged.getLast().get("responses").equals(4L),
                 "timeout, cancelled wait and idempotent close");
+        var transitions = new java.util.ArrayList<String>();
+        var probe = new ClientUiObservation((kind, fields) -> transitions.add(kind));
+        probe.open(UiPage.MAIL, 0);
+        probe.dialogRequest(20);
+        probe.close(21);
+        probe.open(UiPage.HUB, 30);
+        probe.dialogResponse(UiPage.HUB, 31);
+        probe.dialogRequest(32);
+        probe.close(33);
+        probe.expire(16_000_000_000L);
+        check(
+                transitions.equals(
+                                java.util.List.of(
+                                        "client_ui_visit",
+                                        "client_ui_transition",
+                                        "client_ui_visit",
+                                        "client_ui_unconfirmed"))
+                        && !probe.waitingForDialog(),
+                "dialog transitions and unconfirmed requests");
+        check(
+                UiPage.dialog("mail") == UiPage.MAIL
+                        && UiPage.dialog("facility") == UiPage.FACILITY
+                        && UiPage.dialog("task") == UiPage.TASK
+                        && UiPage.dialog("mail private") == UiPage.MESSAGE,
+                "only known server page keys");
         for (var page : UiPage.values()) {
             check(
-                    Set.of("stock", "shop", "contribution", "skin").contains(page.surface)
+                    Set.of("stock", "shop", "contribution", "skin", "community")
+                                    .contains(page.surface)
                             && page.page.matches("[a-z_]+"),
                     "closed page vocabulary");
         }

@@ -44,11 +44,11 @@ export function layout({wiki, version, escape, inline, art, editorial, articleFo
         <div id="home-欢迎来到贡献值模组-wiki" class="hero-copy">
           <span class="edition">Minecraft Java 版 26.3 <b>v${escape(version)}</b></span>
           <h1>${page.title}</h1><p>${page.summary}</p>
-          <div class="actions"><a href="#basics">${icon('book')}新玩家入门</a><a href="#commands">命令速查${icon('arrow')}</a></div>
+          <div class="actions"><a href="#basics">${icon('book')}新玩家入门</a><a href="#features">模组图解</a><a href="#commands">命令速查${icon('arrow')}</a></div>
         </div>
       </div>
       <div class="dashboard">
-        <section id="home-快速导航"><h2>${icon('grid')}按主题查阅<a href="#features">玩法总览${icon('arrow')}</a></h2>
+        <section id="home-快速导航"><h2>${icon('grid')}按主题查阅<a href="#features">功能总览${icon('arrow')}</a></h2>
           <div class="tiles">${topics}</div>
         </section>
         <section id="home-制作-获取和触发详情"><h2>${icon('console')}常用命令<a href="#commands-all">全部命令${icon('arrow')}</a></h2>

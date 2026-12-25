@@ -26,6 +26,7 @@ final class ActivityEconomyChecks {
             throw new AssertionError("Update the simulation's credit conversion");
         }
         excavation();
+        receipts();
         prospecting();
         redstone();
         marginalRates();
@@ -35,6 +36,49 @@ final class ActivityEconomyChecks {
         caps(STONE, 21_000, 4, 9_000, 18_000);
         caps(rule("place/minecraft:redstone_wire"), 7_000, 20, 16_000, 40_000);
         caps(ActivityRules.event("contribution:explore/structure"), 140, 500, 8_000, 20_000);
+    }
+
+    private static ActivityReceipt receipt(Progress state, long hour) {
+        return state.receipt(
+                hour,
+                0,
+                DevelopmentRewardService.total(java.math.BigDecimal.ZERO, 0, state.earned),
+                0);
+    }
+
+    private static void receipts() {
+        var miner = new Progress();
+        miner.accept(HOUR, DEBRIS, 4);
+        miner.accept(HOUR, NETHER, 1);
+        var waiting = receipt(reload(miner), HOUR);
+        if (waiting.pointsToNext().intValueExact() != 996
+                || waiting.nether().awaitingExcavation() != 996
+                || waiting.nether().blocksNeeded() != 1991
+                || waiting.stone().availableForOre() != 0)
+            throw new AssertionError("Unpaired ore should retain odd excavation blocks");
+        var later = receipt(miner, HOUR + 1);
+        if (later.hourUnits() != 0 || later.dayUnits() != 80 || later.nether().blocksNeeded() != 0)
+            throw new AssertionError("New hour clears pairing, preserving the daily budget");
+        miner.accept(HOUR, NETHER, 1999);
+        var matched = receipt(miner, HOUR);
+        if (matched.hourUnits() != 22500
+                || matched.nether().matched() != 996
+                || matched.nether().availableForOre() != 4
+                || matched.pointsToNext().intValueExact() != 875
+                || matched.pendingCredits() != 1)
+            throw new AssertionError("Inspecting a future hour must not mutate the ledger");
+        var interaction = new Progress();
+        interaction.accept(HOUR, BELL, 1000);
+        var group = receipt(interaction, HOUR).allowances().getFirst();
+        if (group.fullUnitsLeft() != 0 || group.hourCapped() || group.discountedPercent() != 10)
+            throw new AssertionError("Discount begins before the cap");
+        interaction.accept(HOUR, BELL, 5000);
+        interaction.accept(HOUR + 1, BELL, 6000);
+        if (!receipt(interaction, HOUR + 1).allowances().getFirst().hourCapped()
+                || !receipt(interaction, HOUR + 2).allowances().getFirst().dayCapped()
+                || receipt(interaction, HOUR + 2).allowances().getFirst().fullUnitsLeft() != 0
+                || receipt(interaction, (HOUR / 24 + 1) * 24).dayUnits() != 0)
+            throw new AssertionError("Hour and UTC day limits are independent");
     }
 
     private static void excavation() {

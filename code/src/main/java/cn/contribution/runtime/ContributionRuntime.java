@@ -1,23 +1,44 @@
 package cn.contribution.runtime;
 
 import cn.contribution.ContributionMod;
+import cn.contribution.account.AccountIdentityService;
 import cn.contribution.account.AccountService;
+import cn.contribution.account.LeaderboardService;
+import cn.contribution.account.TransactionArchive;
 import cn.contribution.api.ContributionApi;
+import cn.contribution.auction.AuctionService;
+import cn.contribution.chronicle.ChronicleService;
 import cn.contribution.config.ConfigLoader;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
+import cn.contribution.event.EventService;
+import cn.contribution.hub.HubService;
 import cn.contribution.industry.DevelopmentRewardService;
 import cn.contribution.industry.IndustrySettlement;
+import cn.contribution.industry.RuleManager;
 import cn.contribution.industry.StatisticsService;
+import cn.contribution.landmark.FacilityManualService;
+import cn.contribution.landmark.FacilityMonitor;
+import cn.contribution.landmark.FacilityWorkService;
+import cn.contribution.landmark.LandmarkService;
+import cn.contribution.mail.MailService;
+import cn.contribution.monthly.MonthlyService;
+import cn.contribution.profile.ProfileService;
 import cn.contribution.reward.CheckinService;
 import cn.contribution.reward.DeliveryService;
 import cn.contribution.reward.EventCheckinService;
 import cn.contribution.reward.RewardConfigGuard;
+import cn.contribution.shop.LotteryService;
 import cn.contribution.shop.ShopService;
+import cn.contribution.shop.SkinPreview;
+import cn.contribution.stock.MarketInsights;
 import cn.contribution.stock.StockService;
+import cn.contribution.task.TaskService;
 import cn.contribution.telemetry.ServerSamples;
 import cn.contribution.telemetry.Telemetry;
+import cn.contribution.title.TitleService;
+import cn.contribution.weekly.WeeklyService;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
@@ -30,16 +51,32 @@ import java.nio.file.Path;
 public final class ContributionRuntime {
     private static DatabaseService database;
     private static AccountService accounts;
-    private static cn.contribution.account.LeaderboardService leaderboards;
+    private static LeaderboardService leaderboards;
     private static StatisticsService statistics;
     private static IndustrySettlement settlement;
     private static StockService stocks;
     private static DevelopmentRewardService developmentRewards;
     private static CheckinService checkins;
+    private static TaskService tasks;
+    private static ProfileService profiles;
+    private static LandmarkService landmarks;
+    private static FacilityManualService facilityManual;
+    private static FacilityWorkService facilityWork;
+    private static FacilityMonitor monitor;
+    private static ChronicleService chronicle;
+    private static MailService mail;
+    private static EventService events;
+    private static WeeklyService weekly;
+    private static MonthlyService monthly;
+    private static HubService hub;
+    private static MarketInsights insights;
     private static EventCheckinService eventCheckins;
     private static DeliveryService deliveries;
     private static ShopService shop;
-    private static cn.contribution.account.TransactionArchive archive;
+    private static TitleService titles;
+    private static AuctionService auctions;
+    private static LotteryService lottery;
+    private static TransactionArchive archive;
     private static int lastDatabaseRetryTick;
     private static ServerConfig activeConfig;
     private static RuntimeDiagnostics diagnostics = new RuntimeDiagnostics();
@@ -80,22 +117,35 @@ public final class ContributionRuntime {
             database = new DatabaseService(config, dataDirectory.resolve("contribution"));
             ServerSamples.start(dataDirectory, config);
             accounts = new AccountService(database, config.serverId);
-            leaderboards = new cn.contribution.account.LeaderboardService(database);
-            archive =
-                    config.mainServer
-                            ? new cn.contribution.account.TransactionArchive(database)
-                            : null;
+            leaderboards = new LeaderboardService(database);
+            archive = config.mainServer ? new TransactionArchive(database) : null;
             stocks = new StockService(database, config);
             developmentRewards =
                     config.mainServer ? new DevelopmentRewardService(database, config) : null;
             checkins = new CheckinService(database, config);
+            tasks = new TaskService(database, config);
+            profiles = new ProfileService(database, config);
+            landmarks = new LandmarkService(database, config);
+            facilityManual = new FacilityManualService(database, config);
+            facilityWork = new FacilityWorkService(database, config);
+            monitor = new FacilityMonitor(database, config.serverId);
+            chronicle = new ChronicleService(database, config);
+            mail = new MailService(database);
+            events = new EventService(database, config);
+            weekly = new WeeklyService(database, config);
+            monthly = new MonthlyService(database, config);
+            hub = new HubService(database);
+            insights = new MarketInsights(database);
             eventCheckins = new EventCheckinService(database, config);
             deliveries = new DeliveryService(database);
             shop = new ShopService(database, config);
+            titles = new TitleService(database);
+            auctions = new AuctionService(database, config);
+            lottery = new LotteryService(database, config.serverId);
             ContributionApi.install(accounts);
             try {
                 cn.contribution.industry.activity.ActivityRules.bootstrap();
-                cn.contribution.industry.RuleManager.start(server, config);
+                RuleManager.start(server, config);
                 statistics = new StatisticsService(database, config, journalDirectory);
                 settlement = config.mainServer ? new IndustrySettlement(database, config) : null;
             } catch (RuntimeException error) {
@@ -113,6 +163,7 @@ public final class ContributionRuntime {
     }
 
     public static synchronized void stop(MinecraftServer server) {
+        PlayerSessions.clear();
         if (database == null) {
             return;
         }
@@ -127,6 +178,7 @@ public final class ContributionRuntime {
                 ContributionMod.LOGGER.error("Pending check-in time could not be flushed", error);
             }
         }
+        if (monitor != null) monitor.close();
         database.close();
         Telemetry.stop();
         database = null;
@@ -138,13 +190,26 @@ public final class ContributionRuntime {
         stocks = null;
         developmentRewards = null;
         checkins = null;
+        tasks = null;
+        profiles = null;
+        landmarks = null;
+        facilityManual = null;
+        facilityWork = null;
+        monitor = null;
+        chronicle = null;
+        mail = null;
+        events = null;
+        weekly = null;
+        monthly = null;
+        hub = null;
+        insights = null;
         eventCheckins = null;
         deliveries = null;
         shop = null;
-        cn.contribution.shop.ShopUiNetwork.clear();
+        titles = null;
+        auctions = null;
+        lottery = null;
         archive = null;
-        cn.contribution.command.RequestLimiter.clear();
-        cn.contribution.ui.ContributionDialogs.clear();
         lastDatabaseRetryTick = 0;
         ContributionApi.install(null);
     }
@@ -160,7 +225,7 @@ public final class ContributionRuntime {
         return accounts;
     }
 
-    public static cn.contribution.account.LeaderboardService leaderboards() {
+    public static LeaderboardService leaderboards() {
         return leaderboards;
     }
 
@@ -176,12 +241,76 @@ public final class ContributionRuntime {
         return checkins;
     }
 
+    public static ProfileService profiles() {
+        return profiles;
+    }
+
+    public static FacilityManualService facilityManual() {
+        return facilityManual;
+    }
+
+    public static FacilityWorkService facilityWork() {
+        return facilityWork;
+    }
+
+    public static FacilityMonitor monitor() {
+        return monitor;
+    }
+
+    public static LandmarkService landmarks() {
+        return landmarks;
+    }
+
+    public static MailService mail() {
+        return mail;
+    }
+
+    public static EventService events() {
+        return events;
+    }
+
+    public static MonthlyService monthly() {
+        return monthly;
+    }
+
+    public static HubService hub() {
+        return hub;
+    }
+
+    public static WeeklyService weekly() {
+        return weekly;
+    }
+
+    public static ChronicleService chronicle() {
+        return chronicle;
+    }
+
+    public static MarketInsights insights() {
+        return insights;
+    }
+
+    public static TaskService tasks() {
+        return tasks;
+    }
+
     public static EventCheckinService eventCheckins() {
         return eventCheckins;
     }
 
     public static DeliveryService deliveries() {
         return deliveries;
+    }
+
+    public static TitleService titles() {
+        return titles;
+    }
+
+    public static AuctionService auctions() {
+        return auctions;
+    }
+
+    public static LotteryService lottery() {
+        return lottery;
     }
 
     public static ShopService shop() {
@@ -231,10 +360,9 @@ public final class ContributionRuntime {
                         registerOnlinePlayers(server);
                     }
                     if (statistics != null) {
-                        cn.contribution.industry.RuleManager.requestRecovery();
+                        RuleManager.requestRecovery();
                         statistics.requestRecovery(server);
-                        cn.contribution.industry.RuleManager.tick(
-                                server, database, activeConfig, statistics);
+                        RuleManager.tick(server, database, activeConfig, statistics);
                         if (settlement != null) {
                             settlement.requestRecovery();
                             settlement.tick(server, statistics);
@@ -260,16 +388,29 @@ public final class ContributionRuntime {
     private static void tickServices(MinecraftServer server) {
         if (database != null && activeConfig != null)
             maintenance.tick(server, database, activeConfig);
+        SkinPreview.tick(server);
+        int tick = server.getTickCount();
+        if (monitor != null) monitor.tick(tick);
+        if (tick % 20 == 0 && database != null && database.state() == DatabaseState.AVAILABLE) {
+            if (mail != null) mail.tick(server);
+            if (events != null && tick % 200 == 0) events.tick(server);
+            if (weekly != null && activeConfig.mainServer && tick % 1200 == 0) weekly.tick(server);
+            if (monthly != null && activeConfig.mainServer && tick % 12000 == 0) monthly.tick();
+            if (facilityWork != null) facilityWork.tick(server);
+        }
         if (archive != null) archive.tick(server);
-        if (stocks != null && server.getTickCount() % 20 == 0) stocks.tick(server);
+        if (stocks != null && tick % 20 == 0) stocks.tick(server);
         if (stocks != null) stocks.tickNotices(server);
         if (developmentRewards != null) developmentRewards.tick(server);
         if (checkins != null) checkins.tick(server);
+        if (tasks != null && tick % 200 == 0) tasks.tick(server);
+        if (chronicle != null && tick % 12000 == 0) chronicle.tick();
+        if (auctions != null && tick % 600 == 0) auctions.tick(server);
         DatabaseService current = database;
         if (current != null
                 && current.state() == DatabaseState.UNAVAILABLE
-                && server.getTickCount() - lastDatabaseRetryTick >= 600) {
-            lastDatabaseRetryTick = server.getTickCount();
+                && tick - lastDatabaseRetryTick >= 600) {
+            lastDatabaseRetryTick = tick;
             connect(server, current, activeConfig);
         }
         StatisticsService active = statistics;
@@ -277,8 +418,8 @@ public final class ContributionRuntime {
             if (current != null && activeConfig != null)
                 diagnostics.tick(server, current, activeConfig, active);
             active.tick(server);
-            cn.contribution.industry.RuleManager.tick(server, current, activeConfig, active);
-            if (settlement != null && server.getTickCount() % 20 == 0) {
+            RuleManager.tick(server, current, activeConfig, active);
+            if (settlement != null && tick % 20 == 0) {
                 settlement.tick(server, active);
             }
         }
@@ -299,12 +440,28 @@ public final class ContributionRuntime {
                                                                     + " published",
                                                             failure);
                                                 server.execute(
-                                                        () -> {
-                                                            if (database == instance)
-                                                                registerOnlinePlayers(server);
-                                                        });
+                                                        () ->
+                                                                onConnected(
+                                                                        server,
+                                                                        instance,
+                                                                        config,
+                                                                        failure == null));
                                             });
                         });
+    }
+
+    private static void onConnected(
+            MinecraftServer server,
+            DatabaseService instance,
+            ServerConfig config,
+            boolean rewardsReady) {
+        if (database != instance) return;
+        registerOnlinePlayers(server);
+        if (events != null) events.tick(server);
+        if (weekly != null && config.mainServer) weekly.tick(server);
+        if (monthly != null && config.mainServer) monthly.tick();
+        if (chronicle != null) chronicle.tick();
+        if (rewardsReady && auctions != null) auctions.tick(server);
     }
 
     private static void registerOnlinePlayers(MinecraftServer server) {
@@ -318,7 +475,7 @@ public final class ContributionRuntime {
         var service = accounts;
         if (service == null || database.state() != DatabaseState.AVAILABLE) return;
         var name = player.getGameProfile().name();
-        if (cn.contribution.account.AccountIdentityService.isBotName(name)) return;
+        if (AccountIdentityService.isBotName(name)) return;
         var id = player.getUUID();
         service.registerPlayer(id, name)
                 .whenComplete(
@@ -334,6 +491,8 @@ public final class ContributionRuntime {
                                         if (accounts != service
                                                 || server.getPlayerList().getPlayer(id) != player
                                                 || player.hasDisconnected()) return;
+                                        if (facilityWork != null) facilityWork.joined();
+                                        if (mail != null) mail.joined(id);
                                         if (deliveries != null) deliveries.claim(player);
                                         if (stocks != null)
                                             stocks.claim(id, java.util.UUID.randomUUID());

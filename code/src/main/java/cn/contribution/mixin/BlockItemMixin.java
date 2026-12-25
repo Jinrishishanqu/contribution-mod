@@ -15,6 +15,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin {
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "placeBlock")
+    private boolean contribution$watchPlacement(
+            BlockPlaceContext context,
+            net.minecraft.world.level.block.state.BlockState block,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> original) {
+        try (var scope =
+                context.getPlayer() instanceof ServerPlayer player
+                        ? cn.contribution.landmark.FacilityMonitor.begin(
+                                player, context.getLevel(), context.getClickedPos())
+                        : null) {
+            return original.call(context, block);
+        }
+    }
+
     @Inject(method = "place", at = @At("RETURN"))
     private void contribution$afterPlace(
             BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> result) {

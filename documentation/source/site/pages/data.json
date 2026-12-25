@@ -1,0 +1,260 @@
+{
+  "id": "data",
+  "title": "数据与存档",
+  "summary": "备份要同时覆盖已入账的数据和尚未提交的统计。先从 `database.mode` 找到业务数据库，再逐台核对世界目录里的统计恢复日志。",
+  "sections": [
+    {
+      "title": "一次完整备份包含什么",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "部署方式",
+            "业务记录存放处",
+            "备份范围"
+          ],
+          "rows": [
+            [
+              "单人或独立服务器",
+              "`embedded` 模式下使用当前世界内的 H2 文件。",
+              "正常退出世界或停服后，备份整个世界及实例配置。确认含数据库和统计日志。"
+            ],
+            [
+              "群组服",
+              "`mysql` 模式下各服共用同一个 MySQL 数据库。",
+              "暂停交易并正常关闭各节点。备份共享库、每台服务器的世界、配置和统计日志，标明各自的 `serverId`。"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "danger",
+          "title": "先停服，再复制文件",
+          "text": "H2 打开时直接复制 `.mv.db` 可能取得不一致的文件。群组服只复制世界会遗漏共享账户和交易。只恢复数据库又可能遗漏尚未提交的统计批次。请把同一次维护的各份备份放在一起。"
+        },
+        {
+          "type": "p",
+          "text": "在备份清单中记录模组版本、数据库模式、主服和统计服名单、最后核算日及时间。抽查一个玩家的余额、最近一笔流水、持仓和已购外观，供恢复后比对。"
+        },
+        {
+          "type": "p",
+          "text": "迁移身份或清理假人前先留一份可恢复的备份。`/contribution admin account bots` 只统计当前匹配的账户，检查不会生成备份，也不会锁定删除名单。核对步骤见[账户管理命令](page:commands-account)。"
+        }
+      ],
+      "id": "权威数据在哪里"
+    },
+    {
+      "title": "按路径检查备份",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "下表的 `<世界>` 是当前存档根目录。`<实例>` 是运行 Fabric 的目录。更换存档、运行目录或启动器实例时，这两个位置都要重新确认。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "位置",
+            "用途",
+            "处理方式"
+          ],
+          "rows": [
+            [
+              "`<世界>/contribution/contribution.mv.db`",
+              "H2 保存账户、流水、统计、奖励和交易。",
+              "嵌入式模式必须保留。MySQL 模式未生成该文件属正常情况。"
+            ],
+            [
+              "`<世界>/contribution/statistics-journal/`",
+              "本节点已写到文件、等待确认的统计批次。",
+              "保留原文件名、内容和归属节点。无待处理批次时目录可以为空。"
+            ],
+            [
+              "`<世界>/contribution/resource-packs/`",
+              "启动时导出的 `CSU-YSU-items-<版本>.zip`。",
+              "同名文件存在时不会覆盖。若编辑过外观包，另存原件并记录分发版本。"
+            ],
+            [
+              "`<实例>/config/contribution/server.json`",
+              "数据库、服务器身份、统计范围和奖励配置。",
+              "单独备份并限制访问。环境变量中的数据库口令需通过原部署方式恢复。"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "title": "启动日志提示两处统计目录同时存在",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "旧路径为 `<实例>/config/contribution/statistics-journal/`。只有旧目录存在时，启动会把它迁入当前世界。两处都有文件时，初始化会停止以保护数据。先保留两份副本，核实原存档、节点及各批次所属日期，确认正确归属后再恢复。勿直接覆盖、拼接或任选一份删除。"
+            }
+          ]
+        }
+      ],
+      "id": "世界目录结构"
+    },
+    {
+      "title": "从异常现象定位业务记录",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "先用游戏内查询与[诊断报告](page:operations)确认范围。需要核对数据库时，以玩家 `UUID`、交易编号、核算日和服务器编号关联记录。以下是定位用的表名，正常维护无需直接写表。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "问题",
+            "先查哪些表",
+            "怎样理解结果"
+          ],
+          "rows": [
+            [
+              "余额为何改变",
+              "`contribution_account`、`contribution_transaction`、`contribution_transaction_archive`",
+              "账户存当前余额和历史总收入。流水存变动前后金额、请求编号、来源和服务器。旧流水按完整的 UTC 月份归档。"
+            ],
+            [
+              "任务进度或退款不符",
+              "`verified_task`、`contribution_transaction`",
+              "按任务编号核对接取人、开始与截止时间、有效计数及待收款。流水按 `source=contribution:task` 查询，区分托管、手续费、奖励和退款。"
+            ],
+            [
+              "换身份后记录在哪里",
+              "`account_uuid_migration`",
+              "核对源和目标身份及迁移审计记录，操作要求见[权限](page:permissions)。"
+            ],
+            [
+              "累计分数与账户余额不同",
+              "`player_activity_credit`、`player_development_reward`",
+              "前者是行为奖励进度，20,000 单位折合 1 点贡献值。行业扶持 `support_units` 已计入 `earned_units`。后者记录累计已发金额。"
+            ],
+            [
+              "个人统计或建设度榜单有差异",
+              "`player_activity_stats`、`player_industry_stats`、`player_development_total`、`player_distance_remainder`",
+              "分别追踪原始计数、分行业建设度、榜单汇总和移动余数。行为奖励有独立的折算口径。"
+            ],
+            [
+              "行业日结停在某一天",
+              "`industry_day_accumulator`、`industry_daily`、`industry_state`",
+              "当日累计、已结日快照和长期状态分开保存。用核算日区分正在累计与已经结算的值。"
+            ],
+            [
+              "某台统计服未关账",
+              "`statistics_batch`、`statistics_day_close`、`scheduled_task_run`",
+              "核对批次编号及内容摘要，再看各节点关账确认、任务状态与租约。"
+            ],
+            [
+              "节点使用了不同规则",
+              "`contribution_rule_epoch`、`contribution_rule_snapshot`、`reward_configuration`",
+              "前两表按核算日定位统计规则快照。奖励配置指纹另存，检查方法见[服务器配置](page:config)。"
+            ],
+            [
+              "签到是否重复领取",
+              "`checkin_daily`、`checkin_player`、`checkin_event`、`checkin_event_claim`",
+              "按配置时区的日期或活动编号核对在线时长、连续周期与领取记录。"
+            ],
+            [
+              "扣款后没收到商品",
+              "`shop_offer`、`shop_order`、`reward_delivery`、`player_cosmetic`",
+              "分清已成交的订单、待发物品与已解锁的外观。外观解锁可直接记录在玩家名下。"
+            ],
+            [
+              "股票持仓与回执不符",
+              "`stock_trade`、`stock_position`、`stock_refund`、`stock_conversion`",
+              "核对原始成交额、常驻股合格持仓、待领余款与旧股转换快照。公司成交记录的 `game_day` 存协调世界时小时编号，旧股沿用游戏日。"
+            ],
+            [
+              "行情还未更新",
+              "`company_clock`、`company_work`、`stock_company_hour`、`stock_company`、`stock_project`、`stock_daily_price`",
+              "依次查看最近整点、待结算分数、近七天小时汇总、公司报价与日线。公司日线按协调世界时分日。项目按预告小时区分期次，再按对应股票编号查本期价格和清算时间。行业扶持另看 `stock_work` 和 `stock_sector_day`。详见[股票市场](page:stock)。"
+            ],
+            [
+              "拍卖托管与退款",
+              "`auction_state`、`auction_lot`、`auction_bid`",
+              "核对周期、领先报价和待退款。"
+            ],
+            [
+              "称号与商店外观",
+              "`player_title_grant`、`player_title_equipment`、`player_cosmetic`",
+              "手动授予和非商店展示偏好分开保存。原有外观继续按购买记录认定。"
+            ],
+            [
+              "抽奖与交付",
+              "`lottery_settings`、`lottery_receipt`、`reward_delivery`",
+              "核对奖池、个人结果与待发实物。"
+            ],
+            [
+              "玩家互动与隐私",
+              "`profile_settings`、`profile_reaction`、`profile_post`",
+              "分别保存设置、访客回应和公开留言。请妥善保管含玩家消息的备份。"
+            ],
+            [
+              "设施能否编辑",
+              "`landmark`、`landmark_editor`",
+              "核对创建者、编辑人、修订号以及是否已归档或封存。"
+            ],
+            [
+              "使用手册和手写记录",
+              "`facility_manual`、`facility_note`",
+              "按设施编号查询，各节共用手册版本号。手写记录单独保存。"
+            ],
+            [
+              "报修和公告",
+              "`facility_repair`、`facility_bulletin`",
+              "核对申报人、维修人、处理状态、提醒及自动公告。"
+            ],
+            [
+              "方块变化与范围修改",
+              "`facility_watch`、`facility_watch_log`",
+              "核对监控所在服、维度、区域版本和分类历史。高频变化可能已汇总。"
+            ],
+            [
+              "挑战未获章",
+              "`verified_challenge_week`、`verified_challenge_score`、`verified_challenge_medal`",
+              "按周次核对全服结果、个人数量和发放记录。"
+            ],
+            [
+              "大事记与纪念票",
+              "`community_event`、`community_ticket`",
+              "按事件编号核对公开状态和参与记录。"
+            ],
+            [
+              "自选股、纪念册与模拟赛",
+              "`market_watch`、`market_badge`、`market_contest`",
+              "检查玩家的关注、获章和模拟选择。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "主服每批最多归档 500 条流水，截止点为当前 UTC 日期往前一年所在月份的第一天零时。早于该时刻的流水转入归档表。查询不到更早记录时，还要检查查询权限和日期范围。"
+        }
+      ],
+      "id": "主要数据表"
+    },
+    {
+      "title": "从备份恢复并核对结构",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "在隔离实例先做一次恢复演练。用相同版本的模组，恢复世界和配置。群组服连接独立的恢复库，确认地址没有指回正在运行的正式库。",
+            "从旧版升级到 0.5.2 时，嵌入式库新增 `V30`，保留原签到记录并记下旧日期的存储偏移。请使用旧版最后运行的 Java 时区完成首次启动。如果历史上改过主机时区，先在副本核对已知活动的起止日。已发出的奖励不会重新计算。共享库没有 `V30`，会从 `V29` 继续执行 `V31`。",
+            "升级到 0.7.0 时，`V31` 新增任务，`V32` 新增拍卖，`V33` 新增称号，`V34` 新增奖池和抽奖凭据。保留旧版统计恢复日志，旧批次不补计任务进度。",
+            "升级到 0.8.0 时，`V35` 至 `V40` 增加设施基础资料、个人主页、全服挑战、大事记、市场资讯和主页股东徽章展示。",
+            "升级到 0.9.0 时，原有设施编号和授权继续使用。`V41` 新增使用手册和手写记录，`V42` 新增维修与公告，`V43` 新增监控范围和历史。普通归档对全服可见，开放入口前请检查旧档案是否适合公开。",
+            "升级到 0.10.0 时，`V44` 保存邮件、个人归档与收信设置，`V45` 保存活动、报名与签到，`V46` 保存周报与发行进度。备份含邮件正文，限制访问备份文件的人员。试穿人偶不写入存档。",
+            "先启动主服。嵌入式库和共享库主服均执行 Flyway 迁移，其他节点只执行 `validate`。看到结构校验失败时，先比对数据库地址、模组版本和主服迁移日志。",
+            "按原身份启动其余统计节点，等日志重放。执行 `/contribution admin server diagnose`，确认没有缺失关账或规则冲突。再核对备份清单里的余额、流水、持仓和外观。",
+            "若恢复失败，保留错误日志和原备份。混用不同时间点的世界和数据库可能造成日期回退或重复发放。返回同一批次的整套备份重新检查。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "开发者修改表结构时，新建递增版本的 `V<版本>__<说明>.sql`，并核对 H2 与 MySQL 的差异脚本。已发布迁移的内容参与校验，不能用改写旧脚本或直接改历史记录的方式处理校验失败。"
+        }
+      ],
+      "id": "迁移的执行者"
+    }
+  ]
+}

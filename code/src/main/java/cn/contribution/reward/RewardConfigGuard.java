@@ -25,6 +25,7 @@ public final class RewardConfigGuard {
                 connection -> {
                     cn.contribution.shop.ShopCatalog.seed(connection, config.rewards.shopOffers);
                     cn.contribution.shop.ShopCatalog.seedWeaponSkins(connection);
+                    cn.contribution.shop.LotteryService.publish(connection, config.lottery);
                     try (PreparedStatement update =
                             connection.prepareStatement(
                                     "INSERT INTO reward_configuration (singleton_id, config_hash,"

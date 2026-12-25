@@ -8,16 +8,14 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class ShopRequests {
     private final AtomicLong sequence = new AtomicLong();
 
-    private record State(long request, int catalog, int admin) {}
+    private record State(long request, int catalog) {}
 
     private final ConcurrentHashMap<UUID, State> pending = new ConcurrentHashMap<>();
 
     public long begin(UUID player) {
         long id = sequence.incrementAndGet();
         pending.compute(
-                player,
-                (key, old) ->
-                        old == null ? new State(id, 0, 0) : new State(id, old.catalog, old.admin));
+                player, (key, old) -> old == null ? new State(id, 0) : new State(id, old.catalog));
         return id;
     }
 
@@ -26,18 +24,13 @@ public final class ShopRequests {
         return latest != null && latest.request == id;
     }
 
-    public void rememberPage(UUID player, int page, boolean admin) {
-        pending.computeIfPresent(
-                player,
-                (key, old) ->
-                        admin
-                                ? new State(old.request, old.catalog, page)
-                                : new State(old.request, page, old.admin));
+    public void rememberPage(UUID player, int page) {
+        pending.computeIfPresent(player, (key, old) -> new State(old.request, page));
     }
 
-    public int page(UUID player, boolean admin) {
+    public int page(UUID player) {
         State state = pending.get(player);
-        return state == null ? 0 : admin ? state.admin : state.catalog;
+        return state == null ? 0 : state.catalog;
     }
 
     public void forget(UUID player) {

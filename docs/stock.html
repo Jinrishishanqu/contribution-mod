@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="输入 /stock 查报价、期限和可卖股数。10 家常驻公司可分红，限时项目股到期会清算。买卖前请核对整笔成交额和手续费。"><title>股票市场 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="stock"><a class="skip-link" href="#stock">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="stock" data-page-title="股票市场">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>股票市场</h1>
+        <div class="prose">
+          <p class="lead">输入 <code>/stock</code> 查报价、期限和可卖股数。10 家常驻公司可分红，限时项目股到期会清算。买卖前请核对整笔成交额和手续费。</p>
+          <dl class="facts"><div><dt>开放</dt><dd>第 3 个游戏日</dd></div><div><dt>正常交易</dt><dd>全天，现实整点换期</dd></div><div><dt>手续费</dt><dd>仅卖出收 2%，最低 1 点</dd></div><div><dt>市场快讯</dt><dd><code>/stock news</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#stock-市场基础">第一次买公司股票</a><a href="#stock-分析">怎样比较走势与自己的真实收益</a><a href="#stock-限时项目">项目股何时开盘、停买和清算</a><a href="#stock-界面">查公司、填股数和核对订单</a><a href="#stock-交易规则">交易次数、额度和费用</a><a href="#stock-交易前校验">为什么不能买入或卖出</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">按日期查看走势</a><a href="#stock-上市与退市">常驻股持有多久才能分红</a><a href="#stock-每日执行保障与通知">什么时候看业绩与到账记录</a><a href="#stock-补充资料">管理员核对记录</a><a href="#stock-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="stock-市场基础">
+<h2>第一次买公司股票</h2>
+<p>市场从第 3 个游戏日开放。常驻公司有 10 家，另有最多 2 个限时项目席位。你和系统直接交易，无需等其他玩家接单。个人施工影响业绩，买卖改变持股溢价。</p>
+<p>用 <code>/stock help</code> 查看常用操作。点青色文字打开市场、持仓或行业简报，点金色文字会把命令填进聊天栏。建议先从市场页面下单，确认前可以查看整笔金额。</p>
+<ol><li>输入 <code>/stock</code>，搜索「天际建筑」。点开公司详情，查看报价、余额和「可买」股数。也可以直接用 <code>/stock check &quot;天际建筑&quot; month</code>。</li><li>先试算 1 股。点买入进入核对页，检查公司编号、股数、成交额和预计余额。返回修改不会扣款。</li><li>确认成交后看回执，再用 <code>/stock portfolio</code> 检查持仓。刚买的股份要等到下一个现实整点后才能卖。</li></ol>
+<p>例如，你在 15:45 买入 1 股，支付 32 点。16:00 完成整点结算后，这一股就可以卖。即使游戏里已经睡过一晚，现实时间没到 16:00 也不能提前卖出。</p>
+<p>想选一家与你平时玩法有关的公司，可以先看 <code>/stock sectors</code>。公司业绩用于<a class="wikilink" href="stock-mechanics.html#stock-mechanics">股价计算</a>，九行业的活跃日记录用于<a class="wikilink" href="swan.html#swan">行业扶持</a>。参与建设无需先持股。</p>
+<details class="source-details"><summary>先用离线演示练习一轮</summary><p>在完整项目目录中打开 <code>demo/companies.html</code>。每人有 500 点模拟资金，点击按钮推进时间。演示与服务器账户互不相通，刷新页面会重置。</p>
+<ol><li>点「选择项目施工」，在「开山营造」旁点「双边施工」，给天际建筑和深岩矿业各提交 1,000 分。</li><li>点「推进至次日」查看预告，再点「推进至开盘」。确认来源、业绩和买入价格后买 1 股。</li><li>不再施工，先推进 7 天，再推进四次 24 小时。看到「仅卖」后，可以自己卖出，也可再推进 72 小时看自动清算。</li></ol></details>
+<p>打开<a class="wikilink" href="market-news.html#market-news">市场资讯</a>查看快讯、公司报告、自选股和模拟赛。可用 <code>/stock record</code> 查看个人投资记录。</p>
+</section>
+<section class="wiki-section" id="stock-分析">
+<h2>怎样比较走势与自己的真实收益</h2>
+<p><code>/stock compare 30</code> 比较在市公司最近 30 天的表现。指定公司时把编号用英文逗号隔开。上市时间不足的公司要先核对起点。<code>/stock candles &lt;编号&gt; 30</code> 可看日 K、成交量、成本和基本价值。早期只有收盘报价的日子没有完整蜡烛。</p>
+<p><code>/stock record detail</code> 用成交净额、持仓和分红核对收益。手续费已包含在扣款和回款中。<code>/stock events</code> 查看挑战、行业建设、设施与年度评选的消息来源。新闻本身不会推高股价。</p>
+</section>
+<section class="wiki-section" id="stock-限时项目">
+<h2>项目股何时开盘、停买和清算</h2>
+<p>原版对话框点「市场公告」或「公告与规则」，专用客户端点「简报与公告」。查看预告、两家来源和期限。想在行情中只看已上市项目，可搜索「项目股」。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">阶段</th><th scope="col">可以做什么</th></tr></thead>
+<tbody>
+<tr><td>预告 24 小时</td><td>看项目名称、两家来源和开盘时间。预告期不能交易。开盘价会计入来源当时的滚动业绩。</td></tr>
+<tr><td>正常交易</td><td>按整点规则买卖。项目股不分红，基础价为 32 点。买入占用第一家来源的行业额度。</td></tr>
+<tr><td>退市前 72 小时</td><td>停止买入，仍可卖出。倒计时内施工可以改变报价，但不会取消清算。</td></tr>
+<tr><td>清算后</td><td>系统自动结清仓位并发放净额。离线也会结算，余额满时可稍后用 <code>/stock claim</code> 领取余款。</td></tr>
+</tbody>
+</table></div>
+<p>每日 00:00 UTC（北京时间 08:00）评审。上市满 11 天后，只要任一来源近 7 天不足 1,000 分，就进入退市期。最晚上市满 39 天停买，因此从上市到清算共 14 至 42 天。</p>
+<details class="source-details"><summary>到期会按屏幕上的报价全部卖出吗</summary><p>到期时，系统按全服持股总数从最后一股开始逐档反向计价，再按各自持股比例分摊。每人毛额向下取整，卖出手续费按个人毛额的 2% 四舍五入，至少 1 点。</p>
+<p>例如基本价值 32 点，全服共 5 股，清算毛额为 161 点。持 3 股和 2 股的两人分别分得 96、64 点毛额，各扣 2、1 点手续费，净到账 94、63 点。取整余数不再分配。</p></details>
+<p>想知道哪两家公司能组成项目、哪一个会先上市，查看<a class="wikilink" href="stock-mechanics.html#stock-mechanics">项目候选与业绩算法</a>。</p>
+</section>
+<section class="wiki-section" id="stock-界面">
+<h2>查公司、填股数和核对订单</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">操作</th><th scope="col">原版对话框</th><th scope="col">安装客户端模组</th></tr></thead>
+<tbody>
+<tr><td>搜索</td><td>填写名称、行业、主营、编号、物品标识符或「项目股」，再点「筛选」。行情每页 8 只，持仓每页 5 只。</td><td>输入后即时筛选，可多选行业、只看持仓。两端都可用 <code>#54</code> 精确查找编号 54。</td></tr>
+<tr><td>比较公司</td><td>在「排序」里选价格、涨幅、24 小时业绩、分红预算或持仓。悬停按钮可查看对应公司详情。</td><td>通过排序菜单或列标题调整顺序。宽屏悬停公司行可查看右侧摘要，点「简报与公告」对比业绩、常驻公司预算和项目状态。</td></tr>
+<tr><td>查看走势</td><td>打开详情后点「走势」看点阵图。常驻股另有「业绩与分红」，项目股有「业绩与清算」。</td><td>单击行情行，默认查近 30 天走势。悬停图表查看记录日期和股价。</td></tr>
+<tr><td>填写上限</td><td>仅一个方向可交易时，可以点「核对买满」或「核对卖满」进入核对页。</td><td>「买满」或「全卖」只填入股数。先看预估支付或净得金额，点「核对买入」或「核对卖出」复核后再提交。</td></tr>
+<tr><td>继续浏览</td><td>从核对页返回可修改股数，从详情返回原先的列表，保留筛选和排序。</td><td>用滚轮、滚动条或 <code>Page Up</code>、<code>Page Down</code> 浏览。按 <code>Esc</code> 先收起菜单，再逐级返回。</td></tr>
+</tbody>
+</table></div>
+<p>文字筛选可用 <code>/stock browse price 项目股</code> 或 <code>/stock browse price #54</code>。按 <code>Tab</code> 可选排序方式、行业和常驻公司。编号前的 <code>#</code> 只用于筛选，查走势或买卖时请填纯数字。</p>
+<p>页面上的报价是买下一股所需的点数。一次买多股时可能跨过价档，卖出则从最后一股反向计价。请以核对页中的整笔成交额、手续费和净收付为准。</p>
+<section class="entry-section"><h3>这笔交易之后还能分多少</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">持股类型</th><th scope="col">详情里读什么</th><th scope="col">核对订单时读什么</th></tr></thead>
+<tbody>
+<tr><td>常驻股</td><td>按本周预算、个人与全服合格股数估算分红。缺少合格股总数时只能判断资格。</td><td>卖出先扣合格股，买入不补回当周资格。按扣减后的占比重新估算。</td></tr>
+<tr><td>项目股</td><td>对比现在可卖股数的净额与假定全体清算时自己全部持股的净额。若部分股份锁定，两项股数可能不同。</td><td>按成交后的全服股数估算剩余股份的清算净额，再计入本次买入付款或卖出净额，和不交易相比。</td></tr>
+</tbody>
+</table></div>
+<p>假设项目基本价值 32 点，全服有 9 股，你的 3 股都可卖。现在先卖 3 股，毛额 100 点，扣费后净得 98 点。若大家按当前基本价值立即清算，总毛额 294 点，按比例你分得 98 点，再扣费净得 96 点。此例先卖比等待清算多 2 点。</p>
+<p>预计余额只计本次成交。分红和清算采用当前数据试算，后续业绩和持股仍会变化。请以实际到账和待领记录为准。</p></section>
+<details class="source-details"><summary>账面浮盈和实际卖出差多少</summary><p>持仓市值按当前报价乘以股数计算。浮动盈亏等于市值减去这部分股份的持仓成本。实际卖出还要考虑反向计价和手续费。</p>
+<p>例如基本价值为 32 点，全服持有的 4 股都在你手里，成本合计 128 点。此时报价 33 点，市值 132 点，账面浮盈 4 点。如果业绩未变，全部卖出的成交额是 128 点，手续费 3 点，到账 125 点，实际亏损 3 点。</p></details>
+</section>
+<section class="wiki-section" id="stock-交易规则">
+<h2>交易次数、额度和费用</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">限制</th><th scope="col">怎样计算</th></tr></thead>
+<tbody>
+<tr><td>交易时间</td><td>按现实整点划分交易小时，页面标记统一世界时（UTC）。整点核算完成后可继续交易。</td></tr>
+<tr><td>交易次数</td><td>每位玩家对每家公司每小时最多买一次、卖一次。共享数据库的子服共用次数。</td></tr>
+<tr><td>可卖数量</td><td>本小时新买部分暂时锁定。原来有 3 股，又买了 2 股，本小时仍可卖原有的 3 股。</td></tr>
+<tr><td>股数</td><td>每笔 1 至 10,000 股，单家公司持仓最多 10,000 股。实际可买股数还受余额和市值限制。</td></tr>
+<tr><td>持仓市值</td><td>买入后总市值最多 600 点，同行业最多 200 点。按成交后报价重算已有和新增股份。项目股跟第一家来源公司共用主行业额度。</td></tr>
+<tr><td>买入金额</td><td>最近 24 小时最多买入 300 点。每笔额度在成交满 24 小时后恢复，卖出不会提前恢复。</td></tr>
+<tr><td>手续费</td><td>买入免费。卖出按每家公司整笔成交额的 2% 四舍五入，至少 1 点。</td></tr>
+</tbody>
+</table></div>
+<p>例如基本价值为 32 点，全服已持有 3 股。你再买 2 股，第 4 股要 32 点，第 5 股要 33 点，实际支付 65 点。买完后报价是 33 点，这 2 股占用 66 点持仓市值。</p>
+<p>如果这笔交易发生在周二 15:45，买入次数在 16:00 整点结算后恢复，花掉的 65 点买入额度要等到周三 15:45 才恢复。</p>
+</section>
+<section class="wiki-section" id="stock-交易前校验">
+<h2>为什么不能买入或卖出</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">看到的提示</th><th scope="col">下一步</th></tr></thead>
+<tbody>
+<tr><td>本小时已买入或已卖出</td><td>等下个现实整点结算后再交易这家公司。也可以查看其他公司。</td></tr>
+<tr><td>本小时买入，下小时可卖</td><td>查看「可卖」而非总持仓。只有本小时之前买入的股份可以卖。</td></tr>
+<tr><td>项目已停买</td><td>退市期持续 72 小时，只能卖出。查看清算时间和可卖股数，按现实时间安排。</td></tr>
+<tr><td>已清算或找不到原项目</td><td>按原编号查走势和账户流水。再次上市会换编号。余额上限挡住的余款可用 <code>/stock claim</code> 领取。</td></tr>
+<tr><td>行业持仓额度不足</td><td>同一行业的公司共用 200 点上限。例如深岩矿业和远古资源都属于采矿冶金。</td></tr>
+<tr><td>总持仓额度不足</td><td>上涨可能使市值超过 600 点。不会自动卖出，需等市值回落或先减仓。</td></tr>
+<tr><td>余额或 24 小时额度不足</td><td>对照可用贡献值和剩余买入金额，减少股数或等待额度恢复。</td></tr>
+<tr><td>报价已变</td><td>从核对页返回，刷新后重新查看整笔金额。换到下个交易小时后，即使价格相同也要重新核对。</td></tr>
+<tr><td>等待整点业绩更新</td><td>等服务器结算完上一小时的有效分，再刷新行情。</td></tr>
+<tr><td>市场时钟不可用</td><td>主服心跳中断时会暂停交易。待主服恢复后重新打开市场。</td></tr>
+<tr><td>交易结果待核实</td><td>查 <code>/stock portfolio</code>、回执和账户流水。需要重试文字订单时，点「填入原请求重试命令」，核对原参数后发送。</td></tr>
+</tbody>
+</table></div>
+<p>页面不会预留余额或持仓。确认时，服务器再次核对交易小时、整笔成交额、持仓和额度。</p>
+<details class="source-details"><summary>用文字命令交易前会显示核对页吗</summary><p><code>/stock buy</code>、<code>/stock sell</code> 和 <code>/stock batch</code> 会直接提交。需要检查成交额时，请从市场页面操作。重试方法见<a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a>。</p></details>
+</section>
+<section class="wiki-section" id="stock-批量交易">
+<h2>一次买卖多只股票</h2>
+<ol><li>在专用客户端的市场页勾选股票左侧的方框。全选针对当前筛选结果，最多提交 20 只。改动筛选后，消失的股票会取消勾选。滚动列表不会取消勾选。</li><li>填写<strong>每只股票的股数</strong>。勾选 3 只、填 2 股，代表每只各交易 2 股，共 6 股。卖出手续费也会按股票分别取整。</li><li>核对页会合计余额、滚动额度、总市值与各行业占用。如果已经有一笔超限，先减少股数或取消勾选，再提交。</li><li>提交后按股票编号从小到大逐只成交。若中途发生变化，可能只有部分成交。核对回执中的实际成交数量、收付金额、手续费和余额，失败的股票可查聊天提示。</li></ol>
+<details class="source-details"><summary>文字批量买卖与重试</summary><p><code>/stock batch &lt;buy|sell&gt; &lt;每只股数&gt; &lt;逗号分隔的股票编号&gt;</code> 直接逐笔提交。最多 20 只，每个编号是 1 至 18 位正整数，用英文逗号分隔。<code>1,01</code> 会因重复而被拒绝。</p>
+<p>使用 <code>/stock batch-retry</code> 时保留原批次标识符、方向、每只股数、编号的原写法及顺序。已成功的部分不会再次扣款。</p></details>
+</section>
+<section class="wiki-section" id="stock-历史查询范围">
+<h2>按日期查看走势</h2>
+<p>输入 <code>/stock check &quot;红石智造&quot; month</code> 查看这家公司的近 30 天走势。省略范围时默认 360 天。原版行情列表点开后默认 360 天，专用客户端点开后默认 30 天。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">范围</th><th scope="col">公司行情</th></tr></thead>
+<tbody>
+<tr><td><code>week</code></td><td>近 7 天</td></tr>
+<tr><td><code>month</code></td><td>近 30 天</td></tr>
+<tr><td><code>year</code></td><td>近 360 天</td></tr>
+<tr><td><code>all</code></td><td>上市以来。记录较多时按时间段保留高点和低点，最多展示 512 个采样点。</td></tr>
+</tbody>
+</table></div>
+<p>每天按 UTC 日期记录一个价格。当天的价格会在整点结算或成交后更新。涨跌幅以昨日收盘价为基准，红涨绿跌。日线图无法还原同一天内的全部成交。</p>
+<p>专用客户端图表中的金色虚线标出当前基本价值，只有在价格区间内才会显示。详情还可查看上市价、区间高低点、较前 7 天、30 天和 360 天的涨跌。历史不足时会直接说明。</p>
+<p>同一个项目可能先后上市多次。查已经清算的一期，用 <code>/stock check 54 all</code>，把 54 换成那一期的股票编号。历史详情仅供核对，不能继续下单。</p>
+</section>
+<section class="wiki-section" id="stock-上市与退市">
+<h2>常驻股持有多久才能分红</h2>
+<p>项目股没有分红。常驻公司每周一 00:00 UTC 自动结算。只有从上周一结算后一直持有到本次结算的股份才符合条件。第一周没有合格股份。比如这周二买入，下周一开始计资格，再持满一周才可能拿到第一笔分红。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">看哪个数字</th><th scope="col">怎样理解</th></tr></thead>
+<tbody>
+<tr><td>合格持股</td><td>本周新买的股份不会增加本周合格股数。卖出会扣减合格股数，买回来也要从下一周重新计算。</td></tr>
+<tr><td>公司分红预算</td><td>公司本周累计有效分满 1,000 分预算 1 点，满 4,000 分预算 2 点，此后每多 2,000 分加 1 点。最高 12 点，每周重新累计。</td></tr>
+<tr><td>实际到账</td><td>用公司预算乘以你的合格股数，再除以全服合格股数，向下取整。每股最多 1 点，分得不足 1 点时本次没有到账。</td></tr>
+<tr><td>余额已满</td><td>有空间的部分自动到账。腾出余额空间后用 <code>/stock claim</code> 领取剩余分红、项目清算余款或旧股退市返还。</td></tr>
+</tbody>
+</table></div>
+<p>例如公司预算有 8 点，全服合格持股 12 股，你有 4 股合格。本次分得 8 × 4 ÷ 12 向下取整，共 2 点。</p>
+<details class="source-details"><summary>升级前买的旧股怎么办</summary><p>市场切换时，旧股按转换时的价格结清，持仓不会自动换成同名或同业的公司股票。用 <code>/stock portfolio</code> 和账户流水核对到账情况。余款可用 <code>/stock claim</code> 领取。</p>
+<p>切换前的旧股仍按游戏日显示行情。若旧股进入待退市状态，游戏时间 14:00 前可以主动卖出，自动退市返还免手续费。10 家常驻公司不参与旧股的随机轮换和退市判断。</p></details>
+</section>
+<section class="wiki-section" id="stock-每日执行保障与通知">
+<h2>什么时候看业绩与到账记录</h2>
+<p>现实整点后打开 <code>/stock sectors</code>，比较近 24 小时和 7 天业绩。常驻公司每小时每人最多记入 1,000 分，全服最多 2,000 分。项目股的业绩由两家来源共同决定，不能直接给项目施工。</p>
+<p>想查分红和交易流水，输入 <code>/contribution history source=contribution:stock</code>。通过记录原因区分买入、卖出、分红和返还。</p>
+<details class="source-details"><summary>几个页面的时间为什么不同</summary><p>交易次数每个现实整点更新，买入额度从成交时刻滚动恢复。日线和项目评审按协调世界时（UTC）零点切日，常驻股分红按 UTC 周结算。</p>
+<p>行业扶持仍按游戏日核算。主服的游戏时钟也用于向子服报告运行状态。睡觉跳过游戏夜晚不会缩短公司的持股周期。</p></details>
+</section>
+<section class="wiki-section" id="stock-补充资料">
+<h2>管理员核对记录</h2>
+<details class="source-details" id="stock-数据存储"><summary>公司、订单和到账记录</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">记录</th><th scope="col">核对内容</th></tr></thead>
+<tbody>
+<tr><td><code>company_clock</code>、<code>stock_market_state</code></td><td>公司已结算的 UTC 小时、主服心跳和旧股结算状态。</td></tr>
+<tr><td><code>stock_listing</code>、<code>stock_company</code>、<code>stock_daily_price</code></td><td>公司名称、基本价值、全服持股、有效分、分红预算和日线。</td></tr>
+<tr><td><code>company_work</code>、<code>stock_company_hour</code></td><td>个人施工和每小时全服有效分。</td></tr>
+<tr><td><code>stock_project</code></td><td>核对本期预告小时、项目键、股票编号、阶段与清算小时。预告阶段还没有股票编号。</td></tr>
+<tr><td><code>stock_position</code></td><td>当前持股、本小时买入股数和合格持股。</td></tr>
+<tr><td><code>stock_trade</code>、<code>stock_batch_request</code></td><td>逐笔成交额、手续费和原请求。跨价档时用 <code>gross</code> 核对成交额。</td></tr>
+<tr><td><code>stock_conversion</code>、<code>stock_refund</code>、<code>stock_notice</code></td><td>旧股转换记录、分红及清算待领金额、通知。</td></tr>
+</tbody>
+</table></div>
+<p>股票流水来源为 <code>contribution:stock</code>。用 <code>SPEND</code> 核对买入，<code>STOCK</code> 核对卖出和分红，<code>REFUND</code> 核对清算与返还。股票交易、分红和退市清算不增加历史总收入。</p></details>
+</section>
+<section class="wiki-section" id="stock-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/stock.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/stock.png" alt="股票市场，从行情列表对照现价、涨跌、业绩、持仓与走势。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>股票市场</strong><small>安装模组 · 2560 × 1351</small></div>从行情列表对照现价、涨跌、业绩、持仓与走势。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/detail.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/detail.png" alt="股票详情，在详情页选择时间范围并核对交易条件。示例市场刚开市，价格图上只有一个观测点。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>股票详情</strong><small>安装模组 · 2560 × 1351</small></div>在详情页选择时间范围并核对交易条件。示例市场刚开市，价格图上只有一个观测点。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/estimate.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/estimate.png" alt="核对买入，示例以 29 点买入 1 股，余额将从 1,800 变为 1,771。截图停在核对页，尚未提交。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>核对买入</strong><small>安装模组 · 2560 × 1351</small></div>示例以 29 点买入 1 股，余额将从 1,800 变为 1,771。截图停在核对页，尚未提交。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="titles.html#titles"><small>上一篇</small>称号与名片</a><a href="market-news.html#market-news"><small>下一篇</small>方块财经</a></footer>
+      </article>
+      <nav class="toc" id="toc-stock" aria-label="本页目录"><strong>本页目录</strong><a href="#stock-市场基础">第一次买公司股票</a><a href="#stock-分析">怎样比较走势与自己的真实收益</a><a href="#stock-限时项目">项目股何时开盘、停买和清算</a><a href="#stock-界面">查公司、填股数和核对订单</a><a href="#stock-交易规则">交易次数、额度和费用</a><a href="#stock-交易前校验">为什么不能买入或卖出</a><a href="#stock-批量交易">一次买卖多只股票</a><a href="#stock-历史查询范围">按日期查看走势</a><a href="#stock-上市与退市">常驻股持有多久才能分红</a><a href="#stock-每日执行保障与通知">什么时候看业绩与到账记录</a><a href="#stock-补充资料">管理员核对记录</a><a href="#stock-screens">游戏实拍</a><a class="to-top" href="#stock">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "contribution:item/wardrobe/armor/crest_reef_leggings"
+  }
+}

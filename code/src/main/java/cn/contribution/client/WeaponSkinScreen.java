@@ -2,9 +2,13 @@ package cn.contribution.client;
 
 import cn.contribution.items.WeaponSkinPayload;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -51,20 +55,20 @@ public final class WeaponSkinScreen extends Screen {
         int first = selected >= 0 ? selected : layout == null ? 0 : page * layout.capacity();
         layout = WeaponSkinLayout.of(width, height);
         page = Math.clamp(first / layout.capacity(), 0, pageCount() - 1);
-        int buttonWidth = Math.clamp((layout.right() - layout.left() - 52) / 3, 32, 112);
-        int y = height - 27;
-        addRenderableWidget(
-                UiKit.button(Component.literal("关闭"), b -> minecraft.gui.setScreen(null))
-                        .bounds(width - 46, 5, 38, 18)
-                        .build());
+        var footer = ShopLayout.of(width, height).footer();
+        int y = height - 29;
+        addRenderableWidget(UiKit.closeButton(width - 8, () -> minecraft.gui.setScreen(null)));
+        addRenderableWidget(UiKit.homeButton(width - 8));
         if (selected >= 0) {
             addRenderableWidget(
-                    UiKit.button(Component.literal("返回列表"), b -> back())
-                            .bounds(layout.left(), y, buttonWidth, 20)
+                    UiKit.button(Component.literal("返回"), b -> back())
+                            .tooltip(Tooltip.create(Component.literal("返回选款列表")))
+                            .bounds(width - 118, 4, 34, 18)
                             .build());
+            int confirmWidth = Math.min(124, confirmationWidth());
             addRenderableWidget(
-                    UiKit.danger(Component.literal("确认定型"), b -> confirm())
-                            .bounds(layout.right() - buttonWidth, y, buttonWidth, 20)
+                    UiKit.danger(Component.literal("确认永久定型"), b -> confirm())
+                            .bounds((width - confirmWidth) / 2, y, confirmWidth, 20)
                             .build());
             return;
         }
@@ -86,16 +90,17 @@ public final class WeaponSkinScreen extends Screen {
             cards.add(card);
             addRenderableWidget(card);
         }
+        if (pageCount() < 2) return;
         var prev =
                 addRenderableWidget(
                         UiKit.button(Component.literal("上一页"), b -> turn(-1))
-                                .bounds(layout.left(), y, buttonWidth, 20)
+                                .bounds(footer.previousX(), y, footer.width(), 20)
                                 .build());
         prev.active = page > 0;
         var next =
                 addRenderableWidget(
                         UiKit.button(Component.literal("下一页"), b -> turn(1))
-                                .bounds(layout.right() - buttonWidth, y, buttonWidth, 20)
+                                .bounds(footer.nextX(), y, footer.width(), 20)
                                 .build());
         next.active = page + 1 < pageCount();
     }
@@ -106,6 +111,7 @@ public final class WeaponSkinScreen extends Screen {
     }
 
     private void turn(int direction) {
+        if (page + direction < 0 || page + direction >= pageCount()) return;
         page += direction;
         rebuildWidgets();
     }
@@ -130,13 +136,20 @@ public final class WeaponSkinScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(KeyEvent key) {
+        if (selected < 0
+                && (key.key() == InputConstants.KEY_PAGEUP
+                        || key.key() == InputConstants.KEY_PAGEDOWN)) {
+            turn(key.key() == InputConstants.KEY_PAGEUP ? -1 : 1);
+            return true;
+        }
+        return super.keyPressed(key);
+    }
+
+    @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if (selected < 0 && vertical != 0) {
-            int next = page + (vertical < 0 ? 1 : -1);
-            if (next >= 0 && next * layout.capacity() < items.size()) {
-                page = next;
-                rebuildWidgets();
-            }
+            turn(vertical < 0 ? 1 : -1);
             return true;
         }
         return super.mouseScrolled(x, y, horizontal, vertical);
@@ -164,18 +177,21 @@ public final class WeaponSkinScreen extends Screen {
                 color);
     }
 
+    private int confirmationWidth() {
+        return Math.min(360, width - 20);
+    }
+
     private void confirmation(GuiGraphicsExtractor g, int x, int y) {
         var item = items.get(selected);
-        int panel = Math.min(420, width - 20);
+        int panel = confirmationWidth();
         int left = (width - panel) / 2;
         int side = Math.clamp(Math.min(panel - 32, height - 122), 16, 256);
         int top = (height - side - 54) / 2;
-        UiKit.panel(g, left, top, panel, side + 52, UiKit.PANEL, UiKit.EDGE);
-        UiKit.panel(g, left + 6, top + 6, panel - 12, side + 6, UiKit.ALT, UiKit.EDGE);
+        g.fillGradient(left, top, left + panel, top + side + 52, UiKit.RAISED, UiKit.PANEL);
         int ix = (width - side) / 2;
         largeItem(g, item, ix, top + 9, side);
         centered(g, item.getHoverName().getString(), top + side + 18, panel - 18, UiKit.GOLD);
-        centered(g, "确认后永久定型，不能重选", top + side + 34, panel - 18, UiKit.RED);
+        centered(g, "这件装备只能选择一次，确认后无法更换。", top + side + 34, panel - 18, UiKit.RED);
         if (x >= ix && x < ix + side && y >= top + 9 && y < top + 9 + side)
             g.setTooltipForNextFrame(font, item, x, y);
     }
@@ -183,22 +199,44 @@ public final class WeaponSkinScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
         UiKit.background(g, width, height);
-        UiKit.icon(g, "skin", 12, 6);
-        UiKit.label(g, font, getTitle().getString(), 34, 10, width - 160, UiKit.GOLD);
         String count = selected < 0 ? "共 " + items.size() + " 款" : "定型预览";
-        UiKit.label(g, font, count, width - 56 - font.width(count), 10, 72, UiKit.JADE);
-        g.fill(8, 27, width - 8, 28, UiKit.EDGE);
+        UiKit.header(
+                g,
+                font,
+                0,
+                0,
+                width,
+                "skin",
+                getTitle().getString(),
+                width - 124,
+                count,
+                UiKit.GOLD);
         if (selected >= 0) confirmation(g, x, y);
         else {
             String index = (page + 1) + " / " + pageCount();
-            centered(g, index, height - 21, 58, UiKit.JADE);
+            if (pageCount() == 1)
+                centered(
+                        g,
+                        "点击预览，确认后永久定型",
+                        height - 23,
+                        layout.right() - layout.left(),
+                        UiKit.MUTED);
+            else
+                UiKit.label(
+                        g,
+                        font,
+                        index,
+                        layout.left(),
+                        height - 23,
+                        layout.right() - layout.left() - 112,
+                        UiKit.TEXT);
             if (pageCount() > 1) {
                 int span = layout.bottom() - layout.top();
                 int thumb = Math.max(5, span / pageCount());
                 int y0 = layout.top() + (span - thumb) * page / (pageCount() - 1);
                 int x0 = layout.right() + 4;
                 g.fill(x0, layout.top(), x0 + 2, layout.bottom(), UiKit.EDGE);
-                g.fill(x0, y0, x0 + 2, y0 + thumb, UiKit.JADE);
+                g.fill(x0, y0, x0 + 2, y0 + thumb, UiKit.GOLD);
             }
         }
         super.extractRenderState(g, x, y, delta);

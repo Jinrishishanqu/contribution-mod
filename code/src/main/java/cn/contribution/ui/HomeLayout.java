@@ -7,7 +7,7 @@ public record HomeLayout(
         int w = Math.min(536, width - 24);
         int columns = w >= 430 ? 3 : 2;
         int rows = (count + columns - 1) / columns;
-        int gap = height < 280 ? 5 : 8;
+        int gap = rows >= 5 && height < 300 ? 3 : height < 280 ? 5 : 8;
         int hero = height < 280 ? 44 : 60;
         int tile = Math.min(72, (height - 24 - hero - gap * (rows + 1) - 21) / rows);
         int used = hero + rows * (gap + tile) + gap + 21;

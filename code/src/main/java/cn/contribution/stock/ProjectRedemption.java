@@ -115,10 +115,8 @@ final class ProjectRedemption {
                                     + " (player_uuid,stock_id,game_day,kind,message,delivered_at)"
                                     + " VALUES (?,?,?,'PROJECT_EXIT',?,NULL)")) {
             for (var holder : holders) {
-                // Divide before multiplying to avoid overflowing pool * shares. Each holder pays
-                // one sell fee on their own floored allocation. UUID ordering cannot move a point.
-                long gross =
-                        (pool / supply) * holder.shares + (pool % supply) * holder.shares / supply;
+                // Each holder pays one sell fee on their own floored allocation.
+                long gross = CompanyPricing.redemptionShare(pool, supply, holder.shares);
                 long fee = StockTrading.fee(false, gross);
                 long proceeds = gross - fee;
                 if (proceeds < 0 || proceeds > Integer.MAX_VALUE)
@@ -195,6 +193,24 @@ final class ProjectRedemption {
                                 + " 点。"
                                 + (pending == 0 ? "" : "余款 " + pending + " 点可用 /stock claim 领取。"));
                 notice.executeUpdate();
+                var mailOwner = cn.contribution.account.AccountService.bytesUuid(holder.player);
+                cn.contribution.mail.PostOffice.send(
+                        c,
+                        mailOwner,
+                        "stock:exit:" + id + ":" + mailOwner,
+                        "stock",
+                        "项目股 #" + id + " 已清算",
+                        "自动清算 "
+                                + holder.shares
+                                + " 股，成交额 "
+                                + gross
+                                + " 点，手续费 "
+                                + fee
+                                + " 点，到账 "
+                                + paid
+                                + " 点。"
+                                + (pending == 0 ? "" : "余款 " + pending + " 点可用 /stock claim 领取。"),
+                        "stock record");
                 if (Telemetry.enabled())
                     Telemetry.committed(
                             "project_redemption",

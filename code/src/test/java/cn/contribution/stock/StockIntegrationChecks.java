@@ -86,6 +86,13 @@ public final class StockIntegrationChecks {
                     .join();
             var market = stocks.market(player).join();
             check(market.listings().size() == 20, "initial 20 listings");
+            db.transaction(
+                            connection -> {
+                                verifyLegacySymbols(
+                                        connection, player, market.listings().getFirst());
+                                return null;
+                            })
+                    .join();
             check(
                     market.listings().stream().map(StockView.Listing::industry).distinct().count()
                             == 9,
@@ -874,6 +881,41 @@ public final class StockIntegrationChecks {
         }
     }
 
+    private static void verifyLegacySymbols(
+            java.sql.Connection connection, UUID player, StockView.Listing row)
+            throws java.sql.SQLException {
+        var before = connection.setSavepoint();
+        try (var update =
+                connection.prepareStatement(
+                        "UPDATE stock_listing SET item_name=? WHERE stock_id=?")) {
+            String name = "旧股查询测试";
+            update.setString(1, name);
+            update.setLong(2, row.id());
+            update.executeUpdate();
+            for (String symbol :
+                    List.of(
+                            name,
+                            row.itemId(),
+                            row.itemId().replaceFirst("^minecraft:", ""),
+                            Long.toString(row.id()))) {
+                var detail = StockListings.detail(connection, player, symbol, 2);
+                var tradable = StockListings.tradable(connection, player, symbol);
+                check(
+                        detail != null
+                                && detail.listing().id() == row.id()
+                                && tradable != null
+                                && tradable.id() == row.id(),
+                        "localized legacy stock name, item and numeric symbol resolve"
+                                + " consistently");
+            }
+            check(
+                    StockListings.tradable(connection, player, "不存在的中文名称") == null,
+                    "missing localized listing is not a database error");
+        } finally {
+            connection.rollback(before);
+        }
+    }
+
     private static void verifyCompanyMarket(
             DatabaseService db, StockService stocks, AccountService accounts) {
         var player = UUID.randomUUID();
@@ -969,6 +1011,12 @@ public final class StockIntegrationChecks {
                 shortHistory.order().equals(board.orders().get(sky.id()))
                         && shortHistory.prices().equals(board.curves().get(sky.id())),
                 "short history and dashboard use the same company quote");
+        db.transaction(
+                        connection -> {
+                            verifyQuoteQueries(connection, player, hour, sky);
+                            return null;
+                        })
+                .join();
         var missing = stocks.detail(UUID.randomUUID(), symbol, 7).join().order();
         check(
                 missing.maxBuy() == 0
@@ -1002,6 +1050,26 @@ public final class StockIntegrationChecks {
         check(
                 again.replay() && again.gross() == 162 && again.balance() == 838,
                 "replay preserves original cost");
+        var analysis = new MarketInsights(db);
+        var openBar = analysis.chart(player, sky.id(), 30, 1).join();
+        check(
+                openBar.bars().getLast().volume() == 6 && Math.abs(openBar.cost() - 32.4) < 0.0001,
+                "replayed fills count once and the average cost includes all price steps");
+        db.transaction(
+                        c -> {
+                            StockAnalysisChecks.ledger(c, player, sky.id(), hour);
+                            return null;
+                        })
+                .join();
+        var invested = analysis.investment(player, 1).join();
+        check(
+                invested.invested() == 162
+                        && invested.value() == 165
+                        && invested.peak() == 165
+                        && invested.floating() == 3
+                        && invested.mismatches() == 0
+                        && invested.industries().size() == 1,
+                "open holdings reconcile against stock and account ledgers");
         check(
                 quote(stocks, player, symbol).maxSell() == 0
                         && !stocks.trade(player, symbol, 1, false, UUID.randomUUID())
@@ -1038,11 +1106,38 @@ public final class StockIntegrationChecks {
         check(
                 detail.order().maxSell() == 5 && detail.order().remainingBuy() == 138,
                 "rolling gross quota persists");
+        check(
+                Long.valueOf(6).equals(detail.order().eligibleTotal())
+                        && detail.order()
+                                .equals(stocks.dashboard(player).join().orders().get(sky.id())),
+                "dashboard and detail include both holders' eligible shares");
         var sell = stocks.tradeAt(player, symbol, 5, false, UUID.randomUUID(), 162, hour).join();
         check(
                 sell.success() && sell.gross() == 162 && sell.fee() == 3 && sell.balance() == 997,
                 "reverse walks curve and burns fee");
+        var result = analysis.investment(player, 1).join();
+        check(
+                result.realized() == -3
+                        && result.returned() == 159
+                        && result.fees() == 3
+                        && result.profit() == -3
+                        && result.worstLoss() == -3
+                        && result.mismatches() == 0
+                        && result.replay().getFirst().gain() == -3,
+                "sale fees are not deducted twice");
+        var roundTrip = analysis.chart(player, sky.id(), 30, 1).join().bars().getLast();
+        check(
+                roundTrip.open() == 32
+                        && roundTrip.high() == 33
+                        && roundTrip.low() == 32
+                        && roundTrip.close() == 32
+                        && roundTrip.fair() == 32,
+                "real OHLC after a round trip");
         var refreshed = stocks.dashboard(player).join();
+        check(
+                refreshed.orders().get(sky.id()).eligibleTotal() == null
+                        && Long.valueOf(1).equals(quote(stocks, peer, symbol).eligibleTotal()),
+                "selling removes the seller's eligible shares from the next quote");
         var row =
                 refreshed.market().listings().stream()
                         .filter(s -> s.id() == sky.id())
@@ -1057,6 +1152,38 @@ public final class StockIntegrationChecks {
                 "supply, chart, cost and entitlement after exit");
     }
 
+    /** Count JDBC statement preparations in the same transaction as the real reads. */
+    private static void verifyQuoteQueries(
+            java.sql.Connection connection, UUID player, long hour, StockView.Listing sky)
+            throws java.sql.SQLException {
+        var sql = new ArrayList<String>();
+        var measured = CompanyLedgerChecks.trace(connection, sql::add);
+        var book = StockListings.dashboard(measured, player, hour);
+        check(
+                sql.size() == 1
+                        && book.states().size() == 10
+                        && book.entries().equals(StockListings.directory(connection, player)),
+                "ten companies with per-player action keys in one listing query");
+        for (String symbol :
+                List.of("brick", "minecraft:brick", sky.name(), Long.toString(sky.id()))) {
+            sql.clear();
+            var detail = StockQueries.detail(measured, player, symbol, 7);
+            check(
+                    StockListings.tradable(connection, player, symbol).id() == sky.id(),
+                    "company name and item symbols also work in the locked trade lookup");
+            check(
+                    detail.listing().equals(sky)
+                            && detail.prices().size() == 1
+                            && detail.lastDirection() == 0
+                            && detail.range().equals(book.states().get(sky.id()).range()),
+                    "directory and single-symbol price data match");
+            check(
+                    sql.size() == 5 && sql.stream().noneMatch(q -> q.contains("stock_refund")),
+                    "short price history and empty portfolio require five reads, got " + sql);
+        }
+        System.out.println("STOCK_QUERIES_PASS: 1 combined listing query; 5 short-detail reads");
+    }
+
     private static StockOrder quote(StockService stocks, UUID player, String symbol) {
         var order = stocks.detail(player, symbol, 7).join().order();
         check(
@@ -1067,6 +1194,27 @@ public final class StockIntegrationChecks {
     }
 
     private static void verifyOrderMath() {
+        check(
+                CompanyPricing.dividend(12, 1, 1) == 1
+                        && CompanyPricing.dividend(1, 1, 3) == 0
+                        && CompanyPricing.dividend(2, 0, 0) == 0,
+                "per-share cap, fractional allocation and no qualified investors");
+        for (int supply = 0; supply <= 80; supply++) {
+            long pool = 0;
+            for (int i = 0; i < supply; i++) pool += 32 + Math.min(i / 4, 8);
+            for (int mine = 0; mine <= supply; mine++) {
+                long share = mine == 0 ? 0 : pool * mine / supply;
+                long fee = mine == 0 ? 0 : Math.max(1, (share + 25) / 50);
+                check(
+                        CompanyPricing.redemptionNet(32, supply, mine) == share - fee,
+                        "estimate matches full reverse curve, floor before fee");
+            }
+        }
+        long largePool = CompanyPricing.gross(32, Integer.MAX_VALUE, false, Integer.MAX_VALUE);
+        check(
+                CompanyPricing.redemptionShare(largePool, Integer.MAX_VALUE, Integer.MAX_VALUE)
+                        == largePool,
+                "redemption allocation avoids multiplication overflow");
         var lot = new StockView.Listing(1, "minecraft:stone", "石头", "矿业", 25, 25, "ACTIVE", 10, 2);
         var limits = new StockOrder.Window(5, 5, 2000, true, Integer.MAX_VALUE - 49, 300, 250);
         var sale = limits.quote(lot, 250, 2, true, false);

@@ -103,19 +103,30 @@ final class ClientUiMonitor {
                                                     return 1;
                                                 })));
         if (ClientJournal.enabled())
+            net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
+                    .register(
+                            client -> {
+                                if (DATA.waitingForDialog()) DATA.expire(System.nanoTime());
+                            });
+        if (ClientJournal.enabled())
             ScreenEvents.AFTER_INIT.register(
                     (client, screen, width, height) -> {
                         UiPage page = page(screen);
                         if (page == null) return;
+                        boolean changed = active != screen;
                         active = screen;
-                        DATA.open(page, System.nanoTime());
+                        long now = System.nanoTime();
+                        DATA.open(page, now);
+                        if (changed && screen instanceof ServerPageScreen)
+                            DATA.dialogResponse(page, now);
                         ScreenEvents.remove(screen)
                                 .register(
                                         removed -> {
                                             if (active != removed) return;
                                             active = null;
                                             DATA.close(System.nanoTime());
-                                            if (!applying) DATA.cancel();
+                                            if (!applying && !DATA.waitingForDialog())
+                                                DATA.cancel();
                                         });
                         ScreenEvents.beforeExtract(screen)
                                 .register(
@@ -140,13 +151,20 @@ final class ClientUiMonitor {
             case ContributionScreen view -> view.observedPage();
             case ShopScreen view -> view.observedPage();
             case ShopAdminScreen ignored -> UiPage.EDITOR;
+            case SkinPreviewScreen ignored -> UiPage.PREVIEW;
             case StockScreen view -> view.observedPage();
+            case StockAnalysisScreen ignored -> UiPage.DETAIL;
+            case ServerPageScreen view -> view.observedPage();
             case StockReviewScreen ignored -> UiPage.REVIEW;
             case StockSectorScreen ignored -> UiPage.SECTORS;
             case StockReceiptScreen ignored -> UiPage.RECEIPT;
             case WeaponSkinScreen view -> view.observedPage();
             case null, default -> null;
         };
+    }
+
+    static void dialogRequest() {
+        if (active != null) DATA.dialogRequest(System.nanoTime());
     }
 
     static void request() {
@@ -174,7 +192,7 @@ final class ClientUiMonitor {
                                 || actual == UiPage.SHOP_ADMIN);
         if (notice
                 || actual == target && (before != active || active instanceof ContributionScreen))
-            DATA.response(target, System.nanoTime());
+            DATA.dialogResponse(target, System.nanoTime());
     }
 
     static void disconnected() {

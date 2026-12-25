@@ -233,7 +233,7 @@ public final class RewardCommands {
         if (!RequestLimiter.allow(source)) return fail(source, RETRY);
         var service = ContributionRuntime.eventCheckins();
         if (service == null) return fail(source, OFFLINE);
-        service.list()
+        service.listFor(source.isPlayer() ? source.getPlayer().getUUID() : null)
                 .whenComplete(
                         (events, error) ->
                                 source.getServer()
@@ -263,14 +263,25 @@ public final class RewardCommands {
                                                                                             .displayZone()
                                                                                     + "）· 每项仅限一次"),
                                                             false);
-                                                    for (Event event : events) {
+                                                    for (var entry : events) {
+                                                        var event = entry.event();
                                                         remember(event);
                                                         source.sendSuccess(
                                                                 () ->
-                                                                        describe(
-                                                                                event,
-                                                                                now,
-                                                                                source.isPlayer()),
+                                                                        entry.claimed()
+                                                                                ? Component.empty()
+                                                                                        .append(
+                                                                                                describe(
+                                                                                                        event,
+                                                                                                        now,
+                                                                                                        false))
+                                                                                        .append(
+                                                                                                " · 已领取")
+                                                                                : describe(
+                                                                                        event,
+                                                                                        now,
+                                                                                        source
+                                                                                                .isPlayer()),
                                                                 false);
                                                     }
                                                 }));

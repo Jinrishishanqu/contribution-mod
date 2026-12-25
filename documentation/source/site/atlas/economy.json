@@ -1,0 +1,106 @@
+[
+  {
+    "title": "账户与收支流水",
+    "page": "account",
+    "command": "/contribution query",
+    "summary": "查看当前可用余额和历史总收入。买一款皮肤会减少余额，历史总收入保持不变。",
+    "detail": "用 `/contribution history` 核对到账、消费和退款。查某次奖励时，可以按来源或类型筛选流水。",
+    "group": "income"
+  },
+  {
+    "title": "活跃计分与贡献回执",
+    "page": "rewards",
+    "command": "/contribution activity",
+    "summary": "亲手采集、施工、调试和探索可积累活跃分。计入额度与衰减后，每 1,000 分换 1 点贡献值，不足的部分留到下次。",
+    "detail": "回执显示四组额度、勘探配对和距下一点还差多少分。统计提交后才能看见进度，主服默认每 5 分钟结算一轮。用 `/contribution history type=DEVELOP` 核对到账记录。",
+    "group": "income"
+  },
+  {
+    "title": "玩家统计、行业建设度与排行",
+    "page": "development",
+    "command": "/contribution stats",
+    "summary": "查看自己的放置、挖掘和九个行业的建设度。首页「行业建设度」还展示全服的建设规模和近期趋势。",
+    "detail": "机器自动生产可计入全服建设度，旁边的玩家不会因此获得个人奖励。用 `/contribution leaderboard` 比较余额、历史总收入、总建设度或单个行业的前 100 名。",
+    "group": "income"
+  },
+  {
+    "title": "每日签到与限时领奖",
+    "page": "checkin",
+    "command": "/contribution checkin",
+    "summary": "默认每天在线累计 10 分钟自动签到，挂机也计时。连续七天共得 105 点贡献值，漏签后重新从第一天开始。",
+    "detail": "限时签到奖励另在 `/contribution checkin events` 里领取。开放期间每人可领一次，无需先完成当天的在线签到。",
+    "group": "income"
+  },
+  {
+    "title": "每日任务与自动验收",
+    "page": "tasks",
+    "command": "/task",
+    "summary": "每天北京时间 08:00 更新三项系统任务，每人任选一项，完成得 5 点。接取后按详情里的起算时间，在统计服亲手完成目标。",
+    "detail": "系统按有效操作数量验收，活跃分封顶后仍可推进任务。个人同时只能接一单，放弃会清空进度。完成后通常自动入账，余额已满可腾出空间后用 `/task collect` 收款。",
+    "group": "work"
+  },
+  {
+    "title": "玩家委托与奖励托管",
+    "page": "tasks",
+    "command": "/task templates",
+    "summary": "从 33 个可自动验收的模板中选目标，设置数量和 5 至 200 点奖励。每人可同时发布三份委托，每份由一名其他玩家接取。",
+    "detail": "发布时托管奖励，另收 10% 手续费，向上取整。例如悬赏 25 点先扣 28 点。若无人接取时撤单，或约 72 小时后到期仍未完成，只退回 25 点本金。",
+    "group": "work"
+  },
+  {
+    "title": "全服挑战与纪念章",
+    "page": "tasks",
+    "command": "/task challenge",
+    "summary": "每周全服共同完成一个主题下的三项目标。无需接取，同一次有效操作可同时推进个人任务和全服挑战。",
+    "detail": "全服三项都达标、本人达到任一项个人门槛，换周结算后即可在个人图鉴看到纪念章。成功记录会进入大事记，挑战本身不发贡献值。",
+    "group": "work"
+  },
+  {
+    "title": "行业扶持",
+    "page": "swan",
+    "command": "/stock sectors",
+    "summary": "查看九个行业的参与人数和有效分。全服任一行业达到 100 有效分就算一个活跃日，最近六个活跃日合计不足 100 分的行业可获扶持。",
+    "detail": "当天也是活跃日时，你在每个受扶持行业的前 400 有效分可获 25% 加成，上限为 100 活跃分。无需持股，扶持分也不会推高公司业绩。",
+    "group": "market"
+  },
+  {
+    "title": "常驻公司与股票交易",
+    "page": "stock",
+    "command": "/stock",
+    "summary": "10 家常驻公司的报价随近期有效工作量和全服持股量变化。可查走势、筛选股票、单笔或批量买卖，持满整周的合格股份可参与分红。",
+    "detail": "从界面下单可预览余额、持股和分红资格变化。本小时新买的股份要到下个现实整点才可卖出，卖出费按成交毛额的 2% 四舍五入，最低 1 点。",
+    "group": "market"
+  },
+  {
+    "title": "限时项目与到期清算",
+    "page": "stock-mechanics",
+    "command": "/stock browse <sort> <filter>",
+    "summary": "42 个项目共用两个限时席位，每个项目跟随两家来源公司的业绩。用 `/stock browse price 项目股` 查看当前项目，预告满 24 小时开盘。",
+    "detail": "项目股不分红。停买后还有 72 小时可以卖出，到期按全体持股统一清算。详情页可对比现在卖出的净额与假如此刻清算能分到的金额。",
+    "group": "market"
+  },
+  {
+    "title": "持仓、旧股兑回与余款",
+    "page": "stock",
+    "command": "/stock portfolio",
+    "summary": "查持股数量、估值和可卖份额。旧物品股沿用游戏日行情直至市场切换，届时按转换时的报价免手续费兑回，原股数不会转成新公司股份。",
+    "detail": "用账户流水核对返还。若余额装不下旧股返还、周分红或项目清算款，腾出空间后用 `/stock claim` 领取余款。",
+    "group": "market"
+  },
+  {
+    "title": "方块财经与个人投资档案",
+    "page": "market-news",
+    "command": "/stock news",
+    "summary": "从快讯查公司季报和项目动态，给自选股设到价提醒。触发一次后会收到通知，股票仍保留在自选中。",
+    "detail": "用 `/stock record` 查个人盈亏与手续费，分红和旧股兑回另计。用 `/stock album` 看项目票根和股东徽章，选一枚徽章展示在主页。",
+    "group": "market"
+  },
+  {
+    "title": "每周模拟选股赛",
+    "page": "market-news",
+    "command": "/stock contest",
+    "summary": "每周选一家常驻公司，用独立的 500 点模拟资金按业绩价买入整数股。排名看业绩价的变化，持股溢价、手续费和分红都不计入。",
+    "detail": "每周只能确认一次。周一北京时间 08:00 结算，用 `/stock contest last` 查上周前十和自己的成绩。比赛不扣贡献值，也不发真实奖励。",
+    "group": "market"
+  }
+]

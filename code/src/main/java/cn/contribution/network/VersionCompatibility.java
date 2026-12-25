@@ -19,11 +19,13 @@ public final class VersionCompatibility {
     public static VersionPayload local() {
         return new VersionPayload(
                 FabricLoader.getInstance()
-                        .getModContainer(ContributionMod.MOD_ID)
-                        .orElseThrow()
-                        .getMetadata()
-                        .getVersion()
-                        .getFriendlyString(),
+                                .getModContainer(ContributionMod.MOD_ID)
+                                .orElseThrow()
+                                .getMetadata()
+                                .getVersion()
+                                .getFriendlyString()
+                        + "+"
+                        + BuildIdentity.ID,
                 SharedConstants.getCurrentVersion().name());
     }
 

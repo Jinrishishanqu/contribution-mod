@@ -7,6 +7,25 @@ public final class StockChartChecks {
     private static final int[] DOTS = {1, 2, 4, 64, 8, 16, 32, 128};
 
     public static void main(String[] args) {
+        var companies =
+                java.util.stream.LongStream.rangeClosed(1, 12)
+                        .mapToObj(
+                                id ->
+                                        new StockAnalysis.Line(
+                                                id,
+                                                "区间测试",
+                                                100,
+                                                java.util.Collections.nCopies(360, 10000)))
+                        .toList();
+        var packet =
+                new StockAnalysisPayload.View(
+                                null,
+                                new StockAnalysis.Comparison(360, 100, 459, companies, List.of()))
+                        .packet();
+        require(
+                packet.json().length() < 65535
+                        && packet.decode().comparison().lines().equals(companies),
+                "twelve companies, one year, dedicated optional channel");
         var payload = StockUiNetwork.clockPayload(454, 7600, List.of(), 42);
         var snapshot =
                 new com.google.gson.Gson().fromJson(payload.json(), StockUiNetwork.Snapshot.class);

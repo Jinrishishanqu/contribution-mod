@@ -14,6 +14,7 @@ import java.util.function.BooleanSupplier;
 /** One stable checkbox widget for market rows and industry filter options. */
 final class StockChoiceWidget extends AbstractWidget {
     private final Font font;
+    private final String label;
     private final BooleanSupplier selected;
     private final Runnable toggle;
 
@@ -28,6 +29,7 @@ final class StockChoiceWidget extends AbstractWidget {
             Runnable toggle) {
         super(x, y, width, height, label);
         this.font = font;
+        this.label = label.getString();
         this.selected = selected;
         this.toggle = toggle;
     }
@@ -49,7 +51,6 @@ final class StockChoiceWidget extends AbstractWidget {
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         boolean checked = selected.getAsBoolean();
         boolean hot = isHoveredOrFocused();
-        String label = getMessage().getString();
         if (hot) graphics.requestCursor(CursorTypes.POINTING_HAND);
         if (!label.isEmpty() && (hot || checked)) {
             UiKit.panel(

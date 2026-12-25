@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="批量制作箱子、木棍和红石元件，或用已有的鞘翅、海洋之心再做一件。"><title>基础配方 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="recipes-basics"><a class="skip-link" href="#recipes-basics">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="recipes-basics" data-page-title="基础配方">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>合成配方</div>
+        <h1>基础配方</h1>
+        <div class="prose">
+          <p class="lead">批量制作箱子、木棍和红石元件，或用已有的鞘翅、海洋之心再做一件。</p>
+          <dl class="facts"><div><dt>配方</dt><dd>6 个</dd></div><div><dt>制作</dt><dd>工作台</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#recipes-basics-使用说明">制作</a><a href="#recipes-basics-recipe-chest_from_logs">箱子</a><a href="#recipes-basics-recipe-dispenser_from_dropper">发射器</a><a href="#recipes-basics-recipe-dropper_from_cobbled_deepslate">投掷器</a><a href="#recipes-basics-recipe-elytra">鞘翅</a><a href="#recipes-basics-recipe-heart_of_the_sea">海洋之心</a><a href="#recipes-basics-recipe-sticks_from_logs">木棍</a><a href="#recipes-basics-screens">游戏实拍</a></details>
+          <div class="toolbar entry-filter"><input type="search" placeholder="筛选配方名或材料" aria-label="筛选配方名或材料"><span role="status"></span></div>
+          <section class="wiki-section" id="recipes-basics-使用说明">
+<h2>制作</h2>
+<p>打开工作台，按图摆放材料，图中的空位要留空。图案可以整体平移或左右翻转。材料表按制作一次计算。</p>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-chest_from_logs">
+<h2>箱子</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="箱子 × 4"><img class="item-icon" src="assets/images/icons/minecraft-chest.png" alt="箱子 × 4" width="128" height="128" loading="lazy" decoding="async"><span class="item-count">4</span></div><span class="slot-label">产物</span></div></div><figcaption>箱子 × 4</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>任意原版原木标签物品（含去皮原木、木头及菌柄）</td><td>8</td></tr>
+</tbody>
+</table></div>
+<p>用原木围一圈，中间留空，一次取出 4 个箱子。可以混用不同树种的原木。</p>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/chest_from_logs</code></td><td><code>minecraft:chest</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;misc&quot;,
+  &quot;pattern&quot;: [
+    &quot;LLL&quot;,
+    &quot;L L&quot;,
+    &quot;LLL&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;L&quot;: &quot;#minecraft:logs&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:chest&quot;,
+    &quot;count&quot;: 4
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-dispenser_from_dropper">
+<h2>发射器</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="木棍"><img class="item-icon" src="assets/images/source/minecraft/textures/item/stick.png" alt="木棍" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="线"><img class="item-icon" src="assets/images/source/minecraft/textures/item/string.png" alt="线" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="木棍"><img class="item-icon" src="assets/images/source/minecraft/textures/item/stick.png" alt="木棍" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="投掷器"><img class="item-icon" src="assets/images/icons/minecraft-dropper.png" alt="投掷器" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="线"><img class="item-icon" src="assets/images/source/minecraft/textures/item/string.png" alt="线" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="木棍"><img class="item-icon" src="assets/images/source/minecraft/textures/item/stick.png" alt="木棍" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="线"><img class="item-icon" src="assets/images/source/minecraft/textures/item/string.png" alt="线" width="16" height="16" loading="lazy" decoding="async"></div></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="发射器 × 1"><img class="item-icon" src="assets/images/icons/minecraft-dispenser.png" alt="发射器 × 1" width="128" height="128" loading="lazy" decoding="async"></div><span class="slot-label">产物</span></div></div><figcaption>发射器 × 1</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>木棍</td><td>3</td></tr>
+<tr><td>线</td><td>3</td></tr>
+<tr><td>投掷器</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>把投掷器放在弓形图案中央。三根线排在同一侧，无需先做弓。</p>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/dispenser_from_dropper</code></td><td><code>minecraft:dispenser</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;redstone&quot;,
+  &quot;pattern&quot;: [
+    &quot; TS&quot;,
+    &quot;TDS&quot;,
+    &quot; TS&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;T&quot;: &quot;minecraft:stick&quot;,
+    &quot;D&quot;: &quot;minecraft:dropper&quot;,
+    &quot;S&quot;: &quot;minecraft:string&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:dispenser&quot;,
+    &quot;count&quot;: 1
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-dropper_from_cobbled_deepslate">
+<h2>投掷器</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="红石粉"><img class="item-icon" src="assets/images/source/minecraft/textures/item/redstone.png" alt="红石粉" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="minecraft:cobbled_deepslate"><img class="item-icon" src="assets/images/icons/minecraft-cobbled_deepslate.png" alt="minecraft:cobbled_deepslate" width="128" height="128" loading="lazy" decoding="async"></div></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="投掷器 × 1"><img class="item-icon" src="assets/images/icons/minecraft-dropper.png" alt="投掷器 × 1" width="128" height="128" loading="lazy" decoding="async"></div><span class="slot-label">产物</span></div></div><figcaption>投掷器 × 1</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>minecraft:cobbled_deepslate</td><td>7</td></tr>
+<tr><td>红石粉</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>最下排中间放红石粉，正中央留空。石料要用开采得到的深板岩圆石。</p>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/dropper_from_cobbled_deepslate</code></td><td><code>minecraft:dropper</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;redstone&quot;,
+  &quot;pattern&quot;: [
+    &quot;CCC&quot;,
+    &quot;C C&quot;,
+    &quot;CRC&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;C&quot;: &quot;minecraft:cobbled_deepslate&quot;,
+    &quot;R&quot;: &quot;minecraft:redstone&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:dropper&quot;,
+    &quot;count&quot;: 1
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-elytra">
+<h2>鞘翅</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="slot-group"><div class="item-slot" title="下界合金碎片"><img class="item-icon" src="assets/images/source/minecraft/textures/item/netherite_scrap.png" alt="下界合金碎片" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="下界之星"><img class="item-icon" src="assets/images/source/minecraft/textures/item/nether_star.png" alt="下界之星" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="下界合金碎片"><img class="item-icon" src="assets/images/source/minecraft/textures/item/netherite_scrap.png" alt="下界合金碎片" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="幻翼膜"><img class="item-icon" src="assets/images/source/minecraft/textures/item/phantom_membrane.png" alt="幻翼膜" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="鞘翅"><img class="item-icon" src="assets/images/source/minecraft/textures/item/elytra.png" alt="鞘翅" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="幻翼膜"><img class="item-icon" src="assets/images/source/minecraft/textures/item/phantom_membrane.png" alt="幻翼膜" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="幻翼膜"><img class="item-icon" src="assets/images/source/minecraft/textures/item/phantom_membrane.png" alt="幻翼膜" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="幻翼膜"><img class="item-icon" src="assets/images/source/minecraft/textures/item/phantom_membrane.png" alt="幻翼膜" width="16" height="16" loading="lazy" decoding="async"></div></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="鞘翅 × 1"><img class="item-icon" src="assets/images/source/minecraft/textures/item/elytra.png" alt="鞘翅 × 1" width="16" height="16" loading="lazy" decoding="async"></div><span class="slot-label">产物</span></div></div><figcaption>鞘翅 × 1</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>下界合金碎片</td><td>2</td></tr>
+<tr><td>下界之星</td><td>1</td></tr>
+<tr><td>幻翼膜</td><td>4</td></tr>
+<tr><td>鞘翅</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>结果槽里只有新做的鞘翅。取走后再收好中央返还的原件，原件保留名称和附魔。两件都只剩 1 点耐久，先修好再飞。</p>
+<details class="source-details"><summary>查看成品的属性与组件</summary><pre class="code" data-language="json"><code>{
+  &quot;minecraft:damage&quot;: 431
+}</code></pre></details>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/elytra</code></td><td><code>minecraft:elytra</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;equipment&quot;,
+  &quot;group&quot;: &quot;contribution:elytra_duplication&quot;,
+  &quot;pattern&quot;: [
+    &quot;N#N&quot;,
+    &quot;PSP&quot;,
+    &quot;P P&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;N&quot;: &quot;minecraft:netherite_scrap&quot;,
+    &quot;#&quot;: &quot;minecraft:nether_star&quot;,
+    &quot;P&quot;: &quot;minecraft:phantom_membrane&quot;,
+    &quot;S&quot;: &quot;minecraft:elytra&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:elytra&quot;,
+    &quot;count&quot;: 1,
+    &quot;components&quot;: {
+      &quot;minecraft:damage&quot;: 431
+    }
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-heart_of_the_sea">
+<h2>海洋之心</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海洋之心"><img class="item-icon" src="assets/images/source/minecraft/textures/item/heart_of_the_sea.png" alt="海洋之心" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div><div class="slot-group"><div class="item-slot" title="海晶砂粒"><img class="item-icon" src="assets/images/source/minecraft/textures/item/prismarine_crystals.png" alt="海晶砂粒" width="16" height="16" loading="lazy" decoding="async"></div></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="海洋之心 × 2"><img class="item-icon" src="assets/images/source/minecraft/textures/item/heart_of_the_sea.png" alt="海洋之心 × 2" width="16" height="16" loading="lazy" decoding="async"><span class="item-count">2</span></div><span class="slot-label">产物</span></div></div><figcaption>海洋之心 × 2</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>海晶砂粒</td><td>8</td></tr>
+<tr><td>海洋之心</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>中心的海洋之心也会消耗。取出 2 个后，可以留下 1 个继续复制。</p>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/heart_of_the_sea</code></td><td><code>minecraft:heart_of_the_sea</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;misc&quot;,
+  &quot;pattern&quot;: [
+    &quot;PPP&quot;,
+    &quot;PHP&quot;,
+    &quot;PPP&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;P&quot;: &quot;minecraft:prismarine_crystals&quot;,
+    &quot;H&quot;: &quot;minecraft:heart_of_the_sea&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:heart_of_the_sea&quot;,
+    &quot;count&quot;: 2
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-recipe-sticks_from_logs">
+<h2>木棍</h2>
+<figure class="recipe-figure"><div class="recipe-layout"><div class="recipe-grid" aria-label="工作台三乘三配方"><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="item-slot empty" aria-label="空槽"></div><div class="slot-group"><div class="item-slot" title="任意原版原木标签物品（含去皮原木、木头及菌柄）"><img class="item-icon" src="assets/images/icons/minecraft-oak_log.png" alt="任意原版原木标签物品（含去皮原木、木头及菌柄）" width="128" height="128" loading="lazy" decoding="async"></div></div><div class="item-slot empty" aria-label="空槽"></div><div class="item-slot empty" aria-label="空槽"></div><div class="item-slot empty" aria-label="空槽"></div><div class="item-slot empty" aria-label="空槽"></div><div class="item-slot empty" aria-label="空槽"></div></div><span class="recipe-arrow" aria-hidden="true">→</span><div class="slot-group"><div class="item-slot" title="木棍 × 16"><img class="item-icon" src="assets/images/source/minecraft/textures/item/stick.png" alt="木棍 × 16" width="16" height="16" loading="lazy" decoding="async"><span class="item-count">16</span></div><span class="slot-label">产物</span></div></div><figcaption>木棍 × 16</figcaption></figure>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">材料</th><th scope="col">数量</th></tr></thead>
+<tbody>
+<tr><td>任意原版原木标签物品（含去皮原木、木头及菌柄）</td><td>2</td></tr>
+</tbody>
+</table></div>
+<p>任意一列上下相邻放两块原木，得到 16 根木棍。背包里的四格合成栏也能放下。</p>
+<details class="source-details"><summary>查看配方标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">配方标识符</th><th scope="col">成品物品标识符</th></tr></thead>
+<tbody>
+<tr><td><code>contribution:items/sticks_from_logs</code></td><td><code>minecraft:stick</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;type&quot;: &quot;minecraft:crafting_shaped&quot;,
+  &quot;category&quot;: &quot;misc&quot;,
+  &quot;pattern&quot;: [
+    &quot;L&quot;,
+    &quot;L&quot;
+  ],
+  &quot;key&quot;: {
+    &quot;L&quot;: &quot;#minecraft:logs&quot;
+  },
+  &quot;result&quot;: {
+    &quot;id&quot;: &quot;minecraft:stick&quot;,
+    &quot;count&quot;: 16
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="recipes-basics-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/craft.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/craft.png" alt="原木合成箱子，八块原木围成一圈，中间留空。一次可以取出四个箱子。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原木合成箱子</strong><small>安装模组 · 2560 × 1351</small></div>八块原木围成一圈，中间留空。一次可以取出四个箱子。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="recipes.html#recipes"><small>上一篇</small>配方目录</a><a href="recipes-wings.html#recipes-wings"><small>下一篇</small>添翼配方</a></footer>
+      </article>
+      <nav class="toc" id="toc-recipes-basics" aria-label="本页目录"><strong>本页目录</strong><a href="#recipes-basics-使用说明">制作</a><a href="#recipes-basics-recipe-chest_from_logs">箱子</a><a href="#recipes-basics-recipe-dispenser_from_dropper">发射器</a><a href="#recipes-basics-recipe-dropper_from_cobbled_deepslate">投掷器</a><a href="#recipes-basics-recipe-elytra">鞘翅</a><a href="#recipes-basics-recipe-heart_of_the_sea">海洋之心</a><a href="#recipes-basics-recipe-sticks_from_logs">木棍</a><a href="#recipes-basics-screens">游戏实拍</a><a class="to-top" href="#recipes-basics">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从服务器社区或 /weekly 阅读最新一期。每周一早上换周，归档后全服玩家会在邮局收到一封周报。第一期发布前可以先看本周预览。"><title>服务器周报 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="weekly"><a class="skip-link" href="#weekly">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="weekly" data-page-title="服务器周报">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器社区</div>
+        <h1>服务器周报</h1>
+        <div class="prose">
+          <p class="lead">从服务器社区或 <code>/weekly</code> 阅读最新一期。每周一早上换周，归档后全服玩家会在邮局收到一封周报。第一期发布前可以先看本周预览。</p>
+          <dl class="facts"><div><dt>最新一期</dt><dd><code>/weekly</code></dd></div><div><dt>本周预览</dt><dd><code>/weekly now</code></dd></div><div><dt>往期合订本</dt><dd><code>/weekly archive</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#weekly-阅读">看本周和往期</a><a href="#weekly-摘要">数字如何统计</a><a href="#weekly-公开动态">从周报访问现场</a><a href="#weekly-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="weekly-阅读">
+<h2>看本周和往期</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">入口</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td><code>/weekly</code></td><td>阅读最新一期。第一期还没发布时显示本周预览。</td></tr>
+<tr><td><code>/weekly now</code></td><td>查看本周进行中的统计和接下来七天的活动。</td></tr>
+<tr><td><code>/weekly archive</code></td><td>按周一日期查往期，每页六期。</td></tr>
+<tr><td>公共动态与预告</td><td>点击标题可直接打开大事记、设施、维修单或活动详情。</td></tr>
+</tbody>
+</table></div>
+<p>统计从北京时间周一 08:00 开始，到下周一 08:00 换期。周一 08:05 起，主服在结算后发出上一期。停服期间错过的周报会在重启后依次补发。</p>
+</section>
+<section class="wiki-section" id="weekly-摘要">
+<h2>数字如何统计</h2>
+<p><a class="wikilink" href="tasks.html#tasks">全服挑战</a>显示当周主题、参与人数和获章情况。本周预览中的数字大约每分钟更新。</p>
+<p>新委托按玩家托管奖励的时间统计。任务奖励按实际到账的笔数和总额统计。例如周日完成任务，周一上午九点才领到奖励，这笔奖励算在新的一周。</p>
+<p>常驻公司按统计期内已结算的有效分比较，分红取实际分出的点数。市场记录只覆盖部分时段时，周报会列出有效时间范围。</p>
+</section>
+<section class="wiki-section" id="weekly-公开动态">
+<h2>从周报访问现场</h2>
+<p>公共动态会精选当周<a class="wikilink" href="chronicle.html#chronicle">大事记</a>、新登记的<a class="wikilink" href="landmarks.html#landmarks">设施</a>、近期维修和活动。前往设施前，可从详情查看手册、停机步骤及维修记录。</p>
+<p>归档周报保留当时的统计摘要。公开条目在阅读时重新核对，取消的活动、撤下的手记和已归档的设施不再出现在周报中。往期里的活动预告指那一期的下一周。</p>
+</section>
+<section class="wiki-section" id="weekly-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/weekly.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/weekly.png" alt="本周预览，统计周期和活动预告分开显示，示例存档中的数据只用于演示。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>本周预览</strong><small>安装模组 · 2560 × 1351</small></div>统计周期和活动预告分开显示，示例存档中的数据只用于演示。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/highlights.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/highlights.png" alt="周报中的预告，公共动态中同时列出新登记的中央仓库和开机仪式预告。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>周报中的预告</strong><small>安装模组 · 2560 × 1351</small></div>公共动态中同时列出新登记的中央仓库和开机仪式预告。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="events.html#events"><small>上一篇</small>活动中心</a><a href="profiles.html#profiles"><small>下一篇</small>个人主页与收藏图鉴</a></footer>
+      </article>
+      <nav class="toc" id="toc-weekly" aria-label="本页目录"><strong>本页目录</strong><a href="#weekly-阅读">看本周和往期</a><a href="#weekly-摘要">数字如何统计</a><a href="#weekly-公开动态">从周报访问现场</a><a href="#weekly-screens">游戏实拍</a><a class="to-top" href="#weekly">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

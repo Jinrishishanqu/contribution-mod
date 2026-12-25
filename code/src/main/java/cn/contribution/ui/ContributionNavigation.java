@@ -26,6 +26,7 @@ public final class ContributionNavigation {
         return switch (p[0]) {
             case "home", "close" -> "close";
             case "leaderboards" -> "home";
+            case "activity_raw" -> "activity";
             case "leaderboard_industries" -> "leaderboards";
             case "ranking" ->
                     p.length < 2 || p[1].equals("balance")

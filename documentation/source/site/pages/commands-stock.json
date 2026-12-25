@@ -1,0 +1,169 @@
+{
+  "id": "commands-stock",
+  "title": "股票命令",
+  "summary": "用 `/stock` 查行情，`/stock help` 查看常用操作。帮助中点青色文字直接查看，点金色文字只填入命令。交易命令发出后会直接尝试成交。",
+  "sections": [
+    {
+      "id": "用途",
+      "title": "先查报价和可卖数量",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "用 `/stock browse price 采矿冶金` 在原版对话框中按价格查矿业公司。找到目标公司后记下编号。",
+            "用 `/stock sectors` 比较近 24 小时和 7 天业绩。常驻股显示预算和合格持股，项目股没有分红。下方另列[行业扶持](page:swan)。",
+            "用 `/stock portfolio` 核对持有和可卖股数。刚买的股份要到下一个现实整点后才可卖出。同一家公司每小时最多买一次、卖一次。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "用 `/stock browse price 项目股` 打开原版列表，按价格查看已上市的项目。预告中的项目还不能买入，进入退市期后只可卖出。"
+        },
+        {
+          "type": "p",
+          "text": "在详情和核对页查交易影响。常驻股显示本周分红资格与估算，项目股比较立即卖出和假定全体清算的净额。实际结果还会随持股与业绩变化。计算示例见[股票市场](page:stock)。"
+        },
+        {
+          "type": "details",
+          "title": "排序、筛选与补全",
+          "blocks": [
+            {
+              "type": "table",
+              "columns": [
+                "目的",
+                "写法"
+              ],
+              "rows": [
+                [
+                  "排序",
+                  "`/stock browse` 后选择 `name` 名称、`price` 股价、`change` 涨跌、`points` 业绩、`budget` 预算或 `owned` 持仓。`risk` 为旧股保留。"
+                ],
+                [
+                  "筛选",
+                  "排序后可填行业名、`常驻公司`、`项目股`、`退市`、公司名称或编号。省略筛选词或填 `all` 查看全部。"
+                ],
+                [
+                  "查指定编号",
+                  "`/stock browse price #54` 按编号筛选。查走势和下单用纯数字，比如 `/stock check 54 week`，不要加 `#`。"
+                ],
+                [
+                  "补全",
+                  "按 `Tab` 可补全常驻公司名、物品路径、时间范围、方向和常用股数。项目当期编号要从市场查看。"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "文字买卖会直接提交",
+          "style": "warn",
+          "text": "`/stock buy`、`/stock sell` 和 `/stock batch` 按服务器收到命令时的条件尝试成交。股价分档变化，多股成交额可能与屏幕报价乘以股数不同。想先核对金额，请在[股票市场](page:stock)操作。"
+        }
+      ]
+    },
+    {
+      "id": "示例",
+      "title": "按公司名或编号查走势",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "mcfunction",
+          "text": "/stock check \"天际建筑\" month\n/stock check brick week\n/stock check 54 year"
+        },
+        {
+          "type": "p",
+          "text": "前两条命令用公司名和物品路径查同一家公司。第三条中的 54 是示例，请换成市场实际编号。中文名和带命名空间的物品标识符要加英文双引号，例如 `/stock check \"minecraft:brick\" all`。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "范围",
+            "显示内容"
+          ],
+          "rows": [
+            [
+              "`week`",
+              "近 7 天"
+            ],
+            [
+              "`month`",
+              "近 30 天，专用客户端点开行情行时默认使用"
+            ],
+            [
+              "`year`",
+              "近 360 天，省略范围时使用"
+            ],
+            [
+              "`all`",
+              "上市以来"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "公司按 UTC 日期记录价格，日内成交或整点结算会更新当天记录。查看旧股历史时，日期仍按原来的游戏日显示。同一个项目重新上市会换编号。想看已经清算的一期，请输入 `/stock check 54 all`，把 54 换成原编号。"
+        },
+        {
+          "type": "p",
+          "text": "文字批量交易用 `/stock batch <buy|sell> <每只股数> <编号,编号>`。一次最多 20 只，用英文逗号分隔。每个编号必须是 1 至 18 位正整数，同一编号不能重复，例如 `1,01` 会被拒绝。"
+        },
+        {
+          "type": "details",
+          "title": "单笔和批量订单如何重试",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "先查 `/stock portfolio` 和 `/contribution history source=contribution:stock`。如果仍要尝试原交易，点回执中的「填入原请求重试命令」，核对后再发送。原请求号是完整的 `UUID`。"
+            },
+            {
+              "type": "table",
+              "columns": [
+                "类型",
+                "参数顺序"
+              ],
+              "rows": [
+                [
+                  "单笔",
+                  "`/stock retry <原请求号> <buy|sell> <股票> <股数>`"
+                ],
+                [
+                  "批量",
+                  "`/stock batch-retry <原请求号> <buy|sell> <每只股数> <编号,编号>`"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "保留原方向、股票写法和股数。批量还要保留原编号顺序。已成交的部分不会再买卖一次，尚未成交的部分可能按当前条件成交。"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "账户余额装不下全部分红、项目清算款或旧股返还时，先腾出余额空间，再输入 `/stock claim` 领取余款。"
+        }
+      ]
+    },
+    {
+      "id": "资讯",
+      "title": "跟踪公司与自选股",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/stock news\n/stock watch\n/stock record",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "通过快讯找到公司编号后，用 `/stock report 3` 查看编号为 3 的公司报告。`/stock watch add 3` 将其加入自选。用 `/stock watch remove 3` 移除。"
+        },
+        {
+          "type": "p",
+          "text": "输入 `/stock contest` 查看模拟赛，`/stock album` 查看股东纪念册。完整规则见[市场资讯](page:market-news)。"
+        }
+      ]
+    }
+  ]
+}

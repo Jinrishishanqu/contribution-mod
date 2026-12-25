@@ -1,5 +1,6 @@
 // Original 32 px pixel art. No source textures or external tools are needed.
 // Run from any directory with Node 22.15+ after editing the silhouettes below.
+import { drawWeapon } from './arsenal-art.mjs';
 import { crc32, deflateSync } from 'node:zlib';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const resources = root + '/code/src/main/resources';
 const pack = resources + '/assets/contribution/';
-const tiles = root + '/wiki/assets/images/atlas/';
+const tiles = root + '/docs/assets/images/atlas/';
 const catalog = resources + '/contribution/cosmetics.json';
 const size = 32, frames = 8;
 const families = { sword:'剑', axe:'斧', pickaxe:'镐', shovel:'铲', hoe:'锄', spear:'矛', bow:'弓', crossbow:'弩', fishing_rod:'钓鱼竿', mace:'重锤' };
@@ -50,6 +51,7 @@ function png(rows, extra=[]) {
   return Buffer.concat([...chunks,chunk('IEND',Buffer.alloc(0))]);
 }
 function draw(family, theme, pose, frame) {
+  if (Object.hasOwn(families,family)) return drawWeapon(family,theme,pose,frame);
   const colors=sets[theme][2].split(' ').map(hex=>parseInt(hex+'ff',16));
   const field = () => Array.from({length:size},()=>Array(size).fill(0));
   const raw=field(), light=field();
@@ -91,240 +93,71 @@ function draw(family, theme, pose, frame) {
     dot(x,y,0,5,light);
     for(let a=1;a<n;a++) for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]) pixel(x+a*dx,y+a*dy,a===1?4:3,light);
   }
-  function crest(x,y,dir=1) {
-    const X=k=>x+k*dir;
-    if(rose) {
-      for(const [a,b] of [[0,2],[2,0],[-2,0],[0,-2]]) dot(x+a,y+b,1,3);
-      line(4,0,x-1,y-2,x+1,y-2); dot(x,y,1,2); pixel(x,y,5);
-      line(7,0,X(3),y+2,X(5),y+2,X(6),y+1);
-    } else if(space) {
-      poly(2,x-4,y,x-1,y-1,x,y-5,x+1,y-1,x+4,y,x+1,y+1,x,y+4,x-1,y+1);
-      line(7,0,x-3,y,x+3,y);line(4,0,x,y-3,x,y+3); glint(x,y,phase>2?2:1);
-    } else if(sun) {
-      poly(2,X(-3),y+1,X(-2),y-3,x,y-2,X(2),y-6,X(3),y-1,X(1),y+2);
-      poly(4,X(-1),y+1,X(-1),y-2,x,y-1,X(2),y-3,X(1),y+1);
-      pixel(x,y,5);
-    } else {
-      line(3,1,X(-2),y-3,X(-3),y,X(-1),y+2,X(2),y+1,X(2),y-1,x,y-1);
-      line(4,0,X(-2),y-3,X(-3),y,X(-1),y+2,X(1),y+2);
-      pixel(x,y,5);
-    }
-  }
-  function handle(length=23) {
-    line(1,1,4,27,length,31-length); line(7,0,3,27,length-1,31-length);
-    line(6,0,5,27,length,32-length);
-    for(let i=5;i<length-2;i+=3) line(i%2?2:6,0,i-1,30-i,i+1,32-i);
-    dot(4,27,2,6);line(7,0,2,27,4,25,6,27);pixel(4,27,8);pixel(3,28,3);
-    line(8,0,10,20,12,22);
-  }
-  function blade() {
-    if(tide) {
-      poly(2,10,18,15,10,20,8,19,6,29,2,27,10,23,13,22,11,19,17,13,21);
-      poly(3,10,18,15,11,21,9,20,7,29,2,22,10,17,14,13,19);
-      line(4,0,12,15,15,10,20,8,19,6,28,3);
-      line(5,0,16,10,20,8); line(3,0,20,15,22,11,24,12,27,9);
-    } else if(sun) {
-      poly(2,9,17,24,2,29,2,28,8,25,9,25,12,15,22);
-      poly(3,10,17,24,2,29,2,13,19);
-      line(4,0,11,16,24,3,28,3); line(6,0,15,20,26,9);
-      for(let i=14;i<=23;i+=3) line(4,0,i,30-i,i+1,31-i);
-      poly(4,19,7,23,1,23,4);
-    } else if(rose) {
-      poly(2,10,19,13,12,15,13,19,6,21,8,29,2,24,11,25,12,18,16,19,18,12,21);
-      poly(3,10,19,13,12,15,13,19,6,21,8,29,2,11,20);
-      line(4,0,12,19,28,3);line(7,0,12,16,16,14,17,11,21,10,22,7);
-      line(8,0,17,13,17,11,19,10);
-    } else {
-      poly(2,10,18,18,10,18,13,12,21);poly(3,20,8,29,2,23,11,20,11);
-      line(7,0,12,20,28,3);line(4,0,11,17,18,10);line(5,0,23,6,28,3);
-      line(3,0,16,18,23,13,24,12);line(3,0,13,12,18,7);
-    }
-    line(6,1,5,15,9,16,15,22,16,26); line(8,0,5,14,10,16,15,21,17,26);
-    crest(10,21);
-  }
-  function ranged() {
-    const pull=['pulling_0','pulling_1','pulling_2'].indexOf(pose)+1;
-    if(family==='bow') {
-      const a=28+Math.min(1,pull),b=4+pull,mid=pull?15+3*pull:16;
-      line(8,0,a,b,mid,mid,b,a);
-      for(const reverse of [false,true]) {
-        const arm=(c,r,...p)=>line(c,r,...(reverse?p.map((_,i)=>p[i^1]):p));
-        arm(1,1,10,10,16,5,22,4,a,b);
-        arm(3,1,10,10,16,5,22,4,a,b);
-        arm(4,0,9,9,16,4,22,3,a,b-1);
-        arm(2,0,11,11,17,6,23,5,a,b+1);
-        arm(7,0,13,9,16,8,20,8,23,6);
-        if(sun) arm(3,0,14,6,15,2,17,5,21,1,20,5);
-        if(space) arm(7,0,21,1,25,2,27,b-1);
-        if(rose) arm(7,1,19,5,22,7,26,6);
-        if(tide) arm(3,0,15,5,19,2,22,2,25,4);
-        arm(8,1,a-2,b,a,b-1);
-      }
-      line(6,1,7,13,13,7); line(8,0,6,13,13,6);
-      crest(10,10);
-      if(pull) {
-        const tip=Math.max(2,mid-18);
-        line(1,1,mid,mid,tip,tip);line(8,0,mid,mid,tip,tip);
-        poly(3,tip,tip,tip+6,tip+1,tip+3,tip+3,tip+1,tip+6);
-        line(5,0,tip,tip,tip+5,tip+1);
-        line(7,0,mid-3,mid,mid-1,mid,mid,mid-1,mid,mid-3);
-      }
-    } else {
-      const charged=pose==='arrow'||pose==='firework',t=charged?3:pull;
-      const mid=12+4*t;
-      line(8,0,26,3,mid,mid,3,26);
-      line(1,2,9,9,28,28);line(6,2,16,16,28,28);line(7,0,13,10,29,26);
-      line(3,1,10,10,25,25);line(4,0,13,13,26,26);
-      line(6,1,3,26,4,18,7,12,12,7,18,4,26,3);
-      line(3,1,2,24,4,17,8,11,11,8,17,4,24,2);
-      line(4,0,2,24,3,17,7,10,10,7,17,3,24,2);
-      line(7,0,5,23,7,16,11,11,16,7,23,5);
-      line(8,0,3,22,5,24,3,26);line(8,0,22,3,24,5,26,3);
-      crest(7,16);crest(16,7,-1);
-      jewel(25,25);
-      if(charged) {
-        line(1,1,5,5,22,22);line(8,0,5,5,22,22);
-        if(pose==='arrow') {
-          poly(7,2,2,10,3,6,6,3,10);line(5,0,2,2,9,3);
-          line(4,0,2,3,3,9);line(3,1,16,19,19,22);line(3,1,19,16,22,19);
-        } else {
-          poly(5,3,7,7,3,14,10,10,14);
-          for(let i=5;i<11;i+=3) line(0,0,i,i+2,i+3,i-1);
-          poly(0,1,1,9,2,2,9);poly(4,2,2,7,2,2,7);
-          for(let y=1;y<15;y++) for(let x=1;x<15;x++) if(raw[y][x]===colors[0]||raw[y][x]===colors[4]) raw[y][x]=0xff464aff;
-          line(5,0,2,2,5,2);
-        }
-      } else jewel(10,10);
-    }
-  }
   switch(family) {
-    case 'bow': case 'crossbow': ranged();break;
-    case 'sword':handle(13);blade();break;
-    case 'fishing_rod':
-      if(!pose) {
-        line(8,0,28,3,28,16,26,21,24,23);
-        line(7,0,24,24,24,27,22,29,20,28,20,26);
-        dot(24,23,2,3);line(5,0,22,22,26,22);
+    case 'fold_rule':
+      line(6,3,5,23,22,6);line(8,2,5,22,22,5);line(5,0,3,21,20,4);
+      for(let i=0;i<5;i++) line(1,0,6+i*3,19-i*3,7+i*3,20-i*3);
+      line(1,3,6,24,25,24);line(3,2,6,23,25,23);line(4,0,6,21,26,21);
+      for(let x=11;x<=25;x+=3)line(1,0,x,24,x,25);
+      jewel(6,23,2);glint(10+frame*2,21,2);break;
+    case 'pocket_watch': {
+      dot(16,5,4,7);dot(16,5,2,1);line(8,1,13,7,19,7);
+      dot(16,18,11,6);dot(16,17,10,4);dot(16,17,9,8);dot(16,17,8,1);
+      for(let i=0;i<8;i++){
+        const a=Math.PI*i/4;
+        dot(16+Math.round(7*Math.cos(a)),17+Math.round(7*Math.sin(a)),0,8);
       }
-      handle(17);line(2,1,12,19,21,9,28,3);line(4,0,12,18,21,8,29,2);
-      for(let i=15;i<=27;i+=4)line(8,0,i,29-i,i+2,31-i);
-      line(7,0,13,20,17,20,18,16,22,14,22,11,26,9,27,6,29,5);
-      dot(13,23,4,1);dot(13,23,3,6);crest(13,23);
-      line(8,0,15,26,17,28,19,27);break;
-    case 'spear':
-      if(pose) {
-        line(1,1,6,6,29,29);line(7,0,6,5,29,28);
-        for(let i=9;i<26;i+=5)line(6,0,i-1,i+1,i+1,i-1);
-        line(8,0,20,22,22,20);line(8,0,26,28,28,26);
-        poly(2,1,1,10,4,8,6,6,8,4,10);poly(4,1,1,10,4,7,6);line(5,0,2,2,7,5);
-        if(tide) {line(3,0,3,10,7,12,11,11,12,7,10,3);line(4,0,3,10,3,6);}
-        if(sun) {poly(4,1,1,12,7,8,8,7,12);line(3,0,2,2,9,9);}
-        if(rose) {line(7,1,6,10,4,14,10,11);line(7,1,10,6,14,4,11,10);}
-        if(space) {line(7,0,2,9,4,13,7,13);line(7,0,9,2,13,4,13,7);}
-        crest(9,9); break;
-      }
-      handle(23);
-      poly(2,15,12,20,6,30,1,25,11,19,16,19,12);
-      poly(3,15,12,20,6,30,1,19,12);line(5,0,21,7,29,2);line(4,0,15,15,24,6);
-      line(7,0,12,12,16,12,19,15,19,19);
-      if(tide) line(3,0,14,11,16,5,20,3,18,7,17,10);
-      if(sun) {poly(3,14,13,14,6,19,8);poly(4,19,18,24,13,25,17);}
-      if(rose) {poly(6,13,11,10,5,16,7,19,11);line(7,0,11,6,16,10);crest(21,10);}
-      if(space) {line(7,0,13,9,16,4,21,3);line(7,0,22,18,27,15,28,10);}
-      crest(16,15);break;
-    case 'axe':
-      handle(27);
-      poly(2,6,5,14,7,22,6,25,12,24,17,28,24,20,23,12,19,8,13);
-      poly(3,6,5,14,7,20,7,17,11,18,16,22,20,28,24,18,22,10,16);
-      poly(4,6,5,10,11,16,18,23,22,28,24,19,23,11,18,7,12);
-      line(5,0,6,6,8,13,13,19,20,22);
-      line(6,1,14,6,25,17);line(8,0,15,5,26,16);crest(20,11);
-      if(sun) {
-        poly(3,20,4,22,1,29,1,30,11,25,10);line(4,0,22,2,29,2,30,9);
-        line(2,0,9,8,15,15,22,19);line(4,0,11,9,15,14,20,17);
-      } else if(space) {
-        line(7,0,21,3,25,1,29,4,30,10,26,11);
-        poly(1,10,9,15,9,20,14,21,19,14,15);
-        line(7,0,10,9,14,14,20,18);glint(15,12,phase>2?2:1);
-      } else if(rose) {
-        line(7,1,11,7,10,4,14,2,18,4,19,7);crest(13,7);
-        line(6,0,11,9,15,11,14,14,18,15,19,18,23,20);
-      } else {
-        line(7,0,10,7,10,4,14,2,16,5,13,5);line(7,0,23,16,27,15,29,17,27,19);
-      }
-      break;
-    case 'pickaxe': case 'hoe': {
-      const pick=family==='pickaxe';
-      handle(25);
-      if(sun) {
-        poly(3,7,4,7,10,16,5,16,10,21,6);line(4,0,7,8,11,5,15,5);
-        if(pick) poly(4,24,12,21,19,26,17,21,24,28,22);
-      }
-      if(rose) {
-        poly(6,4,5,6,10,11,8,13,4);line(7,0,6,9,8,6,12,5);
-        poly(7,13,5,16,10,19,9,21,6);
-      }
-      if(space) {
-        line(7,0,6,7,9,7,13,9);
-        if(pick) line(7,0,22,17,24,22,24,25,21,27);
-      }
-      poly(2,3,4,10,2,17,3,23,7,20,12,14,7,9,5);
-      poly(3,3,4,10,2,17,3,23,7,16,5,10,4);
-      line(5,0,4,4,10,2,15,3);
-      if(pick) {
-        poly(2,20,10,24,7,28,13,29,22,27,28,25,19);
-        line(3,1,23,10,27,15,28,21,27,26);line(4,0,24,8,28,14,29,21,27,28);
-      } else {
-        poly(3,17,9,25,9,29,12,24,17,20,13);
-        line(5,0,24,17,29,12);line(4,0,23,16,28,11);
-      }
-      if(space) {line(1,1,12,2,12,4);line(8,0,11,2,11,4);if(pick)line(7,0,26,18,29,18);}
-      if(rose && pick) {line(7,0,25,13,22,17,26,19,26,21);dot(26,19,1,4);}
-      crest(21,10);break;
+      const a=frame*Math.PI/4;
+      line(7,0,12,14,16,17);line(5,0,16,17,16+Math.round(6*Math.sin(a)),17-Math.round(6*Math.cos(a)));
+      dot(16,17,1,3);glint(9,11,2);break;
     }
-    case 'shovel':
-      handle(20);poly(2,13,11,19,5,28,3,29,12,23,18,18,18);
-      poly(3,13,11,19,5,28,3,19,14);
-      line(4,0,14,11,19,6,28,3,29,11,26,15);
-      line(5,0,20,5,27,3);line(4,0,18,14,25,7);
-      if(tide) {
-        line(7,0,17,11,19,7,23,5);line(7,0,20,14,24,12,27,7);dot(21,11,1,5);
-      } else if(sun) {
-        poly(3,15,9,15,4,20,6,23,1,25,5);poly(3,24,16,30,16,27,12,30,10);
-        line(4,0,16,7,20,7,23,4,24,6);line(6,1,20,11,25,6);line(4,0,20,11,25,6);
-      } else if(rose) {
-        poly(6,15,12,15,4,21,3,26,6,19,12);poly(7,19,14,24,14,30,8,27,17,22,18);
-        line(8,0,16,5,21,4,24,6);line(4,1,18,12,25,6);line(5,0,18,12,25,6);
-      } else {
-        poly(1,17,9,24,5,27,5,25,12,21,14);line(7,0,16,9,24,4,27,4);crest(22,10);
+    case 'chunk_dial':
+      poly(1,3,10,16,3,29,10,29,21,16,29,3,21);
+      poly(2,4,11,16,18,16,27,4,20);poly(6,16,18,28,11,28,20,16,27);
+      poly(3,3,10,16,3,29,10,16,17);
+      for(let i=0;i<=3;i++){
+        line(4,0,4+i*4,10-i*2,16+i*4,16-i*2,16+i*4,27-i*2);
+        line(8,0,4+i*4,10+i*2,16+i*4,4+i*2);line(3,0,4+i*4,11+i*2,4+i*4,21+i*2);
       }
-      line(8,1,12,12,19,19);crest(16,15);break;
-    case 'mace':
-      handle(21);
-      if(sun) {
-        for(let i=0;i<8;i++) {
-          const a=i*Math.PI/4;
-          line(3,1,20+Math.round(6*Math.cos(a)),11+Math.round(6*Math.sin(a)),20+Math.round(9*Math.cos(a)),11+Math.round(9*Math.sin(a)));
-        }
-        dot(20,11,8,6);dot(20,11,7,4);dot(20,11,6,2);crest(20,11);break;
+      line(5,0,4,10+phase*2,16,16+phase*2,28,10+phase*2);jewel(16,10,1);break;
+    case 'reed_pipe':
+      line(6,3,6,25,25,6);line(7,2,5,25,24,6);line(8,0,4,23,23,4);
+      for(let i=0;i<4;i++)dot(10+i*3,21-i*3,1,1);
+      for(const x of [6,21,24])line(3,1,x-2,29-x,x+2,33-x);
+      line(4,0,20,13,24,19,22+phase,24);jewel(22+phase,24,1);
+      dot(10,10-phase,1,4);line(4,0,11,10-phase,11,5-phase,14,6-phase);break;
+    case 'heart_box':
+      poly(1,4,13,16,9,28,13,26,24,16,28,6,24);
+      poly(2,5,15,16,19,16,27,7,23);poly(6,16,19,27,15,25,23,16,27);
+      line(8,1,5,15,16,19,27,15);jewel(16,20,2);
+      for(const x of [12,20])dot(x,10-phase,4,3);
+      poly(3,8,10-phase,16,17-phase,24,10-phase);line(4,0,10,11-phase,15,15-phase);
+      line(5,0,10,9-phase,11,8-phase,13,8-phase);break;
+    case 'hand_game':
+      for(let i=0;i<3;i++){
+        const x=3+i*6,y=8-Math.trunc(i===1?phase:0);
+        poly(1,x,y,x+11,y-2,x+13,y+14,x+2,y+16);
+        poly(i===1?5:8,x+1,y+1,x+10,y-1,x+12,y+13,x+3,y+15);
+        if(i===0)dot(x+5,y+7,3,2);
+        if(i===1) {line(2,1,x+5,y+3,x+9,y+10);line(2,1,x+9,y+3,x+5,y+10);}
+        if(i===2) {line(2,1,x+6,y+4,x+7,y+9);line(4,0,x+9,y+3,x+10,y+9);}
       }
-      if(rose) {
-        for(const [x,y] of [[19,6],[14,11],[23,7],[25,12],[20,16]]) {
-          dot(x,y,5,2);dot(x,y-1,4,3);line(4,0,x-3,y-3,x,y-5,x+2,y-4);
-        }
-        dot(20,11,5,6);crest(20,11);line(7,1,12,15,9,13,9,10);
-        line(8,0,11,15,8,12,9,9);break;
+      jewel(16,26,2);break;
+    case 'palette_fan':
+      for(let i=0;i<6;i++){
+        const a=(-.93+.37*i)*(1-phase*.05), x=16+Math.round(Math.sin(a)*22),y=27-Math.round(Math.cos(a)*22);
+        line(1,2,16,26,x,y);line([6,7,8,2,3,4][i],2,16,24,x,y);
+        line(8,0,16,26,x,y);
       }
-      if(space) {
-        dot(20,11,8,2);dot(20,11,7,3);dot(20,11,6,0);crest(20,11);
-        line(7,0,11,14,9,18,16,17,26,11,30,6,28,6);
-        glint(12+frame*2,17-Math.trunc(frame*frame/6),2);break;
+      jewel(16,26,2);break;
+    case 'wind_rose':
+      dot(16,16,11,6);dot(16,16,10,8);dot(16,16,9,1);
+      for(let i=0;i<8;i++){
+        const a=Math.PI*i/4;
+        line(i%2?2:3,1,16,16,16+Math.round((i%2?8:12)*Math.cos(a)),16+Math.round((i%2?8:12)*Math.sin(a)));
       }
-      for(const [x,y] of [[11,9],[21,2],[29,10],[21,19]]) dot(x,y,2,7);
-      poly(2,11,10,20,2,29,11,20,21);
-      poly(3,11,10,20,2,29,11,20,15);
-      line(4,1,13,10,20,4,28,11,20,18,13,10);
-      line(5,0,12,10,20,3,22,5);dot(20,11,5,1);crest(20,11);break;
+      poly(7,6+phase,25,13,14,19,18);poly(5,26-phase,6,13,14,19,18);
+      jewel(16,16,2);break;
     case 'sugar_die':
       poly(7,4,9,16,3,27,9,27,22,16,29,4,22);
       poly(8,4,9,16,15,16,29,4,22);
@@ -400,20 +233,24 @@ function displayFor(family,pose) {
     'firstperson_'+(side===1?'right':'left')+'hand',
     {rotation:[pitch,side===1?yaw:leftYaw,side*roll],translation:[x,y,z],scale:[scale,scale,scale]}
   ]));
-  if(['sword','axe','shovel','hoe','pickaxe','mace'].includes(family)) return paired(0.5,3.3,-2.6,-73,30,0.565,0,102);
+  if(['sword','axe','shovel','hoe','pickaxe','mace'].includes(family)){
+    const hand=side=>({rotation:[0,-74*side,55*side],translation:[0,4,0.7],scale:[0.9,0.9,0.45]});
+    return {...paired(-1.75,3.75,-3.0,-78,28,0.595,0,102),thirdperson_righthand:hand(1),thirdperson_lefthand:hand(-1)};
+  }
   if(family==='fun') return paired(0,4.1,-2.1,-58,12,0.45,0,118);
-  if(family==='bow') return pose ? paired(0,3.35,-1.3,-83,25,0.56) : paired(0.25,3.45,-2.4,-79,27,0.56,0,104);
+  if(family==='bow') return pose ? paired(0,3.35,-1.3,-83,25,0.56) : paired(-1.2,3.65,-2.95,-79,27,0.56,0,101);
   if(family==='crossbow') {
     // The raised charging pose presents the stock edge-on at the vanilla -90°.
     // Keep the string visible above the hotbar without rotating the loaded projectile.
     const pull=pose.startsWith('pulling_');
-    const translation=pull ? [0.6,5.65,0.25] : pose ? [1.13,4,1.13] : [0.5,3.5,-2.8];
+    const translation=pull ? [0.6,5.65,0.25] : pose ? [1.13,4,1.13] : [-0.85,3.85,-3.1];
     const scale=pull?0.60:pose?0.65:0.55;
     const hand=angle=>({rotation:[pull?-59:pose?-87:-77,0,angle],translation,scale:[scale,scale,scale]});
     return {firstperson_righthand:hand(-55),firstperson_lefthand:hand(35)};
   }
+  if(family==='fishing_rod')return paired(-0.7,2.6,-1.35,88,25,0.64);
   if(family==='spear'&&pose) {
-    const hand=side=>({rotation:[-20,90*side,-35*side],translation:[2.9,2,-1.65],scale:[1.21,1.21,0.64]});
+    const hand=side=>({rotation:[-20,90*side,-35*side],translation:[-0.4,2.2,-3.0],scale:[1.21,1.21,0.605]});
     return {firstperson_righthand:hand(1),firstperson_lefthand:hand(-1)};
   }
 }
@@ -426,6 +263,9 @@ function model(family,theme,name,pose='') {
   save(pack+'textures/'+asset+'.png',png(strips.flat()));
   json(pack+'textures/'+asset+'.png.mcmeta',{animation:{frametime:3,interpolate:false}});
   const model={parent:'minecraft:item/'+parent,textures:{layer0:'contribution:'+asset},display:displayFor(family,pose)};
+  // item/generated extrudes 1 model unit. In a 32px sprite each pixel spans half
+  // a unit, so a single exposed edge has the same density as the blade face.
+  if(family!=='fun')for(const view of Object.values(model.display??{}))view.scale[2]=view.scale[0]/2;
   json(pack+'models/'+asset+'.json',model);
   if(vanillaRoot) preview(asset,model,strips[1]);
   if(!pose) save(tiles+key+'.png',png(strips[1]));
@@ -448,19 +288,26 @@ function definition(family,theme) {
   return {model:bow?pull:select('charge_type',[{when:'arrow',model:view('arrow')},{when:'rocket',model:view('firework')}],pull)};
 }
 
-const items=JSON.parse(readFileSync(catalog,'utf8')).filter(entry=>!entry.key.includes('/atlas_'));
+const toys={sugar_die:'tide',sun_coin:'solar',star_prism:'orbit',wind_chime:'tide',
+  fold_rule:'tide',pocket_watch:'solar',chunk_dial:'tide',reed_pipe:'briar',
+  heart_box:'briar',hand_game:'solar',palette_fan:'briar',wind_rose:'orbit'};
+function drawToys(){
+  for(const [key,theme] of Object.entries(toys))
+    json(pack+'items/fun/'+key+'.json',{model:model('fun',theme,'fun/'+key)});
+}
+if(process.argv.includes('--fun-only')){drawToys();process.exit(0);}
+const items=JSON.parse(readFileSync(catalog,'utf8'));
 for(const [theme,[title,price]] of Object.entries(sets)) {
   Object.entries(families).forEach(([family,category],index)=>{
     const key='skin/'+family+'/atlas_'+theme;
     const material=index<6?'golden_':'';
     const name=title+'·'+sets[theme][3].split(' ')[index]+category;
-    items.push({key,name,category,price,description:'动态 · '+category+'外观 · 需配套资源包',icon:'minecraft:'+material+family});
+    if(!items.some(entry=>entry.key===key)) items.push({key,name,category,price,description:'动态 · '+category+'外观 · 需配套资源包',icon:'minecraft:'+material+family});
     json(pack+'items/wardrobe/'+key+'.json',definition(family,theme));
   });
 }
-json(catalog,items);
-for(const [key,theme] of Object.entries({sugar_die:'tide',sun_coin:'solar',star_prism:'orbit',wind_chime:'tide'}))
-  json(pack+'items/fun/'+key+'.json',{model:model('fun',theme,'fun/'+key)});
+if(items.length!==JSON.parse(readFileSync(catalog,'utf8')).length) json(catalog,items);
+drawToys();
 
 // Render the very same drawings at inventory zoom for the desktop contact sheet.
 const sheets=[];

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贡献值经济 · 长期模拟</title>
+<style>
+*{box-sizing:border-box}body{background:#101b21;color:#e8f2ee;margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1220px;min-width:950px;padding:38px 40px 50px;margin:auto}label,small,aside,p,th{color:#a7bec5}small{font-size:13px}h1,h2,p{margin:0}h1{letter-spacing:.04em;font-size:31px}h2{font-size:18px;font-weight:600}header,.row,.grid,.tile,.legend{display:flex;gap:14px;align-items:center}header,.row,.tile{justify-content:space-between}header{padding-bottom:24px;border-bottom:1px solid #39505d}b,.tag{color:#80e5c2}.tag{letter-spacing:.18em;font-size:13px;font-weight:700}section,article,.card{background:#192930;border:1px solid #30454f;border-radius:12px;padding:20px 22px}section{margin-top:20px}.grid{align-items:stretch;margin-top:14px}.grid>*{flex:1;min-width:0}select,button{font:inherit;color:#daf0eb;background:#233941;border:1px solid #4e6c75;border-radius:7px;padding:7px 16px;cursor:pointer}button:hover,select:hover{border-color:#80e5c2}button:focus-visible,select:focus-visible{outline:2px solid #ffca78}.card strong{display:block;font-size:28px;line-height:1.5}.card{padding:15px 18px}#mix{padding-top:16px}.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:10px 0 16px}.key{width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:8px}.tile{padding:4px 0}.legend{gap:22px}article p{font-size:14px;margin-top:14px}.head{margin:23px 0 12px}svg{display:block;width:100%;height:auto}svg text{fill:#a7bec5;font-size:13px}table{border-collapse:collapse;width:100%;text-align:right;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid #2c424b}th{font-weight:400}td:first-child,th:first-child{text-align:left}tr.current{background:#22473f;color:#90f4d1}td button{font-size:14px;padding:2px 8px;border:0;background:none;color:inherit}td button:hover{text-decoration:underline}footer{margin-top:22px;color:#a7bec5;font-size:13px}a{color:#80e5c2}#guide{color:#ffcf86}select{margin-left:10px;min-width:218px}.muted{font-size:13px;color:#aac0ca}.pair{background:#132128;border-radius:7px;padding:10px 16px;margin-top:12px}.money{font-size:19px}.hint{padding:10px 0;color:#abc4cc}
+#work{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#work article{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#13232b}
+#work h2{font-size:17px;color:#84e1c1}
+#dailyRows td:nth-child(2){width:37%}.stack{background:#0c171b;height:16px;border-radius:4px;display:flex;overflow:hidden}
+.stack span{display:block}.highlight{color:#85e4c2}#dailyRows button{min-width:132px;text-align:left}
+</style>
+<main>
+<header><div><div class="tag">贡献值模组　/　0.11.1</div><h1>贡献值经济长期模拟</h1><p id="sub"></p></div><label>选择情景<select id="pick"></select></label></header>
+<div class="row head"><h2 id="heading"></h2><span id="pop"></span></div>
+<div class="grid" id="cards"></div>
+<div class="grid"><article><h2>发行从哪里来</h2><div id="inc"></div></article><article><h2>回收花在哪里</h2><div id="out"></div></article><article><h2>谁在竞价</h2><div id="auc"></div><p>按独立报价人数分类。领先玩家给自己加价不算多人竞争。</p></article></div>
+<section><div class="row"><h2>每日任务的选择与完成</h2><small>中档共用轨迹 · 每轮人日均值</small></div>
+<p>点击方案切换全页数据。灰色长度标出该方案接取量低于最高接取量的部分。</p>
+<table><thead><tr><th>方案</th><th>接取构成　<span class="highlight">已完成</span> / <span style="color:#ffbf69">未完成</span></th><th>全天可达</th><th>接取</th><th>完成</th><th>日常发放</th></tr></thead><tbody id="dailyRows"></tbody></table>
+</section><section><h2 id="taskTitle">当前情景的任务完成情况</h2><p id="tasks"></p><div id="work" class="grid"></div>
+ <p>符合条件按全天动作统计，含有委托的人日。计划查看时已离线的玩家不计入接取和未完成。接取按预计工作量选择，只有接取后动作计入完成。各项为整轮均值。</p></section>
+<section><div class="row"><h2>累计发放、回收与可用余额</h2><small>横轴为经过的天数，纵轴为贡献值，多次运行均值</small></div>
+<div class="legend" id="legend"></div>
+<svg viewBox="0 0 1030 236" id="chart" aria-label="累计经济曲线" role="img"></svg>
+<div id="flow" class="pair"></div></section>
+<section><div class="row"><h2>横向比较</h2><small>点击情景名称切换 · 期末余额不含托管和持仓</small></div><div class="hint">旧排法、关闭拍卖和其他中档对照共享同一批活动轨迹。老服组起始余额大于零。</div><table><thead><tr><th>情景</th><th>日活</th><th>周活</th><th>月活</th><th>回收率</th><th>外观解锁</th><th>外观买家</th><th>可用余额</th><th>前五占比</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section><h2>怎样理解这些数字</h2><p id="guide"></p><p>这些统计来自合成会话。偏好固定、目录不新增、委托按会话近似验收，未模拟抽奖、停服与管理员调账。项目清算和股息到账纳入股票现金，持仓按日末标价另列。托管不重复记入消费。</p></section>
+<footer>每组使用 84 个合成账户。周活、月活按连续 7 日和 30 日去重后取平均，固定圈仅 21 人参加。所有结果保存在本页，无需联网。　<a href="../docs/long-economy.md">方法与分析</a>　<a href="long-economy.json">核验数据</a></footer>
+</main>
+<script>
+const state=__REPORT__;
+const group=state.summary;
+const names={'low-base':'偏低活跃','mid-base':'中档 · 每日六选一','high-base':'偏高活跃','stable-base':'固定活跃圈','mid-old':'中档 · 旧排法','mid-noAuction':'中档 · 关闭拍卖','mid-noStock':'中档 · 关闭股票','mid-save':'中档 · 更愿储蓄','mid-collect':'中档 · 热衷收藏','mid-event':'中档 · 额外签到','mid-mature':'中档 · 已有资产',
+ 'mid-three':'中档 · 原三选一','mid-half':'中档 · 三项减半','mid-four':'中档 · 四选一','mid-paged':'中档 · 六项分两页',
+ 'mid-quiet':'中档 · 低查看率','mid-keen':'中档 · 高查看率','low-three':'偏低 · 原三选一','high-three':'偏高 · 原三选一','stable-three':'固定圈 · 原三选一'};
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:1}),pct=n=>(100*n).toFixed(1)+'%';
+const colors=['#72dfbc','#ffbf69','#84b4fa','#db9be7'];
+const item=(text,i)=>'<i class="key" style="background:'+colors[i]+'"></i>'+text;
+el('sub').textContent=state.runs+' 次运行　·　'+fmt(state.days)+' 个模拟服日　·　合成数据，非实服记录';
+el('pick').innerHTML=Object.keys(names).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('');
+function composition(id,parts){
+ const count=parts.reduce((n,p)=>n+p[1],0);
+ el(id).innerHTML=count?'<div class="bar">'+parts.map((v,i)=>'<i style="width:'+100*v[1]/count+'%;background:'+colors[i]+'"></i>').join('')+'</div>'+parts.map(([k,v],i)=>'<div class="tile"><span>'+item(k,i)+'</span><span>'+fmt(v)+'　<small>'+pct(v/count)+'</small></span></div>').join(''):'<p>此组关闭了拍卖。</p>';
+}
+const strategies=[['three','三选一'],['half','三项减半'],['four','四选一'],['paged','六项分两页'],['base','六项同页']];
+const cap=Math.max(1,...strategies.map(([id])=>group['mid-'+id].task_accepted));
+function draw(key){
+ el('taskTitle').textContent=names[key]+' · 按当日玩法看完成量';
+ el('dailyRows').innerHTML=strategies.map(([mode,label])=>{
+  const id='mid-'+mode, row=group[id];
+  const strip='<div class="stack"><span style="background:#72dfbc;width:'+100*row.task_done/cap+'%"></span><span style="background:#ffbf69;width:'+100*row.task_failed/cap+'%"></span></div>';
+  return '<tr class="'+(key===id?'current':'')+'"><td><button data-key="'+id+'">'+label+'</button></td><td>'+strip+'</td>'+[row.task_matched,row.task_accepted,row.task_done,row.flow_daily].map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>';
+ }).join('');
+ const g=group[key]; el('pick').value=key;
+ el('heading').textContent=names[key]+'　·　第 '+g.days+' 天';
+ el('pop').textContent='日活 '+g.dau+'　　 周活 '+g.wau+'　　 月活 '+g.mau;
+ const rate=pct(g.sunk/g.issued);
+ const tiles=[['累计发放',fmt(g.issued),'每个上线人日 '+fmt(g.issued/g.observations)+' 点'],['累计回收',fmt(g.sunk),'占发行 '+rate],['可用余额',fmt(g.cash),'曾登录账户中位数 '+fmt(g.cash50)],['股票净现金',fmt(g.market),'另有标价 '+fmt(g.marked)+' 点持仓'],['在途托管',fmt(g.locked),'含委托与未结拍品']];
+ el('cards').innerHTML=tiles.map(([k,v,s])=>'<div class="card"><small>'+k+'</small><strong>'+v+'</strong><small>'+s+'</small></div>').join('');
+ composition('inc',[['签到',g.flow_checkin],['行为',g.flow_activity],['系统日常',g.flow_daily],['活动',g.flow_event]]);
+ composition('out',[['拍卖',g.turnover],['外观直购',-g.flow_shop],['趣味实物',-g.flow_fun],['委托费',-g.flow_postFee]]);
+ composition('auc',[['无出价',g.closed-g.won],['单人出价',g.won-g.contested],['至少两人',g.contested]]);
+ const labels=['发放','回收','钱包余额'], data=[[0,0,0,g.initial],...state.trends[key]];
+ const max=Math.ceil(Math.max(...data.flatMap(x=>x.slice(1)))/10000)*10000;
+ const x=d=>70+d/g.days*922, y=v=>194-v/max*170;
+ let svg='';
+ for(let i=0;i<=4;i++){const v=max*i/4;svg+='<path d="M70 '+y(v)+'H992" stroke="#344a54"/><text x="58" y="'+(y(v)+5)+'" text-anchor="end">'+fmt(v)+'</text>';}
+ for(const [d]of data)svg+='<text x="'+x(d)+'" y="221" text-anchor="middle">'+d+'</text>';
+ el('legend').innerHTML=labels.map((l,i)=>'<span>'+item(l,i)+'</span>').join('');
+ labels.forEach((l,i)=>{svg+='<polyline points="'+data.map(r=>x(r[0])+','+y(r[i+1])).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="3"/>';
+ for(const r of data)svg+='<circle cx="'+x(r[0])+'" cy="'+y(r[i+1])+'" r="4" fill="'+colors[i]+'"><title>第 '+r[0]+' 天 · '+l+' '+fmt(r[i+1])+'</title></circle>';});
+ el('chart').innerHTML=svg;
+ el('flow').textContent='期初 '+fmt(g.initial)+' ＋ 发放 '+fmt(g.issued)+' − 回收 '+fmt(g.sunk)+' ＋ 股票净现金 ('+fmt(g.market)+') ＝ 钱包 '+fmt(g.cash)+' ＋ 托管 '+fmt(g.locked)+'　·　四舍五入前逐日核平';
+ el('rows').innerHTML=Object.keys(names).map(k=>{
+  const r=group[k];return '<tr class="'+(key===k?'current':'')+'"><td><button data-key="'+k+'">'+names[k]+'</button></td>'+[r.dau,r.wau,r.mau,pct(r.sunk/r.issued),fmt(r.owned),fmt(r.buyers),fmt(r.cash),pct(r.top5)].map(n=>'<td>'+n+'</td>').join('')+'</tr>';
+ }).join('');
+ el('tasks').textContent='全天可达 '+fmt(g.task_matched)+'　其中委托占位 '+fmt(g.task_blocked)+'　接取 '+fmt(g.task_accepted)+'　完成 '+fmt(g.task_done)+'　未完成 '+fmt(g.task_failed)+'　其中接晚 '+fmt(g.task_late);
+ el('work').innerHTML=Object.keys(g).filter(k=>k.startsWith('role_')).map(k=>'<article>'+k.slice(5)+'<h2>'+fmt(g[k])+' 份</h2></article>').join('');
+ el('guide').textContent='本组期末钱包合计最低 '+fmt(g.minCash)+'、最高 '+fmt(g.maxCash)+'。累计上线超 100 天的玩家平均有 '+fmt(g.groupSize)+' 人，贡献了 '+pct(g.groupDays/g.observations)+' 的上线人日。';
+}
+el('pick').onchange=e=>draw(e.target.value);
+el('dailyRows').onclick=e=>{if(e.target.dataset.key)draw(e.target.dataset.key)};
+el('rows').onclick=e=>{if(e.target.dataset.key){draw(e.target.dataset.key);window.scrollTo({top:0,behavior:'smooth'});}};
+draw('mid-base');
+</script>
+</html>

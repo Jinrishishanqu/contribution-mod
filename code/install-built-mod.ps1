@@ -11,6 +11,15 @@ if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) { throw "Built JAR i
 $packName = "CSU-YSU-items-$modVersion-resource-pack.zip"
 $packArtifact = Join-Path $projectRoot "build\libs\$packName"
 if (-not (Test-Path -LiteralPath $packArtifact -PathType Leaf)) { throw "Built resource pack is missing: $packArtifact" }
+$release = Get-Content -LiteralPath (Join-Path $projectRoot "build\libs\CSU-YSU-contribution-system-$modVersion-release.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($release.version -ne $modVersion) { throw "Unexpected manifest version" }
+foreach ($file in @($artifact,$packArtifact)) {
+    $name = Split-Path $file -Leaf
+    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $release.sha256.$name) {
+        throw "File does not match release manifest: $name"
+    }
+}
+Write-Host "Validated build $($release.build) / V$($release.migration)"
 $targets = @(
     @{ Name = 'client'; Path = 'F:\我的世界\PCL2\.minecraft\versions\26.3-Fabric 0.19.5\mods'; Source = $artifact; FileName = $artifactName; Pattern = 'CSU-YSU-contribution-system-*.jar' },
     @{ Name = 'server'; Path = 'F:\server\server263\mods'; Source = $artifact; FileName = $artifactName; Pattern = 'CSU-YSU-contribution-system-*.jar' },

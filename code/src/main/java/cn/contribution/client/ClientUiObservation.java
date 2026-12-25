@@ -95,7 +95,47 @@ final class ClientUiObservation {
         maxExtract = Math.max(maxExtract, extract);
     }
 
+    private boolean fromDialog;
+
+    void dialogRequest(long now) {
+        request(now);
+        fromDialog = pending != null;
+    }
+
+    boolean waitingForDialog() {
+        return pending != null && fromDialog;
+    }
+
+    void expire(long now) {
+        if (waitingForDialog() && now - sent >= TimeUnit.SECONDS.toNanos(15)) {
+            sink.event("client_ui_unconfirmed", "surface", pending.surface, "page", pending.page);
+            cancel();
+        }
+    }
+
+    void dialogResponse(UiPage next, long now) {
+        expire(now);
+        if (pending != null && page == next && !pending.surface.equals(next.surface)) {
+            responses++;
+            if (now >= sent && now - sent <= TimeUnit.SECONDS.toNanos(15))
+                sink.event(
+                        "client_ui_transition",
+                        "surface",
+                        next.surface,
+                        "from_surface",
+                        pending.surface,
+                        "from_page",
+                        pending.page,
+                        "to_page",
+                        next.page,
+                        "wait_ms",
+                        millis(now - sent));
+            cancel();
+        } else response(next, now);
+    }
+
     void request(long now) {
+        fromDialog = false;
         if (page == null) return;
         requests++;
         pending = page;

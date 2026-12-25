@@ -20,6 +20,11 @@ public final class AccountIdentityService {
         "player_activity_stats",
         "player_industry_stats",
         "player_development_total",
+        "monthly_build",
+        "monthly_income",
+        "monthly_preference",
+        "player_bookmark",
+        "player_decoration",
         "player_distance_remainder",
         "stock_position",
         "stock_trade",
@@ -28,6 +33,16 @@ public final class AccountIdentityService {
         "player_development_reward",
         "player_activity_credit",
         "player_cosmetic",
+        "player_title_grant",
+        "player_title_equipment",
+        "lottery_receipt",
+        "community_ticket",
+        "market_badge",
+        "profile_pin",
+        "market_watch",
+        "market_contest",
+        "verified_challenge_score",
+        "verified_challenge_medal",
         "checkin_daily",
         "checkin_player",
         "checkin_event_claim",
@@ -103,6 +118,7 @@ public final class AccountIdentityService {
         return database.transaction(
                 connection -> {
                     boolean companies = lockMarket(connection);
+                    cn.contribution.auction.AuctionService.lock(connection);
                     java.util.List<UUID> bots = new java.util.ArrayList<>();
                     try (PreparedStatement query =
                                     connection.prepareStatement(
@@ -112,8 +128,14 @@ public final class AccountIdentityService {
                             ResultSet rows = query.executeQuery()) {
                         while (rows.next()) bots.add(AccountService.bytesUuid(rows.getBytes(1)));
                     }
+                    int removed = 0;
                     for (UUID id : bots) {
                         byte[] uuid = AccountService.uuidBytes(id);
+                        // An account rename must never strand another player's escrow.
+                        if (hasTasks(connection, id, true)
+                                || hasCommunity(connection, id)
+                                || cn.contribution.auction.AuctionService.hasIdentity(
+                                        connection, id, false)) continue;
                         if (companies) CompanyMarket.removeBotSupply(connection, uuid);
                         for (String table : OWNED_TABLES)
                             try (PreparedStatement delete =
@@ -128,10 +150,10 @@ public final class AccountIdentityService {
                                         "DELETE FROM contribution_account WHERE player_uuid = ? AND"
                                                 + " LEFT(player_name_normalized, 4) = 'bot_'")) {
                             delete.setBytes(1, uuid);
-                            delete.executeUpdate();
+                            removed += delete.executeUpdate();
                         }
                     }
-                    return bots.size();
+                    return removed;
                 });
     }
 
@@ -153,9 +175,19 @@ public final class AccountIdentityService {
         return CompanyWork.lockHour(connection) >= 0;
     }
 
+    private static boolean hasCommunity(Connection connection, UUID player) throws SQLException {
+        return cn.contribution.profile.ProfileService.hasIdentity(connection, player)
+                || cn.contribution.landmark.LandmarkService.hasIdentity(connection, player)
+                || cn.contribution.landmark.FacilityManualService.hasIdentity(connection, player)
+                || cn.contribution.landmark.FacilityWorkService.hasIdentity(connection, player)
+                || cn.contribution.mail.MailService.hasIdentity(connection, player)
+                || cn.contribution.event.EventService.hasIdentity(connection, player);
+    }
+
     private static String migrateLocked(Connection connection, UUID source, UUID target)
             throws SQLException {
         lockMarket(connection);
+        cn.contribution.auction.AuctionService.lock(connection);
         // Lock in a consistent order across concurrent administrative operations.
         UUID first = source.compareTo(target) < 0 ? source : target;
         account(connection, first, true);
@@ -164,6 +196,10 @@ public final class AccountIdentityService {
         Account next = account(connection, target, false);
         if (old == null) return "源 UUID 没有账户；未做任何修改";
         if (next != null && (next.balance != 0 || next.income != 0)) return "目标账户已有余额或历史收入，禁止覆盖";
+        if (hasCommunity(connection, target)) return "目标 UUID 已有社区数据，禁止覆盖";
+        if (hasTasks(connection, target, false)) return "目标 UUID 已有任务记录，禁止覆盖";
+        if (cn.contribution.auction.AuctionService.hasIdentity(connection, target, false))
+            return "目标 UUID 已有拍卖记录，禁止覆盖";
         for (String table : OWNED_TABLES)
             if (hasRows(connection, table, target)) return "目标 UUID 在 " + table + " 已有数据，禁止覆盖";
         String name = next == null ? old.name : next.name;
@@ -193,6 +229,14 @@ public final class AccountIdentityService {
                 update.setBytes(2, AccountService.uuidBytes(source));
                 update.executeUpdate();
             }
+        moveTasks(connection, source, target, name);
+        cn.contribution.profile.ProfileService.moveIdentity(connection, source, target);
+        cn.contribution.landmark.LandmarkService.moveIdentity(connection, source, target);
+        cn.contribution.landmark.FacilityManualService.moveIdentity(connection, source, target);
+        cn.contribution.landmark.FacilityWorkService.moveIdentity(connection, source, target);
+        cn.contribution.mail.MailService.moveIdentity(connection, source, target);
+        cn.contribution.event.EventService.moveIdentity(connection, source, target);
+        cn.contribution.auction.AuctionService.moveIdentity(connection, source, target, name);
         // player_activity_credit (including its support subtotal) moved as a single row above.
         // Only work may overlap, subject to the per-player limit in its own day or hour.
         moveOpenWork(connection, source, target);
@@ -225,6 +269,54 @@ public final class AccountIdentityService {
                 + "（"
                 + target
                 + "）；余额、流水、统计、持仓和返还一并迁移";
+    }
+
+    private static boolean hasTasks(Connection c, UUID id, boolean unsettledOnly)
+            throws SQLException {
+        String state =
+                unsettledOnly ? " AND (phase IN ('OPEN','TAKEN') OR payee_uuid IS NOT NULL)" : "";
+        try (var query =
+                c.prepareStatement(
+                        "SELECT 1 FROM verified_task WHERE (publisher_uuid=? OR worker_uuid=?)"
+                                + state
+                                + " LIMIT 1 FOR UPDATE")) {
+            query.setBytes(1, AccountService.uuidBytes(id));
+            query.setBytes(2, AccountService.uuidBytes(id));
+            try (var rows = query.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
+
+    private static void moveTasks(Connection c, UUID from, UUID to, String name)
+            throws SQLException {
+        byte[] oldId = AccountService.uuidBytes(from), newId = AccountService.uuidBytes(to);
+        try (var posted =
+                        c.prepareStatement(
+                                "UPDATE verified_task SET publisher_uuid=?,publisher_name=? WHERE"
+                                        + " publisher_uuid=?");
+                var worked =
+                        c.prepareStatement(
+                                "UPDATE verified_task SET"
+                                        + " worker_uuid=?,worker_name=?,worker_slot=CASE WHEN"
+                                        + " phase='TAKEN' THEN CAST(? AS BINARY(16)) ELSE NULL END"
+                                        + " WHERE worker_uuid=?");
+                var payments =
+                        c.prepareStatement(
+                                "UPDATE verified_task SET payee_uuid=? WHERE payee_uuid=?")) {
+            posted.setBytes(1, newId);
+            posted.setString(2, name);
+            posted.setBytes(3, oldId);
+            posted.executeUpdate();
+            worked.setBytes(1, newId);
+            worked.setString(2, name);
+            worked.setBytes(3, newId);
+            worked.setBytes(4, oldId);
+            worked.executeUpdate();
+            payments.setBytes(1, newId);
+            payments.setBytes(2, oldId);
+            payments.executeUpdate();
+        }
     }
 
     private static void moveOpenWork(Connection connection, UUID source, UUID target)

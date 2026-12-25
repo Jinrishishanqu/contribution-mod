@@ -2,5 +2,41 @@
   "parent": "minecraft:item/handheld_rod",
   "textures": {
     "layer0": "contribution:item/atlas/fishing_rod/orbit_cast"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        88,
+        25
+      ],
+      "translation": [
+        -0.7,
+        2.6,
+        -1.35
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.32
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -88,
+        -25
+      ],
+      "translation": [
+        -0.7,
+        2.6,
+        -1.35
+      ],
+      "scale": [
+        0.64,
+        0.64,
+        0.32
+      ]
+    }
   }
 }

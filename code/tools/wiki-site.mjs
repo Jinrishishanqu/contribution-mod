@@ -23,7 +23,7 @@ export function searchIndex(wiki, rendered) {
 
 /** Generate regular HTML links: no router, fetch, server or network required. */
 export async function writeSite(root, wiki, rendered, navigation, version) {
-  const folder = path.join(root, 'wiki');
+  const folder = path.join(root, 'docs');
   const anchors = new Map();
   for (const [id, html] of rendered) {
     for (const match of html.matchAll(/\bid="([^"]+)"/g)) {
@@ -39,6 +39,7 @@ export async function writeSite(root, wiki, rendered, navigation, version) {
     return `href="${owner === current ? '' : filename(owner)}#${target}"`;
   });
   const outputs = new Map();
+  outputs.set('.nojekyll', '');
   const index = searchIndex(wiki, rendered);
   for (const page of wiki.pages) {
     const content = rendered.get(page.id);

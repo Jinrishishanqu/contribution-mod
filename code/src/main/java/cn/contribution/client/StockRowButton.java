@@ -13,7 +13,7 @@ final class StockRowButton extends Button {
         if (next == tooltip) return;
         tooltip = next;
         setTooltip(next);
-        setTooltipDelay(java.time.Duration.ofMillis(450));
+        setTooltipDelay(java.time.Duration.ofMillis(650));
     }
 
     StockRowButton(int x, int y, int w, int h, Runnable open) {

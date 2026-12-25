@@ -4,6 +4,7 @@ import cn.contribution.stock.StockView;
 import cn.contribution.ui.StockBriefing;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -23,8 +24,13 @@ final class StockFilters {
     }
 
     static void retainVisible(Set<Long> selected, List<StockView.Listing> rows) {
-        if (!selected.isEmpty())
-            selected.retainAll(rows.stream().map(StockView.Listing::id).toList());
+        if (selected.isEmpty()) return;
+        // Only remember IDs at risk of disappearing, not every listing in the server response.
+        var hidden = new HashSet<>(selected);
+        for (var row : rows) {
+            if (hidden.remove(row.id()) && hidden.isEmpty()) return;
+        }
+        selected.removeAll(hidden);
     }
 
     static List<StockView.Listing> selected(List<StockView.Listing> rows, Set<Long> selected) {

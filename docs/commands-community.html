@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从贡献值首页进入「服务器社区」。本页用 Steve 和示例编号演示，使用时请换成实际名称或编号。"><title>社区命令 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-community"><a class="skip-link" href="#commands-community">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-community" data-page-title="社区命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>社区命令</h1>
+        <div class="prose">
+          <p class="lead">从贡献值首页进入「服务器社区」。本页用 Steve 和示例编号演示，使用时请换成实际名称或编号。</p>
+          <dl class="facts"><div><dt>个人主页</dt><dd><code>/profile</code></dd></div><div><dt>设施管理</dt><dd><code>/facility</code></dd></div><div><dt>服务器大事记</dt><dd><code>/chronicle</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-community-收信">收信、报名与看周报</a><a href="#commands-community-主页">拜访玩家、留言和回应</a><a href="#commands-community-收藏">设置图鉴和留言范围</a><a href="#commands-community-设施">查找和维护设施</a><a href="#commands-community-维修">报修、处理待办与发公告</a><a href="#commands-community-存档">查历史或纠正登记错误</a><a href="#commands-community-回顾">查看大事记和纪念票</a><a href="#commands-community-管理">管理公开内容</a><a href="#commands-community-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-community-收信">
+<h2>收信、报名与看周报</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">用途</th><th scope="col">命令</th><th scope="col">下一步</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink" href="mail.html#mail">邮局</a></td><td><code>/mail</code>、<code>/mail write Steve</code></td><td>收件箱点「切换信箱与设置」，用 <code>/mail unread</code> 补看未读。</td></tr>
+<tr><td><a class="wikilink" href="events.html#events">活动中心</a></td><td><code>/event</code>、<code>/event mine</code></td><td>从详情报名和签到。仅管理员可用 <code>/event admin new</code> 发布。</td></tr>
+<tr><td><a class="wikilink" href="weekly.html#weekly">服务器周报</a></td><td><code>/weekly</code>、<code>/weekly archive</code></td><td>用 <code>/weekly now</code> 看进行中的统计和接下来的活动。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="commands-community-主页">
+<h2>拜访玩家、留言和回应</h2>
+<pre class="code" data-language="mcfunction"><code>/profile view Steve
+/profile write Steve
+/profile posts Steve</code></pre>
+<p>先看<a class="wikilink" href="profiles.html#profiles">个人主页</a>，再用留言表单撰写公开消息。留言会显示作者，每人每 30 秒可发一条。删除自己写的留言或自己主页上的留言，点该条的删除按钮后再核对编号。</p>
+<p>每名访客在同一主页只能保留一种回应。<code>/profile react Steve like</code> 点赞，把末尾换成 <code>dislike</code> 点踩，<code>question</code> 点问号。再点同一种即可取消。</p>
+</section>
+<section class="wiki-section" id="commands-community-收藏">
+<h2>设置图鉴和留言范围</h2>
+<pre class="code" data-language="mcfunction"><code>/profile album
+/profile settings</code></pre>
+<p>收藏图鉴默认仅自己可见。开启公开后，其他玩家可用 <code>/profile album Steve</code> 查看。想暂停接收新留言，用 <code>/profile settings comments off</code>。关闭后旧留言仍可见。</p>
+</section>
+<section class="wiki-section" id="commands-community-设施">
+<h2>查找和维护设施</h2>
+<pre class="code" data-language="mcfunction"><code>/facility lookup 海晶灯
+/facility view 12
+/facility manual 12
+/facility notes 12</code></pre>
+<p>按产物搜索后点开<a class="wikilink" href="landmarks.html#landmarks">设施手册</a>，先核对取货点和使用要求。<code>/facility write 12</code> 可以追加公开记录。</p>
+<pre class="code" data-language="mcfunction"><code>/facility new
+/facility edit 12
+/facility manual 12 places
+/facility area 12</code></pre>
+<p>在希望公开的地方登记，核对预填位置和落成时间。创建者、共同编辑人和管理员可编辑手册及监控范围。任何玩家都能用 <code>/facility monitor 12</code> 查看公开设施的交互历史。</p>
+</section>
+<section class="wiki-section" id="commands-community-维修">
+<h2>报修、处理待办与发公告</h2>
+<pre class="code" data-language="mcfunction"><code>/facility repair 12
+/facility reported
+/facility todo
+/facility board</code></pre>
+<p>报修时填入 <code>@Steve</code> 和故障现象。申报人可以查看自己提交的单子，维修人从「我的待办」打开详情并确认完工。两次操作都会发布公告。用 <code>/facility announce</code> 可发布手写公告。</p>
+</section>
+<section class="wiki-section" id="commands-community-存档">
+<h2>查历史或纠正登记错误</h2>
+<p>用 <code>/facility history</code> 查所有已公开的归档。创建者或管理员可用 <code>/facility archive 12</code> 归档，用 <code>/facility restore 12</code> 还原。归档记录公开，只供查阅。</p>
+<p>登记错误时可用 <code>/facility delete 12</code>。确认后设施和附属记录永久删除，无法还原。原有 <code>/landmark</code> 命令仍兼容旧语法。</p>
+</section>
+<section class="wiki-section" id="commands-community-回顾">
+<h2>查看大事记和纪念票</h2>
+<pre class="code" data-language="mcfunction"><code>/chronicle
+/chronicle challenge
+/chronicle tickets</code></pre>
+<p>在<a class="wikilink" href="chronicle.html#chronicle">服务器大事记</a>查看全服里程碑、人工登记的活动和已达标的全服挑战。看正在进行的挑战请用 <code>/task challenge</code>。</p>
+</section>
+<section class="wiki-section" id="commands-community-管理">
+<h2>管理公开内容</h2>
+<p>管理员用 <code>/profile admin mute Steve</code> 暂停该玩家的主页互动，用 <code>/profile admin unmute Steve</code> 恢复。用 <code>/facility seal 12</code> 封存设施后，只有创建者和管理员可查看，只有管理员可还原或删除。</p>
+<p>管理员输入 <code>/chronicle admin new</code> 记录事件。修改已登记的事件可从详情进入编辑页。表单提交凭据与版本号由界面提供，不要复制其他人的确认命令。</p>
+</section>
+<section class="wiki-section" id="commands-community-命令路径"><h2>命令一览</h2>
+<p>共 172 种写法。模板中的尖括号和参数名要一起替换。</p>
+<div class="cmd-list">
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle 玩家常用 · 打开服务器大事记。 玩家 /chronicle 按发生日期倒序浏览，显示北京时间。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开服务器大事记。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle</code></dd>
+<dt>使用说明</dt><dd>按发生日期倒序浏览，显示北京时间。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle all 玩家常用 · 浏览全部公开事件。 玩家 /chronicle all 每页六条，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle all</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览全部公开事件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle all</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle all &lt;page&gt; 玩家常用 · 浏览全部公开事件。 玩家 /chronicle all 2 每页六条，页码从 1 开始。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle all &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览全部公开事件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle all 2</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle challenge 玩家常用 · 浏览成功的全服挑战。 玩家 /chronicle challenge 每页六条，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle challenge</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览成功的全服挑战。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle challenge</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle challenge &lt;page&gt; 玩家常用 · 浏览成功的全服挑战。 玩家 /chronicle challenge 2 每页六条，页码从 1 开始。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle challenge &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览成功的全服挑战。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle challenge 2</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle hall 玩家常用 · 查看服务器荣誉殿堂。 玩家 /chronicle hall 按达成时的记录展示。被撤下或不再公开的来源不会展示。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle hall</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看服务器荣誉殿堂。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle hall</code></dd>
+<dt>使用说明</dt><dd>按达成时的记录展示。被撤下或不再公开的来源不会展示。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle hall &lt;page&gt; 玩家常用 · 查看服务器荣誉殿堂。 玩家 /chronicle hall 2 按达成时的记录展示。被撤下或不再公开的来源不会展示。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle hall &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看服务器荣誉殿堂。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle hall 2</code></dd>
+<dt>使用说明</dt><dd>按达成时的记录展示。被撤下或不再公开的来源不会展示。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle manual 玩家常用 · 浏览管理员记录的建设和活动。 玩家 /chronicle manual 每页六条，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle manual</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览管理员记录的建设和活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle manual</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle manual &lt;page&gt; 玩家常用 · 浏览管理员记录的建设和活动。 玩家 /chronicle manual 2 每页六条，页码从 1 开始。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle manual &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览管理员记录的建设和活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle manual 2</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle milestone 玩家常用 · 浏览全服里程碑。 玩家 /chronicle milestone 每页六条，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle milestone</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览全服里程碑。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle milestone</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle milestone &lt;page&gt; 玩家常用 · 浏览全服里程碑。 玩家 /chronicle milestone 2 每页六条，页码从 1 开始。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle milestone &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览全服里程碑。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle milestone 2</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle tickets 玩家常用 · 查看活动纪念票。 玩家 /chronicle tickets 只展示未撤下的署名记录，查看别人需对方公开图鉴。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle tickets</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动纪念票。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle tickets</code></dd>
+<dt>使用说明</dt><dd>只展示未撤下的署名记录，查看别人需对方公开图鉴。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle tickets &lt;player&gt; 玩家常用 · 查看活动纪念票。 玩家 /chronicle tickets steve 只展示未撤下的署名记录，查看别人需对方公开图鉴。 player: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle tickets &lt;player&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动纪念票。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle tickets Steve</code></dd>
+<dt>使用说明</dt><dd>只展示未撤下的署名记录，查看别人需对方公开图鉴。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle tickets &lt;player&gt; &lt;page&gt; 玩家常用 · 查看活动纪念票。 玩家 /chronicle tickets steve 2 只展示未撤下的署名记录，查看别人需对方公开图鉴。 player: 单词（不能含空格）; page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle tickets &lt;player&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动纪念票。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle tickets Steve 2</code></dd>
+<dt>使用说明</dt><dd>只展示未撤下的署名记录，查看别人需对方公开图鉴。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle timeline 玩家常用 · 按年月、类型查阅时间轴。 玩家 /chronicle timeline 依次填写 yyyy、yyyy-mm 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle timeline</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按年月、类型查阅时间轴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle timeline</code></dd>
+<dt>使用说明</dt><dd>依次填写 YYYY、YYYY-MM 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle timeline &lt;month&gt; 玩家常用 · 按年月、类型查阅时间轴。 玩家 /chronicle timeline 2026-01 依次填写 yyyy、yyyy-mm 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。 month: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle timeline &lt;month&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按年月、类型查阅时间轴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle timeline 2026-01</code></dd>
+<dt>使用说明</dt><dd>依次填写 YYYY、YYYY-MM 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>month: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle timeline &lt;month&gt; &lt;kind&gt; 玩家常用 · 按年月、类型查阅时间轴。 玩家 /chronicle timeline 2026 facility 依次填写 yyyy、yyyy-mm 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。 month: 单词（不能含空格）; kind: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle timeline &lt;month&gt; &lt;kind&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按年月、类型查阅时间轴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle timeline 2026 facility</code></dd>
+<dt>使用说明</dt><dd>依次填写 YYYY、YYYY-MM 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>month: 单词（不能含空格）; kind: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle timeline &lt;month&gt; &lt;kind&gt; &lt;page&gt; 玩家常用 · 按年月、类型查阅时间轴。 玩家 /chronicle timeline all facility 2 依次填写 yyyy、yyyy-mm 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。 month: 单词（不能含空格）; kind: 单词（不能含空格）; page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle timeline &lt;month&gt; &lt;kind&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按年月、类型查阅时间轴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle timeline all facility 2</code></dd>
+<dt>使用说明</dt><dd>依次填写 YYYY、YYYY-MM 或 all，再选 all、manual、milestone、challenge、activity、facility 或 tickets。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>month: 单词（不能含空格）; kind: 单词（不能含空格）; page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /chronicle view &lt;id&gt; 玩家常用 · 打开事件详情。 玩家 /chronicle view 12 查看正文、参与者和关联设施。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle view &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开事件详情。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/chronicle view 12</code></dd>
+<dt>使用说明</dt><dd>查看正文、参与者和关联设施。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="服务器大事记 /chronicle honor &lt;id&gt; 管理操作 · 将公开手记收录为特殊荣誉。 管理员模组端或控制台 /chronicle honor 12 填写现有手记编号。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle honor &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 将公开手记收录为特殊荣誉。</dd>
+<dt>权限</dt><dd>管理员模组端或控制台</dd>
+<dt>示例</dt><dd><code class="example">/chronicle honor 12</code></dd>
+<dt>使用说明</dt><dd>填写现有手记编号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="服务器大事记 /chronicle monument &lt;id&gt; 管理操作 · 收录代表性归档设施。 管理员模组端或控制台 /chronicle monument 12 填写已归档且允许公开的设施编号。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle monument &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 收录代表性归档设施。</dd>
+<dt>权限</dt><dd>管理员模组端或控制台</dd>
+<dt>示例</dt><dd><code class="example">/chronicle monument 12</code></dd>
+<dt>使用说明</dt><dd>填写已归档且允许公开的设施编号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="大事记管理 /chronicle admin edit &lt;id&gt; 管理操作 · 编辑手动条目。 管理员 /chronicle admin edit 12 变更参与者会同步更新活动纪念票。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle admin edit &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 编辑手动条目。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/chronicle admin edit 12</code></dd>
+<dt>使用说明</dt><dd>变更参与者会同步更新活动纪念票。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="大事记管理 /chronicle admin new 管理操作 · 登记历史事件。 管理员 /chronicle admin new 预填今天的日期。署名支持已有账户，关联设施可填 0。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle admin new</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 登记历史事件。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/chronicle admin new</code></dd>
+<dt>使用说明</dt><dd>预填今天的日期。署名支持已有账户，关联设施可填 0。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="大事记管理 /chronicle hidden 管理操作 · 浏览已撤下的事件。 管理员 /chronicle hidden 每页六条，页码从 1 开始。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle hidden</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 浏览已撤下的事件。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/chronicle hidden</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="1" data-search="大事记管理 /chronicle hidden &lt;page&gt; 管理操作 · 浏览已撤下的事件。 管理员 /chronicle hidden 2 每页六条，页码从 1 开始。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle hidden &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 浏览已撤下的事件。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/chronicle hidden 2</code></dd>
+<dt>使用说明</dt><dd>每页六条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="大事记管理 /chronicle admin hide &lt;id&gt; &lt;revision&gt; 界面与回执 · 撤下条目。 管理员（界面内部） /chronicle admin hide 12 1 由编辑页或详情页提供编号和版本。记录已变化时先刷新。 id: longarg(1); revision: integer(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle admin hide &lt;id&gt; &lt;revision&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 撤下条目。</dd>
+<dt>权限</dt><dd>管理员（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/chronicle admin hide 12 1</code></dd>
+<dt>使用说明</dt><dd>由编辑页或详情页提供编号和版本。记录已变化时先刷新。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: integer(0);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="大事记管理 /chronicle admin restore &lt;id&gt; &lt;revision&gt; 界面与回执 · 恢复条目。 管理员（界面内部） /chronicle admin restore 12 2 由编辑页或详情页提供编号和版本。记录已变化时先刷新。 id: longarg(1); revision: integer(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle admin restore &lt;id&gt; &lt;revision&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 恢复条目。</dd>
+<dt>权限</dt><dd>管理员（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/chronicle admin restore 12 2</code></dd>
+<dt>使用说明</dt><dd>由编辑页或详情页提供编号和版本。记录已变化时先刷新。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: integer(0);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="大事记管理 /chronicle admin save &lt;id&gt; &lt;revision&gt; &lt;token&gt; &lt;fields&gt; 界面与回执 · 保存手动条目。 管理员（界面内部） /chronicle admin save 0 0 &lt;发布编号&gt; &lt;表单数据&gt; 由编辑页或详情页提供编号和版本。记录已变化时先刷新。 id: longarg(0); revision: integer(0); token: 单词（不能含空格）; fields: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/chronicle admin save &lt;id&gt; &lt;revision&gt; &lt;token&gt; &lt;fields&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 保存手动条目。</dd>
+<dt>权限</dt><dd>管理员（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/chronicle admin save 0 0 &lt;发布编号&gt; &lt;表单数据&gt;</code></dd>
+<dt>使用说明</dt><dd>由编辑页或详情页提供编号和版本。记录已变化时先刷新。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(0); revision: integer(0); token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event 玩家常用 · 浏览正在举行和可报名的服务器活动。 玩家 /event 按北京时间排列。这里的签到需要到达活动现场，与每日签到分开。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览正在举行和可报名的服务器活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event</code></dd>
+<dt>使用说明</dt><dd>按北京时间排列。这里的签到需要到达活动现场，与每日签到分开。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event guests &lt;id&gt; 玩家常用 · 查看活动参与名单和现场签到状态。 玩家 /event guests 7 每页八人，按报名顺序排列。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event guests &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动参与名单和现场签到状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event guests 7</code></dd>
+<dt>使用说明</dt><dd>每页八人，按报名顺序排列。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event guests &lt;id&gt; &lt;page&gt; 玩家常用 · 查看活动参与名单和现场签到状态。 玩家 /event guests 7 2 每页八人，按报名顺序排列。 id: longarg(1); page: integer(1, 8);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event guests &lt;id&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动参与名单和现场签到状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event guests 7 2</code></dd>
+<dt>使用说明</dt><dd>每页八人，按报名顺序排列。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); page: integer(1, 8);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event help 玩家常用 · 查看活动中心命令帮助。 玩家 /event help 管理员另有发布、修改和取消入口。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动中心命令帮助。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event help</code></dd>
+<dt>使用说明</dt><dd>管理员另有发布、修改和取消入口。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event history 玩家常用 · 查看结束和取消的活动。 玩家 /event history 正常结束且有人签到的活动还会写入服务器大事记。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event history</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看结束和取消的活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event history</code></dd>
+<dt>使用说明</dt><dd>正常结束且有人签到的活动还会写入服务器大事记。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event history &lt;page&gt; 玩家常用 · 查看结束和取消的活动。 玩家 /event history 2 正常结束且有人签到的活动还会写入服务器大事记。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event history &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看结束和取消的活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event history 2</code></dd>
+<dt>使用说明</dt><dd>正常结束且有人签到的活动还会写入服务器大事记。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event mine 玩家常用 · 查看自己参加的活动。 玩家 /event mine 包含尚未结束和已结束、已取消的报名。退出后从该页移除。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event mine</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己参加的活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event mine</code></dd>
+<dt>使用说明</dt><dd>包含尚未结束和已结束、已取消的报名。退出后从该页移除。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event mine &lt;page&gt; 玩家常用 · 查看自己参加的活动。 玩家 /event mine 2 包含尚未结束和已结束、已取消的报名。退出后从该页移除。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event mine &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己参加的活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event mine 2</code></dd>
+<dt>使用说明</dt><dd>包含尚未结束和已结束、已取消的报名。退出后从该页移除。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event upcoming 玩家常用 · 查看近期活动。 玩家 /event upcoming 每页六项，正在举行的活动排在前面。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event upcoming</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看近期活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event upcoming</code></dd>
+<dt>使用说明</dt><dd>每页六项，正在举行的活动排在前面。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event upcoming &lt;page&gt; 玩家常用 · 查看近期活动。 玩家 /event upcoming 2 每页六项，正在举行的活动排在前面。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event upcoming &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看近期活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event upcoming 2</code></dd>
+<dt>使用说明</dt><dd>每页六项，正在举行的活动排在前面。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /event view &lt;id&gt; 玩家常用 · 查看活动详情。 玩家 /event view 7 显示时间、集合点、名额、报名与签到状态。报名名单公开。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event view &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看活动详情。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event view 7</code></dd>
+<dt>使用说明</dt><dd>显示时间、集合点、名额、报名与签到状态。报名名单公开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="活动中心 /event admin cancel &lt;id&gt; 管理操作 · 打开取消活动的确认页。 管理员 /event admin cancel 7 结束前可取消。确认后所有人收到邮件，已有报名和签到保留，不发纪念票。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event admin cancel &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 打开取消活动的确认页。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/event admin cancel 7</code></dd>
+<dt>使用说明</dt><dd>结束前可取消。确认后所有人收到邮件，已有报名和签到保留，不发纪念票。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="活动中心 /event admin edit &lt;id&gt; 管理操作 · 修改尚未开始的活动。 管理员 /event admin edit 7 不能把名额减少到现有报名人数以下。修改后报名保留，系统寄出变更通知。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event admin edit &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 修改尚未开始的活动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/event admin edit 7</code></dd>
+<dt>使用说明</dt><dd>不能把名额减少到现有报名人数以下。修改后报名保留，系统寄出变更通知。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="活动中心 /event admin new 管理操作 · 打开活动发布表单。 管理员 /event admin new 填写开始时间、时长和名额。集合点可填 xyz、#设施编号或「这里」。确认发布后全服收到邮件。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/event admin new</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 打开活动发布表单。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/event admin new</code></dd>
+<dt>使用说明</dt><dd>填写开始时间、时长和名额。集合点可填 XYZ、#设施编号或「这里」。确认发布后全服收到邮件。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="3" data-search="活动中心 /event admin submit &lt;token&gt; &lt;values&gt; 界面与回执 · 提交发布、修改或取消操作。 管理员 /event admin new 仅在原表单操作。令牌绑定玩家，一次有效，十分钟后过期。 token: 单词（不能含空格）; values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/event admin submit &lt;token&gt; &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 提交发布、修改或取消操作。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/event admin new</code></dd>
+<dt>使用说明</dt><dd>仅在原表单操作。令牌绑定玩家，一次有效，十分钟后过期。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="活动中心 /event arrive &lt;id&gt; &lt;revision&gt; 界面与回执 · 在集合点附近签到。 玩家 /event view 7 活动期间在同服同维度、距集合点 32 格内操作。报名后才能签到。 id: longarg(1); revision: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event arrive &lt;id&gt; &lt;revision&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 在集合点附近签到。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event view 7</code></dd>
+<dt>使用说明</dt><dd>活动期间在同服同维度、距集合点 32 格内操作。报名后才能签到。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="活动中心 /event join &lt;id&gt; &lt;revision&gt; 界面与回执 · 报名参加活动。 玩家 /event view 7 从详情点击报名。名额全服共享，活动结束前有空位即可报名。 id: longarg(1); revision: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event join &lt;id&gt; &lt;revision&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 报名参加活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event view 7</code></dd>
+<dt>使用说明</dt><dd>从详情点击报名。名额全服共享，活动结束前有空位即可报名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="活动中心 /event leave &lt;id&gt; &lt;revision&gt; 界面与回执 · 退出活动并释放一个名额。 玩家 /event view 7 已签到、已结束或已取消的活动无法退出。 id: longarg(1); revision: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/event leave &lt;id&gt; &lt;revision&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 退出活动并释放一个名额。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/event view 7</code></dd>
+<dt>使用说明</dt><dd>已签到、已结束或已取消的活动无法退出。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility 玩家常用 · 打开全服设施目录。 玩家 /facility 每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility</code></dd>
+<dt>使用说明</dt><dd>每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility announce 玩家常用 · 填写并发布全服设施公告。 玩家 /facility announce 限单行 120 字。每分钟一次。作者与管理员可在公告详情撤下。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility announce</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 填写并发布全服设施公告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility announce</code></dd>
+<dt>使用说明</dt><dd>限单行 120 字。每分钟一次。作者与管理员可在公告详情撤下。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility archive &lt;id&gt; 玩家常用 · 核对并归档一处设施。 玩家（创建者或管理员） /facility archive 7 所有玩家可在设施历史查看归档记录。管理员要限制查看时请用 /facility seal。旧 /landmark archive 由管理员操作他人设施时仍执行封存。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility archive &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 核对并归档一处设施。</dd>
+<dt>权限</dt><dd>玩家（创建者或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/facility archive 7</code></dd>
+<dt>使用说明</dt><dd>所有玩家可在设施历史查看归档记录。管理员要限制查看时请用 /facility seal。旧 /landmark archive 由管理员操作他人设施时仍执行封存。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility area &lt;id&gt; 玩家常用 · 设置或关闭一个监控区域。 玩家（创建者、共同编辑人或管理员） /facility area 7 两个对角坐标包含在内，每边最多 16 格，总体积最多 256 格。资料公开。归档暂停，恢复后继续。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility area &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 设置或关闭一个监控区域。</dd>
+<dt>权限</dt><dd>玩家（创建者、共同编辑人或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/facility area 7</code></dd>
+<dt>使用说明</dt><dd>两个对角坐标包含在内，每边最多 16 格，总体积最多 256 格。资料公开。归档暂停，恢复后继续。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility board 玩家常用 · 浏览设施公告栏。 玩家 /facility board 按发布时间倒序显示玩家公告和自动报修、修复消息。可加页码。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility board</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览设施公告栏。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility board</code></dd>
+<dt>使用说明</dt><dd>按发布时间倒序显示玩家公告和自动报修、修复消息。可加页码。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility board &lt;page&gt; 玩家常用 · 浏览设施公告栏。 玩家 /facility board 2 按发布时间倒序显示玩家公告和自动报修、修复消息。可加页码。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility board &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览设施公告栏。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility board 2</code></dd>
+<dt>使用说明</dt><dd>按发布时间倒序显示玩家公告和自动报修、修复消息。可加页码。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility bulletin &lt;post&gt; 玩家常用 · 查看公告全文与相关报修。 玩家 /facility bulletin 8 系统公告随相应设施归档而从公告栏隐藏。 post: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility bulletin &lt;post&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看公告全文与相关报修。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility bulletin 8</code></dd>
+<dt>使用说明</dt><dd>系统公告随相应设施归档而从公告栏隐藏。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>post: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility delete &lt;id&gt; 玩家常用 · 核对编号和名称后永久删除登记错误的设施。 玩家（创建者或管理员） /facility delete 7 确认后连同手册、记录、监控和维修数据一起删除，无法还原。不拆除世界中的方块。大事记仅解除关联。封存记录仅管理员可删。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility delete &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 核对编号和名称后永久删除登记错误的设施。</dd>
+<dt>权限</dt><dd>玩家（创建者或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/facility delete 7</code></dd>
+<dt>使用说明</dt><dd>确认后连同手册、记录、监控和维修数据一起删除，无法还原。不拆除世界中的方块。大事记仅解除关联。封存记录仅管理员可删。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility edit &lt;id&gt; 玩家常用 · 编辑设施内容。 玩家（创建者、共同编辑人或管理员） /facility edit 7 共同编辑人可更新位置、类型、介绍、须知等。只有创建者和管理员可调整编辑权限及署名。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility edit &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 编辑设施内容。</dd>
+<dt>权限</dt><dd>玩家（创建者、共同编辑人或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/facility edit 7</code></dd>
+<dt>使用说明</dt><dd>共同编辑人可更新位置、类型、介绍、须知等。只有创建者和管理员可调整编辑权限及署名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility filter 玩家常用 · 打开组合筛选。 玩家 /facility filter 可选服务器、设施类型、参观状态、我能编辑或已归档。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility filter</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开组合筛选。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility filter</code></dd>
+<dt>使用说明</dt><dd>可选服务器、设施类型、参观状态、我能编辑或已归档。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility held 玩家常用 · 按主手物品查找生产与仓储设施。 玩家 /facility held 按主手物品 id 精确查找，忽略自定义名称、附魔与容器内容。原版物品可再点「查相关物资」。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility held</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按主手物品查找生产与仓储设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility held</code></dd>
+<dt>使用说明</dt><dd>按主手物品 ID 精确查找，忽略自定义名称、附魔与容器内容。原版物品可再点「查相关物资」。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility help 玩家常用 · 查看设施命令说明。 玩家或控制台 /facility help 登记、浏览和编辑在游戏内操作。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看设施命令说明。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/facility help</code></dd>
+<dt>使用说明</dt><dd>登记、浏览和编辑在游戏内操作。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility history 玩家常用 · 查看只读的历史设施。 玩家 /facility history 可按名称、服号、类型、署名查找。可查手册、手写记录、监控与维修历史。归档期间停止监控，暂停维修待办。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility history</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看只读的历史设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility history</code></dd>
+<dt>使用说明</dt><dd>可按名称、服号、类型、署名查找。可查手册、手写记录、监控与维修历史。归档期间停止监控，暂停维修待办。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility lookup 玩家常用 · 打开物资导航或按物资查找设施。 玩家 /facility lookup 名称优先查完整词条，再列相关结果。完整物品 id 只查精确登记。查主副产物、仓储和别名，不读实时库存。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility lookup</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开物资导航或按物资查找设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility lookup</code></dd>
+<dt>使用说明</dt><dd>名称优先查完整词条，再列相关结果。完整物品 ID 只查精确登记。查主副产物、仓储和别名，不读实时库存。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility lookup &lt;item&gt; 玩家常用 · 打开物资导航或按物资查找设施。 玩家 /facility lookup 海晶灯 名称优先查完整词条，再列相关结果。完整物品 id 只查精确登记。查主副产物、仓储和别名，不读实时库存。 item: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility lookup &lt;item&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开物资导航或按物资查找设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility lookup 海晶灯</code></dd>
+<dt>使用说明</dt><dd>名称优先查完整词条，再列相关结果。完整物品 ID 只查精确登记。查主副产物、仓储和别名，不读实时库存。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>item: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility manual &lt;id&gt; 玩家常用 · 阅读设施使用手册或编辑章节。 玩家 /facility manual 7 可编辑 goods 物资、storage 仓储与别名、places 位置、steps 启停、rules 须知。保存前可通过主手添加物品。迁建后在位置页核对并保存，再复制取货点。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility manual &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 阅读设施使用手册或编辑章节。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility manual 7</code></dd>
+<dt>使用说明</dt><dd>可编辑 goods 物资、storage 仓储与别名、places 位置、steps 启停、rules 须知。保存前可通过主手添加物品。迁建后在位置页核对并保存，再复制取货点。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility manual &lt;id&gt; &lt;chapter&gt; 玩家常用 · 阅读设施使用手册或编辑章节。 玩家 /facility manual 7 places 可编辑 goods 物资、storage 仓储与别名、places 位置、steps 启停、rules 须知。保存前可通过主手添加物品。迁建后在位置页核对并保存，再复制取货点。 id: longarg(1); chapter: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility manual &lt;id&gt; &lt;chapter&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 阅读设施使用手册或编辑章节。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility manual 7 places</code></dd>
+<dt>使用说明</dt><dd>可编辑 goods 物资、storage 仓储与别名、places 位置、steps 启停、rules 须知。保存前可通过主手添加物品。迁建后在位置页核对并保存，再复制取货点。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); chapter: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility monitor &lt;id&gt; 玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。 玩家 /facility monitor 7 按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility monitor &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility monitor 7</code></dd>
+<dt>使用说明</dt><dd>按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility monitor &lt;id&gt; &lt;filter&gt; &lt;page&gt; 玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。 玩家 /facility monitor 7 player 1 按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。 id: longarg(1); filter: 单词（不能含空格）; page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility monitor &lt;id&gt; &lt;filter&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility monitor 7 player 1</code></dd>
+<dt>使用说明</dt><dd>按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); filter: 单词（不能含空格）; page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility monitor &lt;id&gt; &lt;filter&gt; &lt;page&gt; &lt;entry&gt; 玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。 玩家 /facility monitor 7 player 1 18 按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。 id: longarg(1); filter: 单词（不能含空格）; page: integer(1, 100000); entry: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility monitor &lt;id&gt; &lt;filter&gt; &lt;page&gt; &lt;entry&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查阅设施的监控历史、区域修改和超限汇总。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility monitor 7 player 1 18</code></dd>
+<dt>使用说明</dt><dd>按 all、player、auto、area 筛选。点明细看时间、位置和前后状态。超限时玩家交互和自动变化分别汇总，汇总只保留次数。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); filter: 单词（不能含空格）; page: integer(1, 100000); entry: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility new 玩家常用 · 登记一处新设施。 玩家 /facility new 默认定位当前所在服、维度、脚下方块，预填当前北京时间。核对后公开。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility new</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 登记一处新设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility new</code></dd>
+<dt>使用说明</dt><dd>默认定位当前所在服、维度、脚下方块，预填当前北京时间。核对后公开。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility notes &lt;id&gt; 玩家常用 · 按最新在前查看公开手写记录。 玩家 /facility notes 7 每页最多六条。归档后仍可查阅。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility notes &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按最新在前查看公开手写记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility notes 7</code></dd>
+<dt>使用说明</dt><dd>每页最多六条。归档后仍可查阅。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility notes &lt;id&gt; &lt;page&gt; 玩家常用 · 按最新在前查看公开手写记录。 玩家 /facility notes 7 2 每页最多六条。归档后仍可查阅。 id: longarg(1); page: integer(1, 1000000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility notes &lt;id&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按最新在前查看公开手写记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility notes 7 2</code></dd>
+<dt>使用说明</dt><dd>每页最多六条。归档后仍可查阅。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); page: integer(1, 1000000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility page &lt;page&gt; 玩家常用 · 在当前筛选下翻页。 玩家 /facility page 2 页码从 1 开始，重新 /facility 可清除筛选。 page: integer(1, 1000000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility page &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 在当前筛选下翻页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility page 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始，重新 /facility 可清除筛选。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 1000000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility repair &lt;id&gt; 玩家常用 · 打开报修表单并提及维修人。 玩家 /facility repair 3 填写一位已注册玩家的游戏名，可加 @。故障描述会公开，每 30 秒可提交一单。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility repair &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开报修表单并提及维修人。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility repair 3</code></dd>
+<dt>使用说明</dt><dd>填写一位已注册玩家的游戏名，可加 @。故障描述会公开，每 30 秒可提交一单。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility repairs &lt;id&gt; 玩家常用 · 查看一处设施的维修记录。 玩家 /facility repairs 3 所有玩家均可查看。归档设施只读，管理员封存的设施仅创建者和管理员可见。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility repairs &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看一处设施的维修记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility repairs 3</code></dd>
+<dt>使用说明</dt><dd>所有玩家均可查看。归档设施只读，管理员封存的设施仅创建者和管理员可见。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility repairs &lt;id&gt; &lt;page&gt; 玩家常用 · 查看一处设施的维修记录。 玩家 /facility repairs 7 2 所有玩家均可查看。归档设施只读，管理员封存的设施仅创建者和管理员可见。 id: longarg(1); page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility repairs &lt;id&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看一处设施的维修记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility repairs 7 2</code></dd>
+<dt>使用说明</dt><dd>所有玩家均可查看。归档设施只读，管理员封存的设施仅创建者和管理员可见。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility reported 玩家常用 · 查看我提交的报修和维修反馈。 玩家 /facility reported 维修完成会收到提醒，离线后也可以在此查看处理结果。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility reported</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看我提交的报修和维修反馈。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility reported</code></dd>
+<dt>使用说明</dt><dd>维修完成会收到提醒，离线后也可以在此查看处理结果。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility reported &lt;page&gt; 玩家常用 · 查看我提交的报修和维修反馈。 玩家 /facility reported 2 维修完成会收到提醒，离线后也可以在此查看处理结果。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility reported &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看我提交的报修和维修反馈。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility reported 2</code></dd>
+<dt>使用说明</dt><dd>维修完成会收到提醒，离线后也可以在此查看处理结果。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility restore &lt;id&gt; 玩家常用 · 核对后将设施还原到主目录。 玩家（创建者或管理员） /facility restore 7 保留原编号与记录，先前启用的监控按既有设置恢复。封存条目仅管理员可还原。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility restore &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 核对后将设施还原到主目录。</dd>
+<dt>权限</dt><dd>玩家（创建者或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/facility restore 7</code></dd>
+<dt>使用说明</dt><dd>保留原编号与记录，先前启用的监控按既有设置恢复。封存条目仅管理员可还原。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility search &lt;keyword&gt; 玩家常用 · 按名称、建设者或设计者查找设施。 玩家 /facility search 全物品 关键词最多 40 字，支持部分匹配。 keyword: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility search &lt;keyword&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按名称、建设者或设计者查找设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility search 全物品</code></dd>
+<dt>使用说明</dt><dd>关键词最多 40 字，支持部分匹配。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>keyword: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility ticket &lt;ticket&gt; 玩家常用 · 查看报修单详情。 玩家 /facility ticket 6 维修人和申报人都能确认恢复，前者通知申报人，后者通知维修人。同单只结束一次。 ticket: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility ticket &lt;ticket&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看报修单详情。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility ticket 6</code></dd>
+<dt>使用说明</dt><dd>维修人和申报人都能确认恢复，前者通知申报人，后者通知维修人。同单只结束一次。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>ticket: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility todo 玩家常用 · 查看分配给自己的维修待办。 玩家 /facility todo 维修人或申报人可在详情确认恢复。归档期间暂停。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility todo</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看分配给自己的维修待办。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility todo</code></dd>
+<dt>使用说明</dt><dd>维修人或申报人可在详情确认恢复。归档期间暂停。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility todo &lt;page&gt; 玩家常用 · 查看分配给自己的维修待办。 玩家 /facility todo 2 维修人或申报人可在详情确认恢复。归档期间暂停。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility todo &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看分配给自己的维修待办。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility todo 2</code></dd>
+<dt>使用说明</dt><dd>维修人或申报人可在详情确认恢复。归档期间暂停。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility view &lt;id&gt; 玩家常用 · 查看一处设施的坐标、介绍、须知和署名。 玩家 /facility view 7 已归档设施可查基本资料、手册、手写记录、监控与维修历史。管理员封存的记录仅创建者与管理员可见。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility view &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看一处设施的坐标、介绍、须知和署名。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility view 7</code></dd>
+<dt>使用说明</dt><dd>已归档设施可查基本资料、手册、手写记录、监控与维修历史。管理员封存的记录仅创建者与管理员可见。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility write &lt;id&gt; 玩家常用 · 为设施追加一条署名记录。 玩家 /facility write 7 单行最多 168 字，每人每 30 秒可写一条，归档后只读。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility write &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 为设施追加一条署名记录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/facility write 7</code></dd>
+<dt>使用说明</dt><dd>单行最多 168 字，每人每 30 秒可写一条，归档后只读。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="设施管理 /facility seal &lt;id&gt; 管理操作 · 核对并封存一处设施。 管理员 /facility seal 7 与公开归档区分，仅管理员和创建者可查看封存记录，仅管理员可还原或删除。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility seal &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 核对并封存一处设施。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/facility seal 7</code></dd>
+<dt>使用说明</dt><dd>与公开归档区分，仅管理员和创建者可查看封存记录，仅管理员可还原或删除。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark 兼容写法 · 打开全服设施目录。 玩家 /landmark 推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark archive &lt;id&gt; 兼容写法 · 核对并归档一处设施。 玩家（创建者或管理员） /landmark archive 7 推荐使用 /facility。所有玩家可在设施历史查看归档记录。管理员要限制查看时请用 /facility seal。旧 /landmark archive 由管理员操作他人设施时仍执行封存。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark archive &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 核对并归档一处设施。</dd>
+<dt>权限</dt><dd>玩家（创建者或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/landmark archive 7</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。所有玩家可在设施历史查看归档记录。管理员要限制查看时请用 /facility seal。旧 /landmark archive 由管理员操作他人设施时仍执行封存。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark confirm &lt;token&gt; 兼容写法 · 提交设施资料变更、归档、还原、封存或永久删除。 玩家（界面内部） /landmark confirm &lt;确认码&gt; 推荐使用 /facility。仅核对页生成本次确认码。记录有新版本时需重新编辑。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark confirm &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 提交设施资料变更、归档、还原、封存或永久删除。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/landmark confirm &lt;确认码&gt;</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。仅核对页生成本次确认码。记录有新版本时需重新编辑。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark edit &lt;id&gt; 兼容写法 · 编辑设施内容。 玩家（创建者、共同编辑人或管理员） /landmark edit 7 推荐使用 /facility。共同编辑人可更新位置、类型、介绍、须知等。只有创建者和管理员可调整编辑权限及署名。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark edit &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 编辑设施内容。</dd>
+<dt>权限</dt><dd>玩家（创建者、共同编辑人或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/landmark edit 7</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。共同编辑人可更新位置、类型、介绍、须知等。只有创建者和管理员可调整编辑权限及署名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark filter 兼容写法 · 打开组合筛选。 玩家 /landmark filter 推荐使用 /facility。可选服务器、设施类型、参观状态、我能编辑或已归档。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark filter</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 打开组合筛选。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark filter</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。可选服务器、设施类型、参观状态、我能编辑或已归档。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark find &lt;values&gt; 兼容写法 · 应用筛选页参数。 玩家（界面内部） /landmark filter 推荐使用 /facility。参数由筛选表单生成，请使用筛选界面。 values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark find &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 应用筛选页参数。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/landmark filter</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。参数由筛选表单生成，请使用筛选界面。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark form &lt;token&gt; &lt;values&gt; 兼容写法 · 暂存并核对设施表单。 玩家（界面内部） /landmark new 推荐使用 /facility。同一连接只保留一份草稿。凭据随步骤更新，切服、断线或 10 分钟未操作后失效。 token: 单词（不能含空格）; values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark form &lt;token&gt; &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 暂存并核对设施表单。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/landmark new</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。同一连接只保留一份草稿。凭据随步骤更新，切服、断线或 10 分钟未操作后失效。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark help 兼容写法 · 查看设施命令说明。 玩家或控制台 /landmark help 推荐使用 /facility。登记、浏览和编辑在游戏内操作。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 查看设施命令说明。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/landmark help</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。登记、浏览和编辑在游戏内操作。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark new 兼容写法 · 登记一处新设施。 玩家 /landmark new 推荐使用 /facility。默认定位当前所在服、维度、脚下方块，预填当前北京时间。核对后公开。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark new</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 登记一处新设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark new</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。默认定位当前所在服、维度、脚下方块，预填当前北京时间。核对后公开。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark page &lt;page&gt; 兼容写法 · 在当前筛选下翻页。 玩家 /landmark page 2 推荐使用 /facility。页码从 1 开始，重新 /facility 可清除筛选。 page: integer(1, 1000000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark page &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 在当前筛选下翻页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark page 2</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。页码从 1 开始，重新 /facility 可清除筛选。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 1000000);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark restore &lt;id&gt; 兼容写法 · 核对后将设施还原到主目录。 玩家（创建者或管理员） /landmark restore 7 推荐使用 /facility。保留原编号与记录，先前启用的监控按既有设置恢复。封存条目仅管理员可还原。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark restore &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 核对后将设施还原到主目录。</dd>
+<dt>权限</dt><dd>玩家（创建者或管理员）</dd>
+<dt>示例</dt><dd><code class="example">/landmark restore 7</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。保留原编号与记录，先前启用的监控按既有设置恢复。封存条目仅管理员可还原。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark search &lt;keyword&gt; 兼容写法 · 按名称、建设者或设计者查找设施。 玩家 /landmark search 全物品 推荐使用 /facility。关键词最多 40 字，支持部分匹配。 keyword: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark search &lt;keyword&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 按名称、建设者或设计者查找设施。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark search 全物品</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。关键词最多 40 字，支持部分匹配。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>keyword: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="2" data-search="设施管理 /landmark view &lt;id&gt; 兼容写法 · 查看一处设施的坐标、介绍、须知和署名。 玩家 /landmark view 7 推荐使用 /facility。已归档设施可查基本资料、手册、手写记录、监控与维修历史。管理员封存的记录仅创建者与管理员可见。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/landmark view &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>兼容写法 · 查看一处设施的坐标、介绍、须知和署名。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/landmark view 7</code></dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。已归档设施可查基本资料、手册、手写记录、监控与维修历史。管理员封存的记录仅创建者与管理员可见。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility confirm &lt;token&gt; 界面与回执 · 提交设施资料变更、归档、还原、封存或永久删除。 玩家（界面内部） /facility confirm &lt;确认码&gt; 仅核对页生成本次确认码。记录有新版本时需重新编辑。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility confirm &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 提交设施资料变更、归档、还原、封存或永久删除。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/facility confirm &lt;确认码&gt;</code></dd>
+<dt>使用说明</dt><dd>仅核对页生成本次确认码。记录有新版本时需重新编辑。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility find &lt;values&gt; 界面与回执 · 应用筛选页参数。 玩家（界面内部） /facility filter 参数由筛选表单生成，请使用筛选界面。 values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility find &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 应用筛选页参数。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/facility filter</code></dd>
+<dt>使用说明</dt><dd>参数由筛选表单生成，请使用筛选界面。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility form &lt;token&gt; &lt;values&gt; 界面与回执 · 暂存并核对设施表单。 玩家（界面内部） /facility new 同一连接只保留一份草稿。凭据随步骤更新，切服、断线或 10 分钟未操作后失效。 token: 单词（不能含空格）; values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility form &lt;token&gt; &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 暂存并核对设施表单。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/facility new</code></dd>
+<dt>使用说明</dt><dd>同一连接只保留一份草稿。凭据随步骤更新，切服、断线或 10 分钟未操作后失效。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility matches &lt;page&gt; 界面与回执 · 在上一次产物查询中翻页。 玩家（界面内部） /facility matches 2 每页六处。换服后请重新查找。 page: integer(1, 1000000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility matches &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 在上一次产物查询中翻页。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/facility matches 2</code></dd>
+<dt>使用说明</dt><dd>每页六处。换服后请重新查找。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 1000000);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility mform &lt;token&gt; &lt;values&gt; 界面与回执 · 提交手册编辑、记录发布或撤回操作。 玩家（界面内部） /facility manual 7 从界面操作。本次表单仅在当前连接十分钟内有效。 token: 单词（不能含空格）; values: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility mform &lt;token&gt; &lt;values&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 提交手册编辑、记录发布或撤回操作。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/facility manual 7</code></dd>
+<dt>使用说明</dt><dd>从界面操作。本次表单仅在当前连接十分钟内有效。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; values: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility watcharea &lt;id&gt; &lt;base&gt; &lt;revision&gt; &lt;corners&gt; 界面与回执 · 确认区域改变并记入历史。 玩家（编辑权限） /facility area 7 界面自动填入设施版本、范围版本和两角坐标。重复提交或版本过期会被拒绝。 id: longarg(1); base: longarg(1); revision: longarg(0); corners: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility watcharea &lt;id&gt; &lt;base&gt; &lt;revision&gt; &lt;corners&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 确认区域改变并记入历史。</dd>
+<dt>权限</dt><dd>玩家（编辑权限）</dd>
+<dt>示例</dt><dd><code class="example">/facility area 7</code></dd>
+<dt>使用说明</dt><dd>界面自动填入设施版本、范围版本和两角坐标。重复提交或版本过期会被拒绝。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); base: longArg(1); revision: longArg(0); corners: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility withdraw &lt;note&gt; 界面与回执 · 核对待撤回的手写记录。 玩家（界面内部） /facility notes 7 作者、创建者或管理员从当前记录页选择。确认后仅保留署名和时间。 note: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility withdraw &lt;note&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 核对待撤回的手写记录。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>示例</dt><dd><code class="example">/facility notes 7</code></dd>
+<dt>使用说明</dt><dd>作者、创建者或管理员从当前记录页选择。确认后仅保留署名和时间。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>note: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="设施管理 /facility worksend &lt;token&gt; &lt;fields&gt; 界面与回执 · 确认设施公告或维修操作。 玩家 /facility worksend &lt;凭据&gt; &lt;表单内容&gt; 由界面提交。凭据绑定当前连接，限时十分钟且只可使用一次。 token: 单词（不能含空格）; fields: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/facility worksend &lt;token&gt; &lt;fields&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 确认设施公告或维修操作。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/facility worksend &lt;凭据&gt; &lt;表单内容&gt;</code></dd>
+<dt>使用说明</dt><dd>由界面提交。凭据绑定当前连接，限时十分钟且只可使用一次。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail 玩家常用 · 打开个人收件箱。 玩家 /mail 离线可收信，每页六封。点信件看全文，系统通知可跳转到相关页面。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开个人收件箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail</code></dd>
+<dt>使用说明</dt><dd>离线可收信，每页六封。点信件看全文，系统通知可跳转到相关页面。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail accept off 玩家常用 · 设置是否接收新玩家来信。 玩家 /mail accept off 关闭不影响原有信件、管理组公告与系统通知。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail accept off</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 设置是否接收新玩家来信。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail accept off</code></dd>
+<dt>使用说明</dt><dd>关闭不影响原有信件、管理组公告与系统通知。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail accept on 玩家常用 · 设置是否接收新玩家来信。 玩家 /mail accept on 关闭不影响原有信件、管理组公告与系统通知。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail accept on</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 设置是否接收新玩家来信。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail accept on</code></dd>
+<dt>使用说明</dt><dd>关闭不影响原有信件、管理组公告与系统通知。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail archive 玩家常用 · 查看个人归档。 玩家 /mail archive 归档和恢复仅影响自己。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail archive</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看个人归档。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail archive</code></dd>
+<dt>使用说明</dt><dd>归档和恢复仅影响自己。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail archive &lt;page&gt; 玩家常用 · 查看个人归档。 玩家 /mail archive 2 归档和恢复仅影响自己。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail archive &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看个人归档。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail archive 2</code></dd>
+<dt>使用说明</dt><dd>归档和恢复仅影响自己。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail file &lt;id&gt; 玩家常用 · 归档信件。 玩家 /mail file 7 收到的邮件同时标为已读。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail file &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 归档信件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail file 7</code></dd>
+<dt>使用说明</dt><dd>收到的邮件同时标为已读。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail folders 玩家常用 · 切换信箱或调整收信设置。 玩家 /mail folders 可切换收件、未读、来信、通知、已寄出和归档。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail folders</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 切换信箱或调整收信设置。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail folders</code></dd>
+<dt>使用说明</dt><dd>可切换收件、未读、来信、通知、已寄出和归档。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail inbox 玩家常用 · 查看收件箱。 玩家 /mail inbox 含全服信、系统通知与来信。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail inbox</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看收件箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail inbox</code></dd>
+<dt>使用说明</dt><dd>含全服信、系统通知与来信。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail inbox &lt;page&gt; 玩家常用 · 查看收件箱。 玩家 /mail inbox 2 含全服信、系统通知与来信。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail inbox &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看收件箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail inbox 2</code></dd>
+<dt>使用说明</dt><dd>含全服信、系统通知与来信。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail letters 玩家常用 · 查看玩家来信。 玩家 /mail letters 打开信件后可以回信。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail letters</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看玩家来信。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail letters</code></dd>
+<dt>使用说明</dt><dd>打开信件后可以回信。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail letters &lt;page&gt; 玩家常用 · 查看玩家来信。 玩家 /mail letters 2 打开信件后可以回信。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail letters &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看玩家来信。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail letters 2</code></dd>
+<dt>使用说明</dt><dd>打开信件后可以回信。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail notices 玩家常用 · 查看系统通知。 玩家 /mail notices 包含管理员公告、活动与周报。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail notices</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看系统通知。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail notices</code></dd>
+<dt>使用说明</dt><dd>包含管理员公告、活动与周报。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail notices &lt;page&gt; 玩家常用 · 查看系统通知。 玩家 /mail notices 2 包含管理员公告、活动与周报。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail notices &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看系统通知。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail notices 2</code></dd>
+<dt>使用说明</dt><dd>包含管理员公告、活动与周报。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail reply &lt;id&gt; 玩家常用 · 回复玩家来信。 玩家 /mail reply 7 核对对方当前的账户名后寄信。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail reply &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 回复玩家来信。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail reply 7</code></dd>
+<dt>使用说明</dt><dd>核对对方当前的账户名后寄信。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail restore &lt;id&gt; 玩家常用 · 将邮件移回原信箱。 玩家 /mail restore 7 恢复后保留已读状态。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail restore &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 将邮件移回原信箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail restore 7</code></dd>
+<dt>使用说明</dt><dd>恢复后保留已读状态。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail sent 玩家常用 · 查看已寄出的玩家信件。 玩家 /mail sent 展示收件人和正文，不公开对方的已读状态。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail sent</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看已寄出的玩家信件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail sent</code></dd>
+<dt>使用说明</dt><dd>展示收件人和正文，不公开对方的已读状态。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail sent &lt;page&gt; 玩家常用 · 查看已寄出的玩家信件。 玩家 /mail sent 2 展示收件人和正文，不公开对方的已读状态。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail sent &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看已寄出的玩家信件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail sent 2</code></dd>
+<dt>使用说明</dt><dd>展示收件人和正文，不公开对方的已读状态。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail unread 玩家常用 · 查看未读邮件。 玩家 /mail unread 上线时检查个人信件和全服通知，在线时提醒新到的未读邮件。收到提醒不会改变阅读状态。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail unread</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看未读邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail unread</code></dd>
+<dt>使用说明</dt><dd>上线时检查个人信件和全服通知，在线时提醒新到的未读邮件。收到提醒不会改变阅读状态。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail unread &lt;page&gt; 玩家常用 · 查看未读邮件。 玩家 /mail unread 2 上线时检查个人信件和全服通知，在线时提醒新到的未读邮件。收到提醒不会改变阅读状态。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail unread &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看未读邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail unread 2</code></dd>
+<dt>使用说明</dt><dd>上线时检查个人信件和全服通知，在线时提醒新到的未读邮件。收到提醒不会改变阅读状态。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail view &lt;id&gt; 玩家常用 · 查看有权访问的邮件。 玩家 /mail view 7 只能查看与本人有关的信件和全服信。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail view &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看有权访问的邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail view 7</code></dd>
+<dt>使用说明</dt><dd>只能查看与本人有关的信件和全服信。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail view &lt;id&gt; &lt;folder&gt; &lt;page&gt; 玩家常用 · 查看有权访问的邮件。 玩家 /mail view 7 inbox 1 只能查看与本人有关的信件和全服信。 id: longarg(1); folder: 单词（不能含空格）; page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail view &lt;id&gt; &lt;folder&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看有权访问的邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail view 7 inbox 1</code></dd>
+<dt>使用说明</dt><dd>只能查看与本人有关的信件和全服信。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); folder: 单词（不能含空格）; page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail write 玩家常用 · 填写玩家信件。 玩家 /mail write 每 20 秒可寄一封。填写完整玩家名、32 字以内的标题和 140 字以内的正文，不支持附件。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail write</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 填写玩家信件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail write</code></dd>
+<dt>使用说明</dt><dd>每 20 秒可寄一封。填写完整玩家名、32 字以内的标题和 140 字以内的正文，不支持附件。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /mail write &lt;player&gt; 玩家常用 · 填写玩家信件。 玩家 /mail write steve 每 20 秒可寄一封。填写完整玩家名、32 字以内的标题和 140 字以内的正文，不支持附件。 player: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail write &lt;player&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 填写玩家信件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail write Steve</code></dd>
+<dt>使用说明</dt><dd>每 20 秒可寄一封。填写完整玩家名、32 字以内的标题和 140 字以内的正文，不支持附件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="服务器邮局 /mail admin new 管理操作 · 撰写全服公告。 管理员 /mail admin new 所有人共享一份正文，分别保存自己的已读和归档状态。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail admin new</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 撰写全服公告。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/mail admin new</code></dd>
+<dt>使用说明</dt><dd>所有人共享一份正文，分别保存自己的已读和归档状态。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="3" data-search="服务器邮局 /mail confirm &lt;token&gt; 界面与回执 · 确认寄出邮件。 玩家 /mail write 由本人当前表单生成，五分钟有效。全服信要求管理员权限。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail confirm &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 确认寄出邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail write</code></dd>
+<dt>使用说明</dt><dd>由本人当前表单生成，五分钟有效。全服信要求管理员权限。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="服务器邮局 /mail prepare &lt;token&gt; &lt;fields&gt; 界面与回执 · 检查表单并预览邮件。 玩家 /mail write 由本人当前表单生成，五分钟有效。全服信要求管理员权限。 token: 单词（不能含空格）; fields: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail prepare &lt;token&gt; &lt;fields&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 检查表单并预览邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail write</code></dd>
+<dt>使用说明</dt><dd>由本人当前表单生成，五分钟有效。全服信要求管理员权限。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="服务器邮局 /mail readall &lt;id&gt; 界面与回执 · 将页面显示的最新编号及以前的收件标为已读。 玩家 /mail unread 由收件箱或未读页生成，保留后来收到的新邮件。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail readall &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 将页面显示的最新编号及以前的收件标为已读。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail unread</code></dd>
+<dt>使用说明</dt><dd>由收件箱或未读页生成，保留后来收到的新邮件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="服务器邮局 /mail revise &lt;token&gt; 界面与回执 · 返回编辑邮件。 玩家 /mail write 由本人当前表单生成，五分钟有效。全服信要求管理员权限。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/mail revise &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 返回编辑邮件。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/mail write</code></dd>
+<dt>使用说明</dt><dd>由本人当前表单生成，五分钟有效。全服信要求管理员权限。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly 玩家常用 · 打开本月个人报告。 玩家 /monthly 按签到时区统计。默认仅自己可见。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开本月个人报告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly</code></dd>
+<dt>使用说明</dt><dd>按签到时区统计。默认仅自己可见。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly cover &lt;month&gt; &lt;cover&gt; 玩家常用 · 选择指定月报的封面。 玩家 /monthly cover 2026-01 forest book 旅行之书、forest 林间手札、copper 铜芯工坊。 month: 单词（不能含空格）; cover: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly cover &lt;month&gt; &lt;cover&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 选择指定月报的封面。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly cover 2026-01 forest</code></dd>
+<dt>使用说明</dt><dd>book 旅行之书、forest 林间手札、copper 铜芯工坊。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>month: 单词（不能含空格）; cover: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly list 玩家常用 · 浏览自己或其他玩家的月报。 玩家 /monthly list 省略玩家名查看自己的往月月报。访客只看公开月份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly list</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览自己或其他玩家的月报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly list</code></dd>
+<dt>使用说明</dt><dd>省略玩家名查看自己的往月月报。访客只看公开月份。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly list &lt;player&gt; 玩家常用 · 浏览自己或其他玩家的月报。 玩家 /monthly list steve 省略玩家名查看自己的往月月报。访客只看公开月份。 player: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly list &lt;player&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览自己或其他玩家的月报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly list Steve</code></dd>
+<dt>使用说明</dt><dd>省略玩家名查看自己的往月月报。访客只看公开月份。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly list &lt;player&gt; &lt;page&gt; 玩家常用 · 浏览自己或其他玩家的月报。 玩家 /monthly list steve 2 省略玩家名查看自己的往月月报。访客只看公开月份。 player: 单词（不能含空格）; page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly list &lt;player&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览自己或其他玩家的月报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly list Steve 2</code></dd>
+<dt>使用说明</dt><dd>省略玩家名查看自己的往月月报。访客只看公开月份。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly share &lt;month&gt; &lt;state&gt; 玩家常用 · 设置指定月报是否展示在主页。 玩家 /monthly share 2026-01 off on 公开该月，off 取消公开。不会改变其他月份。 month: 单词（不能含空格）; state: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly share &lt;month&gt; &lt;state&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 设置指定月报是否展示在主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly share 2026-01 off</code></dd>
+<dt>使用说明</dt><dd>on 公开该月，off 取消公开。不会改变其他月份。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>month: 单词（不能含空格）; state: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly view &lt;player&gt; &lt;month&gt; 玩家常用 · 按玩家与月份打开报告。 玩家 /monthly view steve 2026-01 月份格式 yyyy-mm，页码从 1 开始。分享撤销后旧链接也会重新检查。 player: 单词（不能含空格）; month: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly view &lt;player&gt; &lt;month&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按玩家与月份打开报告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly view Steve 2026-01</code></dd>
+<dt>使用说明</dt><dd>月份格式 YYYY-MM，页码从 1 开始。分享撤销后旧链接也会重新检查。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; month: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人月报 /monthly view &lt;player&gt; &lt;month&gt; &lt;page&gt; 玩家常用 · 按玩家与月份打开报告。 玩家 /monthly view steve 2026-01 2 月份格式 yyyy-mm，页码从 1 开始。分享撤销后旧链接也会重新检查。 player: 单词（不能含空格）; month: 单词（不能含空格）; page: integer(1, 3);">
+<h3 class="cmd-head"><code class="cmd-syntax">/monthly view &lt;player&gt; &lt;month&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按玩家与月份打开报告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/monthly view Steve 2026-01 2</code></dd>
+<dt>使用说明</dt><dd>月份格式 YYYY-MM，页码从 1 开始。分享撤销后旧链接也会重新检查。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; month: 单词（不能含空格）; page: integer(1, 3);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile 玩家常用 · 打开自己的个人主页。 玩家 /profile 可查看公开签名、佩戴称号、展柜小物、留言和个人统计。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开自己的个人主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile</code></dd>
+<dt>使用说明</dt><dd>可查看公开签名、佩戴称号、展柜小物、留言和个人统计。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile &lt;name&gt; 玩家常用 · 用玩家名打开他人的主页。 玩家 /profile steve 同名关键字请用 /profile view &lt;玩家名&gt;。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 用玩家名打开他人的主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile Steve</code></dd>
+<dt>使用说明</dt><dd>同名关键字请用 /profile view &lt;玩家名&gt;。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile album 玩家常用 · 打开收藏图鉴。 玩家 /profile album 默认只向本人展示，可在主页设置中公开。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile album</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开收藏图鉴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile album</code></dd>
+<dt>使用说明</dt><dd>默认只向本人展示，可在主页设置中公开。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile album &lt;name&gt; 玩家常用 · 查看指定玩家的收藏图鉴。 玩家 /profile album steve 仅本人或已公开的图鉴可查看。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile album &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看指定玩家的收藏图鉴。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile album Steve</code></dd>
+<dt>使用说明</dt><dd>仅本人或已公开的图鉴可查看。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile album &lt;name&gt; &lt;section&gt; 玩家常用 · 打开指定图鉴分类。 玩家 /profile album steve titles 用 tab 查看各装备分类和 titles、vanity、owned、missing、medals 等筛选条件。 name: 单词（不能含空格）; section: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile album &lt;name&gt; &lt;section&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开指定图鉴分类。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile album Steve titles</code></dd>
+<dt>使用说明</dt><dd>用 Tab 查看各装备分类和 titles、vanity、owned、missing、medals 等筛选条件。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; section: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile album &lt;name&gt; &lt;section&gt; &lt;page&gt; 玩家常用 · 浏览对应图鉴分类的一页。 玩家 /profile album steve sword 2 每页 6 款，页码从 1 开始。 name: 单词（不能含空格）; section: 单词（不能含空格）; page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile album &lt;name&gt; &lt;section&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览对应图鉴分类的一页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile album Steve sword 2</code></dd>
+<dt>使用说明</dt><dd>每页 6 款，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; section: 单词（不能含空格）; page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile clear 玩家常用 · 清空个人签名。 玩家 /profile clear 不影响称号、留言和收藏。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile clear</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 清空个人签名。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile clear</code></dd>
+<dt>使用说明</dt><dd>不影响称号、留言和收藏。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile edit 玩家常用 · 打开签名编辑框。 玩家 /profile edit 签名公开展示，请勿透露私人信息。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile edit</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开签名编辑框。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile edit</code></dd>
+<dt>使用说明</dt><dd>签名公开展示，请勿透露私人信息。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile erase &lt;id&gt; 玩家常用 · 按编号删除留言。 玩家 /profile erase 42 发送后直接删除。仅作者、主页主人或管理员可删除。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile erase &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按编号删除留言。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile erase 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接删除。仅作者、主页主人或管理员可删除。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile find 玩家常用 · 打开玩家名输入框。 玩家 /profile find 输入完整玩家名。允许访问离线玩家。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile find</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开玩家名输入框。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile find</code></dd>
+<dt>使用说明</dt><dd>输入完整玩家名。允许访问离线玩家。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile help 玩家常用 · 查看主页命令用法。 玩家 /profile help 可对离线玩家的主页留言和表态。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看主页命令用法。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile help</code></dd>
+<dt>使用说明</dt><dd>可对离线玩家的主页留言和表态。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile post &lt;name&gt; &lt;text&gt; 玩家常用 · 在其他玩家主页公开留言。 玩家 /profile post steve 你的机器真棒 每条 1 至 120 字。跨服共用 30 秒冷却，不允许给自己留言。 name: 单词（不能含空格）; text: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile post &lt;name&gt; &lt;text&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 在其他玩家主页公开留言。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile post Steve 你的机器真棒</code></dd>
+<dt>使用说明</dt><dd>每条 1 至 120 字。跨服共用 30 秒冷却，不允许给自己留言。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; text: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile posts &lt;name&gt; 玩家常用 · 查看指定玩家的留言板。 玩家 /profile posts steve 按时间倒序，每页 5 条，时间为北京时间。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile posts &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看指定玩家的留言板。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile posts Steve</code></dd>
+<dt>使用说明</dt><dd>按时间倒序，每页 5 条，时间为北京时间。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile posts &lt;name&gt; &lt;page&gt; 玩家常用 · 按页查看留言。 玩家 /profile posts steve 2 每页 5 条，页码从 1 开始。 name: 单词（不能含空格）; page: integer(1, 10000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile posts &lt;name&gt; &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按页查看留言。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile posts Steve 2</code></dd>
+<dt>使用说明</dt><dd>每页 5 条，页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; page: integer(1, 10000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile react &lt;name&gt; &lt;kind&gt; 玩家常用 · 为他人主页表态或取消。 玩家 /profile react steve like like 点赞、dislike 点踩、question 点问号、off 取消。每位访客保留一个选择，点击已选按钮可取消。 name: 单词（不能含空格）; kind: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile react &lt;name&gt; &lt;kind&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 为他人主页表态或取消。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile react Steve like</code></dd>
+<dt>使用说明</dt><dd>like 点赞、dislike 点踩、question 点问号、off 取消。每位访客保留一个选择，点击已选按钮可取消。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; kind: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile remove &lt;id&gt; 玩家常用 · 打开删除留言的确认页。 玩家 /profile remove 42 请核对留言编号。 id: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile remove &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开删除留言的确认页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile remove 42</code></dd>
+<dt>使用说明</dt><dd>请核对留言编号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile settings 玩家常用 · 设置签名、图鉴可见范围与新留言权限。 玩家 /profile settings 具体统计仅本人可见。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile settings</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 设置签名、图鉴可见范围与新留言权限。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile settings</code></dd>
+<dt>使用说明</dt><dd>具体统计仅本人可见。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile settings album off 玩家常用 · 关闭收藏图鉴公开展示。 玩家 /profile settings album off 一并影响称号、全服挑战纪念章、股东纪念册和活动纪念票。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile settings album off</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 关闭收藏图鉴公开展示。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile settings album off</code></dd>
+<dt>使用说明</dt><dd>一并影响称号、全服挑战纪念章、股东纪念册和活动纪念票。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile settings album on 玩家常用 · 开启收藏图鉴公开展示。 玩家 /profile settings album on 一并影响称号、全服挑战纪念章、股东纪念册和活动纪念票。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile settings album on</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 开启收藏图鉴公开展示。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile settings album on</code></dd>
+<dt>使用说明</dt><dd>一并影响称号、全服挑战纪念章、股东纪念册和活动纪念票。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile settings comments off 玩家常用 · 关闭新留言。 玩家 /profile settings comments off 关闭后已有留言仍可阅读和删除。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile settings comments off</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 关闭新留言。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile settings comments off</code></dd>
+<dt>使用说明</dt><dd>关闭后已有留言仍可阅读和删除。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile settings comments on 玩家常用 · 开启新留言。 玩家 /profile settings comments on 关闭后已有留言仍可阅读和删除。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile settings comments on</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 开启新留言。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile settings comments on</code></dd>
+<dt>使用说明</dt><dd>关闭后已有留言仍可阅读和删除。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile sign &lt;text&gt; 玩家常用 · 保存公开签名。 玩家 /profile sign 红石研究员 单行 1 至 64 字，允许包含空格。 text: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile sign &lt;text&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 保存公开签名。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile sign 红石研究员</code></dd>
+<dt>使用说明</dt><dd>单行 1 至 64 字，允许包含空格。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>text: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile view &lt;name&gt; 玩家常用 · 用完整玩家名访问主页。 玩家 /profile view steve 玩家名与命令关键字重名时请用此写法。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile view &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 用完整玩家名访问主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile view Steve</code></dd>
+<dt>使用说明</dt><dd>玩家名与命令关键字重名时请用此写法。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /profile write &lt;name&gt; 玩家常用 · 打开留言输入框。 玩家 /profile write steve 填写后按发布按钮，所有访客都可阅读。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile write &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开留言输入框。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/profile write Steve</code></dd>
+<dt>使用说明</dt><dd>填写后按发布按钮，所有访客都可阅读。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="主页管理 /profile admin mute &lt;name&gt; 管理操作 · 暂停指定玩家的主页互动并清除签名。 管理员 /profile admin mute steve 限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin mute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 暂停指定玩家的主页互动并清除签名。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin mute Steve</code></dd>
+<dt>使用说明</dt><dd>限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="主页管理 /profile admin unmute &lt;name&gt; 管理操作 · 恢复指定玩家的主页互动。 管理员 /profile admin unmute steve 不会恢复清空的签名。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin unmute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 恢复指定玩家的主页互动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin unmute Steve</code></dd>
+<dt>使用说明</dt><dd>不会恢复清空的签名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器周报 /weekly 玩家常用 · 阅读最新一期周报。 玩家 /weekly 首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 阅读最新一期周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly</code></dd>
+<dt>使用说明</dt><dd>首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器周报 /weekly archive 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 按每期周一的日期倒序排列，每页六期。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly archive</code></dd>
+<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器周报 /weekly archive &lt;page&gt; 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 2 按每期周一的日期倒序排列，每页六期。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly archive 2</code></dd>
+<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器周报 /weekly now 玩家常用 · 查看本周进行中的摘要。 玩家 /weekly now 按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly now</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看本周进行中的摘要。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly now</code></dd>
+<dt>使用说明</dt><dd>按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="服务器周报 /weekly view &lt;week&gt; 玩家常用 · 按编号打开已归档周报。 玩家 /weekly view 1797811200 编号取当周一 00:00 utc 的时间戳，以秒为单位，可从合订本或邮局直接打开。 week: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly view &lt;week&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按编号打开已归档周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly view 1797811200</code></dd>
+<dt>使用说明</dt><dd>编号取当周一 00:00 UTC 的时间戳，以秒为单位，可从合订本或邮局直接打开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="服务器周报 /weekly highlights &lt;week&gt; 界面与回执 · 查看该期的公共动态和活动预告。 玩家 /weekly highlights 0 0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。 week: longarg(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly highlights &lt;week&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 查看该期的公共动态和活动预告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly highlights 0</code></dd>
+<dt>使用说明</dt><dd>0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(0);</code></details>
+</article>
+</div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-task.html#commands-task"><small>上一篇</small>任务命令</a><a href="commands-stock.html#commands-stock"><small>下一篇</small>股票命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-community" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-community-收信">收信、报名与看周报</a><a href="#commands-community-主页">拜访玩家、留言和回应</a><a href="#commands-community-收藏">设置图鉴和留言范围</a><a href="#commands-community-设施">查找和维护设施</a><a href="#commands-community-维修">报修、处理待办与发公告</a><a href="#commands-community-存档">查历史或纠正登记错误</a><a href="#commands-community-回顾">查看大事记和纪念票</a><a href="#commands-community-管理">管理公开内容</a><a href="#commands-community-命令路径">命令一览</a><a class="to-top" href="#commands-community">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

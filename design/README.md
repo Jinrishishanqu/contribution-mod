@@ -2,9 +2,30 @@
 
 Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设计](infrastructure/wiki-site.md)。
 
-> 当前实现基线为 0.6.2。完整指令与权限见[离线 Wiki](../wiki/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
+> 当前实现基线为 0.12.1。完整指令与权限见[离线 Wiki](../docs/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
 
 ## 项目概述
+
+0.12.1 [原版界面](basic/graphical-interface.md)按款式展示商品贴图。在线与离线维基共用 [docs](../docs/) 和[维护流程](../documentation/README.md)。
+
+0.12.0 [装备皮肤](extensions/weapon-skins.md)重画 40 款动态武器工具，新增 10 套盔甲和 6 顶独立立体头饰。商店与[试穿](extensions/skin-preview.md)都支持查看头部动画。主服按稳定商品键补齐缺项。
+
+0.11.1 [物资导航](extensions/facility-manual.md)优先匹配精确词条，设施迁建后复核点位。[系统日常](extensions/tasks.md)改为六选一，详见[对照实验](../demo/docs/long-economy.md)。共享库停服备份后先由主服迁移到 V53。
+
+0.10.1 新增[待办、搜索与收藏](basic/player-hub.md)、[管理员经济看板](extensions/economy.md)、[个人月报](extensions/monthly.md)、[荣誉与时间轴](extensions/chronicle.md)、[公司行情与投资分析](extensions/stock.md)，并调整[订单和发货](extensions/marketplace.md)。主服应用 V47 至 V50 后再启动其余节点。玩家支持原版客户端，管理员使用模组客户端。
+
+0.10.1 统一[两套界面](basic/graphical-interface.md)、[专用客户端操作](basic/client-interface.md)、[社区与设施](basic/community-interface.md)及[市场与任务](basic/market-interface.md)。首页可以直达商店和股票，周报、邮件等页面支持跨系统返回。
+
+0.10.0 新增[服务器邮局](extensions/mail.md)、[活动中心](extensions/events.md)、[服务器周报](extensions/weekly.md)和[装备皮肤试穿](extensions/skin-preview.md)。群组服使用主服执行 V44 至 V46。
+
+0.9.0 将地标改为[设施管理系统](extensions/landmarks.md)。新增[使用手册和手写记录](extensions/facility-manual.md)、[维修与公告](extensions/facility-work.md)、[方块监控](extensions/facility-monitor.md)。原登记保留，支持归档、恢复和永久删除。
+
+0.8.0 新增[个人主页和收藏图鉴](extensions/profiles.md)、[服务器地标](extensions/landmarks.md)、[大事记](extensions/chronicle.md)。[全服挑战](extensions/tasks.md)在任务大厅自动累计进度。[市场资讯与模拟赛](extensions/market-news.md)从股票界面进入。
+0.7.0 引入[三日拍卖](extensions/auction.md)、[称号与名片](extensions/titles.md)、[抽奖](extensions/lottery.md)和八款新[随身小物](extensions/fun-items.md)。[经济回放](../demo/docs/wallet-scenarios.md)比较任务收入、玩家委托、直接购买和竞拍。
+
+0.11.0 增加[物资导航](extensions/facility-manual.md)、[申报人确认恢复](extensions/facility-work.md)、[分类和价位轮换](extensions/auction.md)、[构建与发货核对](infrastructure/data-consistency.md)及[长期经济模拟](../demo/docs/long-economy.md)。统一停服备份，先由主服应用 V51。旧版已开拍的六件保持原样。
+
+0.10.1 新增[任务大厅](extensions/tasks.md)，提供每日系统任务、玩家发布、奖励托管与自动验收。个人[贡献回执](basic/activity.md)展示小时与日额度、距下一点及勘探进度。[股票交易预览](extensions/stock.md)同时说明持股变化、分红资格或项目清算净额。两端都能使用这些功能。
 
 0.6.2 新增[四套盔甲皮肤](extensions/weapon-skins.md#盔甲套装)，按套永久解锁，四个部位可独立换装。两套商店界面都能查看整套外观。
 
@@ -30,18 +51,19 @@ Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设�
 
 本项目是面向 Minecraft Java Edition 26.3、基于 Fabric 的贡献值模组。贡献值与建设度命令以 `/contribution` 开头，股票命令独立以 `/stock` 开头。
 
-当前实现 Basic、股票、建设度奖励、每日/活动签到、可管理的系统商店，以及内置合成、添翼/强化/主题盔甲、变形帽子、公示喇叭、哑炮、头颅采集与纯 JSON 进度。股票观察时钟与结算独立调度，旧日统计按日期关账与追赶；股票客户端屏幕不暂停单人世界，刷新与推送有序接收。管理员可用 `/contribution admin server diagnose` 检查时钟、规则、缓冲和核算，触发安全恢复并接收聊天报告。回收、拍卖、抽奖和自定义行业尚未实现。
+当前实现 Basic、股票、建设度奖励、每日/活动签到、可管理的系统商店，以及内置合成、添翼/强化/主题盔甲、变形帽子、公示喇叭、哑炮、头颅采集与纯 JSON 进度。股票观察时钟与结算独立调度，旧日统计按日期关账与追赶；股票客户端屏幕不暂停单人世界，刷新与推送有序接收。管理员可用 `/contribution admin server diagnose` 检查时钟、规则、缓冲和核算，触发安全恢复并接收聊天报告。回收和自定义行业尚未实现。
 
 模组需要满足以下基础要求：
 
 贡献首页新增公开排行榜，默认“富豪榜”；另有历史总收入、总建设度及九行业建设度排行，两套界面均可用。
 
-- 原版客户端可以直接进入服务器。
-- 原版客户端使用 26.3 原生 Dialog，导航图标在无包时显示原版物品。新版可选资源包通过 `contribution.ui.symbol` 和专用图标切换外观，仍使用原版控件。
-- 安装同版客户端模组和 Fabric API 后，`/contribution`、`/stock`、`/shop` 自动选择专用界面。对应的 `ui_vanilla` 子命令只切换页面，保留当前已加载的图标资源。
+- 普通玩家使用原版客户端可以直接进入服务器并完成玩家操作，包括有编辑权限的设施维护和玩家委托发布。
+- 本服管理员均已安装本模组。新增管理专用界面只需支持模组客户端。现有原版管理入口按[开发清单](../TODO.md)逐项清理，保留服务端授权、控制台命令及普通玩家共用的功能。
+- 原版客户端使用 26.3 原生 Dialog，导航图标直接使用原版物品贴图。加载外观包后，导航和原版控件保持不变。
+- 安装同版客户端模组和 Fabric API 后，`/contribution`、`/stock`、`/shop` 自动选择专用界面。专用页面使用原版物品栏模型。对应的 `ui_vanilla` 子命令切换为原版对话框，保留当前已加载的装备外观。
 - 单人游戏和单服默认在世界文件夹中自动创建嵌入式数据库，无需安装数据库服务；群组服显式使用共享 MySQL 数据库，以配置指定统计服务器。
 - 单服的账户、流水、建设度和统计恢复日志集中在世界目录的 `contribution/` 中；群组服的权威数据在共享 MySQL 中，本地目录只存恢复日志。运行配置另存于 `config/contribution/server.json`。
-- 仅交付一份通用 JAR，经济和统计在逻辑服务端运行；客户端安装为可选项。
+- 仅交付一份通用 JAR，经济和统计在逻辑服务端运行。普通玩家可选装客户端模组。
 
 ## 功能划分
 
@@ -51,17 +73,19 @@ Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设�
 - [贡献值账户](basic/contribution-account.md)：账户、余额、流水、查询、余额变更 API、管理员命令、权限和反馈文本。
 - [服务器建设度统计](basic/server-development.md)：行业建设度、每日统计、总建设度、繁荣度、来源规则和持久化。当前实现阶段只覆盖九个内置行业；自定义行业保留为后续设计。
 - [玩家统计数据](basic/player-statistics.md)：玩家总放置、总挖掘以及各行业累计建设度。
-- [图形界面](basic/graphical-interface.md)：账户、流水、统计、行业总览及管理员操作，原版客户端可用。
+- [图形界面](basic/graphical-interface.md)涵盖账户、流水、统计、行业总览和管理员操作。玩家页面保留原版客户端支持。
 
 ### 拓展功能
 
-- [装备皮肤](extensions/weapon-skins.md)支持 135 款直接解锁、装备和还原。14 个展柜小物仅供展示。旧原初物品仍能一次性定型。
-- [趣味实物](extensions/fun-items.md)包括方糖骰子、日月硬币、星屑棱镜与青羽风铃。四款共用 30 游戏刻冷却，结果和特效只发给使用者。
+- [任务大厅](extensions/tasks.md)通过 `/task` 开放，系统和玩家只能从固定模板中选择。两端共用原版对话框。玩家委托允许基于已验收行为转移托管奖励，手续费由系统收取。
+
+- [装备皮肤](extensions/weapon-skins.md)支持 151 款直接解锁、装备和还原。14 个展柜小物仅供展示。旧原初物品仍能一次性定型。
+- [趣味实物](extensions/fun-items.md)共十二种，提供测量、音乐、粒子和小游戏等效果。所有小物共用 30 游戏刻冷却，结果和特效只发给使用者。
 
 - [股票系统](extensions/stock.md)：已实现个人有效分驱动的公司业绩、行业扶持、逐股交易与周分红；可选客户端提供真正的像素曲线，原版对话框提供行情按钮、悬停详情与点阵曲线。
-- [离线 Wiki](../wiki/index.html)与[指令 XLSX](../documentation/commands.xlsx)：从实际命令树导出贡献、签到、股票、商店的全部玩家及管理员用法。
+- [离线 Wiki](../docs/index.html)与[指令 XLSX](../documentation/commands.xlsx)：从实际命令树导出贡献、签到、股票、商店的全部玩家及管理员用法。
 - [每日与活动签到](extensions/check-in.md)：现实日在线时长、周期奖励和活动领取。
-- [系统商城](extensions/marketplace.md)为 153 款内置商品和 256 个自定义商品预留位置。回收、拍卖和抽奖留待后续。
+- [系统商城](extensions/marketplace.md)为 177 款内置商品和 256 个自定义商品预留位置。商店内可进入拍卖、抽奖和称号。
 
 ### 公共技术设计
 

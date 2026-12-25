@@ -154,14 +154,18 @@ final class StockDialogLists {
         for (var stock : rows.subList(page * PAGE, Math.min(rows.size(), (page + 1) * PAGE)))
             buttons.add(quoteButton(s, stock));
         pagination(s, buttons, page, pages);
+        buttons.add(CommunityDialogs.link("市场快讯", "stock news"));
+        buttons.add(CommunityDialogs.link("我的自选", "stock watch"));
+        buttons.add(CommunityDialogs.link("区间比较", "stock compare"));
         buttons.add(s.button("公司与行业简报", "sectors"));
         buttons.add(
                 s.button(
                         data.news().isEmpty() ? "公告与规则" : "市场公告 " + data.news().size() + " 条",
                         "rules"));
         if (!s.filter.isEmpty()) buttons.add(s.button("刷新行情", "reload"));
+        buttons.add(CommunityDialogs.link("贡献值首页", "contribution ui home"));
         return ContributionDialogs.create(
-                "股票市场  " + (page + 1) + " / " + pages,
+                "股票市场 · " + (page + 1) + " / " + pages,
                 lines,
                 List.of(ContributionDialogs.input("filter", "名称、编号、行业、主营、项目股或物品 ID", s.filter, 64)),
                 buttons);
@@ -214,14 +218,15 @@ final class StockDialogLists {
                         + (retiring ? "\n待退市 · 14:00 前可卖出" : "");
         String name = StockBriefing.markedName(row);
         return s.button(
-                DialogStyle.entry(
-                        null,
+                DialogStyle.spriteEntry(
+                        DialogSprites.item(row.itemId(), "stock"),
                         name,
                         row.price() + "  " + change,
                         delta > 0
                                 ? DialogStyle.RED
                                 : delta < 0 ? DialogStyle.GREEN : DialogStyle.MUTED,
-                        hint),
+                        hint,
+                        false),
                 "detail " + row.id());
     }
 
@@ -253,7 +258,7 @@ final class StockDialogLists {
                         + "  ·  "
                         + (rows.isEmpty() ? "暂无持仓" : "点击持仓查看详情"));
         var buttons = new ArrayList<ActionButton>();
-        buttons.add(s.button("刷新持仓", "reload"));
+
         for (var row :
                 rows.subList(page * HOLDINGS, Math.min((page + 1) * HOLDINGS, rows.size()))) {
             var limit = data.orders().get(row.id());
@@ -261,7 +266,7 @@ final class StockDialogLists {
             long value = (long) row.price() * row.owned();
             long gain = position == null ? 0 : value - position.costBasis();
             var text =
-                    Component.literal(StockBriefing.markedName(row) + "  ")
+                    Component.literal(DialogStyle.cut(StockBriefing.markedName(row), 9) + "  ")
                             .withColor(DialogStyle.TEXT)
                             .append(
                                     Component.literal(
@@ -285,7 +290,8 @@ final class StockDialogLists {
                                                                     ? DialogStyle.GREEN
                                                                     : DialogStyle.MUTED));
             String hint =
-                    "#"
+                    row.name()
+                            + " #"
                             + row.id()
                             + " · "
                             + row.industry()
@@ -316,11 +322,19 @@ final class StockDialogLists {
                             "detail " + row.id()));
         }
         pagination(s, buttons, page, pages);
+        buttons.add(s.button("刷新持仓", "reload"));
+        buttons.add(CommunityDialogs.link("投资档案", "stock record"));
+        buttons.add(CommunityDialogs.link("市场快讯", "stock news"));
         buttons.add(s.button("公司与行业简报", "sectors"));
         buttons.add(s.button("公告与规则", "rules"));
         return ContributionDialogs.cancelTo(
                 ContributionDialogs.create(
-                        "我的股票  " + (page + 1) + " / " + pages, lines, List.of(), buttons, false, 1),
+                        "我的股票 · " + (page + 1) + " / " + pages,
+                        lines,
+                        List.of(),
+                        buttons,
+                        false,
+                        1),
                 s.button("返回市场", "market"));
     }
 

@@ -14,6 +14,7 @@ public final class StockScrollbarChecks {
 
     public static void main(String[] args) {
         StockReviewChecks.run();
+        StockViewportChecks.run();
         for (int height : new int[] {240, 241, 270, 320, 480, 800}) {
             var brief = new StockSectorScreen.Layout(height);
             for (int n : new int[] {9, 10, 11, 12}) {
@@ -32,6 +33,7 @@ public final class StockScrollbarChecks {
             }
         }
         checkNavigation();
+        checkPaging();
         var cache = new StockListCache<String>();
         var industries = new java.util.HashSet<String>();
         industries.add("mining");
@@ -65,11 +67,38 @@ public final class StockScrollbarChecks {
         checkLayout(320, 240, 4);
         checkLayout(480, 270, 5);
         checkLayout(640, 360, 8);
+        checkLayout(640, 338, 7);
+        check(
+                new Layout(640, 338).tableWidth() < 640 && new Layout(640, 338).orderRail(),
+                "desktop market and detail panels");
+        check(
+                new Layout(320, 240).tableWidth() == 320 && !new Layout(320, 240).orderRail(),
+                "small single column");
+        for (int w : new int[] {519, 520, 611, 612, 683, 684, 800, 1280})
+            for (int h : new int[] {279, 280, 281, 282, 338}) checkLayout(w, h, 2);
         for (int w : new int[] {321, 398, 439, 440, 501, 609, 610, 910, 1600})
             for (int h : new int[] {240, 263, 300, 399, 400, 1024}) checkLayout(w, h, 2);
         checkPlot();
         System.out.println(
                 "STOCK_SCROLLBAR_PASS: indicators, compact layout and cached stock charts");
+    }
+
+    private static void checkPaging() {
+        var empty = StockNavigation.Pages.forRow(0, 0, 5);
+        check(
+                empty.count() == 1 && !empty.previous() && !empty.next(),
+                "empty navigation disabled");
+        var middle = StockNavigation.Pages.forRow(5, 12, 5);
+        check(middle.page() == 1 && middle.previous() && middle.next(), "middle page");
+        var end = StockNavigation.Pages.forRow(10, 12, 5);
+        check(end.page() * 5 == 10 && end.previous() && !end.next(), "no duplicate final rows");
+        var resized = StockNavigation.Pages.forRow(10, 12, 8);
+        check(resized.page() == 1 && resized.count() == 2, "resizing keeps current row in view");
+        for (int n = 0; n <= 512; n++)
+            for (int capacity = 1; capacity <= 12; capacity++) {
+                int last = StockNavigation.Pages.forRow(n + 1, n, capacity).page();
+                check(last == Math.max(0, n - 1) / capacity, "shorter refresh clamps page");
+            }
     }
 
     private static void checkNavigation() {
@@ -121,6 +150,26 @@ public final class StockScrollbarChecks {
 
     private static void checkLayout(int width, int height, int minRows) {
         var layout = new Layout(width, height);
+        if (layout.tableWidth() != width) {
+            var columns = new Layout(layout.tableWidth(), height);
+            check(
+                    !columns.compact() && width - columns.width() >= 172,
+                    "full quote columns beside inspector");
+            check(
+                    columns.chartX() + columns.chartW() + 12 < columns.width(),
+                    "chart before scrollbar");
+            check(layout.listBottom() - 2 >= 64 + 8 * 14 + 3 * 7, "inspector labels stay visible");
+        }
+        if (layout.orderRail()) {
+            check(
+                    layout.detailWidth() >= 320 && width - layout.detailWidth() >= 184,
+                    "detail and trade controls fit");
+            check(
+                    layout.railInputY() >= 130
+                            && layout.railInputY() + 85 <= layout.chartBottom() - 5,
+                    "order inputs and action clearance");
+            check(layout.chartBottom() < layout.footerY(), "chart above tabs");
+        }
         int right = 12 + layout.searchW();
         for (int i = 0; i < 4; i++) {
             check(layout.optionX(i) >= right + 4, "filter gap");
@@ -145,23 +194,48 @@ public final class StockScrollbarChecks {
                 layout.riskX() - layout.changeX() >= 46 && layout.ownedX() - layout.riskX() >= 46,
                 "risk columns");
         check(layout.chartW() >= 50, "sparkline width");
-        right = 12 + Layout.FIELD_W;
-        for (int i = 0; i < 6; i++) {
+        check(layout.footerY() + 20 == height - 9, "footer alignment");
+        check(layout.orderFieldX() == 12 + 52 + 4, "refresh clearance");
+        check(
+                StockNavigation.previousX(width) >= 124 + 60
+                        && StockNavigation.previousX(width) + 52 * 2 + 4 == width - 12,
+                "pager and counter");
+        check(layout.orderW() >= 35 && layout.tabW() >= 36, "compact labels");
+        right = layout.orderFieldX() + Layout.FIELD_W;
+        for (int i = 0; i < 5; i++) {
             check(layout.orderX(i) >= right + 4, "order gap");
             right = layout.orderX(i) + layout.orderW();
-            check(
-                    layout.tabX(i) >= 12 && layout.tabX(i) + layout.tabW() <= width - 12,
-                    "range tab inside footer");
         }
         check(right <= width - 12, "order margin");
+        right = 12 + 52;
+        for (int i = 0; i < 6; i++) {
+            check(
+                    layout.tabX(i) >= right + 4 && layout.tabX(i) + layout.tabW() <= width - 12,
+                    "range tab inside footer");
+            right = layout.tabX(i) + layout.tabW();
+        }
         check(
                 64 + layout.plotH() + 16 <= layout.detailBottom(),
                 "chart and day axis above trade bar");
-        check(layout.detailControlsX() + 286 <= width - 12, "trade controls width");
+        check(layout.detailControlsX() + 252 <= width - 12, "trade controls width");
         check(layout.footerY() - 24 >= layout.detailBottom() + 31, "room for estimate");
     }
 
     private static void checkPlot() {
+        var discontinuous =
+                new Plot(
+                        List.of(new PricePoint(2, 0), new PricePoint(4, 0)),
+                        1,
+                        5,
+                        80,
+                        24,
+                        -1,
+                        1,
+                        true);
+        check(
+                discontinuous.strokes.length == 2
+                        && discontinuous.strokes[0].right() < discontinuous.strokes[1].left(),
+                "missing comparison dates must not be connected");
         var empty = new Plot(List.of(), 0, 0, 120, 44);
         check(empty.nearest(0) == -1 && empty.strokes.length == 0, "no fabricated quotes");
         var flat = new Plot(List.of(new PricePoint(29, 22), new PricePoint(30, 22)), 1, 30, 59, 32);

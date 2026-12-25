@@ -3,6 +3,7 @@ package cn.contribution.database;
 import cn.contribution.ContributionMod;
 import cn.contribution.config.DatabaseConfig;
 import cn.contribution.config.ServerConfig;
+import cn.contribution.network.BuildIdentity;
 import cn.contribution.telemetry.ServerSamples;
 import cn.contribution.telemetry.Telemetry;
 
@@ -234,6 +235,37 @@ public final class DatabaseService implements AutoCloseable {
         } else {
             flyway.validate();
         }
+        var current = flyway.info().current();
+        if (current == null
+                || !Integer.toString(BuildIdentity.SCHEMA)
+                        .equals(current.getVersion().getVersion()))
+            throw new IllegalStateException(
+                    "Database version mismatch. Expected V"
+                            + BuildIdentity.SCHEMA
+                            + "; check the primary server and release bundle.");
+        try (var connection = source.getConnection();
+                var q =
+                        connection.prepareStatement(
+                                """
+                                INSERT INTO contribution_node_build(node_id,build_id,schema_level,main_node,registered_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP(6))
+                                ON DUPLICATE KEY UPDATE build_id=?,schema_level=?,main_node=?,registered_at=CURRENT_TIMESTAMP(6)
+                                """)) {
+            cn.contribution.landmark.MaterialIndex.initialize(
+                    connection, embedded() || config.mainServer);
+            q.setString(1, config.serverId);
+            for (int k : new int[] {2, 5}) {
+                q.setString(k, BuildIdentity.ID);
+                q.setInt(k + 1, BuildIdentity.SCHEMA);
+                q.setBoolean(k + 2, config.mainServer);
+            }
+            q.executeUpdate();
+        } catch (java.sql.SQLException e) {
+            throw new IllegalStateException("Could not register build", e);
+        }
+    }
+
+    public String nodeId() {
+        return config.serverId;
     }
 
     private boolean embedded() {

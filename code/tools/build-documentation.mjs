@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
 import { gameContent } from './wiki-game-content.mjs';
 import { layout } from './wiki-layout.mjs';
+import { loadAtlas, atlasRenderer } from './wiki-atlas.mjs';
 import { writeSite, searchIndex } from './wiki-site.mjs';
 import { loadMedia, mediaRenderer } from './wiki-media.mjs';
 import { loadEditorial, verifyEditorial } from './wiki-editorial.mjs';
@@ -13,13 +14,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const output = path.join(root, 'documentation');
 const exported = JSON.parse(await fs.readFile(path.join(root, 'code/build/documentation/commands.json'), 'utf8'));
 const catalog = JSON.parse(await fs.readFile(path.join(output, 'source/catalog.json'), 'utf8'));
-const wiki = JSON.parse(await fs.readFile(path.join(root, 'wiki/content/site.json'), 'utf8'));
-wiki.pages = await Promise.all(wiki.pages.map(id => fs.readFile(path.join(root, `wiki/content/pages/${id}.json`), 'utf8').then(JSON.parse)));
+const wiki = JSON.parse(await fs.readFile(path.join(root, 'documentation/source/site/site.json'), 'utf8'));
+wiki.pages = await Promise.all(wiki.pages.map(id => fs.readFile(path.join(root, `documentation/source/site/pages/${id}.json`), 'utf8').then(JSON.parse)));
 const media = await loadMedia(root);
 const editorial = await loadEditorial(root);
 const art = mediaRenderer(media);
 const game = await gameContent(root);
 wiki.pages.push(...game.pages);
+const overview = await loadAtlas(root, wiki, exported.commands);
+editorial.facts.features = [
+  ['使用入口', '`/contribution`'],
+  ['功能分类', `${overview.groups} 组 · ${overview.entries} 项`],
+  ['游戏实拍', `${overview.images} 张 · ${overview.width} × ${overview.height}`],
+];
 verifyEditorial(wiki, editorial);
 if (new Set(wiki.pages.map(page => page.id)).size !== wiki.pages.length || wiki.pages.some(page => !/^[a-z0-9-]+$/.test(page.id))) {
   throw new Error('Wiki page IDs must be unique lowercase names without paths');
@@ -172,7 +179,8 @@ const inline = (value) => {
       if (!pageIds.has(target)) throw new Error(`Wiki link points at unknown page: ${target}`);
       return `<a class="wikilink" href="#${target}">${label}</a>`;
     }
-    if (target !== 'commands.xlsx') throw new Error(`Wiki file link must be commands.xlsx: ${target}`);
+    if (target !== 'commands.xlsx' && !/^assets\/images\/dialogs\/[a-z0-9-]+\.png$/.test(target))
+      throw new Error('Unexpected Wiki file link: ' + target);
     return `<a class="wikilink" href="${target}">${label}</a>`;
   });
   return text.replace(/\u0000(\d+)\u0000/g, (_, index) => codeSpans[Number(index)]);
@@ -186,6 +194,7 @@ const ATTENTION = {
   danger: { icon: '✖', label: '危险' },
 };
 
+const atlas = atlasRenderer({art, inline, escape});
 const renderBlock = (block) => {
   switch (block.type) {
     case 'subsection': return `<section class="entry-section"><h3>${inline(block.title)}</h3>${block.blocks.map(renderBlock).join('\n')}</section>`;
@@ -193,6 +202,10 @@ const renderBlock = (block) => {
       return `<details class="source-details"${block.anchor ? ` id="${escape(block.anchor)}"` : ''}><summary>${inline(block.title)}</summary>${block.blocks.map(renderBlock).join('\n')}</details>`;
     case 'gallery': return art.gallery(block);
     case 'flow': return art.flow(block);
+    case 'atlasMap': return atlas.map(block);
+    case 'routes': return atlas.routes(block);
+    case 'modules': return atlas.modules(block);
+    case 'captures': return atlas.captures(block);
     case 'illustration': return `<figure class="entry-illustration">${art.image(block.key, block.label)}<figcaption>${inline(block.text)}</figcaption></figure>`;
     case 'recipe': return art.recipe(block);
     case 'p':
@@ -382,8 +395,8 @@ const articleFor = (page) => {
 const {navigation: navSidebar, renderedPages} = layout({
   wiki, version:exported.version, escape, inline, art, editorial, articleFor, commands:rows,
 });
-const stylesheet = await fs.readFile(path.join(root, 'wiki/assets/wiki.css'), 'utf8');
-const script = await fs.readFile(path.join(root, 'wiki/assets/site.js'), 'utf8');
+const stylesheet = await fs.readFile(path.join(root, 'docs/assets/wiki.css'), 'utf8');
+const script = await fs.readFile(path.join(root, 'docs/assets/site.js'), 'utf8');
 const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(wiki.brand.title)}</title><style>${stylesheet}</style></head>
@@ -472,7 +485,7 @@ const validateHtml = (document) => {
   if (problems.length > 0) throw new Error(`Generated wiki.html failed validation:\n- ${problems.join('\n- ')}`);
 };
 
-const compatibilityHtml = html.replaceAll('assets/images/', '../wiki/assets/images/');
+const compatibilityHtml = html.replaceAll('assets/images/', '../docs/assets/images/');
 validateHtml(compatibilityHtml);
 await fs.writeFile(path.join(output, 'wiki.html'), compatibilityHtml);
 

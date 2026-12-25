@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="每日六选一，也可以自费发布委托。全服挑战每周换主题，完成共同目标还能收集纪念章。"><title>任务大厅 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="tasks"><a class="skip-link" href="#tasks">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="tasks" data-page-title="任务大厅">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>贡献值与任务</div>
+        <h1>任务大厅</h1>
+        <div class="prose">
+          <p class="lead">每日六选一，也可以自费发布委托。全服挑战每周换主题，完成共同目标还能收集纪念章。</p>
+          <dl class="facts"><div><dt>打开大厅</dt><dd><code>/task</code></dd></div><div><dt>每日换期</dt><dd>北京时间 08:00</dd></div><div><dt>委托期限</dt><dd>发布后 72 小时</dd></div><div><dt>全服挑战</dt><dd><code>/task challenge</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#tasks-接取">开始第一份任务</a><a href="#tasks-全服挑战">全服挑战与纪念章</a><a href="#tasks-验收">哪些行为算完成</a><a href="#tasks-发布">发布一份委托要花多少</a><a href="#tasks-到账">怎样查进度、退款和待收款</a><a href="#tasks-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="tasks-接取">
+<h2>开始第一份任务</h2>
+<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/paper.png" alt="选择一份" width="16" height="16" loading="lazy" decoding="async"><strong>选择一份</strong><span>打开 /task，查看目标和截止时间</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/iron_pickaxe.png" alt="等到起算时间" width="16" height="16" loading="lazy" decoding="async"><strong>等到起算时间</strong><span>到指定统计服，亲手完成目标</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="查看奖励" width="16" height="16" loading="lazy" decoding="async"><strong>查看奖励</strong><span>在 /task mine 核对进度和待收款</span></li></ol></figure>
+<p>输入 <code>/task</code>，点「可接任务」，打开详情后点「确认接取」。同一时间只能接一份任务，自己发布的委托不能自己接。每日六项同页显示，采集与农事、生电与建设、生活与冒险各两项。只计算接取后达到起算时间的操作。大厅的「玩家委托」可直达其他玩家发布的任务。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">规则</th><th scope="col">系统任务</th><th scope="col">玩家委托</th></tr></thead>
+<tbody>
+<tr><td>由谁发布</td><td>系统每天北京时间 08:00 更新，等于协调世界时 00:00</td><td>其他玩家从固定模板中选择目标和数量</td></tr>
+<tr><td>谁可以接</td><td>每人独立六选一，换服不会刷新候选</td><td>每份只交给一人，先接先得</td></tr>
+<tr><td>奖励</td><td>每天最多完成一份，奖励 5 点</td><td>每份 5 至 200 点，由发布者预付</td></tr>
+<tr><td>截止时间</td><td>下次刷新时截止，临近换日请先看剩余时间</td><td>发布后 72 小时截止，接取或换人不会延长时间</td></tr>
+<tr><td>主动放弃</td><td>清空进度，当天还可以重新选择</td><td>清空进度，任务重新开放给其他玩家</td></tr>
+</tbody>
+</table></div>
+<p>接取后，从下一个整 5 秒的时刻开始计数。例如 14:20:03 接取，14:20:05 起才计。到期前的操作先交给服务器批量保存，截止后留出 60 秒结算窗口。截止后新做的动作不计。</p>
+</section>
+<section class="wiki-section" id="tasks-全服挑战">
+<h2>全服挑战与纪念章</h2>
+<p>在任务大厅点击「全服挑战」或输入 <code>/task challenge</code>，查看本周三项进度、自己的贡献和最近三期结果。每周一北京时间 08:00 换期。无需接取，不占用个人任务名额。同一次有效操作可同时推进个人任务和全服挑战。各统计服共同累计，其他子服只可查询。</p>
+<p>全服完成三项后仍可继续参与。个人在任一项达到基础数量的八分之一即可取得资格，向上取整。全服达标且本人符合条件时，换周后自动获得一枚当期主题纪念章，离线也能获得。纪念章收录在个人主页的收藏图鉴中，挑战成功还会记入服务器大事记。全服挑战不发贡献值。</p>
+<p>八个主题按下表依次轮换。全服目标为基础数量乘上周达到个人门槛的人数，倍率最低 1、最高 6，开期确定后固定。例如上周有 3 人达标，本周若是红石工业，全服需要铺线 768 段、合成侦测器 192 个、放置比较器 96 个。个人铺线 32 段、合成侦测器 8 个或放置比较器 4 个，任选一项就符合个人条件。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">主题</th><th scope="col">基础目标一</th><th scope="col">基础目标二</th><th scope="col">基础目标三</th></tr></thead>
+<tbody>
+<tr><td>红石工业</td><td>铺线 256 段</td><td>合成侦测器 64 个</td><td>放置比较器 32 个</td></tr>
+<tr><td>丰收时节</td><td>收割胡萝卜 256 株</td><td>收割小麦 256 株</td><td>收割马铃薯 256 株</td></tr>
+<tr><td>铁道交通</td><td>铺普通铁轨 256 段</td><td>铺动力铁轨 48 段</td><td>放置中继器 32 个</td></tr>
+<tr><td>荒野远征</td><td>击杀敌对生物 128 只</td><td>钓获物品 16 件</td><td>挖黑曜石 32 块</td></tr>
+<tr><td>自动制造</td><td>合成合成器 16 个</td><td>放置漏斗 64 个</td><td>合成投掷器 32 个</td></tr>
+<tr><td>村庄集市</td><td>村民交易 64 次</td><td>繁殖动物 12 次</td><td>剪取产物 32 件</td></tr>
+<tr><td>灯火通明</td><td>放置石砖 256 块</td><td>放置海晶灯 64 块</td><td>放置透明玻璃 128 块</td></tr>
+<tr><td>深岩探采</td><td>挖石头 1,024 块</td><td>挖深板岩 512 块</td><td>开采远古残骸 2 块</td></tr>
+</tbody>
+</table></div>
+<p>手动刷新查看已提交进度。周界预留 60 秒处理上一期的统计，主服结算后显示结果。截止时刻之后的操作按新主题判断，旧记录不会转入下一期。</p>
+</section>
+<section class="wiki-section" id="tasks-验收">
+<h2>哪些行为算完成</h2>
+<p>目标是有效动作的数量。例如“铺设 128 段红石线”，只计算你本人在指定统计服有效放下的红石线。原地反复拆装可能被去重。验收不检查坐标、线路是否连通或谁拥有机器，也不把物品转交给发布者。</p>
+<p>下表列出全部 33 种模板。每日目标仅适用于轮换的系统任务，玩家委托由发布者填写数量。</p>
+<section class="entry-section"><h3>采集与农事</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">目标</th><th scope="col">每日数量</th><th scope="col">发布模板名</th></tr></thead>
+<tbody>
+<tr><td>收割成熟胡萝卜</td><td>128株</td><td><code>carrots</code></td></tr>
+<tr><td>挖掘末地石</td><td>384块</td><td><code>end_stone</code></td></tr>
+<tr><td>收割成熟小麦</td><td>128株</td><td><code>wheat</code></td></tr>
+<tr><td>挖掘黑曜石</td><td>32块</td><td><code>obsidian</code></td></tr>
+<tr><td>砍伐橡木原木</td><td>96块</td><td><code>oak_log</code></td></tr>
+<tr><td>收割成熟马铃薯</td><td>128株</td><td><code>potatoes</code></td></tr>
+<tr><td>挖掘深板岩</td><td>512块</td><td><code>deepslate</code></td></tr>
+<tr><td>收割成熟下界疣</td><td>96株</td><td><code>nether_wart</code></td></tr>
+<tr><td>挖掘石头</td><td>1024块</td><td><code>stone</code></td></tr>
+<tr><td>开采远古残骸</td><td>2块</td><td><code>debris</code></td></tr>
+<tr><td>挖掘沙子</td><td>512块</td><td><code>sand</code></td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>生电与建设</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">目标</th><th scope="col">每日数量</th><th scope="col">发布模板名</th></tr></thead>
+<tbody>
+<tr><td>铺设红石线</td><td>128段</td><td><code>wiring</code></td></tr>
+<tr><td>放置黏性活塞</td><td>32个</td><td><code>sticky_piston</code></td></tr>
+<tr><td>铺设普通铁轨</td><td>128段</td><td><code>rails</code></td></tr>
+<tr><td>制作合成器</td><td>16个</td><td><code>crafter</code></td></tr>
+<tr><td>放置石砖</td><td>256块</td><td><code>bricks</code></td></tr>
+<tr><td>放置红石比较器</td><td>32个</td><td><code>comparator</code></td></tr>
+<tr><td>放置漏斗</td><td>64个</td><td><code>hopper</code></td></tr>
+<tr><td>放置海晶灯</td><td>64块</td><td><code>sea_lantern</code></td></tr>
+<tr><td>合成侦测器</td><td>64个</td><td><code>observer</code></td></tr>
+<tr><td>铺设动力铁轨</td><td>48段</td><td><code>powered_rail</code></td></tr>
+<tr><td>放置透明玻璃</td><td>128块</td><td><code>glass</code></td></tr>
+<tr><td>合成投掷器</td><td>32个</td><td><code>dropper</code></td></tr>
+<tr><td>放置红石中继器</td><td>48个</td><td><code>repeater</code></td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>生活与冒险</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">目标</th><th scope="col">每日数量</th><th scope="col">发布模板名</th></tr></thead>
+<tbody>
+<tr><td>繁殖动物</td><td>12次</td><td><code>breeding</code></td></tr>
+<tr><td>刷出考古物品</td><td>2次</td><td><code>archaeology</code></td></tr>
+<tr><td>钓获物品</td><td>8件</td><td><code>fishing</code></td></tr>
+<tr><td>锄出耕地</td><td>96块</td><td><code>till</code></td></tr>
+<tr><td>与村民交易</td><td>32次</td><td><code>trade</code></td></tr>
+<tr><td>采收蜂蜜或蜜脾</td><td>6次</td><td><code>honey</code></td></tr>
+<tr><td>击杀敌对生物</td><td>64只</td><td><code>hostile</code></td></tr>
+<tr><td>开启试炼宝库</td><td>1次</td><td><code>vault</code></td></tr>
+<tr><td>剪取生物产物</td><td>32件</td><td><code>shear</code></td></tr>
+</tbody>
+</table></div></section>
+<ul><li>作物须亲手破坏成熟植株。普通橡木原木不含去皮原木或橡木方块。红沙、灵魂沙、哭泣的黑曜石不能替代沙子和黑曜石。开采远古残骸时需使用能采收它的工具。</li><li>本人制作并取出成品才计合成数量。铺设普通铁轨和动力铁轨、放置透明玻璃和其他玻璃各有区别，请核对模板。</li><li>剪取按实际获得的物品件数计。蜂箱或蜂巢须满蜜，采蜜或剪蜜脾一次计一次。考古须成功刷出物品，开启宝库须成功使用试炼钥匙或不祥试炼钥匙。</li></ul>
+<p>服务器先确认动作是否有效。任务按数量推进，<a class="wikilink" href="rewards.html#rewards">活跃奖励</a>按活跃分计算。普通奖励的递减、封顶和行业扶持都不改变任务所需数量。已有的物品、接取前做过的动作以及机器自行产出的物品都不能补交。</p>
+</section>
+<section class="wiki-section" id="tasks-发布">
+<h2>发布一份委托要花多少</h2>
+<p>打开 <code>/task templates</code>，选模板后填写目标数量和奖励。数量填 1 至 10,000 的整数，奖励填 5 至 200 的整数。点「核对费用」可先看总扣款和预计余额。在 5 分钟内点「确认发布」才会扣款。每人最多同时发布 3 份委托。</p>
+<p>例如委托他人铺设 128 段红石线，奖励 15 点。手续费按奖励的 10% 向上取整，所以收 2 点。发布时共扣 17 点，其中 15 点由系统保管。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">结果</th><th scope="col">发布者</th><th scope="col">接取者</th></tr></thead>
+<tbody>
+<tr><td>按时完成</td><td>不再扣款</td><td>自动结算 15 点</td></tr>
+<tr><td>无人接取时主动撤单</td><td>退回 15 点，手续费 2 点不退</td><td>无人领取奖励</td></tr>
+<tr><td>到期未完成</td><td>退回 15 点，手续费 2 点不退</td><td>部分进度没有奖励</td></tr>
+</tbody>
+</table></div>
+<p>有人接取后，发布者不能撤单。如果接取者主动放弃且无人重新接取，发布者可在「我的任务」打开详情撤单。确认发出后若断线，请先查记录，避免再次付费发布。</p>
+</section>
+<section class="wiki-section" id="tasks-到账">
+<h2>怎样查进度、退款和待收款</h2>
+<p>打开 <code>/task mine</code> 查看自己接取和发布的记录。若数量没动，先核对起算时间、截止时间、统计服和目标，再等一次统计提交并刷新。任务显示完成而余额还没变化时，看是否有待收款。若余额接近上限，先留出空间再用 <code>/task collect</code>。</p>
+<pre class="code" data-language="mcfunction"><code>/contribution history source=contribution:task</code></pre>
+<p>在<a class="wikilink" href="account.html#account">账户流水</a>中，<code>TASK_POST</code> 是托管本金，<code>TASK_FEE</code> 是发布手续费，<code>TASK_REFUND</code> 是返还本金，<code>TASK_REWARD</code> 是到账奖励。只有系统任务奖励增加历史总收入。所有文字操作见<a class="wikilink" href="commands-task.html#commands-task">任务命令</a>。</p>
+</section>
+<section class="wiki-section" id="tasks-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/tasks.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/tasks.png" alt="任务大厅，接单、发布、追踪和领取待收款都从这里开始。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>任务大厅</strong><small>安装模组 · 2560 × 1351</small></div>接单、发布、追踪和领取待收款都从这里开始。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/jobs.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/jobs.png" alt="可接任务，先看目标、数量与奖励，确认接取后再开工。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>可接任务</strong><small>安装模组 · 2560 × 1351</small></div>先看目标、数量与奖励，确认接取后再开工。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/templates.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/templates.png" alt="委托模板，发布者选择系统可以验收的目标，随后调整数量和报酬。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>委托模板</strong><small>安装模组 · 2560 × 1351</small></div>发布者选择系统可以验收的目标，随后调整数量和报酬。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/challenge.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/challenge.png" alt="全服挑战，本期示例为自动制造，查看全服目标和个人参与情况。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>全服挑战</strong><small>安装模组 · 2560 × 1351</small></div>本期示例为自动制造，查看全服目标和个人参与情况。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-task.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/vanilla-task.png" alt="原版任务大厅，无需安装贡献值模组也可以接任务和发委托。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版任务大厅</strong><small>原版控件 · 2560 × 1351</small></div>无需安装贡献值模组也可以接任务和发委托。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="checkin.html#checkin"><small>上一篇</small>签到与活动</a><a href="mail.html#mail"><small>下一篇</small>服务器邮局</a></footer>
+      </article>
+      <nav class="toc" id="toc-tasks" aria-label="本页目录"><strong>本页目录</strong><a href="#tasks-接取">开始第一份任务</a><a href="#tasks-全服挑战">全服挑战与纪念章</a><a href="#tasks-验收">哪些行为算完成</a><a href="#tasks-发布">发布一份委托要花多少</a><a href="#tasks-到账">怎样查进度、退款和待收款</a><a href="#tasks-screens">游戏实拍</a><a class="to-top" href="#tasks">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从 /contribution 进入各个系统。安装模组后，常用页面的返回和关闭在右上角，刷新在左下角，翻页在右下角。纯原版玩家可按对话框里的按钮提示操作。"><title>界面操作 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="interface"><a class="skip-link" href="#interface">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="interface" data-page-title="界面操作">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>新手指南</div>
+        <h1>界面操作</h1>
+        <div class="prose">
+          <p class="lead">从 <code>/contribution</code> 进入各个系统。安装模组后，常用页面的返回和关闭在右上角，刷新在左下角，翻页在右下角。纯原版玩家可按对话框里的按钮提示操作。</p>
+          <dl class="facts"><div><dt>打开</dt><dd>文字命令或页面入口</dd></div><div><dt>返回</dt><dd><code>Esc</code></dd></div><div><dt>滚动</dt><dd>鼠标滚轮</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#interface-两套界面如何选择">为什么我的页面和队友的不一样</a><a href="#interface-待办">从首页直达待办和收藏</a><a href="#interface-贡献值页面">从首页找功能</a><a href="#interface-返回">跨页面查资料后怎样回来</a><a href="#interface-筛选与分页">筛选流水，找到上次买入的记录</a><a href="#interface-导航模型">返回上一页还是关闭界面</a><a href="#interface-布局与控件细节">用鼠标看行情和选外观</a><a href="#interface-补充资料">按钮暂时没有反应怎么办</a><a href="#interface-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="interface-两套界面如何选择">
+<h2>为什么我的页面和队友的不一样</h2>
+<p>原版客户端直接打开游戏自带的对话框。安装同版模组和匹配的 Fabric API 后，首页、股票、商店、社区、任务和各类表单都使用专用界面。服务器仍负责核对输入和执行操作。切换界面不改变账户、持仓、解锁记录或权限。</p>
+<p>想留在聊天栏操作，可用 <code>/contribution help</code>、<code>/task help</code>、<code>/stock help</code> 或 <code>/shop help</code>。帮助中的青色入口点击后直接查看，金色入口把命令填到输入框。悬停查看参数，按 Tab 补全，再自行发送。文字订单发出后直接执行，发送前先核对数量和目标。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">你的客户端</th><th scope="col">看到的内容</th></tr></thead>
+<tbody>
+<tr><td>原版，无外观包</td><td>绿宝石、书、时钟等物品图标。把鼠标停在股票或商品按钮上能查看说明</td></tr>
+<tr><td>原版，加载<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a></td><td>导航沿用原版图标，商店、拍卖和选款按钮显示外观缩略图。点击查看大图或试穿</td></tr>
+<tr><td>安装了同版客户端模组</td><td>首页按用途分组，社区入口直接写明用途。宽屏市场可预览公司，商店可按分类筛选和试穿</td></tr>
+</tbody>
+</table></div>
+<details class="source-details"><summary>想切到原版对话框</summary><p>按需输入以下任一命令。重新输入对应主命令即可恢复自动选择。例如 <code>/stock ui_vanilla</code> 切换股票界面，<code>/stock</code> 恢复。原版对话框用物品贴图作图标，已经加载的装备外观仍会显示。</p>
+<pre class="code" data-language="text"><code>/contribution ui_vanilla
+/stock ui_vanilla
+/shop ui_vanilla</code></pre></details>
+<p>社区、邮局、任务等由服务器提供内容的专用页，右上角有「服务器内容」。点击可查看游戏原有的安全说明，也能断开连接。原版对话框在标题旁显示三角形，作用相同。</p>
+</section>
+<section class="wiki-section" id="interface-待办">
+<h2>从首页直达待办和收藏</h2>
+<p>未读信件、手头的任务、待修设施和最近一场已报名的活动会出现在首页。点击提醒可直接处理。输入 <code>/contribution hub</code> 刷新，或从这里进入月报和服务器历史。</p>
+<p>输入关键词后点「搜索」，选择结果可查看完整名称、说明或坐标。设施、商品、个人主页以及「全部入口」里的功能可加入收藏，最多 16 条。设施归档或商品下架后，仍可从收藏中移除。</p>
+<p>安装模组后可在游戏的按键绑定中为首页、待办、商店、股票和邮局分别设置快捷键。它们默认未绑定。进入「外观与布局」可以试用主题、调整快捷收藏数量或关闭首页动效。</p>
+</section>
+<section class="wiki-section" id="interface-贡献值页面">
+<h2>从首页找功能</h2>
+<p>输入 <code>/contribution</code> 或 <code>/contribution ui</code>。专用首页左侧有玩家名、余额、累计收入和个人入口，右侧按每日活动、交易市场、服务器分组。普通玩家有 11 个入口，管理员另有管理页。每日签到里的限时奖励和社区中的活动报名分别管理。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要做什么</th><th scope="col">点哪里</th><th scope="col">能看到什么</th></tr></thead>
+<tbody>
+<tr><td>核对账户和施工量</td><td>我的账户</td><td><a class="wikilink" href="account.html#account">余额与历史收入</a>、唯一标识符、放置与挖掘次数、个人总建设度和九个行业的累计值</td></tr>
+<tr><td>查本小时的得分</td><td>贡献回执</td><td><a class="wikilink" href="rewards.html#rewards">行为进度</a>、各组额度、勘探配对和待发进度</td></tr>
+<tr><td>查看玩家与全服记录</td><td>服务器社区</td><td><a class="wikilink" href="profiles.html#profiles">个人主页</a>、<a class="wikilink" href="landmarks.html#landmarks">设施管理</a>、<a class="wikilink" href="chronicle.html#chronicle">大事记</a>、全服挑战和<a class="wikilink" href="market-news.html#market-news">市场快讯</a></td></tr>
+<tr><td>试穿和购买</td><td>系统商店</td><td><a class="wikilink" href="shop.html#shop">商品</a>、展柜、拍卖和抽奖。打开皮肤后可先免费试穿。</td></tr>
+<tr><td>查看市场</td><td>股票市场</td><td><a class="wikilink" href="stock.html#stock">行情</a>、持仓、交易核对与市场资讯</td></tr>
+<tr><td>接受和发布委托</td><td>任务大厅</td><td><a class="wikilink" href="tasks.html#tasks">系统任务和玩家委托</a>的要求、奖励和有效期，还能核对进度与收款</td></tr>
+<tr><td>找一笔扣款</td><td>我的流水</td><td>时间、玩家、变动、余额、类型和原因，每页 8 条</td></tr>
+<tr><td>查今天在线了多久</td><td>每日签到</td><td>在线秒数、<a class="wikilink" href="checkin.html#checkin">签到</a>状态和活动开放期，点活动可领取</td></tr>
+<tr><td>看全服各行业产出</td><td>行业建设度</td><td>当日建设度、已结算总量、繁荣度与核算日</td></tr>
+<tr><td>比较个人累计值</td><td>排行榜</td><td>余额、历史总收入、总建设度和各行业排名</td></tr>
+<tr><td>看称号</td><td>我的称号</td><td>已解锁、当前佩戴、全部图鉴和个人进度</td></tr>
+</tbody>
+</table></div>
+<p>直接查个人贡献回执用 <code>/contribution activity</code>。要比较公司近 24 小时和 7 天的有效分，或查看今天的扶持行业，请输入 <code>/stock sectors</code>。公司业绩按现实整点结算，行业扶持按游戏日统计。</p>
+<details class="source-details"><summary>管理员查找玩家</summary><p>管理员首页另有「管理员功能」。界面的账户列表每页 8 人，可按名称前缀或完整唯一标识符查找。专用页在停止输入约 450 毫秒后搜索，原版页面需要点「筛选」。点账户看详情，也可查全服流水。</p>
+<p>在聊天栏输入 <code>/contribution admin account list</code>，每页列出 8 人，点击「流水」可查该账户的交易记录。确需修改余额时，先查目标账户，再从 <code>/contribution admin balance</code> 填入增加或扣减命令。详见<a class="wikilink" href="commands-account.html#commands-account">调账与重试</a>。</p></details>
+<p>「服务器社区」还可以直接打开<a class="wikilink" href="mail.html#mail">邮局</a>、<a class="wikilink" href="events.html#events">活动中心</a>和<a class="wikilink" href="weekly.html#weekly">周报</a>。想试穿皮肤，选中<a class="wikilink" href="shop.html#shop">商店</a>中的装备皮肤后打开预览。</p>
+</section>
+<section class="wiki-section" id="interface-返回">
+<h2>跨页面查资料后怎样回来</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">从哪里出发</th><th scope="col">查看内容</th><th scope="col">点返回或按 Esc</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink" href="weekly.html#weekly">周报</a>的公共动态</td><td>近期活动或设施详情</td><td>回到刚才那一期的动态列表</td></tr>
+<tr><td><a class="wikilink" href="mail.html#mail">邮件</a>中的「查看相关内容」</td><td>活动或维修单</td><td>回到原信件，保留原来的分类和页码</td></tr>
+<tr><td><a class="wikilink" href="profiles.html#profiles">图鉴</a></td><td>活动纪念票或股东纪念册</td><td>回到原玩家的图鉴</td></tr>
+<tr><td><a class="wikilink" href="auction.html#auction">拍卖</a>的出价页</td><td>查看商品皮肤</td><td>回到最新拍卖目录，重新核对价格后出价</td></tr>
+</tbody>
+</table></div>
+<p>返回时会重新读取内容。长时间未操作、退出游戏或换服后，如果按钮失效，请重新打开来源页。表单内容不会自动恢复。</p>
+<p>选装客户端从贡献值首页打开商店或市场，按 Esc 可以回首页。直接输入 <code>/shop</code> 或 <code>/stock</code> 打开的根页按 Esc 关闭。「关闭」按钮会直接离开当前页面。</p>
+</section>
+<section class="wiki-section" id="interface-筛选与分页">
+<h2>筛选流水，找到上次买入的记录</h2>
+<ol><li>打开「我的流水」，选择「股票买入」。原版界面也可选「全部流水」「股票卖出」「管理员调整」或「退市返还」。</li><li>用 <code>/contribution history source=contribution:stock</code> 查看买卖、分红、项目清算和返还的记录。想核对某一次分红，请看公司名、金额及流水原因。</li><li>用「下一页」查更早的记录，用「上一页」往回查。翻页保留筛选条件。选装客户端的「第一页」始终在翻页键左边，灰色表示当前已在第一页。</li></ol>
+<p>筛选日期按 <code>UTC</code> 计算，包含结束日。显示时间按服务器配置的时区换算。普通玩家默认可查最近 90 天的本人记录，管理员可查更早的归档，每次跨度最多 365 天。<code>type</code>、<code>source</code>、<code>server</code>、<code>from</code> 和 <code>to</code> 的写法见<a class="wikilink" href="account.html#account">账户流水</a>。</p>
+</section>
+<section class="wiki-section" id="interface-导航模型">
+<h2>返回上一页还是关闭界面</h2>
+<p>选装客户端把「关闭」放在右上角。「返回」或「取消」会回到上一级，「首页」打开贡献值首页。账户和列表页的刷新、翻页各有固定位置，灰色的方向键表示已经到头。表单提交与翻页分开放置。商店和股票核对页打开时，确认键会短暂变灰，防止连续点击直接付款。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">当前操作</th><th scope="col">如何返回</th></tr></thead>
+<tbody>
+<tr><td>看贡献值流水或账户详情</td><td>按 <code>Esc</code> 返回上一级。「上一页」只负责翻页。也可用标题栏的「首页」或「关闭」</td></tr>
+<tr><td>核对股票订单</td><td>返回详情修改股数，再返回原来的行情或持仓列表。确认后请看交易回执。</td></tr>
+<tr><td>管理商店商品</td><td>编辑页返回商品管理，商品管理返回商店</td></tr>
+<tr><td>从首页进入商店或市场</td><td>按 <code>Esc</code> 逐级返回首页，点右上角「关闭」直接退出。直接用命令打开根页时，按 <code>Esc</code> 退出。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="interface-布局与控件细节">
+<h2>用鼠标看行情和选外观</h2>
+<p>在<a class="wikilink" href="stock.html#stock">股票市场</a>中，红色表示上涨，绿色表示下跌。专用客户端宽屏可先悬停查看公司摘要。单击公司行查看近 30 天走势和可买卖额度，点左侧方框加入批量交易。切换筛选时，列表外的公司会取消勾选。</p>
+<p>原版对话框点开股票后，先看可买卖股数和限制原因。常驻股点「业绩与分红」，项目股点「业绩与清算」。两端都会在确认前列出整笔金额和手续费。价格按股数分档，尤其要看卖出后的净得金额。</p>
+<p>原版对话框点「市场公告」或「公告与规则」看项目预告，点「公司与行业简报」比较业绩。专用客户端点「简报与公告」。常驻股显示本周预算和合格持股，项目股显示状态。搜索「项目股」可以筛出在市项目。</p>
+<p>在<a class="wikilink" href="shop.html#shop">商店</a>中，专用页面可以筛选分类、搜索和排序。点商品卡片看大图与说明，购买前核对份数和总价。原版页面把鼠标停在商品上看提示，再点开查看可执行的操作。</p>
+<details class="source-details"><summary>内容看不全时</summary><p>专用页面上的长列表可用滚轮浏览，股票市场和详情还有可拖动的滚动条。页面打开时不会暂停单人世界。交易跨过现实整点，或整笔报价发生变化时，请刷新再核对。</p></details>
+</section>
+<section class="wiki-section" id="interface-补充资料">
+<h2>按钮暂时没有反应怎么办</h2>
+<p>先等当前页面加载。若提示操作过快，稍后再试。原版股票页面刷新后，旧按钮会失效，可用 <code>/stock</code> 重新进入。如果刚提交交易，请先查持仓或流水，核实结果后再决定下一步。</p>
+<details class="source-details" id="interface-请求限流"><summary>连续点击与请求间隔</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">适用范围</th><th scope="col">限制</th></tr></thead>
+<tbody>
+<tr><td>共享命令请求额度</td><td>每人最多积累 8 次，每 10 游戏刻恢复 1 次</td></tr>
+<tr><td>同一服务器</td><td>每游戏刻最多接受 40 次受限请求</td></tr>
+<tr><td>贡献值页面导航</td><td>间隔 250 毫秒，同一玩家同时只读取一个页面</td></tr>
+<tr><td>原版股票按钮和订单提交</td><td>同样受命令请求频率限制</td></tr>
+</tbody>
+</table></div>
+<p>贡献值页面的纯导航单独限频。离服时清理玩家请求计数，停服时清理全部计数。</p></details>
+</section>
+<section class="wiki-section" id="interface-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/home.png" alt="贡献值首页，左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>贡献值首页</strong><small>安装模组 · 2560 × 1351</small></div>左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/vanilla-home.png" alt="原版首页，未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版首页</strong><small>原版控件 · 2560 × 1351</small></div>未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/community.png" alt="服务器社区，卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>服务器社区</strong><small>安装模组 · 2560 × 1351</small></div>卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/vanilla-community.png" alt="原版社区，服务器下发原生对话框。原版界面保留自己的按钮和安全提示。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版社区</strong><small>原版控件 · 2560 × 1351</small></div>服务器下发原生对话框。原版界面保留自己的按钮和安全提示。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/shop.png" alt="系统商店，按商品选款，选中后先看说明，再决定试穿或永久解锁。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>系统商店</strong><small>安装模组 · 2560 × 1351</small></div>按商品选款，选中后先看说明，再决定试穿或永久解锁。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/vanilla-shop.png" alt="原版商店，原生对话框按页列出商品，可直接查看价格与商品详情。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版商店</strong><small>原版控件 · 2560 × 1351</small></div>原生对话框按页列出商品，可直接查看价格与商品详情。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="features.html#features"><small>上一篇</small>模组功能总览</a><a href="account.html#account"><small>下一篇</small>贡献值账户</a></footer>
+      </article>
+      <nav class="toc" id="toc-interface" aria-label="本页目录"><strong>本页目录</strong><a href="#interface-两套界面如何选择">为什么我的页面和队友的不一样</a><a href="#interface-待办">从首页直达待办和收藏</a><a href="#interface-贡献值页面">从首页找功能</a><a href="#interface-返回">跨页面查资料后怎样回来</a><a href="#interface-筛选与分页">筛选流水，找到上次买入的记录</a><a href="#interface-导航模型">返回上一页还是关闭界面</a><a href="#interface-布局与控件细节">用鼠标看行情和选外观</a><a href="#interface-补充资料">按钮暂时没有反应怎么办</a><a href="#interface-screens">游戏实拍</a><a class="to-top" href="#interface">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

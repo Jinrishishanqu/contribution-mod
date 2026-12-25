@@ -126,6 +126,7 @@ final class CompanyLedger {
             return;
         }
         if (previous >= utcHour) return;
+        MarketJournal.start(c, previous);
         var windows = closeWork(c, previous, utcHour);
         var firms = companies(c);
         for (var firm : firms) {
@@ -133,7 +134,9 @@ final class CompanyLedger {
             update(c, firm, window, previous, utcHour);
         }
         ProjectMarket.refresh(c, previous, utcHour, windows);
+        MarketJournal.alerts(c, utcHour, 0);
         if (monday(previous) < monday(utcHour)) {
+            MarketJournal.award(c, previous, utcHour);
             // No trades can occur during catch-up. All subsequent Mondays have the same holdings.
             try (var q =
                     c.prepareStatement(
@@ -183,6 +186,7 @@ final class CompanyLedger {
                     if (!keys.next()) throw new SQLException("Missing company listing ID");
                     firm.setLong(1, keys.getLong(1));
                     daily.setLong(1, keys.getLong(1));
+                    MarketTape.observe(c, keys.getLong(1), hour, d.base, d.base, true);
                 }
                 firm.setString(2, d.key);
                 firm.setInt(3, d.base);
@@ -270,10 +274,16 @@ final class CompanyLedger {
             aggregate.executeUpdate();
             remove.setLong(1, hour);
             remove.executeUpdate();
+            var daily = new HashMap<MarketJournal.Day, Long>();
             read.setLong(1, previous - WEEK);
             read.setLong(2, hour);
             try (var rows = read.executeQuery()) {
                 while (rows.next()) {
+                    if (rows.getLong(1) >= previous)
+                        daily.merge(
+                                new MarketJournal.Day(rows.getString(2), rows.getLong(1) / 24),
+                                rows.getLong(3),
+                                Long::sum);
                     windows.computeIfAbsent(rows.getString(2), ignored -> new Window())
                             .add(
                                     rows.getLong(1),
@@ -283,6 +293,7 @@ final class CompanyLedger {
                                     rows.getString(2));
                 }
             }
+            MarketJournal.writeWork(c, daily);
             expire.setLong(1, hour - WEEK);
             expire.executeUpdate();
         }
@@ -357,6 +368,8 @@ final class CompanyLedger {
         var closes = new TreeMap<Long, Integer>();
         // The last live sample may have expired entirely before the next quote.
         window.changes.putIfAbsent(previous + 1, new Window.Delta());
+        int contestClose = firm.fair;
+        long contestBoundary = monday(previous) + WEEK;
         for (var event : window.changes.entrySet()) {
             dayUnits += event.getValue().day;
             weekUnits += event.getValue().week;
@@ -364,6 +377,7 @@ final class CompanyLedger {
             pricedWeek += event.getValue().priceWeek;
             window.timeline.put(event.getKey(), new Points(dayUnits / UNITS, weekUnits / UNITS));
             fair = CompanyPricing.value(firm.base, pricedDay / UNITS, pricedWeek / UNITS);
+            if (event.getKey() <= contestBoundary) contestClose = fair;
             int price = fair + CompanyPricing.premium(firm.supply);
             closes.put(event.getKey() / 24, price);
             high = Math.max(high, price);
@@ -372,6 +386,7 @@ final class CompanyLedger {
         int lastBudget = firm.lastBudget, lastDividend = firm.lastDividend;
         long currentWeek = monday(hour);
         if (monday(previous) < currentWeek) {
+            MarketJournal.settle(c, monday(previous), firm.id, contestClose);
             lastBudget = 0;
             lastDividend = 0;
             for (var week : window.weeks.subMap(monday(previous), currentWeek).entrySet()) {
@@ -388,6 +403,9 @@ final class CompanyLedger {
         }
         long day = hour / 24;
         int price = closes.lastEntry().getValue();
+        // Only publish a real quote. Catch-up closes for quiet past days remain close-only.
+        if (day != previous / 24 || price != firm.price || fair != firm.fair)
+            MarketTape.observe(c, firm.id, hour, price, fair, hour % 24 == 0);
         int currentBudget = budget(window.weeks.getOrDefault(currentWeek, 0));
         // Keep the sparse timeline for projects and reports even when this company has
         // nothing to persist. Work can change the windows without crossing a price step.
@@ -506,7 +524,7 @@ final class CompanyLedger {
         }
         int distributed = 0, credited = 0, recipients = 0;
         for (var holder : holders) {
-            int award = (int) Math.min(holder.shares, (long) available * holder.shares / total);
+            int award = CompanyPricing.dividend(available, holder.shares, total);
             int paid = award == 0 ? 0 : credit(c, firm, boundary, holder.player, award);
             if (Telemetry.enabled()) {
                 Telemetry.committed(
@@ -557,6 +575,7 @@ final class CompanyLedger {
                     "pending",
                     distributed - credited);
         }
+        MarketJournal.payout(c, firm.id, boundary, available, distributed);
         return distributed;
     }
 
@@ -576,6 +595,22 @@ final class CompanyLedger {
             }
         }
         int paid = Math.min(award, Integer.MAX_VALUE - balance);
+        UUID owner = bytesUuid(player);
+        cn.contribution.mail.PostOffice.send(
+                c,
+                owner,
+                "stock:dividend:" + boundary + ":" + firm.id + ":" + owner,
+                "stock",
+                firm.name + " · 周分红",
+                "本次分配 "
+                        + award
+                        + " 点，到账 "
+                        + paid
+                        + " 点。"
+                        + (paid == award
+                                ? ""
+                                : "余款 " + (award - paid) + " 点可在腾出余额后用 /stock claim 领取。"),
+                "stock portfolio");
         if (paid < award) {
             try (var refund =
                             c.prepareStatement(
@@ -605,7 +640,6 @@ final class CompanyLedger {
             }
         }
         if (paid == 0) return 0;
-        UUID owner = bytesUuid(player);
         byte[] request =
                 ("company-dividend|" + firm.id + "|" + boundary + "|" + owner)
                         .getBytes(StandardCharsets.UTF_8);

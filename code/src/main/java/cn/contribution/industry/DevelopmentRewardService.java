@@ -137,7 +137,8 @@ public final class DevelopmentRewardService {
         return new Page(players.size() < 32 ? null : players.getLast());
     }
 
-    private void pay(Connection connection, byte[] player) throws SQLException {
+    static Map<String, Long> legacyCounts(Connection connection, byte[] player)
+            throws SQLException {
         Map<String, Long> counts = new HashMap<>();
         try (PreparedStatement query =
                 connection.prepareStatement(
@@ -148,6 +149,11 @@ public final class DevelopmentRewardService {
                 while (rows.next()) counts.put(rows.getString(1), rows.getLong(2));
             }
         }
+        return counts;
+    }
+
+    private void pay(Connection connection, byte[] player) throws SQLException {
+        var counts = legacyCounts(connection, player);
         try (var query =
                 connection.prepareStatement(
                         "SELECT earned_units FROM player_activity_credit WHERE player_uuid=?")) {
@@ -158,9 +164,7 @@ public final class DevelopmentRewardService {
         }
     }
 
-    private void pay(Connection connection, byte[] player, Map<String, Long> counts, long earned)
-            throws SQLException {
-        UUID uuid = AccountService.bytesUuid(player);
+    static BigDecimal legacyValue(ServerConfig config, Map<String, Long> counts) {
         BigDecimal expectedValue = BigDecimal.ZERO;
         for (BuiltInIndustry industry : BuiltInIndustry.values()) {
             long points = counts.getOrDefault("contribution:" + industry.path(), 0L);
@@ -172,6 +176,21 @@ public final class DevelopmentRewardService {
                                                     config.rewards.developmentWeights.get(
                                                             industry.path()))));
         }
+        return expectedValue;
+    }
+
+    /** The old fractional balance counts toward the next point, even after a restart. */
+    static BigDecimal total(BigDecimal legacy, long baseline, long earned) {
+        return legacy.max(BigDecimal.valueOf(baseline))
+                .add(
+                        BigDecimal.valueOf(earned)
+                                .divide(BigDecimal.valueOf(ActivityLedger.UNITS_PER_CREDIT)));
+    }
+
+    private void pay(Connection connection, byte[] player, Map<String, Long> counts, long earned)
+            throws SQLException {
+        UUID uuid = AccountService.bytesUuid(player);
+        BigDecimal expectedValue = legacyValue(config, counts);
         if (expectedValue.signum() == 0 && earned < ActivityLedger.UNITS_PER_CREDIT) return;
         try (PreparedStatement create =
                 connection.prepareStatement(
@@ -194,13 +213,7 @@ public final class DevelopmentRewardService {
             }
         }
         long expected =
-                expectedValue
-                        .max(BigDecimal.valueOf(baseline))
-                        .add(
-                                BigDecimal.valueOf(earned)
-                                        .divide(
-                                                BigDecimal.valueOf(
-                                                        ActivityLedger.UNITS_PER_CREDIT)))
+                total(expectedValue, baseline, earned)
                         .setScale(0, RoundingMode.FLOOR)
                         .min(BigDecimal.valueOf(Long.MAX_VALUE))
                         .longValueExact();

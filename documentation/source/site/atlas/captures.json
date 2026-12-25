@@ -1,0 +1,431 @@
+{
+  "version": "0.10.1",
+  "minecraft": "26.3",
+  "maximized": true,
+  "width": 2560,
+  "height": 1351,
+  "images": {
+    "home": {
+      "title": "贡献值首页",
+      "caption": "左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。",
+      "mode": "mod",
+      "sha256": "6dbf4a05333b09f097f4974e698a57ec677862cadb3640e8ff5cf4acd4c9adfd"
+    },
+    "community": {
+      "title": "服务器社区",
+      "caption": "卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。",
+      "mode": "mod",
+      "sha256": "a2a545e34d2ad849215b4ba8dd81cb57f587cd8ce46c68184f573475e16eb471"
+    },
+    "vanilla-home": {
+      "title": "原版首页",
+      "caption": "未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。",
+      "mode": "native",
+      "sha256": "8a02b1c47aecd882e75e7b2b254e74b7dda865b6a2c498997217ed3fa2c79048"
+    },
+    "vanilla-community": {
+      "title": "原版社区",
+      "caption": "服务器下发原生对话框。原版界面保留自己的按钮和安全提示。",
+      "mode": "native",
+      "sha256": "0a4a423d497c189c7d49139708c27a4c296b5debd7d421c4a50286cbcdfe5e73"
+    },
+    "account": {
+      "title": "我的账户",
+      "caption": "个人账户把可用余额、历史收入与实际操作统计放在一起。",
+      "mode": "mod",
+      "sha256": "bba913958b1bf251bbd7282504b8a73b4914a99a8a9041190f5c7d7de02f341d"
+    },
+    "history": {
+      "title": "收支流水",
+      "caption": "管理员发放示例资金。左下刷新，右下翻页。第一页的「第一页」和「上一页」为灰色。",
+      "mode": "mod",
+      "sha256": "05477a92e004d9206fd5eda522da72dbadd553ac5330aa90ab97760e64b25e57"
+    },
+    "receipt": {
+      "title": "个人贡献回执",
+      "caption": "先核对已计入的分数和剩余额度，再看距下一点贡献值还有多远。",
+      "mode": "mod",
+      "sha256": "194483db3739478d389e893b5453952fcaf52a181e24a2471baf8497b9f0571f"
+    },
+    "industries": {
+      "title": "行业建设度",
+      "caption": "查看全服各行业建设情况。机器生产和个人收益的统计口径不同。",
+      "mode": "mod",
+      "sha256": "268034ac83aea2fc15dc29d52e2db9e47209087fb48f10d1c8627fa37117e52a"
+    },
+    "ranking": {
+      "title": "富豪榜",
+      "caption": "富豪榜按余额排序。可切换历史收入或行业排行。",
+      "mode": "mod",
+      "sha256": "cbc765a2c2adaf0102ccd7b30bda691138f4aed05d6ce1a3f29840a2e7619155"
+    },
+    "checkin": {
+      "title": "签到日历",
+      "caption": "查看今日在线进度、自动签到门槛与限时活动。",
+      "mode": "mod",
+      "sha256": "82296f424475a2c6ad27c6a9b278406ff2fa79c9f754d330e8d86fe334dc4c08"
+    },
+    "tasks": {
+      "title": "任务大厅",
+      "caption": "接单、发布、追踪和领取待收款都从这里开始。",
+      "mode": "mod",
+      "sha256": "adbe999f2c884e83b009243dc3379d538e7e6eafc5ed1eb2926329e576258715"
+    },
+    "jobs": {
+      "title": "可接任务",
+      "caption": "先看目标、数量与奖励，确认接取后再开工。",
+      "mode": "mod",
+      "sha256": "4a2cae868debc0b56667459e3e7652c72f822421c88c757b9aff2af3a2ffd158"
+    },
+    "templates": {
+      "title": "委托模板",
+      "caption": "发布者选择系统可以验收的目标，随后调整数量和报酬。",
+      "mode": "mod",
+      "sha256": "04f0b7e0ff9ff694616064a073de522b1648c91f98dfc7b2b2973ae87d55fbbc"
+    },
+    "challenge": {
+      "title": "全服挑战",
+      "caption": "本期示例为自动制造，查看全服目标和个人参与情况。",
+      "mode": "mod",
+      "sha256": "ea0807b55a077373d1623bbea0d55bd69c3eed16f204be2d598938f9e8486450"
+    },
+    "vanilla-task": {
+      "title": "原版任务大厅",
+      "caption": "无需安装贡献值模组也可以接任务和发委托。",
+      "mode": "native",
+      "sha256": "4f8e66c66a92c7537242b95491ab72bcb6b672e43f975559e6ec5511eca49f62"
+    },
+    "shop": {
+      "title": "系统商店",
+      "caption": "按商品选款，选中后先看说明，再决定试穿或永久解锁。",
+      "mode": "mod",
+      "sha256": "2f317690dc90919270d3bb98cc9ee36828652032e2b60fcedaee31a3ff2178c2"
+    },
+    "vanilla-shop": {
+      "title": "原版商店",
+      "caption": "原生对话框按页列出商品，可直接查看价格与商品详情。",
+      "mode": "native",
+      "sha256": "6cfdb893dc8031d9c2f725456826079bf5ed90fa70a8bc49465057ea85917187"
+    },
+    "armor": {
+      "title": "深潜者套装",
+      "caption": "试衣间的正面视图，预览本身不扣贡献值。",
+      "mode": "mod",
+      "sha256": "8d752fcc19b202411e05facaf533fae32e025c392281aa311c1196e22aeae6a5"
+    },
+    "back": {
+      "title": "套装背面",
+      "caption": "在试衣间切到背面，查看头盔、肩甲和背部纹样。",
+      "mode": "mod",
+      "sha256": "1dbefdd557da87429dabe6b95494b8f70f87f1c856ec716ee486deb63bfffd94"
+    },
+    "weapon": {
+      "title": "武器试穿",
+      "caption": "在角色手中查看潮汐·浪尖剑的握持位置。",
+      "mode": "mod",
+      "sha256": "f0bf56201752ff6f6d95a53031f897fbd001d326706277b734da8d0a8a1cb06e"
+    },
+    "world-try": {
+      "title": "世界内试穿",
+      "caption": "只在当前玩家眼前显示临时预览。",
+      "mode": "mod",
+      "sha256": "a4ecc35fb6bf90f9f3ba5213169c44d0d2a5c070361ca8d64b5febf14b20e00e"
+    },
+    "auction": {
+      "title": "三日拍卖场",
+      "caption": "查看本期拍品、当前最高价和剩余时间。",
+      "mode": "mod",
+      "sha256": "6cb6cca52f5527a61e42b015d652c9207ff25e212a52b33895fe9e9610440e58"
+    },
+    "lottery": {
+      "title": "商店抽奖",
+      "caption": "默认配置未开放奖池。实际开放情况以服务器设置为准。",
+      "mode": "mod",
+      "sha256": "8f7a52d805f4b95a75b7b3428cdfb893df6ebcf9236ec0fadb85328c7cdb4b0f"
+    },
+    "stock": {
+      "title": "股票市场",
+      "caption": "从行情列表对照现价、涨跌、业绩、持仓与走势。",
+      "mode": "mod",
+      "sha256": "a856c1d51bd599790deccaf7218b8b4dbbe961733f007b59f2db9d5e030c4cf5"
+    },
+    "detail": {
+      "title": "股票详情",
+      "caption": "在详情页选择时间范围并核对交易条件。示例市场刚开市，价格图上只有一个观测点。",
+      "mode": "mod",
+      "sha256": "ea0edbd9ce65f28a39e4172f66f429bd8cb3613ded42c9f09f22825f35fd91c3"
+    },
+    "estimate": {
+      "title": "核对买入",
+      "caption": "示例以 29 点买入 1 股，余额将从 1,800 变为 1,771。截图停在核对页，尚未提交。",
+      "mode": "mod",
+      "sha256": "8e55fb2156d628a11f540338e12a4c1136b3af91a5610dd61cdd7a35cc7acf97"
+    },
+    "news": {
+      "title": "市场快讯",
+      "caption": "查公司与项目动态，进入对应的资讯页。",
+      "mode": "mod",
+      "sha256": "a1aa782223d4c93356f7ab9d5db6767054bf778aa985526250f457589c70bb37"
+    },
+    "stocks": {
+      "title": "股东纪念册",
+      "caption": "浏览股东徽章与项目票根，收藏独立于当前持仓。",
+      "mode": "mod",
+      "sha256": "421747e3426c8e291c48c69b39eea27529fb833db850acce8627aee1ec96bbd8"
+    },
+    "record": {
+      "title": "投资档案",
+      "caption": "个人交易表现单独统计，和账户累计收入分开查看。",
+      "mode": "mod",
+      "sha256": "0a5e17e56aac535264090aa414066f085a9583c09af1b13b32f5ad7a38168938"
+    },
+    "titles": {
+      "title": "我的称号",
+      "caption": "查看当前佩戴状态、已解锁称号和获取路径。",
+      "mode": "mod",
+      "sha256": "b592af1c22d17de9fd870ac5807e2ba519ccf4398eaa6dde87665838926bc18a"
+    },
+    "catalog": {
+      "title": "称号图鉴",
+      "caption": "从目录查看称号和解锁要求。",
+      "mode": "mod",
+      "sha256": "23a60e2355b47d66c74695368c39fc61095bdfd9e8f43fbfe7e77d9495f5e570"
+    },
+    "profile": {
+      "title": "个人主页",
+      "caption": "从玩家主页进入图鉴、留言和各项设置。",
+      "mode": "mod",
+      "sha256": "22203b5c76f3a3bc41e7130d4648359448eaebe9d5cab022e0d79c355e717ea8"
+    },
+    "album": {
+      "title": "收藏图鉴",
+      "caption": "分类浏览收藏，具体可见范围取决于主页设置。",
+      "mode": "mod",
+      "sha256": "5b2150c54d6d0fba8ddb2da2f78debf8e267f604d39b40c263cbd995e94dbbd7"
+    },
+    "facility": {
+      "title": "设施目录",
+      "caption": "示例存档登记了一座中央仓库，目录可按条件查找设施。",
+      "mode": "mod",
+      "sha256": "05230b8a8a3fd8b23f0418b99e651002b302e2cfd867b6abfe45476e7ad01bbc"
+    },
+    "create": {
+      "title": "登记设施",
+      "caption": "用左右键切换设施类型和参观状态。坐标与落成时间已预填，继续后填写说明和署名。",
+      "mode": "mod",
+      "sha256": "8e132a3fa14fff1f97948363eaebf241cd3d6f739cfad2e9190d3495d6c9f0a1"
+    },
+    "building": {
+      "title": "中央仓库",
+      "caption": "查服务器、维度、坐标和使用须知，从详情进入手册、监控和报修。",
+      "mode": "mod",
+      "sha256": "9240ee3c9a9d8805aaa0a7ef8e2b02e6e1b1bbbb653dce8b0669359eaf43407c"
+    },
+    "monitor": {
+      "title": "监控范围",
+      "caption": "用两个角点选区。单轴至多 16 格，总计最多 256 格。",
+      "mode": "mod",
+      "sha256": "cba633099bd3de9659f66d19860d9322fe71525a19c7e7b46bfb83775607c64c"
+    },
+    "repair": {
+      "title": "设施报修",
+      "caption": "填写故障现象并指定维修人，完成后申报人可收到通知。",
+      "mode": "mod",
+      "sha256": "a72d836f48ea7ce39d53de7546ccafb6c97d3ceb2bff08db67db2b84012b481f"
+    },
+    "write": {
+      "title": "给玩家写信",
+      "caption": "填写完整游戏名、主题和正文。发送前还可核对。",
+      "mode": "mod",
+      "sha256": "7ed80e1ecbc3b8f078eb63878c1fae9d8f21ff607cb39864411c3fdd2478ee32"
+    },
+    "inbox": {
+      "title": "收件箱",
+      "caption": "系统通知和玩家来信都能在邮局查阅。",
+      "mode": "mod",
+      "sha256": "8bf2dd86229b92af60f11cb79d8cef67bdcda1fbffb4e3e3ed21a4307b5b339d"
+    },
+    "letter": {
+      "title": "活动通知",
+      "caption": "查看活动中心来信，点「查看相关内容」回到对应活动。",
+      "mode": "mod",
+      "sha256": "d668287c0b1c77a6bfe3d7a37fe66e0ca390fba7be4d8cd623ee1bb96538c5d4"
+    },
+    "publish": {
+      "title": "管理员发布活动",
+      "caption": "管理员填写时间、集合地点和人数等信息。玩家通过活动中心报名。",
+      "mode": "mod",
+      "sha256": "62b464ad01ef216842b0495116d69e51a982460ecd65ca28343895846708fe51"
+    },
+    "events": {
+      "title": "活动中心",
+      "caption": "查看近期活动和报名状态。示例活动为中央仓库开机仪式。",
+      "mode": "mod",
+      "sha256": "1d55982c12a606956a789460ea6b2411f233f721d1382c584e8fbbefe42eb1e1"
+    },
+    "event": {
+      "title": "报名详情",
+      "caption": "先核对集合点、活动时间和名额。报名后仍需到现场签到。",
+      "mode": "mod",
+      "sha256": "6253ea6ec9a56b940cc3cdeb9e6ce6df799d2e0bcf65d873003540bb06b6b49b"
+    },
+    "joined": {
+      "title": "我的活动",
+      "caption": "报名后在这里查找与自己相关的活动。",
+      "mode": "mod",
+      "sha256": "86fc8e4c6550d182ca17a95e1926e797d2563a239366385c5ce8ed46ed99fe23"
+    },
+    "weekly": {
+      "title": "本周预览",
+      "caption": "统计周期和活动预告分开显示，示例存档中的数据只用于演示。",
+      "mode": "mod",
+      "sha256": "15e6897b01764a85730667c1fd548744d0e2e4c8c12b65fa404ce45a78572906"
+    },
+    "highlights": {
+      "title": "周报中的预告",
+      "caption": "公共动态中同时列出新登记的中央仓库和开机仪式预告。",
+      "mode": "mod",
+      "sha256": "08ab1d2f3b8157376e3f622c476796e476e0683699b08bb2db676136f3aabf2a"
+    },
+    "chronicle": {
+      "title": "服务器大事记",
+      "caption": "新存档还没有历史记录。可以分开查看建设与活动、里程碑和全服挑战。",
+      "mode": "mod",
+      "sha256": "d12cac6e5fcf3915c1869c72ab0d2a5257265fe15328165dcb14f20effca41d3"
+    },
+    "advancements": {
+      "title": "更多乐趣",
+      "caption": "在原版进度树中查看挑战分支。测试存档已授予示例进度，实际解锁条件见进度明细。",
+      "mode": "mod",
+      "sha256": "5571138a7246fafba9ac3a621c25cdb3b56bde319804af02e329e44abaf3a66f"
+    },
+    "craft": {
+      "title": "原木合成箱子",
+      "caption": "八块原木围成一圈，中间留空。一次可以取出四个箱子。",
+      "mode": "mod",
+      "sha256": "e799d5ebc2940ffbad9e0afb054af8818f515599d7cffda21ea5f4bd73464794"
+    }
+  },
+  "articles": {
+    "basics": [
+      "home",
+      "community",
+      "vanilla-home"
+    ],
+    "interface": [
+      "home",
+      "vanilla-home",
+      "community",
+      "vanilla-community",
+      "shop",
+      "vanilla-shop"
+    ],
+    "account": [
+      "account",
+      "history"
+    ],
+    "statistics": [
+      "account",
+      "industries"
+    ],
+    "development": [
+      "industries",
+      "ranking"
+    ],
+    "rewards": [
+      "receipt",
+      "history"
+    ],
+    "checkin": [
+      "checkin"
+    ],
+    "tasks": [
+      "tasks",
+      "jobs",
+      "templates",
+      "challenge",
+      "vanilla-task"
+    ],
+    "mail": [
+      "inbox",
+      "letter",
+      "write"
+    ],
+    "events": [
+      "events",
+      "event",
+      "joined",
+      "publish"
+    ],
+    "weekly": [
+      "weekly",
+      "highlights"
+    ],
+    "profiles": [
+      "profile",
+      "album"
+    ],
+    "landmarks": [
+      "building",
+      "facility",
+      "create",
+      "monitor",
+      "repair"
+    ],
+    "chronicle": [
+      "chronicle",
+      "highlights"
+    ],
+    "shop": [
+      "shop",
+      "vanilla-shop",
+      "armor",
+      "weapon",
+      "world-try"
+    ],
+    "auction": [
+      "auction"
+    ],
+    "lottery": [
+      "lottery"
+    ],
+    "titles": [
+      "catalog",
+      "titles"
+    ],
+    "stock": [
+      "stock",
+      "detail",
+      "estimate"
+    ],
+    "market-news": [
+      "news",
+      "stocks",
+      "record"
+    ],
+    "stock-mechanics": [
+      "detail",
+      "estimate"
+    ],
+    "items": [
+      "craft",
+      "armor"
+    ],
+    "weapon-skins": [
+      "armor",
+      "back",
+      "weapon",
+      "world-try"
+    ],
+    "advancements": [
+      "advancements"
+    ],
+    "resourcepack": [
+      "vanilla-shop",
+      "world-try"
+    ],
+    "recipes-basics": [
+      "craft"
+    ]
+  }
+}

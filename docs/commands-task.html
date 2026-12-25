@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用 /task 打开大厅，/task help 查命令。先看目标和截止时间，再接取、发布或撤回委托。"><title>任务命令 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="commands-task"><a class="skip-link" href="#commands-task">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="commands-task" data-page-title="任务命令">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>命令手册</div>
+        <h1>任务命令</h1>
+        <div class="prose">
+          <p class="lead">用 <code>/task</code> 打开大厅，<code>/task help</code> 查命令。先看目标和截止时间，再接取、发布或撤回委托。</p>
+          <dl class="facts"><div><dt>命令根</dt><dd><code>/task</code></dd></div><div><dt>进度与待收款</dt><dd><code>/task mine</code></dd></div><div><dt>发布委托</dt><dd><code>/task templates</code></dd></div><div><dt>每周目标</dt><dd><code>/task challenge</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#commands-task-挑战">与全服共同完成目标</a><a href="#commands-task-接取">从接取到核对进度</a><a href="#commands-task-发布">发布一份铺线委托</a><a href="#commands-task-命令路径">命令一览</a></details>
+
+          <section class="wiki-section" id="commands-task-挑战">
+<h2>与全服共同完成目标</h2>
+<pre class="code" data-language="mcfunction"><code>/task challenge</code></pre>
+<p>查看本周三项要求、全服累计和个人门槛。统计服自动累计，无需接取。切服后可重新打开核对进度，换周结算后在个人图鉴查看<a class="wikilink" href="tasks.html#tasks">纪念章</a>。</p>
+</section>
+<section class="wiki-section" id="commands-task-接取">
+<h2>从接取到核对进度</h2>
+<pre class="code" data-language="mcfunction"><code>/task list</code></pre>
+<p>选一份任务，打开详情并确认接取。用文字命令时，假设编号为 42，先用 <code>/task detail 42</code> 核对，再发送 <code>/task accept 42</code>。系统候选的编号可能为负数，请保留负号。接取后以「我的任务」里的编号为准。</p>
+<pre class="code" data-language="mcfunction"><code>/task mine</code></pre>
+<p>接取、放弃、撤单和领取待收款的文字命令发出后会直接执行。放弃将清空进度。接取者用 <code>/task abandon</code> 加任务编号放弃，发布者用 <code>/task cancel</code> 加编号撤回无人接取的委托。</p>
+<p>从 <code>/task templates</code> 查看 33 种模板的条件。完整目标名、发布用的英文名和系统任务数量见<a class="wikilink" href="tasks.html#tasks">任务大厅</a>。</p>
+</section>
+<section class="wiki-section" id="commands-task-发布">
+<h2>发布一份铺线委托</h2>
+<pre class="code" data-language="mcfunction"><code>/task publish wiring 128 15</code></pre>
+<p>这条命令打开核对页，目标是铺设 128 段红石线，奖励 15 点，手续费 2 点。确认后共扣 17 点。只填模板名会打开表单，按 <code>Tab</code> 可补全模板名。也可以从 <code>/task templates</code> 选择。</p>
+<p>请在核对页点击「确认发布」，不要自行编造确认码。如果扣款结果不明，先查看 <code>/task mine</code> 和 <code>/contribution history source=contribution:task</code>。验收、有效期和退款规则见<a class="wikilink" href="tasks.html#tasks">任务大厅</a>。</p>
+</section>
+<section class="wiki-section" id="commands-task-命令路径"><h2>命令一览</h2>
+<p>共 17 种写法。模板中的尖括号和参数名要一起替换。</p>
+<div class="cmd-list">
+<article class="cmd" data-role="0" data-search="任务大厅 /task 玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。 玩家 /task 系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task</code></dd>
+<dt>使用说明</dt><dd>系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task abandon &lt;id&gt; 玩家常用 · 放弃当前接取的任务并清空进度。 玩家 /task abandon 42 发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task abandon &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 放弃当前接取的任务并清空进度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task abandon 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task accept &lt;id&gt; 玩家常用 · 接取指定任务。 玩家 /task accept 42 发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task accept &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 接取指定任务。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task accept 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task cancel &lt;id&gt; 玩家常用 · 撤回自己发布且当前无人接取的委托。 玩家 /task cancel 42 发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task cancel &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 撤回自己发布且当前无人接取的委托。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task cancel 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task challenge 玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。 玩家 /task challenge 每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task challenge</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task challenge</code></dd>
+<dt>使用说明</dt><dd>每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task collect 玩家常用 · 尝试领取任务待收款。 玩家 /task collect 完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task collect</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 尝试领取任务待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task collect</code></dd>
+<dt>使用说明</dt><dd>完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task detail &lt;id&gt; 玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。 玩家 /task detail 42 请使用当前列表中的编号。系统候选编号如有负号应保留。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task detail &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task detail 42</code></dd>
+<dt>使用说明</dt><dd>请使用当前列表中的编号。系统候选编号如有负号应保留。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task help 玩家常用 · 查看任务命令和参数。 玩家或控制台 /task help 青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看任务命令和参数。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/task help</code></dd>
+<dt>使用说明</dt><dd>青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task list 玩家常用 · 查看可以接取的系统任务和玩家委托。 玩家 /task list 先核对目标数量、奖励与截止时间。每人同一时间只能接一份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task list</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看可以接取的系统任务和玩家委托。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task list</code></dd>
+<dt>使用说明</dt><dd>先核对目标数量、奖励与截止时间。每人同一时间只能接一份。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task list &lt;page&gt; 玩家常用 · 翻到「可接任务」的指定页。 玩家 /task list 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task list &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「可接任务」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task list 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task mine 玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。 玩家 /task mine 统计提交后进度才会更新。系统任务接取后以这里的编号为准。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task mine</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task mine</code></dd>
+<dt>使用说明</dt><dd>统计提交后进度才会更新。系统任务接取后以这里的编号为准。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task mine &lt;page&gt; 玩家常用 · 翻到「我的任务」的指定页。 玩家 /task mine 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task mine &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「我的任务」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task mine 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; 玩家常用 · 选择模板，填写目标数量和奖励。 玩家 /task publish wiring 在模板名位置按 tab 选择。此步骤不扣款。 goal: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 选择模板，填写目标数量和奖励。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task publish wiring</code></dd>
+<dt>使用说明</dt><dd>在模板名位置按 Tab 选择。此步骤不扣款。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt; 玩家常用 · 核对委托的奖励、手续费和发布后余额。 玩家 /task publish wiring 128 15 数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。 goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 核对委托的奖励、手续费和发布后余额。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task publish wiring 128 15</code></dd>
+<dt>使用说明</dt><dd>数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task templates 玩家常用 · 查看所有可用的验收模板。 玩家 /task templates 选中模板后填写目标数量和奖励。发布前还有费用核对页。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task templates</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看所有可用的验收模板。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task templates</code></dd>
+<dt>使用说明</dt><dd>选中模板后填写目标数量和奖励。发布前还有费用核对页。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="任务大厅 /task templates &lt;page&gt; 玩家常用 · 翻到「委托模板」的指定页。 玩家 /task templates 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task templates &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「委托模板」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task templates 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" data-role="3" data-search="任务大厅 /task confirm &lt;token&gt; 界面与回执 · 按核对页所示金额发布委托。 玩家（界面内部） /task confirm &lt;确认码&gt; 由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/task confirm &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 按核对页所示金额发布委托。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/task confirm &lt;确认码&gt;</code></dd>
+<dt>使用说明</dt><dd>由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+</div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-checkin.html#commands-checkin"><small>上一篇</small>签到命令</a><a href="commands-community.html#commands-community"><small>下一篇</small>社区命令</a></footer>
+      </article>
+      <nav class="toc" id="toc-commands-task" aria-label="本页目录"><strong>本页目录</strong><a href="#commands-task-挑战">与全服共同完成目标</a><a href="#commands-task-接取">从接取到核对进度</a><a href="#commands-task-发布">发布一份铺线委托</a><a href="#commands-task-命令路径">命令一览</a><a class="to-top" href="#commands-task">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

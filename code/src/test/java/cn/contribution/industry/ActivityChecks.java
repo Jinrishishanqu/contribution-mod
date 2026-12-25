@@ -127,6 +127,12 @@ public final class ActivityChecks {
             accounts.registerPlayer(activeOnly, "OnlyActivity").join();
             var stats = new StatisticsService(db, config, journal, snapshot);
             try {
+                var empty = stats.activityReceipt(player).join();
+                check(
+                        empty.hourUnits() == 0
+                                && empty.pendingCredits() == 0
+                                && empty.pointsToNext().intValueExact() == 1000,
+                        "empty receipt must not create any work");
                 stats.writeJournal(legacy);
                 stats.writeJournal(modern);
                 for (var batch : List.of(modern, legacy)) {
@@ -144,9 +150,24 @@ public final class ActivityChecks {
                                     })
                             .join();
                 }
+                var unissued =
+                        db.transaction(c -> ActivityLedger.receipt(c, player, 200, config)).join();
+                check(
+                        unissued.hourUnits() == 160_000
+                                && unissued.dayUnits() == 160_000
+                                && unissued.earnedUnits() == 160_000
+                                && unissued.pendingCredits() == 9
+                                && unissued.pointsToNext().intValueExact() == 500,
+                        "committed work includes legacy fraction in payout only");
                 var pay = new DevelopmentRewardService(db, config);
                 db.transaction(c -> pay.processPage(c, null)).join();
                 pay.settlePlayer(player).join();
+                var issued = stats.activityReceipt(player).join();
+                check(
+                        issued.paidCredits() == 9
+                                && issued.pendingCredits() == 0
+                                && issued.pointsToNext().intValueExact() == 500,
+                        "activity receipt follows actual settlement");
                 check(
                         accounts.account(AccountTarget.byUuid(player))
                                         .join()
@@ -206,6 +227,11 @@ public final class ActivityChecks {
                 check(
                         stats.activitySummary(player).join().contains("8.5"),
                         "display includes actual earned units");
+                var restarted = stats.activityReceipt(player).join();
+                check(
+                        restarted.paidCredits() == 10
+                                && restarted.pointsToNext().intValueExact() == 1000,
+                        "exact legacy plus new boundary after restart");
                 verifyDatedWork(db, config, stats, snapshot, journal, accounts, player);
                 ActivityObservationChecks.verify(db, player);
             } finally {
@@ -400,6 +426,9 @@ public final class ActivityChecks {
         var identity = new AccountIdentityService(db);
         check(identity.migrate(worker, target).join().startsWith("已迁移"), "migrate account");
         check(stats.activitySummary(target).join().contains("扶持累计 0.25"), "support included once");
+        check(
+                stats.activityReceipt(target).join().supportUnits() == 5000,
+                "receipt preserves support after migration");
         db.transaction(
                         c -> {
                             check(

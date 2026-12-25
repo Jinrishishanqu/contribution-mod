@@ -2,12 +2,15 @@
 // Pixel charts are in viewing order, one character per Minecraft model unit.
 // 0-9 shell, A-G trim, a-e gems and visor, . transparent. No filtering.
 import { crc32, deflateSync } from 'node:zlib';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { head } from './crest-geometry.mjs';
+import { mesh } from './crest-mesh.mjs';
+import { suits, hats } from './crest-patterns.mjs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
 const root = fileURLToPath(new URL('../src/main/resources/assets/contribution/', import.meta.url));
-const wiki = fileURLToPath(new URL('../../wiki/assets/images/armor/', import.meta.url));
+const wiki = fileURLToPath(new URL('../../docs/assets/images/armor/', import.meta.url));
 const art = {
   // Riveted brass, smoked glass, regulator valve, twin air tanks.
   diver: {
@@ -196,8 +199,96 @@ function plates(set) {
   icon('leggings',3,2,[...belt.map(s=>'2'+s+'2'),...zip(panel,mirror(panel))]);
   const foot = [...thigh.slice(2,5),...toe].map((s,i)=> (i>5?ankle[4][0]:'.')+s);
   icon('boots',2,4,zip(foot,fill(2,9,'.'),mirror(foot)));
+  if(set.accessory){
+    const card=canvas(40,40,{...colors,x:0xc18863ff,y:0x643930ff,z:0xebb384ff});
+    card.paint(16,8,'yyyyyyyy yyxxxxyy yxxxxxxy xxxxxxxx y9yxx9yy xxxxxxxx xxxyyxxx xzzxxzzx'.split(' '));
+    card.paint(16,16,fill(8,12,'1'));
+    card.paint(16,25,belt);
+    card.paint(12,16,zip(arm,torso,mirror(arm)));
+    card.paint(16,28,zip(leg,mirror(leg)));
+    card.paint(12,0,set.accessory.slice(1));
+    icons.preview=card.png();
+    icons.helmet=set.helmet;
+  }
   return {icons, humanoid:layer.png(),humanoid_baby:baby.png(),humanoid_leggings:legs.png()};
 }
+
+
+// Icons and equipment UVs are painted from a projection of the same head volume.
+// A small neutral face fills the opening on the suit card only.
+const catalog=fileURLToPath(new URL('../src/main/resources/contribution/cosmetics.json',import.meta.url));
+const products=JSON.parse(readFileSync(catalog,'utf8'));
+const newEntries=[];
+function register(key,name,price,category,description,icon) {
+  newEntries.push({key,name,category,price,description,icon:'minecraft:'+icon});
+}
+function front(vox,x,y,w,h,axis=2,dir=1){
+  return Array.from({length:h},(_,j)=>Array.from({length:w},(_,i)=>{
+    const p=[x+i,y+j,0];
+    if(axis===1)p[2]=y+j;
+    if(axis===0)p[2]=x+i;
+    for(let a=-12;a<16;a++){
+      p[axis]=dir*a;
+      const value=vox.at(...p);
+      if(value!=='.')return '*~!'.includes(value)?'9':value==='?'?'0':value;
+    }
+    return '.';
+  }).join(''));
+}
+function writeCrest(key,pattern,isHat){
+  const id=isHat?key:'crest_'+key;
+  const vox=head(key);
+  const {size,model,patches}=mesh(vox,id);
+  const colors=Object.fromEntries(pattern.palette.split(' ').map((color,i)=>
+    ['0123456789ABCDEFGabcde'[i],parseInt(color+'ff',16)]));
+  const blink=key==='loaf'||key==='axolotl';
+  const glow=({longyuan:'bcde',apiary:'bcde',kiln:'bcde',tundra:'bcde',jackal:'bcde',
+    kitsune:'CDEF',raven:'acde',morel:'DEFG',reef:'bcde',orrery:'bcde',steam:'4679',
+    sprout:'CDEF',cavalier:'bcde',kettle:'7898'})[key];
+  const texture='item/wardrobe/headgear/'+id;
+  const image=canvas(size,size*(blink?2:4),colors);
+  for(let f=0;f<(blink?2:4);f++)for(const {x,y,patch} of patches){
+    const panel=patch.map(s=>s.replaceAll('*',glow?.[f]??'9')
+      .replaceAll('~',glow?.[[1,2,3,2][f]]??'9').replaceAll('!',glow?.[[2,3,2,1][f]]??'9')
+      .replaceAll('?',f===0?'0':key==='loaf'?'6':'E'));
+    image.paint(x,y+f*size,panel);
+  }
+  write(root+'textures/'+texture+'.png',image.png());
+  const animation=blink?{frames:[{index:0,time:65},{index:1,time:3},{index:0,time:6},{index:1,time:3}]}:
+    {frames:[0,1,2,3,2,1],frametime:key==='kiln'?3:6,interpolate:false};
+  write(root+'textures/'+texture+'.png.mcmeta',{animation});
+  write(root+'models/'+texture+'.json',model);
+  const face=front(vox,0,0,8,8).join(' ');
+  const accessory=front(vox,-4,-9,16,18);
+  const first=accessory.findIndex(row=>/[^.]/.test(row));
+  const last=accessory.findLastIndex(row=>/[^.]/.test(row));
+  const portrait=accessory.slice(first,last+1);
+  const icon=canvas(16,16,colors);
+  icon.paint(0,Math.max(0,Math.floor((16-portrait.length)/2)),portrait.slice(0,16));
+  const group=isHat?'hat/':'armor/';
+  const token=isHat?id:id+'_helmet';
+  const location='contribution:item/wardrobe/'+group+token;
+  const definition={type:'minecraft:select',property:'minecraft:display_context',
+    cases:[{when:'head',model:{type:'minecraft:model',model:'contribution:'+texture}}],
+    fallback:{type:'minecraft:model',model:location}};
+  if(isHat){
+    write(root+'models/item/wardrobe/'+group+token+'.json',{parent:'minecraft:item/generated',textures:{layer0:location}});
+    write(root+'textures/item/wardrobe/'+group+token+'.png',icon.png());
+    write(wiki+id+'.png',icon.png());
+    register('skin/hat/'+id,hats[key].name,100,'立体头饰',hats[key].detail+'仅限头盔或海龟壳。需配套资源包。','diamond_helmet');
+  }else{
+    const chart=(axis,d)=>front(vox,0,0,8,8,axis,d).join(' ');
+    const flank=pattern.chest.split(' ').map((r,j)=>r[0]+r[1]+r[6]+pattern.back.split(' ')[j][0]).join(' ');
+    art[id]={...pattern,face,crown:chart(1,1),side:chart(0,1),nape:chart(2,-1),
+      flank,shin:pattern.thigh,ankle:pattern.toe,accessory,helmet:icon.png()};
+    register('skin/armor/'+id,pattern.name+'套装',270,'盔甲套装',pattern.detail+'含动态立体头盔和三件护甲。需配套资源包。','diamond_chestplate');
+  }
+  return [root+'items/wardrobe/skin/'+group+token+'.json',{model:definition}];
+}
+const equipped=[
+  ...Object.entries(suits).map(([key,pattern])=>writeCrest(key,pattern,false)),
+  ...Object.entries(hats).map(([key,hat])=>writeCrest(key,suits[hat.base],true))
+];
 
 for (const [key, set] of Object.entries(art)) {
   const {icons, ...textures} = plates(set);
@@ -218,3 +309,11 @@ for (const [key, set] of Object.entries(art)) {
   }
   write(wiki+key+'.png',icons.preview);
 }
+
+for(const [path,item] of equipped)write(path,item);
+for(const product of newEntries){
+  const index=products.findIndex(e=>e.key===product.key);
+  if(index<0)products.push(product);
+  else products[index]=product;
+}
+write(catalog,products);

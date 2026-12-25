@@ -3,6 +3,7 @@
   "package": "cn.contribution.mixin",
   "plugin": "cn.contribution.runtime.CaptureMixinPlugin",
   "compatibilityLevel": "JAVA_25",
+  "client": ["PageFactoryMixin", "PageInitMixin"],
   "mixins": [
     "FlightDurabilityMixin",
     "ExplorationMixin",
@@ -50,7 +51,9 @@
     "LivingEntityShearingMixin",
     "ServerPlayerTravelStatsMixin",
     "ItemUseCompletionMixin",
-    "BlockInteractionCompletionMixin"
+    "BlockInteractionCompletionMixin",
+    "FacilityBlockMixin",
+    "FacilityPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

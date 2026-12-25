@@ -1,0 +1,69 @@
+{
+  "id": "commands-task",
+  "title": "任务命令",
+  "summary": "用 `/task` 打开大厅，`/task help` 查命令。先看目标和截止时间，再接取、发布或撤回委托。",
+  "sections": [
+    {
+      "id": "挑战",
+      "title": "与全服共同完成目标",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/task challenge",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "查看本周三项要求、全服累计和个人门槛。统计服自动累计，无需接取。切服后可重新打开核对进度，换周结算后在个人图鉴查看[纪念章](page:tasks)。"
+        }
+      ]
+    },
+    {
+      "id": "接取",
+      "title": "从接取到核对进度",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/task list",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "选一份任务，打开详情并确认接取。用文字命令时，假设编号为 42，先用 `/task detail 42` 核对，再发送 `/task accept 42`。系统候选的编号可能为负数，请保留负号。接取后以「我的任务」里的编号为准。"
+        },
+        {
+          "type": "code",
+          "text": "/task mine",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "接取、放弃、撤单和领取待收款的文字命令发出后会直接执行。放弃将清空进度。接取者用 `/task abandon` 加任务编号放弃，发布者用 `/task cancel` 加编号撤回无人接取的委托。"
+        },
+        {
+          "type": "p",
+          "text": "从 `/task templates` 查看 33 种模板的条件。完整目标名、发布用的英文名和系统任务数量见[任务大厅](page:tasks)。"
+        }
+      ]
+    },
+    {
+      "id": "发布",
+      "title": "发布一份铺线委托",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/task publish wiring 128 15",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "这条命令打开核对页，目标是铺设 128 段红石线，奖励 15 点，手续费 2 点。确认后共扣 17 点。只填模板名会打开表单，按 `Tab` 可补全模板名。也可以从 `/task templates` 选择。"
+        },
+        {
+          "type": "p",
+          "text": "请在核对页点击「确认发布」，不要自行编造确认码。如果扣款结果不明，先查看 `/task mine` 和 `/contribution history source=contribution:task`。验收、有效期和退款规则见[任务大厅](page:tasks)。"
+        }
+      ]
+    }
+  ]
+}

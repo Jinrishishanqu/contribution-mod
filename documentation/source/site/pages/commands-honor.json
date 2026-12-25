@@ -1,0 +1,66 @@
+{
+  "id": "commands-honor",
+  "title": "称号命令",
+  "summary": "从图鉴选择或用编号佩戴称号。管理员只能授予、撤回五种特别称号。",
+  "sections": [
+    {
+      "id": "个人",
+      "title": "查看条件与佩戴",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/honor detail spark\n/honor equip spark\n/honor card",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "依次查看「第一粒红石」的进度、佩戴和预览。未达到条件时保留原展示。旧版购买的称号也在[称号图鉴](page:titles)。"
+        }
+      ]
+    },
+    {
+      "id": "授予",
+      "title": "给已有账户授予称号",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/honor admin grant Steve mentor",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "仅管理员可操作。可为离线玩家授予「萌新引路人」，玩家自行决定是否佩戴。撤回时将 `grant` 改为 `revoke`。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "编号",
+            "称号"
+          ],
+          "rows": [
+            [
+              "`pioneer`",
+              "开荒先遣队"
+            ],
+            [
+              "`mentor`",
+              "萌新引路人"
+            ],
+            [
+              "`rescue`",
+              "抢修小队"
+            ],
+            [
+              "`inventor`",
+              "奇械发明家"
+            ],
+            [
+              "`festival`",
+              "庆典总导演"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

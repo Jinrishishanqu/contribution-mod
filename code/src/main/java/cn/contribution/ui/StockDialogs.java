@@ -29,6 +29,10 @@ public final class StockDialogs {
         SESSIONS.remove(id);
     }
 
+    public static void clear() {
+        SESSIONS.clear();
+    }
+
     public static boolean active(UUID id) {
         return version(id) != 0;
     }
@@ -292,7 +296,12 @@ public final class StockDialogs {
                 UiPage.RECEIPT,
                 ContributionDialogs.cancelTo(
                         ContributionDialogs.create(
-                                success ? "成交回执" : "未成交", List.of(message), List.of(), buttons),
+                                "stock",
+                                success ? "成交回执" : "未成交",
+                                List.of(message),
+                                List.of(),
+                                buttons,
+                                2),
                         s.button(s.parent(), "home")));
     }
 
@@ -354,7 +363,10 @@ public final class StockDialogs {
     }
 
     private static void show(CommandSourceStack source, UiPage page, Dialog dialog) {
-        source.getPlayer().openDialog(Holder.direct(dialog));
+        var player = source.getPlayer();
+        player.openDialog(
+                Holder.direct(
+                        StockUiNetwork.clientUi(player) ? dialog : DialogStyle.nativeView(dialog)));
         page.sent(source.getPlayer().getUUID(), false);
     }
 

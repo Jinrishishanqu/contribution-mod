@@ -1,0 +1,4322 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="「更多乐趣」有 35 项挑战和 1 个根节点。按游戏里的进度名称查找，点开判定条件可以逐项排查。"><title>进度条件 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="advancement-details"><a class="skip-link" href="#advancement-details">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="advancement-details" data-page-title="进度条件">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>物品与进度</div>
+        <h1>进度条件</h1>
+        <div class="prose">
+          <p class="lead">「更多乐趣」有 35 项挑战和 1 个根节点。按游戏里的进度名称查找，点开判定条件可以逐项排查。</p>
+          <dl class="facts"><div><dt>显示进度</dt><dd>36 个</dd></div><div><dt>查看</dt><dd><code>L</code> → 更多乐趣</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#advancement-details-如何查看和触发">查看与完成</a><a href="#advancement-details-养鱼专业户">养鱼专业户</a><a href="#advancement-details-牛牛小小的也很可爱">牛牛小小的也很可爱</a><a href="#advancement-details-我来-我见-我征服">我来，我见，我征服</a><a href="#advancement-details-昔日的荣光">昔日的荣光</a><a href="#advancement-details-马呢？谁马没了？">马呢？谁马没了？</a><a href="#advancement-details-立体机动装置">立体机动装置</a><a href="#advancement-details-会挽雕弓如满月">会挽雕弓如满月</a><a href="#advancement-details-矢贯坚石-劲冠三军！">矢贯坚石，劲冠三军！</a><a href="#advancement-details-蒸发">蒸发</a><a href="#advancement-details-e=mv²-2">E=mv²/2</a><a href="#advancement-details-自走虚空挂">自走虚空挂</a><a href="#advancement-details-十岁差点打倒野猪">十岁差点打倒野猪</a><a href="#advancement-details-超导">超导</a><a href="#advancement-details-总有地上的生灵…">总有地上的生灵…</a><a href="#advancement-details-integer-的极限">Integer 的极限</a><a href="#advancement-details-——掠——夺——">——掠——夺——</a><a href="#advancement-details-概率-0-000114154%-终于找到了">概率：0.000114154% 终于找到了</a><a href="#advancement-details-我的神镐！">我的神镐！</a><a href="#advancement-details-服务器怎么了">服务器怎么了</a><a href="#advancement-details-张冠李戴">张冠李戴</a><a href="#advancement-details-世外桃源">世外桃源</a><a href="#advancement-details-ok兄弟们-全体目光向我看齐">OK兄弟们，全体目光向我看齐</a><a href="#advancement-details-hello-world">Hello,World</a><a href="#advancement-details-吞噬世界的开端">吞噬世界的开端</a><a href="#advancement-details-更多乐趣">更多乐趣</a><a href="#advancement-details-沸羊羊">沸羊羊</a><a href="#advancement-details-彩虹羊">彩虹羊</a><a href="#advancement-details-懒羊羊">懒羊羊</a><a href="#advancement-details-慢羊羊">慢羊羊</a><a href="#advancement-details-美羊羊">美羊羊</a><a href="#advancement-details-暖羊羊">暖羊羊</a><a href="#advancement-details-羊村">羊村</a><a href="#advancement-details-喜羊羊">喜羊羊</a><a href="#advancement-details-如虎添翼">如虎添翼</a><a href="#advancement-details-盔甲强化">盔甲强化</a><a href="#advancement-details-工具强化">工具强化</a></details>
+          <div class="toolbar entry-filter"><input type="search" placeholder="筛选进度名或触发条件" aria-label="筛选进度名或触发条件"><span role="status"></span></div>
+          <section class="wiki-section" id="advancement-details-如何查看和触发">
+<h2>查看与完成</h2>
+<p>默认按 <code>L</code> 打开进度，选择「更多乐趣」。进度树的连线表示分组，每一项都有自己的触发条件。想按玩法选目标，可以先看<a class="wikilink" href="advancements.html#advancements">进度分类</a>。</p>
+<p>展开判定条件时，「满足任一分支」表示选择其中一种做法即可，「满足全部分支」表示所有要求都要达到。涉及击杀时，要特别留意最后一击的伤害来源。</p>
+<p>另有 128 个隐藏节点用于解锁配方，无需逐一挑战。材料和摆法见<a class="wikilink" href="recipes.html#recipes">配方目录</a>。</p>
+</section>
+<section class="wiki-section" id="advancement-details-养鱼专业户">
+<h2>养鱼专业户</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/axolotl_bucket.png" alt="养鱼专业户" width="16" height="16" loading="lazy" decoding="async"><figcaption>繁殖得到蓝色美西螈</figcaption></figure>
+<p>让两只成年美西螈繁殖。进度检查新生幼体的颜色，抓到一只蓝色美西螈不会触发。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>动物繁殖并产下幼体</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>繁殖后代 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>繁殖后代 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>繁殖后代 / 实体条件 / 实体种类</td><td>美西螈</td></tr>
+<tr><td>繁殖后代 / 实体条件 / 数据组件 / 美西螈变种</td><td>蓝色</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/bred/bred_blue_axolotl</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/bred/bred_cow</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/bred/bred_cow&quot;,
+  &quot;criteria&quot;: {
+    &quot;bred_blue_axolotl&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:bred_animals&quot;,
+      &quot;conditions&quot;: {
+        &quot;child&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:axolotl&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:axolotl/variant&quot;: &quot;blue&quot;
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:axolotl_bucket&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;养鱼专业户&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;繁殖得到蓝色美西螈&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;bred_blue_axolotl&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-牛牛小小的也很可爱">
+<h2>牛牛小小的也很可爱</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/cow_spawn_egg.png" alt="牛牛小小的也很可爱" width="16" height="16" loading="lazy" decoding="async"><figcaption>繁殖得到小牛</figcaption></figure>
+<p>给两头成年牛分别喂小麦，等小牛出生。捡到牛掉落的物品或带回一头小牛都不算繁殖。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>动物繁殖并产下幼体</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>繁殖后代 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>繁殖后代 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>繁殖后代 / 实体条件 / 实体种类</td><td>牛</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/bred/bred_cow</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;bred_cow&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:bred_animals&quot;,
+      &quot;conditions&quot;: {
+        &quot;child&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:cow&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:cow_spawn_egg&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;牛牛小小的也很可爱&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;繁殖得到小牛&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;bred_cow&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-我来-我见-我征服">
+<h2>我来，我见，我征服</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-sculk_catalyst.png" alt="我来，我见，我征服" width="128" height="128" loading="lazy" decoding="async"><figcaption>近战击杀坚守者</figcaption></figure>
+<p>最后一击要由你直接打出。用箭或让机关补上最后一击，都不符合近战要求。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家击杀目标</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>监守者</td></tr>
+<tr><td>致命伤害 / 直接伤害实体 / 实体种类</td><td>玩家</td></tr>
+<tr><td>致命伤害 / 伤害来源 / 实体种类</td><td>玩家</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/come_see_conquer</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/combat/glory_of_the_past</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/combat/glory_of_the_past&quot;,
+  &quot;criteria&quot;: {
+    &quot;come_see_conquer&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_killed_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:warden&quot;
+          }
+        },
+        &quot;killing_blow&quot;: {
+          &quot;direct_entity&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:player&quot;
+          },
+          &quot;source_entity&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:player&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:sculk_catalyst&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;我来，我见，我征服&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;近战击杀坚守者&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;come_see_conquer&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-昔日的荣光">
+<h2>昔日的荣光</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/netherite_axe.png" alt="昔日的荣光" width="16" height="16" loading="lazy" decoding="async"><figcaption>一次攻击造成36.5伤害</figcaption></figure>
+<p>一次直接攻击要让目标实际受到至少 36.5 点伤害。多次攻击不会累加，使用箭等弹射物也不算。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家对目标造成伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 实际受到的伤害 / 至少</td><td>36.5</td></tr>
+<tr><td>伤害条件 / 条件类型 / 直接伤害实体 / 实体种类</td><td>玩家</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/glory_of_the_past</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/combat/odm_kill</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/combat/odm_kill&quot;,
+  &quot;criteria&quot;: {
+    &quot;glory_of_the_past&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_hurt_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;taken&quot;: {
+            &quot;min&quot;: 36.5
+          },
+          &quot;type&quot;: {
+            &quot;direct_entity&quot;: {
+              &quot;minecraft:entity_type&quot;: &quot;minecraft:player&quot;
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:netherite_axe&quot;,
+      &quot;components&quot;: {
+        &quot;minecraft:enchantment_glint_override&quot;: true
+      }
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;昔日的荣光&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;一次攻击造成36.5伤害&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;glory_of_the_past&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-马呢？谁马没了？">
+<h2>马呢？谁马没了？</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/saddle.png" alt="马呢？谁马没了？" width="16" height="16" loading="lazy" decoding="async"><figcaption>击杀一匹被驯服的马</figcaption></figure>
+<p>目标必须是已驯服的马。先确认马的归属，避免误伤其他玩家的坐骑。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家击杀目标</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>马</td></tr>
+<tr><td>目标实体 / 实体条件 / 精确数据</td><td>已驯服</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/kill_horse</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;kill_horse&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_killed_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:horse&quot;,
+            &quot;minecraft:nbt&quot;: &quot;{Tame:1b}&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:saddle&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;马呢？谁马没了？&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;击杀一匹被驯服的马&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;kill_horse&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-立体机动装置">
+<h2>立体机动装置</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/firework_rocket.png" alt="立体机动装置" width="16" height="16" loading="lazy" decoding="async"><figcaption>在用鞘翅高速飞行时持双剑斩杀生物</figcaption></figure>
+<p>在击杀的一刻同时满足三项要求。保持滑翔，移动速度至少为 30，主手和副手各拿一把剑。用烟花火箭加速后，记得把手里的火箭换回剑。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家击杀目标</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 移动 / 移动速度 / 至少</td><td>30</td></tr>
+<tr><td>玩家 / 实体条件 / 状态 / 正在滑翔</td><td>是</td></tr>
+<tr><td>玩家 / 实体条件 / 装备 / 主手 / 匹配物品</td><td>任意剑</td></tr>
+<tr><td>玩家 / 实体条件 / 装备 / 副手 / 匹配物品</td><td>任意剑</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/odm_kill</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/combat/shoot_offground_mob</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/combat/shoot_offground_mob&quot;,
+  &quot;criteria&quot;: {
+    &quot;odm_kill&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_killed_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:movement&quot;: {
+              &quot;speed&quot;: {
+                &quot;min&quot;: 30
+              }
+            },
+            &quot;minecraft:flags&quot;: {
+              &quot;is_fall_flying&quot;: true
+            },
+            &quot;minecraft:equipment&quot;: {
+              &quot;mainhand&quot;: {
+                &quot;items&quot;: &quot;#minecraft:swords&quot;
+              },
+              &quot;offhand&quot;: {
+                &quot;items&quot;: &quot;#minecraft:swords&quot;
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:firework_rocket&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;立体机动装置&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;在用鞘翅高速飞行时持双剑斩杀生物&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;odm_kill&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-会挽雕弓如满月">
+<h2>会挽雕弓如满月</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/bow.png" alt="会挽雕弓如满月" width="16" height="16" loading="lazy" decoding="async"><figcaption>用箭射中空中的生物</figcaption></figure>
+<p>箭命中时，目标需要离开地面。可以瞄准跃起或正在下落的生物，注意箭飞到目标所需的时间。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家对目标造成伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 条件类型 / 直接伤害</td><td>否</td></tr>
+<tr><td>伤害条件 / 条件类型 / 直接伤害实体 / 实体种类</td><td>任意箭</td></tr>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 状态 / 在地面</td><td>否</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/shoot_offground_mob</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/combat/kill_horse</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/combat/kill_horse&quot;,
+  &quot;criteria&quot;: {
+    &quot;shoot_offground_mob&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_hurt_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;type&quot;: {
+            &quot;is_direct&quot;: false,
+            &quot;direct_entity&quot;: {
+              &quot;minecraft:entity_type&quot;: &quot;#minecraft:arrows&quot;
+            }
+          }
+        },
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:flags&quot;: {
+              &quot;is_on_ground&quot;: false
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:bow&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;会挽雕弓如满月&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;用箭射中空中的生物&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;shoot_offground_mob&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-矢贯坚石-劲冠三军！">
+<h2>矢贯坚石，劲冠三军！</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-dragon_head.png" alt="矢贯坚石，劲冠三军！" width="128" height="128" loading="lazy" decoding="async"><figcaption>用箭对末影龙单次造成至少 200 点伤害</figcaption></figure>
+<p>末影龙需要从同一箭实际受到至少 200 点伤害。连续射中多箭不能合并计算。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家对目标造成伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 要求值</td><td>是</td></tr>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 实体种类</td><td>箭</td></tr>
+<tr><td>伤害条件 / 实际受到的伤害 / 至少</td><td>200</td></tr>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>末影龙</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/combat/super_shot</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/combat/come_see_conquer</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/combat/come_see_conquer&quot;,
+  &quot;criteria&quot;: {
+    &quot;super_shot&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_hurt_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;type&quot;: {
+            &quot;tags&quot;: [
+              {
+                &quot;expected&quot;: true,
+                &quot;id&quot;: &quot;minecraft:arrow&quot;
+              }
+            ]
+          },
+          &quot;taken&quot;: {
+            &quot;min&quot;: 200
+          }
+        },
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:ender_dragon&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:dragon_head&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;矢贯坚石，劲冠三军！&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;用箭对末影龙单次造成至少 200 点伤害&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;super_shot&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-蒸发">
+<h2>蒸发</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/lava_bucket.png" alt="蒸发" width="16" height="16" loading="lazy" decoding="async"><figcaption>在水中被岩浆烫伤</figcaption></figure>
+<p>熔岩造成伤害时，你所在的方块必须是水。离开熔岩后带着火焰跳进水里，只受到燃烧伤害时不会完成。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家受到伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 要求值</td><td>是</td></tr>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 实体种类</td><td>熔岩</td></tr>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 位置条件 / 方块条件 / 方块种类 / 第 1 项</td><td>水</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/evaporation</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/danger/knockdown_boar</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/danger/knockdown_boar&quot;,
+  &quot;criteria&quot;: {
+    &quot;evaporation&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:entity_hurt_player&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;type&quot;: {
+            &quot;tags&quot;: [
+              {
+                &quot;expected&quot;: true,
+                &quot;id&quot;: &quot;minecraft:lava&quot;
+              }
+            ]
+          }
+        },
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:location&quot;: {
+              &quot;block&quot;: {
+                &quot;blocks&quot;: [
+                  &quot;minecraft:water&quot;
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:lava_bucket&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;蒸发&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;在水中被岩浆烫伤&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;evaporation&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-e=mv²-2">
+<h2>E=mv²/2</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/elytra.png" alt="E=mv²/2" width="16" height="16" loading="lazy" decoding="async"><figcaption>鞘翅撞墙时受到至少 20 点伤害</figcaption></figure>
+<p>一次滑翔撞墙要实际受到至少 20 点伤害。落地摔伤和连续几次轻微碰撞都不计入这一次。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家受到伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 要求值</td><td>是</td></tr>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 实体种类</td><td>撞墙伤害</td></tr>
+<tr><td>伤害条件 / 实际受到的伤害 / 至少</td><td>20</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/hit_wall</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/danger/warden_sonic</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/danger/warden_sonic&quot;,
+  &quot;criteria&quot;: {
+    &quot;hit_wall&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:entity_hurt_player&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;type&quot;: {
+            &quot;tags&quot;: [
+              {
+                &quot;expected&quot;: true,
+                &quot;id&quot;: &quot;minecraft:fly_into_wall&quot;
+              }
+            ]
+          },
+          &quot;taken&quot;: {
+            &quot;min&quot;: 20
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:elytra&quot;,
+      &quot;components&quot;: {
+        &quot;minecraft:damage&quot;: 431
+      }
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;E=mv²/2&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;鞘翅撞墙时受到至少 20 点伤害&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;hit_wall&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-自走虚空挂">
+<h2>自走虚空挂</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/barrier.png" alt="自走虚空挂" width="16" height="16" loading="lazy" decoding="async"><figcaption>掉入虚空</figcaption></figure>
+<p>受到虚空伤害时还要达到指定深度。主世界要求 Y ≤ −129，下界和末地要求 Y ≤ −65。尝试前先存好贵重物品。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家受到伤害</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 要求值</td><td>是</td></tr>
+<tr><td>伤害条件 / 条件类型 / 结构标签 / 第 1 项 / 实体种类</td><td>虚空伤害</td></tr>
+<tr><td>玩家 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>玩家 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 1 项 / 实体条件 / 维度</td><td>主世界</td></tr>
+<tr><td>玩家 / 子条件 / 第 1 项 / 实体条件 / 位置 / Y 坐标 / 至多</td><td>-129</td></tr>
+<tr><td>玩家 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 2 项 / 实体条件 / 维度</td><td>下界</td></tr>
+<tr><td>玩家 / 子条件 / 第 2 项 / 实体条件 / 位置 / Y 坐标 / 至多</td><td>-65</td></tr>
+<tr><td>玩家 / 子条件 / 第 3 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 3 项 / 实体条件 / 维度</td><td>末地</td></tr>
+<tr><td>玩家 / 子条件 / 第 3 项 / 实体条件 / 位置 / Y 坐标 / 至多</td><td>-65</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/hurt_in_the_void</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/danger/superconduction</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/danger/superconduction&quot;,
+  &quot;criteria&quot;: {
+    &quot;hurt_in_the_void&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:entity_hurt_player&quot;,
+      &quot;conditions&quot;: {
+        &quot;damage&quot;: {
+          &quot;type&quot;: {
+            &quot;tags&quot;: [
+              {
+                &quot;expected&quot;: true,
+                &quot;id&quot;: &quot;minecraft:out_of_world&quot;
+              }
+            ]
+          }
+        },
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:any_of&quot;,
+          &quot;terms&quot;: [
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;dimension&quot;: &quot;minecraft:overworld&quot;,
+                &quot;position&quot;: {
+                  &quot;y&quot;: {
+                    &quot;max&quot;: -129
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;dimension&quot;: &quot;minecraft:the_nether&quot;,
+                &quot;position&quot;: {
+                  &quot;y&quot;: {
+                    &quot;max&quot;: -65
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;dimension&quot;: &quot;minecraft:the_end&quot;,
+                &quot;position&quot;: {
+                  &quot;y&quot;: {
+                    &quot;max&quot;: -65
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:barrier&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;自走虚空挂&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;掉入虚空&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;hurt_in_the_void&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-十岁差点打倒野猪">
+<h2>十岁差点打倒野猪</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/zoglin_spawn_egg.png" alt="十岁差点打倒野猪" width="16" height="16" loading="lazy" decoding="async"><figcaption>被疣猪兽击败</figcaption></figure>
+<p>击败你的最后一下要来自疣猪兽。被撞下高处后摔死，致命伤害来源就变了。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家被击杀</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>致命伤害 / 伤害来源 / 实体种类</td><td>疣猪兽</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/knockdown_boar</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;knockdown_boar&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:entity_killed_player&quot;,
+      &quot;conditions&quot;: {
+        &quot;killing_blow&quot;: {
+          &quot;source_entity&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:hoglin&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:zoglin_spawn_egg&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;十岁差点打倒野猪&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;被疣猪兽击败&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;knockdown_boar&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-超导">
+<h2>超导</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/powder_snow_bucket.png" alt="超导" width="16" height="16" loading="lazy" decoding="async"><figcaption>站在细雪中，附近 3 格内发生雷击</figcaption></figure>
+<p>雷击发生时，脚下所在的方块必须是细雪，落雷点离你最多 3 格。站在旁边的普通雪地上无法触发。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>附近发生雷击</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>雷击条件 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>雷击条件 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>雷击条件 / 实体条件 / 距离 / 直线距离 / 至多</td><td>3</td></tr>
+<tr><td>雷击条件 / 实体条件 / 距离 / 直线距离 / 至少</td><td>0</td></tr>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 位置条件 / 方块条件 / 方块种类 / 第 1 项</td><td>细雪</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/superconduction</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/danger/evaporation</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/danger/evaporation&quot;,
+  &quot;criteria&quot;: {
+    &quot;superconduction&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:lightning_strike&quot;,
+      &quot;conditions&quot;: {
+        &quot;lightning&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:distance&quot;: {
+              &quot;absolute&quot;: {
+                &quot;max&quot;: 3,
+                &quot;min&quot;: 0
+              }
+            }
+          }
+        },
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:location&quot;: {
+              &quot;block&quot;: {
+                &quot;blocks&quot;: [
+                  &quot;minecraft:powder_snow&quot;
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:powder_snow_bucket&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;超导&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;站在细雪中，附近 3 格内发生雷击&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;superconduction&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-总有地上的生灵…">
+<h2>总有地上的生灵…</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/echo_shard.png" alt="总有地上的生灵…" width="16" height="16" loading="lazy" decoding="async"><figcaption>被坚守者用一道音波抹杀</figcaption></figure>
+<p>致命伤害必须来自监守者的音爆。近战攻击或被击退后摔落都不满足条件。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家被击杀</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>致命伤害 / 伤害来源 / 实体种类</td><td>监守者</td></tr>
+<tr><td>致命伤害 / 结构标签 / 第 1 项 / 要求值</td><td>是</td></tr>
+<tr><td>致命伤害 / 结构标签 / 第 1 项 / 实体种类</td><td>音爆伤害</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/danger/warden_sonic</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/danger/hurt_in_the_void</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/danger/hurt_in_the_void&quot;,
+  &quot;criteria&quot;: {
+    &quot;warden_sonic&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:entity_killed_player&quot;,
+      &quot;conditions&quot;: {
+        &quot;killing_blow&quot;: {
+          &quot;source_entity&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:warden&quot;
+          },
+          &quot;tags&quot;: [
+            {
+              &quot;expected&quot;: true,
+              &quot;id&quot;: &quot;minecraft:sonic_boom&quot;
+            }
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:echo_shard&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;总有地上的生灵…&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;被坚守者用一道音波抹杀&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;warden_sonic&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-integer-的极限">
+<h2>Integer 的极限</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-grass_block.png" alt="Integer 的极限" width="128" height="128" loading="lazy" decoding="async"><figcaption>访问边境</figcaption></figure>
+<p>查看坐标。X、Z 坐标中任意一项的绝对值至少为 29,999,920 即可。服务器若缩小了世界边界，抵达可见边界时可能仍达不到这个坐标。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>检查玩家所在位置</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>玩家 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>玩家 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 1 项 / 实体条件 / 位置 / X 坐标 / 至少</td><td>29999920</td></tr>
+<tr><td>玩家 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 2 项 / 实体条件 / 位置 / X 坐标 / 至多</td><td>-29999920</td></tr>
+<tr><td>玩家 / 子条件 / 第 3 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 3 项 / 实体条件 / 位置 / Z 坐标 / 至少</td><td>29999920</td></tr>
+<tr><td>玩家 / 子条件 / 第 4 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>玩家 / 子条件 / 第 4 项 / 实体条件 / 位置 / Z 坐标 / 至多</td><td>-29999920</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/discovery/border</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/discovery/robbery</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/discovery/robbery&quot;,
+  &quot;criteria&quot;: {
+    &quot;border&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:location&quot;,
+      &quot;conditions&quot;: {
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:any_of&quot;,
+          &quot;terms&quot;: [
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;x&quot;: {
+                    &quot;min&quot;: 29999920
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;x&quot;: {
+                    &quot;max&quot;: -29999920
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;z&quot;: {
+                    &quot;min&quot;: 29999920
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;z&quot;: {
+                    &quot;max&quot;: -29999920
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:grass_block&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;Integer 的极限&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;访问边境&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;border&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-——掠——夺——">
+<h2>——掠——夺——</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/iron_axe.png" alt="——掠——夺——" width="16" height="16" loading="lazy" decoding="async"><figcaption>发现一个村庄</figcaption></figure>
+<p>进入自然生成的村庄结构范围。只有村民、床和工作站的自建村庄无法满足结构条件。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>检查玩家所在位置</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 位置条件 / 结构</td><td>任意村庄结构</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/discovery/robbery</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/discovery/use_spyglass</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/discovery/use_spyglass&quot;,
+  &quot;criteria&quot;: {
+    &quot;robbery&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:location&quot;,
+      &quot;conditions&quot;: {
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:location&quot;: {
+              &quot;structures&quot;: &quot;#minecraft:village&quot;
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:iron_axe&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;——掠——夺——&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;发现一个村庄&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;robbery&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-概率-0-000114154%-终于找到了">
+<h2>概率：0.000114154% 终于找到了</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/spyglass.png" alt="概率：0.000114154% 终于找到了" width="16" height="16" loading="lazy" decoding="async"><figcaption>使用望远镜</figcaption></figure>
+<p>手持望远镜并按住使用键进入望远视野，观察方向和目标不限。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家正在使用物品</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>望远镜</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/discovery/use_spyglass</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;use_spyglass&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:using_item&quot;,
+      &quot;conditions&quot;: {
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:spyglass&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:spyglass&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;概率：0.000114154% 终于找到了&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;使用望远镜&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;use_spyglass&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-我的神镐！">
+<h2>我的神镐！</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/netherite_pickaxe.png" alt="我的神镐！" width="16" height="16" loading="lazy" decoding="async"><figcaption>用坏一个下界合金镐</figcaption></figure>
+<p>把下界合金镐最后 1 点耐久用完。经过下界合金强化的金镐仍算金镐，无法替代。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>物品耐久发生变化</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>耐久变化</td><td>-1</td></tr>
+<tr><td>使用物品 / 匹配物品</td><td>下界合金镐</td></tr>
+<tr><td>剩余耐久</td><td>0</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/gain/break_pickaxe</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/gain/wear_head</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/gain/wear_head&quot;,
+  &quot;criteria&quot;: {
+    &quot;break_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:item_durability_changed&quot;,
+      &quot;conditions&quot;: {
+        &quot;delta&quot;: -1,
+        &quot;item&quot;: {
+          &quot;items&quot;: &quot;minecraft:netherite_pickaxe&quot;
+        },
+        &quot;durability&quot;: 0
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:netherite_pickaxe&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;我的神镐！&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;用坏一个下界合金镐&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;break_pickaxe&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-服务器怎么了">
+<h2>服务器怎么了</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/baked_potato.png" alt="服务器怎么了" width="16" height="16" loading="lazy" decoding="async"><figcaption>获得烤马铃薯</figcaption></figure>
+<p>把烤马铃薯取到自己的背包。放在熔炉结果槽或箱子里时，游戏还没有检查到你的背包变化。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>背包或装备栏发生变化</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品</td><td>烤马铃薯</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/gain/csu_server</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;csu_server&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:inventory_changed&quot;,
+      &quot;conditions&quot;: {
+        &quot;items&quot;: [
+          {
+            &quot;items&quot;: &quot;minecraft:baked_potato&quot;
+          }
+        ]
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:baked_potato&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;服务器怎么了&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;获得烤马铃薯&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;csu_server&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-张冠李戴">
+<h2>张冠李戴</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-player_head.png" alt="张冠李戴" width="128" height="128" loading="lazy" decoding="async"><figcaption>戴上玩家头颅</figcaption></figure>
+<p>把玩家头颅戴进头部槽。确认用的是玩家头颅，其他生物的头无法替代。获取办法见<a class="wikilink" href="special-items.html#special-items">特殊道具</a>。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>背包或装备栏发生变化</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 1 项</td><td>玩家的头</td></tr>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 装备 / 头部装备 / 匹配物品 / 第 1 项</td><td>玩家的头</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/gain/wear_head</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/gain/csu_server</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/gain/csu_server&quot;,
+  &quot;criteria&quot;: {
+    &quot;wear_head&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:inventory_changed&quot;,
+      &quot;conditions&quot;: {
+        &quot;items&quot;: [
+          {
+            &quot;items&quot;: [
+              &quot;minecraft:player_head&quot;
+            ]
+          }
+        ],
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:equipment&quot;: {
+              &quot;head&quot;: {
+                &quot;items&quot;: [
+                  &quot;minecraft:player_head&quot;
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:player_head&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;张冠李戴&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;戴上玩家头颅&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;wear_head&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-世外桃源">
+<h2>世外桃源</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-stripped_cherry_wood.png" alt="世外桃源" width="128" height="128" loading="lazy" decoding="async"><figcaption>在距世界中心任一水平轴至少 100000 格处放置方块</figcaption></figure>
+<p>在 X 或 Z 的绝对值至少为 100,000 的位置放置一个方块。检查的是新方块所在的位置，两轴距离不会相加。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家放置方块</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>位置条件 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 实体条件 / 位置 / X 坐标 / 至少</td><td>100000</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 实体条件 / 位置 / X 坐标 / 至多</td><td>-100000</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 实体条件 / 位置 / Z 坐标 / 至少</td><td>100000</td></tr>
+<tr><td>位置条件 / 子条件 / 第 4 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 4 项 / 实体条件 / 位置 / Z 坐标 / 至多</td><td>-100000</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/operate/arcadia</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/operate/tnt_dupe</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/operate/tnt_dupe&quot;,
+  &quot;criteria&quot;: {
+    &quot;arcadia&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:placed_block&quot;,
+      &quot;conditions&quot;: {
+        &quot;location&quot;: {
+          &quot;type&quot;: &quot;minecraft:any_of&quot;,
+          &quot;terms&quot;: [
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;x&quot;: {
+                    &quot;min&quot;: 100000
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;x&quot;: {
+                    &quot;max&quot;: -100000
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;z&quot;: {
+                    &quot;min&quot;: 100000
+                  }
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;position&quot;: {
+                  &quot;z&quot;: {
+                    &quot;max&quot;: -100000
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:stripped_cherry_wood&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;世外桃源&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;在距世界中心任一水平轴至少 100000 格处放置方块&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;arcadia&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-ok兄弟们-全体目光向我看齐">
+<h2>OK兄弟们，全体目光向我看齐</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/oak_sign.png" alt="OK兄弟们，全体目光向我看齐" width="16" height="16" loading="lazy" decoding="async"><figcaption>用荧光墨囊点亮第一行写有“我是个傻逼”的告示牌</figcaption></figure>
+<p>在告示牌正面或背面的第一行输入上方引号内的原文，省去引号。主手拿荧光墨囊，对写好文字的那一面使用。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与方块交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>位置条件 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类</td><td>任意告示牌</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 精确数据</td><td>正面文字包含「我是个傻逼」</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类</td><td>任意告示牌</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 精确数据</td><td>背面文字包含「我是个傻逼」</td></tr>
+<tr><td>玩家 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>玩家 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>玩家 / 实体条件 / 装备 / 主手 / 匹配物品 / 第 1 项</td><td>荧光墨囊</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/operate/declaration_of_independence</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/operate/place_comparator</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/operate/place_comparator&quot;,
+  &quot;criteria&quot;: {
+    &quot;declaration_of_independence&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:any_block_use&quot;,
+      &quot;conditions&quot;: {
+        &quot;location&quot;: {
+          &quot;type&quot;: &quot;minecraft:any_of&quot;,
+          &quot;terms&quot;: [
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;block&quot;: {
+                  &quot;blocks&quot;: &quot;#minecraft:all_signs&quot;,
+                  &quot;nbt&quot;: &quot;{front_text:{messages:[&#39;我是个傻逼&#39;]}}&quot;
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;block&quot;: {
+                  &quot;blocks&quot;: &quot;#minecraft:all_signs&quot;,
+                  &quot;nbt&quot;: &quot;{back_text:{messages:[&#39;我是个傻逼&#39;]}}&quot;
+                }
+              }
+            }
+          ]
+        },
+        &quot;player&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:equipment&quot;: {
+              &quot;mainhand&quot;: {
+                &quot;items&quot;: [
+                  &quot;minecraft:glow_ink_sac&quot;
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:oak_sign&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;OK兄弟们，全体目光向我看齐&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;用荧光墨囊点亮第一行写有“我是个傻逼”的告示牌&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;declaration_of_independence&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-hello-world">
+<h2>Hello,World</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/comparator.png" alt="Hello,World" width="16" height="16" loading="lazy" decoding="async"><figcaption>放置一个红石比较器</figcaption></figure>
+<p>在能支撑比较器的方块上亲手放置一个红石比较器。放好就算完成，无需接线或通电。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家放置方块</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>位置条件 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>红石比较器</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/operate/place_comparator</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;place_comparator&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:placed_block&quot;,
+      &quot;conditions&quot;: {
+        &quot;location&quot;: {
+          &quot;type&quot;: &quot;minecraft:location_check&quot;,
+          &quot;predicate&quot;: {
+            &quot;block&quot;: {
+              &quot;blocks&quot;: [
+                &quot;minecraft:comparator&quot;
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:comparator&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;Hello,World&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;放置一个红石比较器&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;place_comparator&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-吞噬世界的开端">
+<h2>吞噬世界的开端</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-tnt.png" alt="吞噬世界的开端" width="128" height="128" loading="lazy" decoding="async"><figcaption>最后放置 炸药，其相邻方块同时包含黏液块与珊瑚扇</figcaption></figure>
+<p>先放黏液块和珊瑚扇，为炸药留出一格。最后放下的炸药必须有两个面分别贴着它们，斜角不算。失活珊瑚扇也可以，无需点燃炸药。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家放置方块</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>位置条件 / 条件类型</td><td>满足全部分支</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>炸药</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 1 项 / 相邻 X 偏移</td><td>1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 2 项 / 相邻 X 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 3 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 3 项 / 相邻 Y 偏移</td><td>1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 4 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 4 项 / 相邻 Y 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 5 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 5 项 / 相邻 Z 偏移</td><td>1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 6 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>黏液块</td></tr>
+<tr><td>位置条件 / 子条件 / 第 2 项 / 子条件 / 第 6 项 / 相邻 Z 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 条件类型</td><td>满足任一分支</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 1 项 / 相邻 X 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 2 项 / 相邻 X 偏移</td><td>1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 3 项 / 相邻 Y 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 4 项 / 相邻 Y 偏移</td><td>1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 5 项 / 相邻 Z 偏移</td><td>-1</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 条件类型</td><td>位置检查</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 1 项</td><td>管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 2 项</td><td>墙上的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 3 项</td><td>失活的管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 4 项</td><td>墙上的失活管珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 5 项</td><td>脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 6 项</td><td>墙上的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 7 项</td><td>失活的脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 8 项</td><td>墙上的失活脑纹珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 9 项</td><td>气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 10 项</td><td>墙上的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 11 项</td><td>失活的气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 12 项</td><td>墙上的失活气泡珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 13 项</td><td>火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 14 项</td><td>墙上的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 15 项</td><td>失活的火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 16 项</td><td>墙上的失活火珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 17 项</td><td>鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 18 项</td><td>墙上的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 19 项</td><td>失活的鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 实体条件 / 方块条件 / 方块种类 / 第 20 项</td><td>墙上的失活鹿角珊瑚扇</td></tr>
+<tr><td>位置条件 / 子条件 / 第 3 项 / 子条件 / 第 6 项 / 相邻 Z 偏移</td><td>1</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/operate/tnt_dupe</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/operate/declaration_of_independence</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/operate/declaration_of_independence&quot;,
+  &quot;criteria&quot;: {
+    &quot;tnt_dupe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:placed_block&quot;,
+      &quot;conditions&quot;: {
+        &quot;location&quot;: {
+          &quot;type&quot;: &quot;minecraft:all_of&quot;,
+          &quot;terms&quot;: [
+            {
+              &quot;type&quot;: &quot;minecraft:location_check&quot;,
+              &quot;predicate&quot;: {
+                &quot;block&quot;: {
+                  &quot;blocks&quot;: [
+                    &quot;minecraft:tnt&quot;
+                  ]
+                }
+              }
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:any_of&quot;,
+              &quot;terms&quot;: [
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetX&quot;: 1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetX&quot;: -1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetY&quot;: 1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetY&quot;: -1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetZ&quot;: 1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:slime_block&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetZ&quot;: -1
+                }
+              ]
+            },
+            {
+              &quot;type&quot;: &quot;minecraft:any_of&quot;,
+              &quot;terms&quot;: [
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetX&quot;: -1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetX&quot;: 1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetY&quot;: -1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetY&quot;: 1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetZ&quot;: -1
+                },
+                {
+                  &quot;type&quot;: &quot;minecraft:location_check&quot;,
+                  &quot;predicate&quot;: {
+                    &quot;block&quot;: {
+                      &quot;blocks&quot;: [
+                        &quot;minecraft:tube_coral_fan&quot;,
+                        &quot;minecraft:tube_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_fan&quot;,
+                        &quot;minecraft:dead_tube_coral_wall_fan&quot;,
+                        &quot;minecraft:brain_coral_fan&quot;,
+                        &quot;minecraft:brain_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_fan&quot;,
+                        &quot;minecraft:dead_brain_coral_wall_fan&quot;,
+                        &quot;minecraft:bubble_coral_fan&quot;,
+                        &quot;minecraft:bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_fan&quot;,
+                        &quot;minecraft:dead_bubble_coral_wall_fan&quot;,
+                        &quot;minecraft:fire_coral_fan&quot;,
+                        &quot;minecraft:fire_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_fan&quot;,
+                        &quot;minecraft:dead_fire_coral_wall_fan&quot;,
+                        &quot;minecraft:horn_coral_fan&quot;,
+                        &quot;minecraft:horn_coral_wall_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_fan&quot;,
+                        &quot;minecraft:dead_horn_coral_wall_fan&quot;
+                      ]
+                    }
+                  },
+                  &quot;offsetZ&quot;: 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:tnt&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;吞噬世界的开端&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;最后放置 TNT，其相邻方块同时包含黏液块与珊瑚扇&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;tnt_dupe&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-更多乐趣">
+<h2>更多乐趣</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/carrot_on_a_stick.png" alt="更多乐趣" width="16" height="16" loading="lazy" decoding="async"><figcaption>更多合成、装备与探索乐趣</figcaption></figure>
+<p>进入世界后，游戏会自动检查位置并开启这一页进度。无需先合成物品。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>检查玩家所在位置</p></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>上级进度</td><td>无（根节点）</td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;criteria&quot;: {
+    &quot;root&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:location&quot;
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:carrot_on_a_stick&quot;,
+      &quot;count&quot;: 1
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;更多乐趣&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;更多合成、装备与探索乐趣&quot;
+    },
+    &quot;background&quot;: &quot;contribution:gui/advancements/backgrounds/cyan_concrete_powder&quot;,
+    &quot;show_toast&quot;: false,
+    &quot;announce_to_chat&quot;: false
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;root&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-沸羊羊">
+<h2>沸羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-brown_wool.png" alt="沸羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成棕色</figcaption></figure>
+<p>拿棕色染料给羊染色。系统会同时核对羊毛颜色（棕色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>棕色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>棕色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/feiyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/lanyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/lanyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;feiyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;brown&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:brown_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:brown_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;沸羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成棕色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;feiyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-彩虹羊">
+<h2>彩虹羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/name_tag.png" alt="彩虹羊" width="16" height="16" loading="lazy" decoding="async"><figcaption>将羊命名为jeb_</figcaption></figure>
+<p>用铁砧把命名牌改名为 <code>jeb_</code>，再拿它对羊使用。检查三个小写字母和末尾下划线，前后不要加空格。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>使用物品 / 匹配物品</td><td>命名牌</td></tr>
+<tr><td>使用物品 / 数据组件 / 自定义名称</td><td>命名为 <code>jeb_</code></td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/jeb_</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/nuanyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/nuanyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;jeb_&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: &quot;minecraft:name_tag&quot;,
+          &quot;components&quot;: {
+            &quot;minecraft:custom_name&quot;: &quot;jeb_&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:name_tag&quot;,
+      &quot;components&quot;: {
+        &quot;minecraft:custom_name&quot;: &quot;jeb_&quot;
+      }
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;彩虹羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊命名为jeb_&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;jeb_&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-懒羊羊">
+<h2>懒羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-yellow_wool.png" alt="懒羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成黄色</figcaption></figure>
+<p>拿黄色染料给羊染色。系统会同时核对羊毛颜色（黄色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>黄色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>黄色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/lanyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/meiyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/meiyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;lanyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;yellow&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:yellow_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:yellow_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;懒羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成黄色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;lanyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-慢羊羊">
+<h2>慢羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-lime_wool.png" alt="慢羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成黄绿色</figcaption></figure>
+<p>拿黄绿色染料给羊染色。系统会同时核对羊毛颜色（黄绿色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>黄绿色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>黄绿色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/manyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/feiyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/feiyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;manyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;lime&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:lime_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:lime_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;慢羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成黄绿色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;manyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-美羊羊">
+<h2>美羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-pink_wool.png" alt="美羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成粉色</figcaption></figure>
+<p>拿粉红色染料给羊染色。系统会同时核对羊毛颜色（粉红色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>粉红色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>粉红色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/meiyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/xiyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/xiyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;meiyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;pink&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:pink_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:pink_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;美羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成粉色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;meiyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-暖羊羊">
+<h2>暖羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-magenta_wool.png" alt="暖羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成品红色</figcaption></figure>
+<p>拿品红色染料给羊染色。系统会同时核对羊毛颜色（品红色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>品红色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>品红色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/nuanyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/manyangyang</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/manyangyang&quot;,
+  &quot;criteria&quot;: {
+    &quot;nuanyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;magenta&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:magenta_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:magenta_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;暖羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成品红色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;nuanyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-羊村">
+<h2>羊村</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/sheep_spawn_egg.png" alt="羊村" width="16" height="16" loading="lazy" decoding="async"><figcaption>与 16 种颜色的羊交互，并用 jeb_ 命名牌命名一只羊</figcaption></figure>
+<p>共 17 项，全部完成才会解锁。分别与每种颜色的羊成功交互一次，另外还要用名为 <code>jeb_</code> 的命名牌给羊命名。可以分次完成。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">逐项核对</th><th scope="col">需要完成的交互</th></tr></thead>
+<tbody>
+<tr><td>羊毛颜色</td><td>白色、橙色、品红色、淡蓝色、黄色、黄绿色、粉红色、灰色、淡灰色、青色、紫色、蓝色、棕色、绿色、红色、黑色</td></tr>
+<tr><td>命名</td><td>对羊使用 <code>jeb_</code> 命名牌，注意末尾的下划线</td></tr>
+</tbody>
+</table></div>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>第 1 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>白色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 2 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>橙色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 3 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>品红色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 4 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>淡蓝色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 5 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>黄色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 6 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>黄绿色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 7 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>粉红色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 8 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>灰色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 9 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>淡灰色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 10 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>青色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 11 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>紫色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 12 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>蓝色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 13 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>棕色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 14 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>绿色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 15 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>红色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 16 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>黑色</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 17 组 · 选项 1</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>使用物品 / 匹配物品</td><td>命名牌</td></tr>
+<tr><td>使用物品 / 数据组件 / 自定义名称</td><td>命名为 <code>jeb_</code></td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/sheep_village</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/sheep/jeb_</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/sheep/jeb_&quot;,
+  &quot;criteria&quot;: {
+    &quot;sheep_village.0b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;white&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.1b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;orange&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.2b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;magenta&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.3b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;light_blue&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.4b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;yellow&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.5b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;lime&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.6b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;pink&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.7b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;gray&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.8b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;light_gray&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.9b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;cyan&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.10b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;purple&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.11b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;blue&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.12b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;brown&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.13b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;green&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.14b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;red&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.15b&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;black&quot;
+            }
+          }
+        }
+      }
+    },
+    &quot;sheep_village.jeb&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: &quot;minecraft:name_tag&quot;,
+          &quot;components&quot;: {
+            &quot;minecraft:custom_name&quot;: &quot;jeb_&quot;
+          }
+        }
+      }
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;sheep_village.0b&quot;
+    ],
+    [
+      &quot;sheep_village.1b&quot;
+    ],
+    [
+      &quot;sheep_village.2b&quot;
+    ],
+    [
+      &quot;sheep_village.3b&quot;
+    ],
+    [
+      &quot;sheep_village.4b&quot;
+    ],
+    [
+      &quot;sheep_village.5b&quot;
+    ],
+    [
+      &quot;sheep_village.6b&quot;
+    ],
+    [
+      &quot;sheep_village.7b&quot;
+    ],
+    [
+      &quot;sheep_village.8b&quot;
+    ],
+    [
+      &quot;sheep_village.9b&quot;
+    ],
+    [
+      &quot;sheep_village.10b&quot;
+    ],
+    [
+      &quot;sheep_village.11b&quot;
+    ],
+    [
+      &quot;sheep_village.12b&quot;
+    ],
+    [
+      &quot;sheep_village.13b&quot;
+    ],
+    [
+      &quot;sheep_village.14b&quot;
+    ],
+    [
+      &quot;sheep_village.15b&quot;
+    ],
+    [
+      &quot;sheep_village.jeb&quot;
+    ]
+  ],
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:sheep_spawn_egg&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;羊村&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;与 16 种颜色的羊交互，并用 jeb_ 命名牌命名一只羊&quot;
+    }
+  }
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-喜羊羊">
+<h2>喜羊羊</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/icons/minecraft-light_blue_wool.png" alt="喜羊羊" width="128" height="128" loading="lazy" decoding="async"><figcaption>将羊染成淡蓝色</figcaption></figure>
+<p>拿淡蓝色染料给羊染色。系统会同时核对羊毛颜色（淡蓝色）和使用的染料。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>玩家与生物交互</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>目标实体 / 条件类型</td><td>实体条件</td></tr>
+<tr><td>目标实体 / 目标实体</td><td>当前判定实体</td></tr>
+<tr><td>目标实体 / 实体条件 / 实体种类</td><td>绵羊</td></tr>
+<tr><td>目标实体 / 实体条件 / 数据组件 / 羊的颜色</td><td>淡蓝色</td></tr>
+<tr><td>使用物品 / 匹配物品 / 第 1 项</td><td>淡蓝色染料</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/sheep/xiyangyang</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;xiyangyang&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:player_interacted_with_entity&quot;,
+      &quot;conditions&quot;: {
+        &quot;entity&quot;: {
+          &quot;type&quot;: &quot;minecraft:entity_properties&quot;,
+          &quot;entity&quot;: &quot;this&quot;,
+          &quot;predicate&quot;: {
+            &quot;minecraft:entity_type&quot;: &quot;minecraft:sheep&quot;,
+            &quot;minecraft:components&quot;: {
+              &quot;minecraft:sheep/color&quot;: &quot;light_blue&quot;
+            }
+          }
+        },
+        &quot;item&quot;: {
+          &quot;items&quot;: [
+            &quot;minecraft:light_blue_dye&quot;
+          ]
+        }
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:light_blue_wool&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;喜羊羊&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;将羊染成淡蓝色&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;xiyangyang&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-如虎添翼">
+<h2>如虎添翼</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/elytra.png" alt="如虎添翼" width="16" height="16" loading="lazy" decoding="async"><figcaption>对胸甲进行“添翼”升级</figcaption></figure>
+<p>把带滑翔能力的胸甲放入背包。可以按<a class="wikilink" href="recipes-wings.html#recipes-wings">添翼配方</a>制作，也可做一件<a class="wikilink" href="recipes-armor.html#recipes-armor">主题翼装</a>。单独的鞘翅不算胸甲。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>操作与条件</h3><p>背包或装备栏发生变化</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>匹配物品 / 第 1 项 / 数据组件 / 滑翔能力</td><td>已设置</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 1 项</td><td>皮革外套</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 2 项</td><td>锁链胸甲</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 3 项</td><td>铜胸甲</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 4 项</td><td>铁胸甲</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 5 项</td><td>金胸甲</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 6 项</td><td>钻石胸甲</td></tr>
+<tr><td>匹配物品 / 第 1 项 / 匹配物品 / 第 7 项</td><td>下界合金胸甲</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/upgrade/add_wing</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/root</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/root&quot;,
+  &quot;criteria&quot;: {
+    &quot;add_wing&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:inventory_changed&quot;,
+      &quot;conditions&quot;: {
+        &quot;items&quot;: [
+          {
+            &quot;components&quot;: {
+              &quot;minecraft:glider&quot;: {}
+            },
+            &quot;items&quot;: [
+              &quot;minecraft:leather_chestplate&quot;,
+              &quot;minecraft:chainmail_chestplate&quot;,
+              &quot;minecraft:copper_chestplate&quot;,
+              &quot;minecraft:iron_chestplate&quot;,
+              &quot;minecraft:golden_chestplate&quot;,
+              &quot;minecraft:diamond_chestplate&quot;,
+              &quot;minecraft:netherite_chestplate&quot;
+            ]
+          }
+        ]
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:elytra&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;如虎添翼&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;对胸甲进行“添翼”升级&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;add_wing&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-盔甲强化">
+<h2>盔甲强化</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/golden_chestplate.png" alt="盔甲强化" width="16" height="16" loading="lazy" decoding="async"><figcaption>对盔甲进行下界合金级强化</figcaption></figure>
+<p>在 25 个<a class="wikilink" href="recipes-reinforcement.html#recipes-reinforcement">强化配方</a>中任选一个，例如「金胸甲 · 强化」。在锻造台亲手取走成品才算完成，拿到别人做好的装备不会触发。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>第 1 组 · 选项 25</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_boots · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 17</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁护腿 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 18</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石护腿 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 19</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石胸甲 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 20</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁胸甲 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 21</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>锁链胸甲 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 22</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_helmet · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 23</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铜胸甲 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 24</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_leggings · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 9</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石靴子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 10</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>皮革外套 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 11</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁头盔 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 12</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石头盔 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 13</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>皮革靴子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 14</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>锁链护腿 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 15</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>皮革裤子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 16</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金护腿 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 1</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金胸甲 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 2</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>锁链头盔 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 3</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁靴子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 4</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>海龟壳 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 5</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金靴子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 6</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>皮革帽子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 7</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>锁链靴子 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 8</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金头盔 · 强化</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/upgrade/reinforce_armor</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/upgrade/reinforce_tool</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/upgrade/reinforce_tool&quot;,
+  &quot;criteria&quot;: {
+    &quot;copper_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_boots&quot;
+        ]
+      }
+    },
+    &quot;iron_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_leggings&quot;
+        ]
+      }
+    },
+    &quot;diamond_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_leggings&quot;
+        ]
+      }
+    },
+    &quot;diamond_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_chestplate&quot;
+        ]
+      }
+    },
+    &quot;iron_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_chestplate&quot;
+        ]
+      }
+    },
+    &quot;chainmail_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/chainmail_chestplate&quot;
+        ]
+      }
+    },
+    &quot;copper_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_helmet&quot;
+        ]
+      }
+    },
+    &quot;copper_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_chestplate&quot;
+        ]
+      }
+    },
+    &quot;copper_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_leggings&quot;
+        ]
+      }
+    },
+    &quot;diamond_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_boots&quot;
+        ]
+      }
+    },
+    &quot;leather_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/leather_chestplate&quot;
+        ]
+      }
+    },
+    &quot;iron_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_helmet&quot;
+        ]
+      }
+    },
+    &quot;diamond_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_helmet&quot;
+        ]
+      }
+    },
+    &quot;leather_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/leather_boots&quot;
+        ]
+      }
+    },
+    &quot;chainmail_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/chainmail_leggings&quot;
+        ]
+      }
+    },
+    &quot;leather_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/leather_leggings&quot;
+        ]
+      }
+    },
+    &quot;golden_leggings&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_leggings&quot;
+        ]
+      }
+    },
+    &quot;golden_chestplate&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_chestplate&quot;
+        ]
+      }
+    },
+    &quot;chainmail_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/chainmail_helmet&quot;
+        ]
+      }
+    },
+    &quot;iron_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_boots&quot;
+        ]
+      }
+    },
+    &quot;turtle_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/turtle_helmet&quot;
+        ]
+      }
+    },
+    &quot;golden_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_boots&quot;
+        ]
+      }
+    },
+    &quot;leather_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/leather_helmet&quot;
+        ]
+      }
+    },
+    &quot;chainmail_boots&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/chainmail_boots&quot;
+        ]
+      }
+    },
+    &quot;golden_helmet&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_helmet&quot;
+        ]
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:golden_chestplate&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;盔甲强化&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;对盔甲进行下界合金级强化&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;golden_chestplate&quot;,
+      &quot;chainmail_helmet&quot;,
+      &quot;iron_boots&quot;,
+      &quot;turtle_helmet&quot;,
+      &quot;golden_boots&quot;,
+      &quot;leather_helmet&quot;,
+      &quot;chainmail_boots&quot;,
+      &quot;golden_helmet&quot;,
+      &quot;diamond_boots&quot;,
+      &quot;leather_chestplate&quot;,
+      &quot;iron_helmet&quot;,
+      &quot;diamond_helmet&quot;,
+      &quot;leather_boots&quot;,
+      &quot;chainmail_leggings&quot;,
+      &quot;leather_leggings&quot;,
+      &quot;golden_leggings&quot;,
+      &quot;iron_leggings&quot;,
+      &quot;diamond_leggings&quot;,
+      &quot;diamond_chestplate&quot;,
+      &quot;iron_chestplate&quot;,
+      &quot;chainmail_chestplate&quot;,
+      &quot;copper_helmet&quot;,
+      &quot;copper_chestplate&quot;,
+      &quot;copper_leggings&quot;,
+      &quot;copper_boots&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+<section class="wiki-section" id="advancement-details-工具强化">
+<h2>工具强化</h2>
+<figure class="entry-illustration"><img class="item-icon" src="assets/images/source/minecraft/textures/item/golden_pickaxe.png" alt="工具强化" width="16" height="16" loading="lazy" decoding="async"><figcaption>对工具进行下界合金级强化</figcaption></figure>
+<p>在 36 个<a class="wikilink" href="recipes-reinforcement.html#recipes-reinforcement">强化配方</a>中任选一个，例如「钻石剑 · 强化」。在锻造台亲手取走成品才算完成，拿到别人做好的装备不会触发。</p>
+<details class="source-details"><summary>逐项核对判定条件</summary><section class="entry-section"><h3>第 1 组 · 选项 33</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁锄 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 34</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:iron_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 35</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:golden_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 36</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:diamond_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 25</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_axe · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 26</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_shovel · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 27</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_hoe · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 28</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 29</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁剑 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 30</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁镐 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 31</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁斧 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 32</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>铁锹 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 17</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>石剑 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 18</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>石镐 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 19</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>石斧 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 20</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>石锹 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 21</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>石锄 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 22</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:stone_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 23</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_sword · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 24</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:copper_pickaxe · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 9</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金镐 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 10</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石锹 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 11</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>木剑 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 12</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>木镐 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 13</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>木斧 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 14</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>木锹 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 15</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>木锄 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 16</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>minecraft:wooden_spear · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 1</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石剑 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 2</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石斧 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 3</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金锄 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 4</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金锹 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 5</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石镐 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 6</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金斧 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 7</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>钻石锄 · 强化</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>第 1 组 · 选项 8</h3><p>玩家完成配方并取出结果</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要求</th><th scope="col">条件</th></tr></thead>
+<tbody>
+<tr><td>完成配方 / 第 1 项</td><td>金剑 · 强化</td></tr>
+</tbody>
+</table></div></section></details>
+<details class="source-details"><summary>查看进度标识符与原始数据</summary><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">内容</th></tr></thead>
+<tbody>
+<tr><td>进度标识符</td><td><code>contribution:items/upgrade/reinforce_tool</code></td></tr>
+<tr><td>上级进度</td><td><code>contribution:items/upgrade/add_wing</code></td></tr>
+<tr><td>显示类型</td><td>普通进度</td></tr>
+<tr><td>隐藏</td><td>否</td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="json"><code>{
+  &quot;parent&quot;: &quot;contribution:items/upgrade/add_wing&quot;,
+  &quot;criteria&quot;: {
+    &quot;iron_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_hoe&quot;
+        ]
+      }
+    },
+    &quot;iron_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_spear&quot;
+        ]
+      }
+    },
+    &quot;golden_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_spear&quot;
+        ]
+      }
+    },
+    &quot;diamond_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_spear&quot;
+        ]
+      }
+    },
+    &quot;copper_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_axe&quot;
+        ]
+      }
+    },
+    &quot;copper_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_shovel&quot;
+        ]
+      }
+    },
+    &quot;copper_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_hoe&quot;
+        ]
+      }
+    },
+    &quot;copper_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_spear&quot;
+        ]
+      }
+    },
+    &quot;iron_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_sword&quot;
+        ]
+      }
+    },
+    &quot;iron_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;iron_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_axe&quot;
+        ]
+      }
+    },
+    &quot;iron_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/iron_shovel&quot;
+        ]
+      }
+    },
+    &quot;stone_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_sword&quot;
+        ]
+      }
+    },
+    &quot;stone_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;stone_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_axe&quot;
+        ]
+      }
+    },
+    &quot;stone_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_shovel&quot;
+        ]
+      }
+    },
+    &quot;stone_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_hoe&quot;
+        ]
+      }
+    },
+    &quot;stone_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/stone_spear&quot;
+        ]
+      }
+    },
+    &quot;copper_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_sword&quot;
+        ]
+      }
+    },
+    &quot;copper_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/copper_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;golden_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;diamond_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_shovel&quot;
+        ]
+      }
+    },
+    &quot;wooden_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_sword&quot;
+        ]
+      }
+    },
+    &quot;wooden_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;wooden_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_axe&quot;
+        ]
+      }
+    },
+    &quot;wooden_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_shovel&quot;
+        ]
+      }
+    },
+    &quot;wooden_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_hoe&quot;
+        ]
+      }
+    },
+    &quot;wooden_spear&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/wooden_spear&quot;
+        ]
+      }
+    },
+    &quot;diamond_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_sword&quot;
+        ]
+      }
+    },
+    &quot;diamond_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_axe&quot;
+        ]
+      }
+    },
+    &quot;golden_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_hoe&quot;
+        ]
+      }
+    },
+    &quot;golden_shovel&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_shovel&quot;
+        ]
+      }
+    },
+    &quot;diamond_pickaxe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_pickaxe&quot;
+        ]
+      }
+    },
+    &quot;golden_axe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_axe&quot;
+        ]
+      }
+    },
+    &quot;diamond_hoe&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/diamond_hoe&quot;
+        ]
+      }
+    },
+    &quot;golden_sword&quot;: {
+      &quot;trigger&quot;: &quot;minecraft:recipe_crafted&quot;,
+      &quot;conditions&quot;: {
+        &quot;recipes&quot;: [
+          &quot;contribution:items/reinforcement/golden_sword&quot;
+        ]
+      }
+    }
+  },
+  &quot;display&quot;: {
+    &quot;icon&quot;: {
+      &quot;id&quot;: &quot;minecraft:golden_pickaxe&quot;
+    },
+    &quot;title&quot;: {
+      &quot;text&quot;: &quot;工具强化&quot;
+    },
+    &quot;description&quot;: {
+      &quot;text&quot;: &quot;对工具进行下界合金级强化&quot;
+    }
+  },
+  &quot;requirements&quot;: [
+    [
+      &quot;diamond_sword&quot;,
+      &quot;diamond_axe&quot;,
+      &quot;golden_hoe&quot;,
+      &quot;golden_shovel&quot;,
+      &quot;diamond_pickaxe&quot;,
+      &quot;golden_axe&quot;,
+      &quot;diamond_hoe&quot;,
+      &quot;golden_sword&quot;,
+      &quot;golden_pickaxe&quot;,
+      &quot;diamond_shovel&quot;,
+      &quot;wooden_sword&quot;,
+      &quot;wooden_pickaxe&quot;,
+      &quot;wooden_axe&quot;,
+      &quot;wooden_shovel&quot;,
+      &quot;wooden_hoe&quot;,
+      &quot;wooden_spear&quot;,
+      &quot;stone_sword&quot;,
+      &quot;stone_pickaxe&quot;,
+      &quot;stone_axe&quot;,
+      &quot;stone_shovel&quot;,
+      &quot;stone_hoe&quot;,
+      &quot;stone_spear&quot;,
+      &quot;copper_sword&quot;,
+      &quot;copper_pickaxe&quot;,
+      &quot;copper_axe&quot;,
+      &quot;copper_shovel&quot;,
+      &quot;copper_hoe&quot;,
+      &quot;copper_spear&quot;,
+      &quot;iron_sword&quot;,
+      &quot;iron_pickaxe&quot;,
+      &quot;iron_axe&quot;,
+      &quot;iron_shovel&quot;,
+      &quot;iron_hoe&quot;,
+      &quot;iron_spear&quot;,
+      &quot;golden_spear&quot;,
+      &quot;diamond_spear&quot;
+    ]
+  ]
+}</code></pre></details>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="advancements.html#advancements"><small>上一篇</small>更多乐趣进度</a><a href="resourcepack.html#resourcepack"><small>下一篇</small>资源包与外观</a></footer>
+      </article>
+      <nav class="toc" id="toc-advancement-details" aria-label="本页目录"><strong>本页目录</strong><a href="#advancement-details-如何查看和触发">查看与完成</a><a href="#advancement-details-养鱼专业户">养鱼专业户</a><a href="#advancement-details-牛牛小小的也很可爱">牛牛小小的也很可爱</a><a href="#advancement-details-我来-我见-我征服">我来，我见，我征服</a><a href="#advancement-details-昔日的荣光">昔日的荣光</a><a href="#advancement-details-马呢？谁马没了？">马呢？谁马没了？</a><a href="#advancement-details-立体机动装置">立体机动装置</a><a href="#advancement-details-会挽雕弓如满月">会挽雕弓如满月</a><a href="#advancement-details-矢贯坚石-劲冠三军！">矢贯坚石，劲冠三军！</a><a href="#advancement-details-蒸发">蒸发</a><a href="#advancement-details-e=mv²-2">E=mv²/2</a><a href="#advancement-details-自走虚空挂">自走虚空挂</a><a href="#advancement-details-十岁差点打倒野猪">十岁差点打倒野猪</a><a href="#advancement-details-超导">超导</a><a href="#advancement-details-总有地上的生灵…">总有地上的生灵…</a><a href="#advancement-details-integer-的极限">Integer 的极限</a><a href="#advancement-details-——掠——夺——">——掠——夺——</a><a href="#advancement-details-概率-0-000114154%-终于找到了">概率：0.000114154% 终于找到了</a><a href="#advancement-details-我的神镐！">我的神镐！</a><a href="#advancement-details-服务器怎么了">服务器怎么了</a><a href="#advancement-details-张冠李戴">张冠李戴</a><a href="#advancement-details-世外桃源">世外桃源</a><a href="#advancement-details-ok兄弟们-全体目光向我看齐">OK兄弟们，全体目光向我看齐</a><a href="#advancement-details-hello-world">Hello,World</a><a href="#advancement-details-吞噬世界的开端">吞噬世界的开端</a><a href="#advancement-details-更多乐趣">更多乐趣</a><a href="#advancement-details-沸羊羊">沸羊羊</a><a href="#advancement-details-彩虹羊">彩虹羊</a><a href="#advancement-details-懒羊羊">懒羊羊</a><a href="#advancement-details-慢羊羊">慢羊羊</a><a href="#advancement-details-美羊羊">美羊羊</a><a href="#advancement-details-暖羊羊">暖羊羊</a><a href="#advancement-details-羊村">羊村</a><a href="#advancement-details-喜羊羊">喜羊羊</a><a href="#advancement-details-如虎添翼">如虎添翼</a><a href="#advancement-details-盔甲强化">盔甲强化</a><a href="#advancement-details-工具强化">工具强化</a><a class="to-top" href="#advancement-details">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

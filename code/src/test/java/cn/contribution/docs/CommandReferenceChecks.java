@@ -65,19 +65,30 @@ public final class CommandReferenceChecks {
             }
             JsonObject website = manifest.getAsJsonObject("websiteFiles");
             if (website == null
+                    || !website.has(".nojekyll")
+                    || !website.has("commands.xlsx")
                     || !website.has("index.html")
                     || !website.has("assets/wiki.css")
                     || !website.has("assets/site.js")
                     || !website.has("assets/search-index.js")) {
                 throw new AssertionError("Wiki website manifest is incomplete");
             }
-            Path websiteRoot = root.resolve("wiki").normalize();
+            Path websiteRoot = root.resolve("docs").normalize();
             for (var entry : website.entrySet()) {
                 Path artifact = websiteRoot.resolve(entry.getKey()).normalize();
                 if (!artifact.startsWith(websiteRoot)
                         || !sha(Files.readAllBytes(artifact))
                                 .equals(entry.getValue().getAsString())) {
                     throw new AssertionError("Wiki website artifact changed: " + entry.getKey());
+                }
+            }
+            try (var paths = Files.walk(websiteRoot)) {
+                for (var path : paths.filter(Files::isRegularFile).toList()) {
+                    String key = websiteRoot.relativize(path).toString().replace('\\', '/');
+                    if (!website.has(key)
+                            || !key.matches(
+                                    "(?:[a-z0-9_-]+[.]html|[.]nojekyll|commands[.]xlsx|assets/(?:site[.]js|search-index[.]js|wiki[.]css|images/.+[.]png))"))
+                        throw new AssertionError("Unexpected public site file: " + key);
                 }
             }
             if (manifest.get("commandCount").getAsInt() != routes.size())
@@ -139,8 +150,7 @@ public final class CommandReferenceChecks {
                         "design",
                         "documentation/source",
                         "code/tools",
-                        "wiki/content",
-                        "wiki/assets")) {
+                        "docs/assets")) {
             try (var paths = Files.walk(root.resolve(directory))) {
                 files.addAll(
                         paths.filter(Files::isRegularFile)
@@ -152,7 +162,7 @@ public final class CommandReferenceChecks {
                                                             .replace('\\', '/');
                                             return !relative.contains("/node_modules/")
                                                     && !relative.equals(
-                                                            "wiki/assets/search-index.js")
+                                                            "docs/assets/search-index.js")
                                                     && !relative.startsWith("design/items/")
                                                     && !relative.startsWith("design/definitions/");
                                         })
@@ -168,7 +178,7 @@ public final class CommandReferenceChecks {
         files.add(root.resolve("README.md"));
         files.add(root.resolve(".gitattributes"));
         files.add(root.resolve("code/README.md"));
-        files.add(root.resolve("wiki/README.md"));
+        files.add(root.resolve("documentation/README.md"));
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         files.sort(
                 Comparator.comparing(path -> root.relativize(path).toString().replace('\\', '/')));

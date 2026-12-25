@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="输入 /profile 查看自己的主页。访问其他玩家可以留言、点赞、点踩或点问号。收藏图鉴默认仅本人可见。"><title>个人主页与收藏图鉴 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="profiles"><a class="skip-link" href="#profiles">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="profiles" data-page-title="个人主页与收藏图鉴">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器社区</div>
+        <h1>个人主页与收藏图鉴</h1>
+        <div class="prose">
+          <p class="lead">输入 <code>/profile</code> 查看自己的主页。访问其他玩家可以留言、点赞、点踩或点问号。收藏图鉴默认仅本人可见。</p>
+          <dl class="facts"><div><dt>个人主页</dt><dd><code>/profile</code></dd></div><div><dt>收藏图鉴</dt><dd><code>/profile album</code></dd></div><div><dt>隐私与留言</dt><dd><code>/profile settings</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#profiles-主页">查看玩家主页</a><a href="#profiles-月报">哪些月份会显示在主页上</a><a href="#profiles-图鉴">我的收藏还缺哪些</a><a href="#profiles-互动">给朋友留言或表态</a><a href="#profiles-设置">修改签名和处理骚扰</a><a href="#profiles-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="profiles-主页">
+<h2>查看玩家主页</h2>
+<p>从贡献值首页进入「服务器社区」，选择「个人主页」。点「访问玩家」填入完整名称，也可直接输入 <code>/profile Steve</code>。已有贡献值账户的玩家离线后仍可访问。玩家名和命令关键字重名时用 <code>/profile view Steve</code>。</p>
+<p>你能看到自己的历史贡献、挖掘和放置总量，以及建设度最高的行业。访客只能看到你主动佩戴的称号和股东徽章、展柜展示、签名、表态计数、公开留言，以及你选择公开的图鉴。</p>
+</section>
+<section class="wiki-section" id="profiles-月报">
+<h2>哪些月份会显示在主页上</h2>
+<p>输入 <code>/monthly</code> 阅读本月报告。第一页面向自己展示在线时长和贡献值，后续页面记录建设、任务、活动、称号与皮肤。<code>/monthly list</code> 打开往月列表。月报按服务器签到时区换月，旧记录不足的部分会标注。</p>
+<p>每月默认仅本人可见。在「封面与公开设置」中单独公开该月或撤回。比如 <code>/monthly share 2026-01 off</code> 只撤回 2026 年 1 月的报告。撤回后，其他玩家再打开旧链接也看不到这份报告。</p>
+</section>
+<section class="wiki-section" id="profiles-图鉴">
+<h2>我的收藏还缺哪些</h2>
+<p>点主页的「收藏图鉴」或输入 <code>/profile album</code>。选择装备分类、展柜小物或称号，也可按「已收集」和「未收集」筛选。每页显示六款。已下架的永久外观仍计入进度。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">分类</th><th scope="col">款数</th><th scope="col">记录方式</th></tr></thead>
+<tbody>
+<tr><td>装备皮肤</td><td>151</td><td>按款解锁，盔甲一套计一款，独立头饰每顶计一款</td></tr>
+<tr><td>展柜小物</td><td>11</td><td>已解锁的非称号小物</td></tr>
+<tr><td>称号</td><td>30</td><td>按当前可用资格计算，含三款商店称号。失去榜位或被撤回时数字可能减少</td></tr>
+</tbody>
+</table></div>
+<p>全服挑战纪念章、活动纪念票和股东纪念册有独立入口，不计入上述 192 款。趣味实物可以转送、消耗或丢失，不算永久收藏。</p>
+<p>图鉴默认仅你可见。到「主页设置」选择「公开图鉴」后，其他人也能看到你的收藏、可用称号、挑战纪念章和两本纪念册。随时可切回私密。查看图鉴不发放物品。</p>
+</section>
+<section class="wiki-section" id="profiles-互动">
+<h2>给朋友留言或表态</h2>
+<p>打开他人主页，选择「点赞」「点踩」或「点问号」。每人只保留一个选择，点击另一项会替换原选择。再点已选按钮即可取消。主页不公布其他玩家的表态名单。</p>
+<p>点「写留言」填写单行文字，确认发布后会显示你的名字、留言时间和正文。每条最多 120 字，每 30 秒可发一条，切服后冷却继续。首页展示最新两条，点「留言板」可以翻页。不能给自己留言或表态。</p>
+<p>留言作者、主页主人和管理员可以删除留言。点击对应编号并确认，删除后无法恢复。主页设置里可以关闭新留言，已有留言仍可阅读。</p>
+</section>
+<section class="wiki-section" id="profiles-设置">
+<h2>修改签名和处理骚扰</h2>
+<p>输入 <code>/profile settings</code> 更改图鉴、签名或留言权限。签名最多 64 字。签名和留言都是公开内容，请勿填写个人联系方式等隐私信息。</p>
+<p>管理员可用 <code>/profile admin mute Steve</code> 暂停该玩家写留言、签名、增加表态和寄私人信件的权限，并清空签名。已有留言需按编号单独处理。用 <code>/profile admin unmute Steve</code> 恢复权限。</p>
+</section>
+<section class="wiki-section" id="profiles-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/profile.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/profile.png" alt="个人主页，从玩家主页进入图鉴、留言和各项设置。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>个人主页</strong><small>安装模组 · 2560 × 1351</small></div>从玩家主页进入图鉴、留言和各项设置。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/album.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/album.png" alt="收藏图鉴，分类浏览收藏，具体可见范围取决于主页设置。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>收藏图鉴</strong><small>安装模组 · 2560 × 1351</small></div>分类浏览收藏，具体可见范围取决于主页设置。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="weekly.html#weekly"><small>上一篇</small>服务器周报</a><a href="landmarks.html#landmarks"><small>下一篇</small>设施管理系统</a></footer>
+      </article>
+      <nav class="toc" id="toc-profiles" aria-label="本页目录"><strong>本页目录</strong><a href="#profiles-主页">查看玩家主页</a><a href="#profiles-月报">哪些月份会显示在主页上</a><a href="#profiles-图鉴">我的收藏还缺哪些</a><a href="#profiles-互动">给朋友留言或表态</a><a href="#profiles-设置">修改签名和处理骚扰</a><a href="#profiles-screens">游戏实拍</a><a class="to-top" href="#profiles">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -63,9 +63,48 @@ public final class FunItems {
                             "青羽风铃",
                             "minecraft:feather",
                             65,
-                            "右键奏出明亮的大三和弦，潜行右键改奏小三和弦。"));
+                            "右键奏出明亮的大三和弦，潜行右键改奏小三和弦。"),
+                    new Entry(
+                            "fold_rule",
+                            "折光卷尺",
+                            "minecraft:copper_ingot",
+                            65,
+                            "右键记录脚下坐标，再按测距。潜行清除，离线重置。"),
+                    new Entry(
+                            "pocket_watch",
+                            "滴答怀表",
+                            "minecraft:gold_nugget",
+                            65,
+                            "右键开始或读秒，同时显示经过的游戏刻。潜行清零，离线重置。"),
+                    new Entry(
+                            "chunk_dial", "区块怀仪", "minecraft:quartz", 50, "右键看区块与局部坐标，潜行查看到四边的格数。"),
+                    new Entry(
+                            "reed_pipe",
+                            "八音短笛",
+                            "minecraft:rabbit_foot",
+                            55,
+                            "仰头升调，低头降调。右键奏出单音，潜行换音色。"),
+                    new Entry(
+                            "heart_box", "桃心烟匣", "minecraft:rabbit_hide", 60, "右键绽放桃心，潜行右键画出无限符号。"),
+                    new Entry(
+                            "hand_game",
+                            "口袋猜拳",
+                            "minecraft:iron_nugget",
+                            40,
+                            "抬头出剪刀，平视出石头，低头出布。潜行随机出手。"),
+                    new Entry("palette_fan", "配色折扇", "minecraft:paper", 45, "右键抽一组建筑配色，潜行抽一组点缀材料。"),
+                    new Entry(
+                            "wind_rose", "远行罗盘", "minecraft:echo_shard", 50, "右键抽一个方向和距离，潜行校对朝向。"));
 
     private FunItems() {}
+
+    public static void forget(java.util.UUID id) {
+        PocketTools.forget(id);
+    }
+
+    public static void clear() {
+        PocketTools.clear();
+    }
 
     public static List<Entry> catalog() {
         return CATALOG;
@@ -125,7 +164,11 @@ public final class FunItems {
                 client,
                 () -> {
                     var random = ThreadLocalRandom.current();
-                    FunEffect.draw(entry, player.isSecondaryUseActive(), random)
+                    FunEffect.draw(
+                                    entry,
+                                    player.isSecondaryUseActive(),
+                                    random,
+                                    PocketTools.Pose.of((ServerPlayer) player))
                             .show((ServerPlayer) player, random);
                 });
     }

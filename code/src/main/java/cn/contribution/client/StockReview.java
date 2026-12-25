@@ -4,6 +4,7 @@ import cn.contribution.stock.StockOrder;
 import cn.contribution.stock.StockTrading;
 import cn.contribution.stock.StockView;
 import cn.contribution.ui.StockBriefing;
+import cn.contribution.ui.StockOutlook;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +20,13 @@ record StockReview(
         long fee,
         Integer balance,
         String problem) {
-    record Line(StockView.Listing stock, long gross, long fee, long settlement, String problem) {}
+    record Line(
+            StockView.Listing stock,
+            long gross,
+            long fee,
+            long settlement,
+            String problem,
+            List<String> outlook) {}
 
     /** Only old item shares use the in-game 14:00 cutoff. Company limits come from the quote. */
     static boolean open(StockView.Listing stock, int clockTime) {
@@ -28,6 +35,11 @@ record StockReview(
                 || !"RETIRING".equals(stock.status())
                 || clockTime < 0
                 || StockTrading.canTrade("RETIRING", clockTime);
+    }
+
+    /** Ignore the second press of a double-click that opened a different screen. */
+    static boolean canConfirm(long elapsedNanos, boolean current, boolean pending) {
+        return !pending && current && elapsedNanos >= UiKit.CONFIRM_DELAY_NANOS;
     }
 
     static StockReview calculate(
@@ -65,7 +77,22 @@ record StockReview(
             } else {
                 reason = check(stock, quote, buy, amount, gross, fees, marked, industry);
             }
-            lines.add(new Line(stock, value, fee, buy ? value + fee : value - fee, reason));
+            long settlement = buy ? value + fee : value - fee;
+            lines.add(
+                    new Line(
+                            stock,
+                            value,
+                            fee,
+                            settlement,
+                            reason,
+                            reason.isEmpty()
+                                    ? StockOutlook.trade(
+                                            stock,
+                                            quote,
+                                            buy,
+                                            amount,
+                                            buy ? -settlement : settlement)
+                                    : List.of()));
             if (problem.isEmpty() && !reason.isEmpty())
                 problem = "第 " + lines.size() + " 笔 · " + reason;
             lastId = stock.id();

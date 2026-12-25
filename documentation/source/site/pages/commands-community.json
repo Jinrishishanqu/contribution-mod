@@ -1,0 +1,154 @@
+{
+  "id": "commands-community",
+  "title": "社区命令",
+  "summary": "从贡献值首页进入「服务器社区」。本页用 Steve 和示例编号演示，使用时请换成实际名称或编号。",
+  "sections": [
+    {
+      "id": "收信",
+      "title": "收信、报名与看周报",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "用途",
+            "命令",
+            "下一步"
+          ],
+          "rows": [
+            [
+              "[邮局](page:mail)",
+              "`/mail`、`/mail write Steve`",
+              "收件箱点「切换信箱与设置」，用 `/mail unread` 补看未读。"
+            ],
+            [
+              "[活动中心](page:events)",
+              "`/event`、`/event mine`",
+              "从详情报名和签到。仅管理员可用 `/event admin new` 发布。"
+            ],
+            [
+              "[服务器周报](page:weekly)",
+              "`/weekly`、`/weekly archive`",
+              "用 `/weekly now` 看进行中的统计和接下来的活动。"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "主页",
+      "title": "拜访玩家、留言和回应",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/profile view Steve\n/profile write Steve\n/profile posts Steve",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "先看[个人主页](page:profiles)，再用留言表单撰写公开消息。留言会显示作者，每人每 30 秒可发一条。删除自己写的留言或自己主页上的留言，点该条的删除按钮后再核对编号。"
+        },
+        {
+          "type": "p",
+          "text": "每名访客在同一主页只能保留一种回应。`/profile react Steve like` 点赞，把末尾换成 `dislike` 点踩，`question` 点问号。再点同一种即可取消。"
+        }
+      ]
+    },
+    {
+      "id": "收藏",
+      "title": "设置图鉴和留言范围",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/profile album\n/profile settings",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "收藏图鉴默认仅自己可见。开启公开后，其他玩家可用 `/profile album Steve` 查看。想暂停接收新留言，用 `/profile settings comments off`。关闭后旧留言仍可见。"
+        }
+      ]
+    },
+    {
+      "id": "设施",
+      "title": "查找和维护设施",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/facility lookup 海晶灯\n/facility view 12\n/facility manual 12\n/facility notes 12",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "按产物搜索后点开[设施手册](page:landmarks)，先核对取货点和使用要求。`/facility write 12` 可以追加公开记录。"
+        },
+        {
+          "type": "code",
+          "text": "/facility new\n/facility edit 12\n/facility manual 12 places\n/facility area 12",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "在希望公开的地方登记，核对预填位置和落成时间。创建者、共同编辑人和管理员可编辑手册及监控范围。任何玩家都能用 `/facility monitor 12` 查看公开设施的交互历史。"
+        }
+      ]
+    },
+    {
+      "id": "维修",
+      "title": "报修、处理待办与发公告",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/facility repair 12\n/facility reported\n/facility todo\n/facility board",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "报修时填入 `@Steve` 和故障现象。申报人可以查看自己提交的单子，维修人从「我的待办」打开详情并确认完工。两次操作都会发布公告。用 `/facility announce` 可发布手写公告。"
+        }
+      ]
+    },
+    {
+      "id": "存档",
+      "title": "查历史或纠正登记错误",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "用 `/facility history` 查所有已公开的归档。创建者或管理员可用 `/facility archive 12` 归档，用 `/facility restore 12` 还原。归档记录公开，只供查阅。"
+        },
+        {
+          "type": "p",
+          "text": "登记错误时可用 `/facility delete 12`。确认后设施和附属记录永久删除，无法还原。原有 `/landmark` 命令仍兼容旧语法。"
+        }
+      ]
+    },
+    {
+      "id": "回顾",
+      "title": "查看大事记和纪念票",
+      "blocks": [
+        {
+          "type": "code",
+          "text": "/chronicle\n/chronicle challenge\n/chronicle tickets",
+          "language": "mcfunction"
+        },
+        {
+          "type": "p",
+          "text": "在[服务器大事记](page:chronicle)查看全服里程碑、人工登记的活动和已达标的全服挑战。看正在进行的挑战请用 `/task challenge`。"
+        }
+      ]
+    },
+    {
+      "id": "管理",
+      "title": "管理公开内容",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "管理员用 `/profile admin mute Steve` 暂停该玩家的主页互动，用 `/profile admin unmute Steve` 恢复。用 `/facility seal 12` 封存设施后，只有创建者和管理员可查看，只有管理员可还原或删除。"
+        },
+        {
+          "type": "p",
+          "text": "管理员输入 `/chronicle admin new` 记录事件。修改已登记的事件可从详情进入编辑页。表单提交凭据与版本号由界面提供，不要复制其他人的确认命令。"
+        }
+      ]
+    }
+  ]
+}

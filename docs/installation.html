@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在服务器或单人存档所在的 Fabric 实例上安装。联机玩家用原版客户端即可进入，想使用专用界面再安装同一份模组。"><title>安装 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="installation"><a class="skip-link" href="#installation">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="installation" data-page-title="安装">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器管理</div>
+        <h1>安装</h1>
+        <div class="prose">
+          <p class="lead">在服务器或单人存档所在的 Fabric 实例上安装。联机玩家用原版客户端即可进入，想使用专用界面再安装同一份模组。</p>
+          <dl class="facts"><div><dt>游戏</dt><dd>Minecraft Java 版 26.3</dd></div><div><dt>运行环境</dt><dd>Java 25</dd></div><div><dt>加载器</dt><dd>Fabric Loader 0.19.5</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#installation-运行环境要求">安装前核对环境</a><a href="#installation-服务端安装">从停服到首次验证</a><a href="#installation-客户端安装-可选">玩家需要装什么</a><a href="#installation-单服与群组服">决定数据存到哪里</a><a href="#installation-版本不匹配的处理">开服失败或版本提示</a><a href="#installation-构建与验证">从源码构建时</a></details>
+
+          <section class="wiki-section" id="installation-运行环境要求">
+<h2>安装前核对环境</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">本版使用的组合</th><th scope="col">怎么核对</th></tr></thead>
+<tbody>
+<tr><td>游戏</td><td>Minecraft Java 版 <code>26.3</code></td><td>查看实际启动的服务端或单人游戏版本。</td></tr>
+<tr><td>Java</td><td>Java 25</td><td>在启动脚本使用的 Java 路径运行 <code>java -version</code>。模组要求至少 25。</td></tr>
+<tr><td>Fabric Loader</td><td><code>0.19.5</code></td><td>启动日志应显示 Fabric。模组要求至少 <code>0.19.5</code>。</td></tr>
+<tr><td>Fabric API</td><td><code>0.161.0+26.3</code></td><td>选择适配 26.3 的版本，最低要求 <code>0.161.0</code>。放在与本模组相同的 <code>mods/</code> 目录。</td></tr>
+<tr><td>数据库</td><td>默认内置 H2</td><td>群组服需要预先准备共享 MySQL 8.4，见<a class="wikilink" href="config.html#config">服务器配置</a>。</td></tr>
+</tbody>
+</table></div>
+<p>安装主文件 <code>CSU-YSU-contribution-system-0.12.1.jar</code>。从源码构建时在 <code>code/build/libs/</code> 里找，排除带 <code>-sources</code> 的源码包。外观资源包是单独的压缩文件。</p>
+</section>
+<section class="wiki-section" id="installation-服务端安装">
+<h2>从停服到首次验证</h2>
+<ul><li>正常停止服务器，已有世界先按<a class="wikilink" href="data.html#data">数据与存档</a>备份。旧版嵌入式数据库请保持原主机时区完成首次升级。找到启动实例的 <code>mods/</code>，放入主文件和 Fabric API，移出重复版本。</li><li>独立服务器直接启动。群组服请先按下文准备各节点配置，从主服开始启动。单人游戏在对应 Fabric 实例中打开存档。</li><li>检查日志是否加载 <code>contribution</code>，确认没有依赖缺失或数据库初始化错误。第一次启动会生成 <code>config/contribution/server.json</code>。</li><li>用普通玩家进入世界后依次执行以下命令。测试时无需修改余额，也无需实际成交。</li></ul>
+<pre class="code" data-language="text"><code>/contribution query
+/contribution
+/shop
+/stock</code></pre>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">看到的结果</th><th scope="col">可以确认什么</th></tr></thead>
+<tbody>
+<tr><td>能查询自己的余额，首页可打开</td><td>服务端命令已注册，账户查询可用。若刚进服尚未建好账户，稍候重查。</td></tr>
+<tr><td>能浏览商店目录</td><td>商品已从数据库读取。空目录时先检查主服目录初始化。</td></tr>
+<tr><td>市场可打开并显示行情或开放条件</td><td>第 3 个游戏日起应能查看常驻公司。项目股需要达标并提前预告，暂时没有项目也属正常。详见<a class="wikilink" href="stock.html#stock">股票市场</a>。</td></tr>
+</tbody>
+</table></div>
+<p>行业标签、事件映射、配方和进度随模组内的数据包加载。正常安装后无需解压主文件或额外执行 <code>/reload</code>。玩家用 <code>/contribution help</code> 检查命令入口，管理员用 <code>/contribution admin server diagnose</code> 核对时钟与统计服务，见<a class="wikilink" href="operations.html#operations">诊断报告</a>。</p>
+</section>
+<section class="wiki-section" id="installation-客户端安装-可选">
+<h2>玩家需要装什么</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">玩家使用的客户端</th><th scope="col">界面与物品外观</th><th scope="col">准备工作</th></tr></thead>
+<tbody>
+<tr><td>原版</td><td>原版对话框，使用原版图标</td><td>直接进入服务器。</td></tr>
+<tr><td>原版加外观包</td><td>原版控件和物品图标，装备与趣味物品显示配套外观</td><td>按<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a>分发或由玩家本地加载。</td></tr>
+<tr><td>Fabric 客户端</td><td>首页、账户、商店、股票和社区等使用专用界面，包含配套外观</td><td>在客户端相应实例的 <code>mods/</code> 中安装同版模组和匹配的 Fabric API。</td></tr>
+</tbody>
+</table></div>
+<p>进入游戏后可用 <code>/contribution ui_vanilla</code>、<code>/shop ui_vanilla</code> 或 <code>/stock ui_vanilla</code> 检查原版对话框。再次输入相应主命令恢复自动选择。切换页面会保留已加载的资源。验证完全无包的显示效果时，请使用未安装客户端模组且未加载外观包的原版实例。</p>
+</section>
+<section class="wiki-section" id="installation-单服与群组服">
+<h2>决定数据存到哪里</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">场景</th><th scope="col">启动前设置</th><th scope="col">启动后核对</th></tr></thead>
+<tbody>
+<tr><td>单人或独立服务器</td><td>默认 <code>embedded</code>，本机为主服兼统计服。</td><td>世界目录内出现 <code>contribution/contribution.mv.db</code>。</td></tr>
+<tr><td>多个服务器共用玩家账户</td><td>全部使用 <code>mysql</code>，每台 <code>serverId</code> 唯一。生存服设置 <code>mainServer=true</code>，其余节点为 <code>false</code>。</td><td>先等主服完成结构迁移，再启动其他节点。同一玩家跨服查询应见到同一账户。</td></tr>
+</tbody>
+</table></div>
+<div class="msgbox msgbox-warn"><span class="msgbox-icon" aria-hidden="true">⚠</span><div class="msgbox-body"><span class="msgbox-title">切换模式不会搬迁存档</span><span class="msgbox-text">若原先使用 H2，改为 MySQL 后只会连接新的数据库。看到空账户时先停止新增交易，核实当前实例、世界路径和数据库地址。保留原文件，迁移或恢复前先制作备份。</span></div></div>
+<p>升级 0.12.1 的群组服，请先核对<a class="wikilink" href="operations.html#operations">停服顺序和版本检查</a>，同时备份共享数据库和各节点的本地恢复日志。</p>
+</section>
+<section class="wiki-section" id="installation-版本不匹配的处理">
+<h2>开服失败或版本提示</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">现象</th><th scope="col">排查顺序</th></tr></thead>
+<tbody>
+<tr><td>启动器提示依赖冲突</td><td>按日志查游戏、Loader、Java 与 Fabric API 的实际版本。检查是否放入源码包、多个版本或其他实例的文件。</td></tr>
+<tr><td>所有贡献值命令都不存在</td><td>确认正在连接安装过模组的服务器。检查服务端启动日志和实例的 <code>mods/</code>。只在联机玩家本地安装无法注册远端命令。</td></tr>
+<tr><td>进服后提示双方版本不同</td><td>按聊天中列出的游戏和模组版本统一安装，再重新进入。模组的版本通知本身不会踢出玩家。旧服未发送版本信息时，直接核对部署文件。</td></tr>
+<tr><td>能开页面但数据服务不可用</td><td>按<a class="wikilink" href="operations.html#operations">连接故障排查</a>检查世界目录写权限或共享库连接。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="installation-构建与验证">
+<h2>从源码构建时</h2>
+<p>已有成品的服主可以跳过。仓库脚本使用 <code>.jdk/microsoft-jdk-25.0.4</code> 和 <code>.gradle-home</code>。离线构建需要本地已有依赖与<a class="wikilink" href="documentation.html#documentation">文档生成环境</a>。运行前先核对 <code>code/install-built-mod.ps1</code> 中配置的本机安装目录。</p>
+<pre class="code" data-language="powershell"><code>.\code\run-gradle.ps1 build --offline</code></pre>
+<p>从仓库根目录执行。脚本先更新文档，再运行构建及检查，构建成功后还会把产物安装到脚本指定的本地实例。核对安装日志和目标文件。若文件被占用，请正常关闭相关实例后再试。</p>
+<p>自动检查覆盖资源和部分业务事务。测试范围见 <code>code/docs/VALIDATION.md</code> 与 <code>code/docs/STOCK_VALIDATION.md</code>。准备开放给玩家前仍需用实际客户端验证进入、操作和显示效果。</p>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="commands-shop-admin.html#commands-shop-admin"><small>上一篇</small>商店管理命令</a><a href="permissions.html#permissions"><small>下一篇</small>操作权限</a></footer>
+      </article>
+      <nav class="toc" id="toc-installation" aria-label="本页目录"><strong>本页目录</strong><a href="#installation-运行环境要求">安装前核对环境</a><a href="#installation-服务端安装">从停服到首次验证</a><a href="#installation-客户端安装-可选">玩家需要装什么</a><a href="#installation-单服与群组服">决定数据存到哪里</a><a href="#installation-版本不匹配的处理">开服失败或版本提示</a><a href="#installation-构建与验证">从源码构建时</a><a class="to-top" href="#installation">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1,6 +1,7 @@
 package cn.contribution.industry;
 
 import cn.contribution.account.AccountService;
+import cn.contribution.config.ServerConfig;
 import cn.contribution.industry.activity.ActivityGroup;
 import cn.contribution.industry.activity.ActivityRule;
 import cn.contribution.telemetry.Telemetry;
@@ -15,6 +16,7 @@ import java.util.*;
 final class ActivityLedger {
     static final long UNITS_PER_CREDIT = 20_000;
     static final long STOCK_LIMIT = 20_000;
+    static final long PROSPECT_LIMIT = 6_000;
     static final long UNDATED = -1;
     private static final int HISTORY = 24;
     private static final int SCHEMA = 2;
@@ -25,7 +27,11 @@ final class ActivityLedger {
     private ActivityLedger() {}
 
     // Snapshots include the actual rule so even a pending journal is independent of later prices.
-    record Key(UUID uuid, long hour, ActivityRule rule, long gameDay) {
+    record Key(UUID uuid, long hour, ActivityRule rule, long gameDay, long bucket) {
+        Key(UUID uuid, long hour, ActivityRule rule, long gameDay) {
+            this(uuid, hour, rule, gameDay, UNDATED);
+        }
+
         // The UTC hour alone cannot identify a game day in a CSU6 recovery batch.
         Key(UUID uuid, long hour, ActivityRule rule) {
             this(uuid, hour, rule, UNDATED);
@@ -33,13 +39,17 @@ final class ActivityLedger {
 
         Key {
             if (gameDay < UNDATED) throw new IllegalArgumentException("Invalid activity date");
+            if (bucket != UNDATED
+                    && (bucket < 0 || gameDay < 0 || bucket / 3600 != hour || bucket % 5 != 0))
+                throw new IllegalArgumentException("Invalid activity task window");
         }
 
         String canonical() {
             // Preserve the record text included in the original CSU6 payload hash.
-            return gameDay == UNDATED
-                    ? "Key[uuid=" + uuid + ", hour=" + hour + ", rule=" + rule + "]"
-                    : toString();
+            String prefix = "Key[uuid=" + uuid + ", hour=" + hour + ", rule=" + rule;
+            if (gameDay == UNDATED) return prefix + "]";
+            if (bucket == UNDATED) return prefix + ", gameDay=" + gameDay + "]";
+            return toString();
         }
 
         void write(DataOutput out) throws IOException {
@@ -47,6 +57,7 @@ final class ActivityLedger {
             out.writeLong(uuid.getLeastSignificantBits());
             out.writeLong(hour);
             if (gameDay != UNDATED) out.writeLong(gameDay);
+            if (bucket != UNDATED) out.writeLong(bucket);
             out.writeUTF(rule.key());
             out.writeUTF(rule.industry().name());
             out.writeUTF(rule.group().name());
@@ -55,9 +66,15 @@ final class ActivityLedger {
         }
 
         static Key read(DataInput in, boolean dated) throws IOException {
+            return read(in, dated, false);
+        }
+
+        static Key read(DataInput in, boolean dated, boolean timed) throws IOException {
             UUID id = new UUID(in.readLong(), in.readLong());
             long hour = in.readLong();
             long day = dated ? in.readLong() : UNDATED;
+            long bucket = timed ? in.readLong() : UNDATED;
+            if (timed && bucket < 0) throw new IOException("Missing activity task window");
             if (dated && day < 0) throw new IOException("Invalid activity game day");
             String key = in.readUTF();
             try {
@@ -66,7 +83,8 @@ final class ActivityLedger {
                 int size = in.readInt(), value = in.readInt();
                 if (hour < 0 || key.isBlank() || size <= 0 || value <= 0)
                     throw new IOException("Invalid activity journal entry");
-                return new Key(id, hour, new ActivityRule(key, industry, group, size, value), day);
+                return new Key(
+                        id, hour, new ActivityRule(key, industry, group, size, value), day, bucket);
             } catch (IllegalArgumentException e) {
                 throw new IOException("Invalid activity journal rule", e);
             }
@@ -123,8 +141,10 @@ final class ActivityLedger {
             long previousOre = ore[dimension];
             long before = Math.min(previousDig, previousOre);
             excavation[dimension] =
-                    Math.min(6000 * multiplier, StatisticMath.add(excavation[dimension], blocks));
-            ore[dimension] = Math.min(6000, StatisticMath.add(ore[dimension], potential));
+                    Math.min(
+                            PROSPECT_LIMIT * multiplier,
+                            StatisticMath.add(excavation[dimension], blocks));
+            ore[dimension] = Math.min(PROSPECT_LIMIT, StatisticMath.add(ore[dimension], potential));
             if (observation != null) {
                 observation.prospect(
                         excavation[dimension] / multiplier - previousDig,
@@ -370,6 +390,30 @@ final class ActivityLedger {
             }
         }
 
+        ActivityReceipt receipt(long utcHour, long supportUnits, BigDecimal total, long paid) {
+            // Never insert an empty hour on read or evict a retained hour during inspection.
+            Hour bucket = hours.getOrDefault(utcHour, new Hour());
+            long[] day = dayUnits.getOrDefault(utcHour / 24, new long[GROUPS.length]);
+            var allowances = new ArrayList<ActivityReceipt.Allowance>(GROUPS.length);
+            for (var group : GROUPS) {
+                int index = group.ordinal();
+                allowances.add(
+                        new ActivityReceipt.Allowance(group, bucket.spent[index], day[index]));
+            }
+            var scores = new EnumMap<BuiltInIndustry, Long>(BuiltInIndustry.class);
+            for (var industry : INDUSTRIES) scores.put(industry, raw[industry.ordinal()]);
+            return new ActivityReceipt(
+                    utcHour,
+                    earned,
+                    supportUnits,
+                    total,
+                    paid,
+                    allowances,
+                    new ActivityReceipt.Prospect(1, bucket.excavation[0], bucket.ore[0]),
+                    new ActivityReceipt.Prospect(2, bucket.excavation[1], bucket.ore[1]),
+                    scores);
+        }
+
         String description(long supportUnits) {
             StringBuilder text =
                     new StringBuilder("行为奖励累计进度 ")
@@ -404,6 +448,36 @@ final class ActivityLedger {
                         ? Progress.decode(row.getLong(1), row.getBytes(2))
                                 .description(row.getLong(3))
                         : new Progress().description(0);
+            }
+        } catch (IOException e) {
+            throw new SQLException("Invalid activity statistics", e);
+        }
+    }
+
+    /** Two bounded reads for the viewer only. Either of the credit rows may not exist yet. */
+    static ActivityReceipt receipt(Connection connection, UUID uuid, long hour, ServerConfig config)
+            throws SQLException {
+        byte[] player = AccountService.uuidBytes(uuid);
+        BigDecimal legacy =
+                DevelopmentRewardService.legacyValue(
+                        config, DevelopmentRewardService.legacyCounts(connection, player));
+        try (var q =
+                connection.prepareStatement(
+                        "SELECT"
+                            + " a.earned_units,a.detail,a.support_units,r.paid_contribution,r.legacy_paid"
+                            + " FROM (SELECT 1 AS seed) s LEFT JOIN player_activity_credit a ON"
+                            + " a.player_uuid=? LEFT JOIN player_development_reward r ON"
+                            + " r.player_uuid=?")) {
+            q.setBytes(1, player);
+            q.setBytes(2, player);
+            try (var row = q.executeQuery()) {
+                if (!row.next()) throw new SQLException("Missing activity receipt");
+                var state = Progress.decode(row.getLong(1), row.getBytes(2));
+                return state.receipt(
+                        hour,
+                        row.getLong(3),
+                        DevelopmentRewardService.total(legacy, row.getLong(5), state.earned),
+                        row.getLong(4));
             }
         } catch (IOException e) {
             throw new SQLException("Invalid activity statistics", e);

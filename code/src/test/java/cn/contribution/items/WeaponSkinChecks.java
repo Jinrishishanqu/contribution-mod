@@ -83,7 +83,8 @@ public final class WeaponSkinChecks {
             net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, encoded).getOrThrow();
             var body =
                     (net.minecraft.server.dialog.body.ItemBody) dialog.common().body().getFirst();
-            boolean ownPreview = cosmetic.armor() || cosmetic.key().contains("/atlas_");
+            boolean ownPreview =
+                    cosmetic.armor() || cosmetic.hat() || cosmetic.key().contains("/atlas_");
             int expectedSize = cosmetic.skin() && !ownPreview ? 96 : 16;
             check(
                     body.width() == expectedSize && body.height() == expectedSize,
@@ -108,7 +109,7 @@ public final class WeaponSkinChecks {
                                     + ".json");
             var content = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, content).getOrThrow();
-            if (cosmetic.armor()) continue;
+            if (cosmetic.armor() || cosmetic.hat()) continue;
             if (!ownPreview) {
                 var legacy =
                         JsonParser.parseString(
@@ -435,9 +436,9 @@ public final class WeaponSkinChecks {
                 !WeaponSkins.eligible(new ItemStack(Items.WOODEN_SWORD)),
                 "ordinary weapon untouched");
         System.out.println(
-                "WEAPON_SKINS_PASS: four armor sets, ten tool families, 84 animated models, native"
-                        + " models, item_name, one-shot lock, stale item, hand serialization and"
-                        + " removals");
+                "WEAPON_SKINS_PASS: 14 armor sets, 6 hats, ten tool families, 92 atlas states,"
+                    + " native models, item_name, one-shot lock, stale item, hand serialization and"
+                    + " removals");
     }
 
     private static void check(boolean condition, String message) {
@@ -654,7 +655,7 @@ public final class WeaponSkinChecks {
         }
         try (var paths = Files.walk(root.resolve("textures/item/atlas"))) {
             var pngs = paths.filter(path -> path.toString().endsWith(".png")).toList();
-            check(pngs.size() == 84, "80 equipment states and four toys");
+            check(pngs.size() == 92, "80 equipment states and twelve toys");
             for (var png : pngs) {
                 var metadata =
                         JsonParser.parseString(
@@ -668,6 +669,8 @@ public final class WeaponSkinChecks {
                         image.getHeight() == 256 && image.getWidth() == 32,
                         "animation dimensions " + png);
                 var hashes = new HashSet<Integer>();
+                int[] first = image.getRGB(0, 0, 32, 32, null, 0, 32);
+                boolean tool = !png.getParent().getFileName().toString().equals("fun");
                 for (int i = 0; i < 8; i++) {
                     int[] pixels = image.getRGB(0, i * 32, 32, 32, null, 0, 32);
                     check(
@@ -676,6 +679,14 @@ public final class WeaponSkinChecks {
                                             .count()
                                     > 50,
                             "empty frame " + png);
+                    if (tool) {
+                        for (int n = 0; n < pixels.length; n++) {
+                            int alpha = pixels[n] >>> 24;
+                            if ((alpha != 0 && alpha != 255) || alpha != (first[n] >>> 24))
+                                throw new AssertionError(
+                                        "unstable pixel silhouette " + png + " frame " + i);
+                        }
+                    }
                     hashes.add(java.util.Arrays.hashCode(pixels));
                 }
                 check(hashes.size() >= 5, "static animation " + png);

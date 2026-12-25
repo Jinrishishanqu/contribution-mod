@@ -1,0 +1,54 @@
+# 贡献值模组维基
+
+访问[项目维基](https://jinrishishanqu.github.io/contribution-mod/)，或双击 [index.html](../docs/index.html) 即可离线浏览。分享时复制整个 `docs` 目录，页面、样式、搜索、贴图和[命令工作簿](../docs/commands.xlsx)都在里面。
+
+## 先找答案
+
+- 第一次进服，先读[玩法入门](../docs/basics.html)。想查为什么还没到账，读[活跃分与贡献值奖励](../docs/rewards.html)或[签到与活动](../docs/checkin.html)。
+- 按 `/` 或 `Ctrl + K` 搜索。试试「头颅」「胸甲添翼」或 `/stock portfolio`。用方向键切换结果，回车跳转，`Esc` 关闭。
+- [合成配方](../docs/recipes.html)按工作站与用途分组。进入一类配方后可按产物或材料过滤。[武器皮肤](../docs/weapon-skins.html)与[进度条件](../docs/advancement-details.html)也能在页内筛选。
+- [命令速查](../docs/commands.html)可按命令、用途或权限过滤。点击“复制”只把示例写入剪贴板。带尖括号的模板请先替换参数。调整余额、买卖股票或修改商品前先核对目标。
+- 禁用脚本后可通过分类导航、章节目录及普通链接浏览。完整数据在可展开的补充资料中。
+
+## 修改内容
+
+[维基内容设计](../design/infrastructure/wiki-content-design.md)说明每页解决的问题。编辑时保留已有页面和章节标识符，避免收藏链接失效。
+
+| 要改什么 | 编辑位置 |
+| --- | --- |
+| 首页入口、常见问题、正文与章节 | `source/site/pages/*.json` |
+| 导航与页序、主题摘要 | `source/site/site.json`、`source/site/editorial.json` |
+| 译名和术语 | `source/site/names.json`、`source/site/translation-source.json`、`../code/tools/wiki-editorial.mjs` |
+| 物品示意、图片来源、外观清单 | `source/site/visuals.json`、`source/site/media.json` |
+| 配方、进度、皮肤数据的呈现 | `../code/tools/wiki-game-content.mjs`、`../code/tools/wiki-media.mjs` |
+| 命令权限、用途、示例、说明 | `source/catalog.json` |
+| 共享页面结构、离线链接和索引 | `../code/tools/wiki-layout.mjs`、`../code/tools/wiki-site.mjs` |
+| 显示和交互 | `../docs/assets/wiki.css`、`../docs/assets/site.js` |
+
+## 更新贴图
+
+仅在游戏资源或模组外观变化时需要重新导入。从仓库根目录执行 `python code/tools/import-wiki-media.py --assets "<解压后的 assets 目录>"`，目录下应有 `minecraft/items` 和 `minecraft/textures`。导入器使用 Pillow 和 NumPy。
+
+直接显示的贴图保留原字节，位于 `docs/assets/images/source/`。模型、动画描述和生成缩略图所需的源图存入 `documentation/source/media/`。`source/site/media.json` 用相对标识和哈希管理两处文件。合成的静态图位于 `docs/assets/images/icons/`。普通构建和浏览无需本机游戏资源目录。原版美术归原权利人所有。
+
+原版对话框预览使用游戏图集，与网站缩略图分开维护。更新游戏版本或皮肤时，在完成 Loom 依赖准备后运行 `python code/tools/index-dialog-sprites.py`。可用 `--jar` 指定同版本客户端 JAR。将生成的 `code/src/main/resources/contribution/dialog-sprites.json` 与资源一起提交。`verifyDialogs` 检查图片、语言选择和原版回退。
+
+## 生成和检查
+
+在仓库根目录执行以下命令。项目环境见[开发说明](../code/README.md)。生成器需要 Node.js 和 `@oai/artifact-tool`。开发机默认使用桌面运行时，也可将 `CONTRIBUTION_DOC_NODE` 指向 Node 可执行文件，将 `CONTRIBUTION_DOC_MODULES` 指向含该依赖的 `node_modules` 目录。Pages 直接使用生成文件，无需这些工具。
+
+```powershell
+./code/tools/update-documentation.ps1
+./code/run-gradle.ps1 verifyDocumentation --offline
+node code/tools/audit-wiki-site.mjs --desktop
+```
+
+前两步同步导出命令、生成页面、搜索索引、[单文件入口](wiki.html)和[命令工作簿](commands.xlsx)，并核对源码、设计、文档源与发布文件的指纹。修改命令表前请保留手工改动，把需要持续维护的内容写回 `source/catalog.json`。常规 `build` 已包含生成和校验。最后一步需要 Playwright 与 Edge 或 Chromium，可设置 `WIKI_BROWSER`。离线分发请复制整个 `docs/`。兼容入口 `documentation/wiki.html` 通过 `../docs/assets/` 加载图片。
+
+## 发布到 GitHub Pages
+
+仓库 [Settings → Pages](https://github.com/Jinrishishanqu/contribution-mod/settings/pages) 使用 `Deploy from a branch`，选择 `main` 的 `/docs`。这个设置只需做一次。`docs/.nojekyll` 让 Pages 原样发布静态文件，所有站内路径都相对于当前页面，站点可在 `/contribution-mod/` 子路径和本地运行。
+
+1. 保持页面名、章节锚点和历史链接稳定。修改正文或代码后运行上面的命令。生成的 HTML、搜索索引、工作簿和清单请从源文件更新。
+2. 检查 `git status`，同一次提交包含源文件、`documentation/manifest.json`、两份兼容产物和完整 `docs/`。只把公开阅读需要的文件放在 `docs/`。删除页面时清理对应旧文件，校验会报告多余文件。
+3. 推送到 `main` 后查看 [Pages 部署记录](https://github.com/Jinrishishanqu/contribution-mod/deployments)。在[线上首页](https://jinrishishanqu.github.io/contribution-mod/)核对版本，搜索 `/shop`，打开 [资源包说明](https://jinrishishanqu.github.io/contribution-mod/resourcepack.html) 和 [工作簿](https://jinrishishanqu.github.io/contribution-mod/commands.xlsx)。若首页仍是旧版，先对照部署的提交编号，再排查浏览器缓存。

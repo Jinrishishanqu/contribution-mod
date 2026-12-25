@@ -19,7 +19,7 @@ MAX_SECONDS, MAX_RUNS, MAX_PLAYERS = 60, 4096, 50000
 SIDES = {"server": "服务端", "client": "客户端"}
 SERVER_KINDS = {"join", "leave", "online_time", "account_created", "daily_checkin",
                 "event_checkin", "activity_payout", "activity_score", "activity_support",
-                "wallet", "shop_purchase", "shop_reject", "stock_trade", "stock_reject", "stock_dividend",
+                "wallet", "task", "auction", "shop_purchase", "shop_reject", "stock_trade", "stock_reject", "stock_dividend",
                 "ui_present", "company_hour", "company_dividend", "performance", "statistics_health",
                 "project_lifecycle", "project_hour", "project_redemption"}
 CLIENT_KINDS = {"client_ui_wait", "client_ui_visit", "client_ui_decode_error"}
@@ -32,9 +32,25 @@ INDUSTRIES = dict(construction_landscaping="土建园林", mining_metallurgy="�
 WALLET = dict(CHECK_IN="日常签到", EVENT_CHECK_IN="活动签到", DEVELOP="行为奖励", SHOP_BUY="商店",
               STOCK_BUY="股票买入", STOCK_SELL="股票卖出", STOCK="股票", REFUND="退还及领取",
               STOCK_DIVIDEND="股票分红", STOCK_REFUND="股票退还及领取",
+              TASK_POST="任务托管", TASK_FEE="任务手续费", TASK_REWARD="任务奖励", TASK_REFUND="任务退款",
+              AUCTION_BID="拍卖托管", AUCTION_REFUND="拍卖退款", LOTTERY_DRAW="商店抽奖",
               ADMIN="管理调整", SPEND="消费", BONUS="奖励", EXTERNAL="扩展", TAX="税费")
+AUCTION_ACTIONS = dict(bid="出价", outbid="被超越", duplicate="未发放转退", claimed="领取退款", won="中标")
+TASK_ACTIONS = dict(posted="发布", accepted="接取", abandoned="放弃", cancelled="撤回",
+                    paid="奖励到账", refunded="退款到账")
+TASK_GOALS = dict(carrots="收割成熟胡萝卜", end_stone="挖掘末地石", wheat="收割成熟小麦",
+                  obsidian="挖掘黑曜石", oak_log="砍伐橡木原木", potatoes="收割成熟马铃薯",
+                  deepslate="挖掘深板岩", nether_wart="收割成熟下界疣", stone="挖掘石头",
+                  debris="开采远古残骸", sand="挖掘沙子", wiring="铺设红石线",
+                  sticky_piston="放置黏性活塞", rails="铺设普通铁轨", crafter="制作合成器",
+                  bricks="放置石砖", comparator="放置红石比较器", hopper="放置漏斗",
+                  sea_lantern="放置海晶灯", observer="合成侦测器", powered_rail="铺设动力铁轨",
+                  glass="放置透明玻璃", dropper="合成投掷器", repeater="放置红石中继器",
+                  breeding="繁殖动物", archaeology="刷出考古物品", fishing="钓获物品",
+                  till="锄出耕地", trade="与村民交易", honey="采收蜂蜜或蜜脾",
+                  hostile="击杀敌对生物", vault="开启试炼宝库", shear="剪取生物产物")
 SURFACES = dict(contribution="贡献值", stock="股票", shop="商店", skin="皮肤")
-PAGES = dict(home="首页", profile="个人", industries="行业", checkin="签到", history="流水",
+PAGES = dict(home="首页", profile="个人", activity="个人贡献回执", industries="行业", checkin="签到", history="流水",
              ranking="排行", ranking_menu="排行菜单", accounts="账户", message="提示", market="行情",
              portfolio="持仓", detail="详情", sort="排序", chart="图表", metrics="指标", review="核对",
              receipt="回执", sectors="行业概况", rules="规则", catalog="目录", admin="管理",
@@ -83,7 +99,7 @@ def names():
     except (OSError, ValueError, KeyError, TypeError):
         pass
     try:
-        items.update(json.loads((root / "wiki/content/names.json").read_text("utf-8")))
+        items.update(json.loads((root / "documentation/source/site/names.json").read_text("utf-8")))
     except (OSError, ValueError, TypeError):
         pass
     for action, verb in ACTIONS.items():
@@ -181,6 +197,8 @@ class Report:
         self.buyers, self.participants = defaultdict(set), defaultdict(set)
         self.cosmetics, self.rules, self.project_names = names()
         self.wallet, self.shop, self.popular = (defaultdict(Counter) for _ in range(3))
+        self.tasks, self.activity_pages = defaultdict(Counter), Counter()
+        self.task_money, self.auctions = Counter(), Counter()
         self.scores, self.sectors, self.by_rule = (defaultdict(Counter) for _ in range(3))
         self.trades, self.rejects = defaultdict(Counter), defaultdict(Counter)
         self.phases, self.redemptions = Counter(), Counter()
@@ -281,11 +299,40 @@ class Report:
             self.amounts[kind] += number(row, "amount")
         elif kind == "wallet":
             value = number(row, "delta", -(2**63))
-            label = WALLET.get(token(row, "type"), "其他")
-            if "flow" in row:
-                label = WALLET.get(token(row, "flow"), label)
+            flow = token(row, "type")
+            if "flow" in row and token(row, "flow") in WALLET:
+                flow = row["flow"]
+            label = WALLET.get(flow, "其他")
             for name in (label, "合计"):
                 add(self.wallet[name], income=max(0, value), spent=max(0, -value), net=value)
+            if flow in ("TASK_REWARD", "TASK_POST", "TASK_REFUND", "TASK_FEE"):
+                bucket = flow
+                if flow == "TASK_REWARD":
+                    change = row.get("income_delta")
+                    if type(change) is not int or change not in (0, value) or value <= 0:
+                        bucket = "unknown"
+                    else:
+                        bucket = "system" if change else "transfer"
+                elif (value >= 0 if flow in ("TASK_POST", "TASK_FEE") else value <= 0):
+                    bucket = "unknown"
+                self.task_money[bucket] += value
+        elif kind == "auction":
+            action = token(row, "action")
+            require(action in AUCTION_ACTIONS)
+            amount = number(row, "amount", 1, 2**31 - 1)
+            self.auctions[action] += 1
+            if action == "won":
+                self.auctions["settled"] += amount
+            if action in ("bid", "claimed"):
+                self.players["auction_active"].add(pid)
+        elif kind == "task":
+            action = token(row, "action")
+            require(action in TASK_ACTIONS)
+            goal = TASK_GOALS.get(token(row, "goal"), "未收录任务")
+            number(row, "reward", 5, 200)
+            self.tasks[goal][action] += 1
+            if action not in {"paid", "refunded"}:
+                self.players["task_active"].add(pid)
         elif kind == "activity_score":
             raw, disc = number(row, "raw_points") * 20, number(row, "discounted_units")
             paid, hour, day = (number(row, k) for k in ("paid_units", "hour_lost_units", "day_lost_units"))
@@ -349,6 +396,8 @@ class Report:
             mode = token(row, "mode")
             require(mode in ("vanilla", "client"))
             self.pages[surface][mode] += 1
+            if row["surface"] == "contribution" and row.get("page") == "activity":
+                self.activity_pages[mode] += 1
         self.players[kind].add(pid)
 
     def client(self, kind, row):
@@ -433,9 +482,10 @@ class Report:
         out.extend(["", "## 活跃与签到", "", "人数按服务端假名去重。跨服或重置密钥后可能重复计人。"
                     "在线含挂机，只累加新增秒数。计分人数只含实际增加行为进度的玩家。"])
         active = set().union(*(self.players[t] for t in ("join", "online_time", "earned", "daily_checkin",
-                             "event_checkin", "shop_purchase", "stock_trade", "ui_present")))
+                             "event_checkin", "shop_purchase", "stock_trade", "ui_present", "task_active",
+                             "auction_active")))
         if active:
-            out.append(f"\n观察到 {len(active)} 名活跃玩家，按进服、在线、有效计分、签到、成交或收到界面中的任一项计入。")
+            out.append(f"\n观察到 {len(active)} 名活跃玩家，按进服、在线、有效计分、签到、主动操作任务或拍卖、成交或收到界面中的任一项计入。")
         if k["online_time"]:
             out.append(f"\n累计在线 {a['online_time'] / 3600:.2f} 人时（{a['online_time']} 秒）。")
         labels = {"join": "进入服务器", "online_time": "在线记录", "earned": "有效行为计分",
@@ -452,6 +502,31 @@ class Report:
                   [(n, c["n"], c["income"], c["spent"], c["net"]) for n, c in ranked(self.wallet)])
         else:
             out.append("\n" + NO_DATA)
+        if self.task_money:
+            m = self.task_money
+            out.extend(["", "### 任务资金拆分", "",
+                        f"系统增发 {m['system']} 点，玩家委托转入 {m['transfer']} 点，手续费 {-m['TASK_FEE']} 点。"
+                        "上述金额已计入钱包。"])
+            if "unknown" in m:
+                out.append(f"来源或方向未确认的流水净额 {m['unknown']} 点。缺少可靠的累计收入变化，暂不推算托管增量。")
+            else:
+                delta = -m["TASK_POST"] - m["TASK_REFUND"] - m["transfer"]
+                out.append(f"按本批流水推算，委托本金托管净增 {delta} 点（含待领）。"
+                           "仅在全服同窗、无漏记时成立。负数可来自以前的委托。")
+        if self.auctions or "拍卖托管" in self.wallet or "拍卖退款" in self.wallet:
+            out.extend(["", "### 拍卖", ""])
+            if self.auctions:
+                table(out, " ".join(AUCTION_ACTIONS.values()),
+                      [tuple(self.auctions[k] for k in AUCTION_ACTIONS)])
+                out.append(f"观察到中标金额 {self.auctions['settled']} 点。中标仅结转已有托管，不重复扣款。")
+            out.append("拍卖托管与退款的差额还会受跨期出价和待退金额影响。出价次数含本人补价，不能当作成交次数。")
+        if self.tasks:
+            out.extend(["", "## 任务与委托", "",
+                        "按模板统计已提交的操作次数。系统任务无需玩家发布，接取后可放弃再领。"
+                        "到账可能跨期或发生在离线时，不能据此推算完成率。金额只计入钱包收支。"])
+            table(out, "任务模板 " + " ".join(TASK_ACTIONS.values()),
+                  [(name, *(counts[action] for action in TASK_ACTIONS))
+                   for name, counts in sorted(self.tasks.items())])
         out.extend(["", "## 活跃分与上限损失", ""])
         if self.scores:
             out.append("下表均为活跃分。原始分先折减，再依次扣除小时和日上限损失。"
@@ -597,6 +672,9 @@ class Report:
         if self.pages:
             table(out, "服务端发送 原版对话框 专用客户端",
                   [(n, c["vanilla"], c["client"]) for n, c in sorted(self.pages.items())])
+            if self.activity_pages:
+                out.append(f"其中个人贡献回执发往原版对话框 {self.activity_pages['vanilla']} 次，"
+                           f"发往专用客户端 {self.activity_pages['client']} 次。")
         else:
             out.append("服务端页面发送" + NO_DATA)
         table(out, "客户端访问 次数 平均停留（秒） 提取次数 间隔≥100毫秒 最长间隔（毫秒） 提取≥50毫秒",

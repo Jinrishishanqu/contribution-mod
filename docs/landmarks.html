@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="输入 /facility，按产物找机器，查看取货位置、启停说明和监控历史。遇到故障可指定一名玩家维修，完工后会收到提醒。"><title>设施管理系统 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="landmarks"><a class="skip-link" href="#landmarks">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="landmarks" data-page-title="设施管理系统">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>服务器社区</div>
+        <h1>设施管理系统</h1>
+        <div class="prose">
+          <p class="lead">输入 <code>/facility</code>，按产物找机器，查看取货位置、启停说明和监控历史。遇到故障可指定一名玩家维修，完工后会收到提醒。</p>
+          <dl class="facts"><div><dt>设施目录</dt><dd><code>/facility</code></dd></div><div><dt>物资导航</dt><dd><code>/facility lookup</code></dd></div><div><dt>维修待办</dt><dd><code>/facility todo</code></dd></div><div><dt>设施历史</dt><dd><code>/facility history</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#landmarks-查找">按物资、名称或编号找设施</a><a href="#landmarks-手册">从手册确认取货点和开关</a><a href="#landmarks-报修">报告故障和完成维修</a><a href="#landmarks-记录">写交接记录或发布全服公告</a><a href="#landmarks-监控">查看按钮操作与方块变化</a><a href="#landmarks-登记">登记新设施与多人维护</a><a href="#landmarks-维护">归档、还原、封存与永久删除</a><a href="#landmarks-旧命令">旧版命令与已有设施</a><a href="#landmarks-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="landmarks-查找">
+<h2>按物资、名称或编号找设施</h2>
+<p>要取海晶灯，在首页搜“海晶灯”，或打开「物资导航」输入 <code>/facility lookup 海晶灯</code>。手持物品时点「主手物品」或输入 <code>/facility held</code>。主手物品和完整 ID 只查完整词条。用主手查石头时，红石粉和圆石不会混进来。想扩大范围，可以点「查相关物资」或输入一部分名称。点击结果进入手册，核对服号、维度和参观状态，再复制取货点。</p>
+<p>文字检索先列完整词条，再列部分匹配。相同精度下按主产物、副产物、仓储、别名排序，原料不参与。核实时间表示上一次人工核对，库存与机器状态以现场为准。设施改坐标、换维度或换服后，旧点位会暂停复制。编辑人打开手册「位置」核对并保存后恢复。取货仓库没搬时可原样确认。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">想做什么</th><th scope="col">操作</th></tr></thead>
+<tbody>
+<tr><td>找一处机器或建筑</td><td>用 <code>/facility search 全物品</code> 搜索设施名、建设者和设计者。</td></tr>
+<tr><td>只看本服开放的机器</td><td>在 <code>/facility filter</code> 填入服务器编号，类型选「机器」，参观状态选「开放」。</td></tr>
+<tr><td>查看自己能维护的设施</td><td>在筛选的范围里选择「我能编辑」。</td></tr>
+<tr><td>查看已知编号</td><td>用 <code>/facility view 7</code> 打开 7 号设施。下文均以这个编号为例。</td></tr>
+<tr><td>找已被替换的老机器</td><td>从「设施历史」或 <code>/facility history</code> 查公开归档。</td></tr>
+</tbody>
+</table></div>
+<p>目录每页六条，最近修改的排在前面。悬停查看位置，点击阅读详情。前往之前请核对服务器、维度和参观状态。目录不提供传送。</p>
+</section>
+<section class="wiki-section" id="landmarks-手册">
+<h2>从手册确认取货点和开关</h2>
+<p>点「使用手册」或执行 <code>/facility manual 7</code>。编辑人可以分节填写，保存时只更新当前一节。表单会带入已有内容，清空某一项再保存就会移除该项。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">章节</th><th scope="col">建议填写</th><th scope="col">编辑示例</th></tr></thead>
+<tbody>
+<tr><td>物资</td><td>主要产物、副产物、原料与耗材、参考效率和单位。多种物品可用顿号分开。</td><td><code>/facility manual 7 goods</code></td></tr>
+<tr><td>仓储</td><td>登记可取用的物资和常用别名。多项用顿号、逗号、分号或空格隔开。可从主手添加物品，核对后点「保存并确认已核实」。</td><td><code>/facility manual 7 storage</code></td></tr>
+<tr><td>位置</td><td>分别标记入口、开关、挂机点和取货点。坐标用空格或逗号分隔。</td><td><code>/facility manual 7 places</code></td></tr>
+<tr><td>启停</td><td>开机前检查哪些设备、启动顺序、停机条件及停机顺序。</td><td><code>/facility manual 7 steps</code></td></tr>
+<tr><td>须知</td><td>使用限制、相关设施编号和维护联系方式。</td><td><code>/facility manual 7 rules</code></td></tr>
+</tbody>
+</table></div>
+<p>与设施在同一服务器、同一维度时，可将脚下方块坐标填入某一项，再核对保存。若设施迁到其他服务器或维度，手册会提示原坐标的归属。再次保存位置前请逐项核对。</p>
+</section>
+<section class="wiki-section" id="landmarks-报修">
+<h2>报告故障和完成维修</h2>
+<ul><li>从「报修与维修」或 <code>/facility repairs 7</code> 查看历史。如果已有相同故障的待办，先打开报修单了解进展。</li><li>用 <code>/facility repair 7</code> 报修，填写一位已建账户的玩家名，例如 <code>@Steve</code>。维修人可以离线，也能指定自己。</li><li>写明故障位置、现象和已做的处理，例如「北侧三号分拣器溢出，已关进料」。描述公开，限单行 120 字，每人每 30 秒可报修一次。</li><li>维修人用 <code>/facility todo</code> 打开「我的待办」。修好后进入详情，点击「已恢复 · 结束报修」。在群里协调修好后，申报人也可以从「我的报修」确认恢复，系统会通知维修人。</li></ul>
+<p>提交时维修人收到提醒，完成时申报人收到反馈。离线期间的提醒在登录后发送。申报人可随时用 <code>/facility reported</code> 查看自己报过的故障。报修单有独立编号，例如 <code>/facility ticket 6</code> 查看第 6 号报修单。</p>
+<p>报修和完工都会自动发布公告。报修不会停机，也不会更改参观状态。如需暂停使用，请联系编辑人把设施改为「维护中」。</p>
+</section>
+<section class="wiki-section" id="landmarks-记录">
+<h2>写交接记录或发布全服公告</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">用途</th><th scope="col">查看与发布</th><th scope="col">撤回规则</th></tr></thead>
+<tbody>
+<tr><td>给这台机器留记录</td><td><code>/facility notes 7</code> 查记录，<code>/facility write 7</code> 写交接事项、运行情况或调试心得。每条最多 168 字，每人每 30 秒可写一条。</td><td>作者、创建者或管理员可从列表撤回正文，原作者和时间保留。</td></tr>
+<tr><td>向全服发布通知</td><td><code>/facility board</code> 打开设施公告栏，<code>/facility announce</code> 发布公告。每条最多 120 字，每人每分钟可发一条。</td><td>作者或管理员可在详情中撤下手写公告。报修和完工的自动公告不能单独撤下。</td></tr>
+</tbody>
+</table></div>
+<p>手写记录和公告都会署名并公开，换服仍有冷却。请勿填写隐私信息、半角竖线或换行。</p>
+</section>
+<section class="wiki-section" id="landmarks-监控">
+<h2>查看按钮操作与方块变化</h2>
+<p>所有玩家都能在「监控历史」或 <code>/facility monitor 7</code> 查阅公开设施的历史。点开一条可看北京时间、坐标、操作人或自动变化标记、区域版本，以及变化前后的方块状态。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">筛选</th><th scope="col">示例</th><th scope="col">记录内容</th></tr></thead>
+<tbody>
+<tr><td>玩家</td><td><code>/facility monitor 7 player 1</code></td><td>直接操作该位置的玩家，例如按下按钮。成功交互时方块状态可能保持不变。</td></tr>
+<tr><td>自动</td><td><code>/facility monitor 7 auto 1</code></td><td>例如按钮自行弹起、相邻红石灯亮起。系统不会把后续连锁变化都记到按按钮的人名下。</td></tr>
+<tr><td>区域</td><td><code>/facility monitor 7 area 1</code></td><td>查看谁改了监控范围、何时修改以及改动前后的设置。</td></tr>
+</tbody>
+</table></div>
+<p>每处设施可监控一个长方体。编辑人用 <code>/facility area 7</code> 填入同一服务器、同一维度的两角方块坐标。边界都计入，每边最多 16 格，总体积最多 256 格。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">监控目标</th><th scope="col">起点和终点</th><th scope="col">结果</th></tr></thead>
+<tbody>
+<tr><td>单个按钮</td><td>两栏都填 <code>100 64 -20</code></td><td>仅记录这个方块。</td></tr>
+<tr><td>一层电路</td><td><code>100 64 -20</code> 至 <code>115 64 -5</code></td><td>16 × 1 × 16，共 256 格，可以保存。</td></tr>
+<tr><td>两层同样的电路</td><td><code>100 64 -20</code> 至 <code>115 65 -5</code></td><td>共 512 格，超过上限。请缩小范围。</td></tr>
+</tbody>
+</table></div>
+<p>建议只圈开关和关键电路。记录通常约 2 秒后可查，跨服修改设置约 5 秒同步。极高频变化超限后会汇总。每处设施的玩家记录和自动记录各保留最近约 8192 条，区域改动保留至设施被删除。监控不记录箱内物品明细。</p>
+<p>「关闭并保留历史」可暂停采集。更改同一维度内的设施展示坐标不会移动监控范围。要把设施改到其他服务器或维度，先关闭监控，再到新位置设置范围。</p>
+</section>
+<section class="wiki-section" id="landmarks-登记">
+<h2>登记新设施与多人维护</h2>
+<p>站到希望公开的位置，执行 <code>/facility new</code>。表单预填当前服务器、维度、脚下方块坐标和当前北京时间。落成时间可按实际日期修改，点「取当前位置」可重新定位。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">栏目</th><th scope="col">填写建议</th></tr></thead>
+<tbody>
+<tr><td>名称与类型</td><td>用能区分同类设施的名字，如「北站蓝冰机」。可选建筑、机器、功能设施、交通、仓储、农场、景观、遗址或其他。</td></tr>
+<tr><td>参观状态</td><td>选择开放、请先联系、维护中或暂停参观。状态只作提示，设施仍显示坐标。</td></tr>
+<tr><td>介绍与须知</td><td>概述用途、到达方式和使用限制，每项最多 90 字。详细步骤可在登记后写进手册。</td></tr>
+<tr><td>建设者与设计者</td><td>可署名多人，包括未入服的原作者。用逗号或顿号分隔。署名不会授予编辑权。</td></tr>
+<tr><td>共同编辑人</td><td>填写最多四位已有账户的玩家名，用逗号分隔。创建者始终保有编辑权。</td></tr>
+</tbody>
+</table></div>
+<p>用 <code>/facility edit 7</code> 更新信息。共同编辑人能改基本资料、手册和监控区域。只有创建者和管理员能改署名与编辑权限。表单每步有效 10 分钟，换服或断线会丢弃草稿。多人同时修改时请重新打开最新版核对。</p>
+</section>
+<section class="wiki-section" id="landmarks-维护">
+<h2>归档、还原、封存与永久删除</h2>
+<p>设备换代时请归档，登记错误且无需保留记录时才删除。归档后所有玩家仍能查看历史资料和坐标。需要限制查阅时，请联系管理员封存。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">操作</th><th scope="col">执行者</th><th scope="col">确认后的变化</th></tr></thead>
+<tbody>
+<tr><td><code>/facility archive 7</code></td><td>创建者或管理员</td><td>移出主目录，保留手册、手写记录、维修与监控历史。停止监控，暂停待办和未处理的报修提醒，隐藏相关自动公告。</td></tr>
+<tr><td><code>/facility restore 7</code></td><td>创建者或管理员</td><td>恢复原编号、权限和记录。待办和此前启用的监控继续运行。</td></tr>
+<tr><td><code>/facility seal 7</code></td><td>管理员</td><td>仅创建者和管理员可以查阅，仅管理员可以还原或删除。</td></tr>
+<tr><td><code>/facility delete 7</code></td><td>创建者或管理员</td><td>永久删除设施资料、手册、记录、监控历史、维修单、关联提醒与自动公告。无法还原，世界中的方块不受影响。</td></tr>
+</tbody>
+</table></div>
+<p>删除会解除<a class="wikilink" href="chronicle.html#chronicle">大事记</a>与设施的关联，原有正文、署名和纪念票仍保留。</p>
+</section>
+<section class="wiki-section" id="landmarks-旧命令">
+<h2>旧版命令与已有设施</h2>
+<p>原来的地标已沿用原编号、位置、署名和编辑权限，无需重新登记。<code>/landmark</code> 仍可使用旧语法。手册、监控、报修和公告等新功能请用 <code>/facility</code>。</p>
+<p>管理员使用旧命令 <code>/landmark archive 7</code> 处理他人的设施时仍会封存。要保留公开历史，请改用 <code>/facility archive 7</code>。更多示例见<a class="wikilink" href="commands-community.html#commands-community">社区命令</a>。</p>
+</section>
+<section class="wiki-section" id="landmarks-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/building.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/building.png" alt="中央仓库，查服务器、维度、坐标和使用须知，从详情进入手册、监控和报修。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>中央仓库</strong><small>安装模组 · 2560 × 1351</small></div>查服务器、维度、坐标和使用须知，从详情进入手册、监控和报修。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/facility.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/facility.png" alt="设施目录，示例存档登记了一座中央仓库，目录可按条件查找设施。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>设施目录</strong><small>安装模组 · 2560 × 1351</small></div>示例存档登记了一座中央仓库，目录可按条件查找设施。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/create.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/create.png" alt="登记设施，用左右键切换设施类型和参观状态。坐标与落成时间已预填，继续后填写说明和署名。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>登记设施</strong><small>安装模组 · 2560 × 1351</small></div>用左右键切换设施类型和参观状态。坐标与落成时间已预填，继续后填写说明和署名。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/monitor.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/monitor.png" alt="监控范围，用两个角点选区。单轴至多 16 格，总计最多 256 格。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>监控范围</strong><small>安装模组 · 2560 × 1351</small></div>用两个角点选区。单轴至多 16 格，总计最多 256 格。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/repair.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/repair.png" alt="设施报修，填写故障现象并指定维修人，完成后申报人可收到通知。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>设施报修</strong><small>安装模组 · 2560 × 1351</small></div>填写故障现象并指定维修人，完成后申报人可收到通知。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="profiles.html#profiles"><small>上一篇</small>个人主页与收藏图鉴</a><a href="chronicle.html#chronicle"><small>下一篇</small>服务器大事记</a></footer>
+      </article>
+      <nav class="toc" id="toc-landmarks" aria-label="本页目录"><strong>本页目录</strong><a href="#landmarks-查找">按物资、名称或编号找设施</a><a href="#landmarks-手册">从手册确认取货点和开关</a><a href="#landmarks-报修">报告故障和完成维修</a><a href="#landmarks-记录">写交接记录或发布全服公告</a><a href="#landmarks-监控">查看按钮操作与方块变化</a><a href="#landmarks-登记">登记新设施与多人维护</a><a href="#landmarks-维护">归档、还原、封存与永久删除</a><a href="#landmarks-旧命令">旧版命令与已有设施</a><a href="#landmarks-screens">游戏实拍</a><a class="to-top" href="#landmarks">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

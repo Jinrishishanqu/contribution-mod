@@ -1,0 +1,1 @@
+ALTER TABLE facility_manual ADD COLUMN place_review BOOLEAN NOT NULL DEFAULT FALSE;

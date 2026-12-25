@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="抽一次要花多少、可能抽中什么，都可以在扣款前查看。默认关闭，由主服配置奖池。"><title>商店抽奖 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="lottery"><a class="skip-link" href="#lottery">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="lottery" data-page-title="商店抽奖">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>商店与股票</div>
+        <h1>商店抽奖</h1>
+        <div class="prose">
+          <p class="lead">抽一次要花多少、可能抽中什么，都可以在扣款前查看。默认关闭，由主服配置奖池。</p>
+          <dl class="facts"><div><dt>入口</dt><dd><code>/shop lottery</code></dd></div><div><dt>查看记录</dt><dd><code>/shop lottery mine</code></dd></div><div><dt>领取实物</dt><dd><code>/shop claim</code></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#lottery-概率">先看自己的可抽列表</a><a href="#lottery-确认">确认与领奖</a><a href="#lottery-设置">主服如何开放</a><a href="#lottery-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="lottery-概率">
+<h2>先看自己的可抽列表</h2>
+<p>打开 <code>/shop lottery</code>，查看单次价格、奖励和概率。已经拥有或在<a class="wikilink" href="auction.html#auction">拍卖场</a>领先的永久外观会被排除。趣味实物可以重复抽到。你的列表可能和其他玩家不同。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">示例奖池</th><th scope="col">首次可抽</th><th scope="col">已拥有该称号后</th></tr></thead>
+<tbody>
+<tr><td>方糖骰子，权重 3</td><td>3 / 4，75%</td><td>1 / 1，100%</td></tr>
+<tr><td>掉线前一刻，权重 1</td><td>1 / 4，25%</td><td>从列表排除</td></tr>
+</tbody>
+</table></div>
+<p>单项概率等于该项权重除以当前可抽权重之和。示例仅解释算法，实际奖池以核对页为准。没有可抽奖励时不会扣款。</p>
+</section>
+<section class="wiki-section" id="lottery-确认">
+<h2>确认与领奖</h2>
+<ul><li>点「核对抽奖」查看本次费用和概率。只有再次确认才提交。若价格、奖品或权重发生变化，请重新核对。</li><li>永久外观直接解锁，在<a class="wikilink" href="shop.html#shop">商店</a>的已拥有列表使用。实物进入待发队列，用 <code>/shop claim</code> 领取。</li><li>断线后先用 <code>/shop lottery mine</code> 看最近五次结果，再查 <code>/contribution history source=contribution:lottery</code>。重新确认新一抽会再次消费。</li></ul>
+</section>
+<section class="wiki-section" id="lottery-设置">
+<h2>主服如何开放</h2>
+<p>在<a class="wikilink" href="config.html#config">服务器配置</a>的顶层加入 <code>lottery</code>，由主服启动时发布到共享数据库。其他节点读取同一份奖池。下面的例子每次花费 10 点。</p>
+<pre class="code" data-language="json"><code>{
+  &quot;lottery&quot;: {
+    &quot;price&quot;: 10,
+    &quot;weights&quot;: {
+      &quot;fun:sugar_die&quot;: 3,
+      &quot;vanity/sleep&quot;: 1
+    }
+  }
+}</code></pre>
+<p>价格为正整数。配置 1 至 12 个有效条目，权重为 1 至 1,000,000 的整数。使用商店外观键或 <code>fun:</code> 加趣味实物键。默认 <code>price</code> 为 0，<code>weights</code> 为空对象。奖池校验失败时停止抽取。</p>
+</section>
+<section class="wiki-section" id="lottery-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/lottery.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/lottery.png" alt="商店抽奖，默认配置未开放奖池。实际开放情况以服务器设置为准。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>商店抽奖</strong><small>安装模组 · 2560 × 1351</small></div>默认配置未开放奖池。实际开放情况以服务器设置为准。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="auction.html#auction"><small>上一篇</small>三日拍卖场</a><a href="titles.html#titles"><small>下一篇</small>称号与名片</a></footer>
+      </article>
+      <nav class="toc" id="toc-lottery" aria-label="本页目录"><strong>本页目录</strong><a href="#lottery-概率">先看自己的可抽列表</a><a href="#lottery-确认">确认与领奖</a><a href="#lottery-设置">主服如何开放</a><a href="#lottery-screens">游戏实拍</a><a class="to-top" href="#lottery">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

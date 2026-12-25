@@ -284,9 +284,10 @@ public final class StatisticsService {
                 || actor.getGameProfile().name().regionMatches(true, 0, "bot_", 0, 4)) return;
         MinecraftServer server = actor.level().getServer();
         long day = RuleManager.day(server);
+        long now = System.currentTimeMillis();
         var key =
                 new ActivityLedger.Key(
-                        actor.getUUID(), System.currentTimeMillis() / 3_600_000L, rule, day);
+                        actor.getUUID(), now / 3_600_000L, rule, day, now / 5000L * 5);
         if (!accumulate(server, activityBuffer, key, quantity)) return;
         firstBufferedActivityDay = Math.min(firstBufferedActivityDay, day);
     }
@@ -745,7 +746,11 @@ public final class StatisticsService {
                         new DataOutputStream(
                                 new BufferedOutputStream(Channels.newOutputStream(channel)))) {
             output.writeInt(
-                    !batch.modern ? 0x43535535 : batch.datedActivity() ? 0x43535537 : 0x43535536);
+                    !batch.modern
+                            ? 0x43535535
+                            : batch.timedActivity()
+                                    ? 0x43535538
+                                    : batch.datedActivity() ? 0x43535537 : 0x43535536);
             output.writeLong(batch.id.getMostSignificantBits());
             output.writeLong(batch.id.getLeastSignificantBits());
             output.writeLong(batch.sequence);
@@ -825,7 +830,8 @@ public final class StatisticsService {
                     && format != 0x43535534
                     && format != 0x43535535
                     && format != 0x43535536
-                    && format != 0x43535537) {
+                    && format != 0x43535537
+                    && format != 0x43535538) {
                 throw new IOException("Unsupported statistics journal version");
             }
             UUID id = new UUID(input.readLong(), input.readLong());
@@ -881,7 +887,9 @@ public final class StatisticsService {
             if (modern) {
                 int count = boundedCount(input.readInt());
                 for (int i = 0; i < count; i++) {
-                    var key = ActivityLedger.Key.read(input, format >= 0x43535537);
+                    var key =
+                            ActivityLedger.Key.read(
+                                    input, format >= 0x43535537, format >= 0x43535538);
                     long quantity = input.readLong();
                     if (quantity <= 0 || scores.put(key, quantity) != null)
                         throw new IOException("Invalid activity journal quantity");
@@ -969,27 +977,20 @@ public final class StatisticsService {
         }
         Map<IndustryDayKey, Long> industryDeltas = new HashMap<>(batch.industry);
         Map<PlayerIndustryKey, Long> playerIndustryDeltas = new HashMap<>(batch.playerIndustry);
-        RuleSnapshot snapshot = RuleManager.snapshot(batch.configHash);
-        if (snapshot == null
-                && !Arrays.equals(configHash, batch.configHash)
-                && (!batch.distance.isEmpty() || !batch.measured.isEmpty()))
-            throw new SQLException(
-                    "Historical distance rule snapshot is missing; recovery batch retained");
-        GameEventRules batchRules =
-                snapshot == null && Arrays.equals(configHash, batch.configHash)
-                        ? eventRules
-                        : snapshot == null
-                                ? GameEventRules.loadBuiltIn()
-                                : new GameEventRules(snapshot.events);
-        convertDistance(
-                connection, batch.distance, industryDeltas, playerIndustryDeltas, batchRules);
-        MeasuredStatistics.apply(
-                connection,
-                config.serverId,
-                batch.measured,
-                batchRules,
-                industryDeltas,
-                playerIndustryDeltas);
+        if (!batch.distance.isEmpty() || !batch.measured.isEmpty()) {
+            GameEventRules rules = batchRules(batch.configHash);
+            if (!batch.distance.isEmpty())
+                convertDistance(
+                        connection, batch.distance, industryDeltas, playerIndustryDeltas, rules);
+            if (!batch.measured.isEmpty())
+                MeasuredStatistics.apply(
+                        connection,
+                        config.serverId,
+                        batch.measured,
+                        rules,
+                        industryDeltas,
+                        playerIndustryDeltas);
+        }
         List<Map.Entry<IndustryDayKey, Long>> industryEntries =
                 new ArrayList<>(industryDeltas.entrySet());
         industryEntries.sort(
@@ -1081,10 +1082,51 @@ public final class StatisticsService {
             statement.executeBatch();
         }
         PlayerDevelopmentTotals.refresh(connection, changedPlayers);
+        if (!batch.player.isEmpty() || !playerIndustryDeltas.isEmpty()) {
+            // One grouped write per nonempty, accepted batch. A journal retry exits above.
+            try (var totals =
+                    new cn.contribution.monthly.MonthlyBuild(connection, config.rewards.timeZone)) {
+                for (var entry : batch.player.entrySet()) {
+                    var blocks = entry.getValue();
+                    totals.blocks(entry.getKey().uuid, blocks.placed, blocks.mined);
+                }
+                for (var entry : playerIndustryDeltas.entrySet()) {
+                    var key = entry.getKey();
+                    totals.industry(key.uuid, key.industry, entry.getValue());
+                }
+                totals.flush();
+            }
+        }
         if (!batch.activity.isEmpty()) {
             RewardConfigGuard.require(connection, config);
-            ActivityLedger.apply(connection, batch.activity, config.serverId);
+            if (batch.timedActivity()) {
+                // Preserve the original per-hour score order and rounding. Only the objective
+                // counter needs finer capture times, never the economic or company ledgers.
+                var work = new HashMap<ActivityLedger.Key, Long>();
+                var progress = new cn.contribution.task.TaskProgress();
+                batch.activity.forEach(
+                        (k, n) -> {
+                            work.merge(
+                                    new ActivityLedger.Key(
+                                            k.uuid(), k.hour(), k.rule(), k.gameDay()),
+                                    n,
+                                    StatisticMath::add);
+                            progress.record(k.uuid(), k.rule().key(), k.bucket(), n);
+                        });
+                ActivityLedger.apply(connection, work, config.serverId);
+                progress.apply(connection);
+            } else ActivityLedger.apply(connection, batch.activity, config.serverId);
         }
+    }
+
+    /** Rule changes require a full drain. Only recovery may need an older mapping. */
+    GameEventRules batchRules(byte[] requiredHash) throws SQLException {
+        if (Arrays.equals(configHash, requiredHash)) return eventRules;
+        RuleSnapshot historical = RuleManager.snapshot(requiredHash);
+        if (historical == null)
+            throw new SQLException(
+                    "Historical distance rule snapshot is missing; recovery batch retained");
+        return new GameEventRules(historical.events);
     }
 
     private void convertDistance(
@@ -1094,9 +1136,6 @@ public final class StatisticsService {
             Map<PlayerIndustryKey, Long> playerIndustryDeltas,
             GameEventRules batchRules)
             throws SQLException {
-        if (raw.isEmpty()) {
-            return;
-        }
         List<Map.Entry<DistanceDayKey, Long>> entries = new ArrayList<>(raw.entrySet());
         entries.sort(
                 Comparator.comparingLong(
@@ -1186,6 +1225,13 @@ public final class StatisticsService {
         return database.transaction(c -> ActivityLedger.summary(c, uuid));
     }
 
+    public CompletableFuture<ActivityReceipt> activityReceipt(UUID uuid) {
+        return database.transaction(
+                c ->
+                        ActivityLedger.receipt(
+                                c, uuid, System.currentTimeMillis() / 3_600_000L, config));
+    }
+
     public CompletableFuture<String> playerSummary(UUID uuid) {
         return playerSummaryData(uuid).thenApply(PlayerSummary::description);
     }
@@ -1232,9 +1278,13 @@ public final class StatisticsService {
     }
 
     public void activate(RuleSnapshot snapshot) {
+        activate(snapshot, snapshot.hash());
+    }
+
+    void activate(RuleSnapshot snapshot, byte[] publishedHash) {
         if (!isDrained())
             throw new IllegalStateException("Cannot change rules with pending statistics");
-        configHash = snapshot.hash();
+        configHash = publishedHash.clone();
         activeRuleHash = configHash.clone();
         eventRules = new GameEventRules(snapshot.events);
     }
@@ -1406,9 +1456,11 @@ public final class StatisticsService {
             // CSU6 keeps its undated marker even when it contains no scores.
             // Cache the minimum so checking a pending batch does not scan every rule per tick.
             boolean dated = firstActivityDay != ActivityLedger.UNDATED;
+            boolean timed =
+                    !activity.isEmpty() && activity.keySet().iterator().next().bucket() >= 0;
             firstActivityDay = dated ? Long.MAX_VALUE : ActivityLedger.UNDATED;
             for (var key : activity.keySet()) {
-                if (dated != (key.gameDay() >= 0))
+                if (dated != (key.gameDay() >= 0) || timed != (key.bucket() >= 0))
                     throw new IllegalArgumentException("Mixed activity journal versions");
                 firstActivityDay = Math.min(firstActivityDay, key.gameDay());
             }
@@ -1416,6 +1468,10 @@ public final class StatisticsService {
 
         private boolean datedActivity() {
             return firstActivityDay != ActivityLedger.UNDATED;
+        }
+
+        private boolean timedActivity() {
+            return !activity.isEmpty() && activity.keySet().iterator().next().bucket() >= 0;
         }
 
         Batch(

@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "title": "贡献值模组维基",
+    "shortTitle": "贡献值维基",
+    "description": "查收信件、参加服务器活动、翻阅周报。查找设施与玩家，了解贡献值、任务、拍卖、股票和装备。"
+  },
+  "nav": [
+    {
+      "title": "新手指南",
+      "items": [
+        {
+          "page": "home"
+        },
+        {
+          "page": "basics"
+        },
+        {
+          "page": "features"
+        },
+        {
+          "page": "interface"
+        }
+      ]
+    },
+    {
+      "title": "贡献值与任务",
+      "items": [
+        {
+          "page": "account"
+        },
+        {
+          "page": "development"
+        },
+        {
+          "page": "statistics"
+        },
+        {
+          "page": "rewards"
+        },
+        {
+          "page": "checkin"
+        },
+        {
+          "page": "tasks"
+        }
+      ]
+    },
+    {
+      "title": "服务器社区",
+      "items": [
+        {
+          "page": "mail"
+        },
+        {
+          "page": "events"
+        },
+        {
+          "page": "weekly"
+        },
+        {
+          "page": "profiles"
+        },
+        {
+          "page": "landmarks"
+        },
+        {
+          "page": "chronicle"
+        }
+      ]
+    },
+    {
+      "title": "商店与股票",
+      "items": [
+        {
+          "page": "shop"
+        },
+        {
+          "page": "auction"
+        },
+        {
+          "page": "lottery"
+        },
+        {
+          "page": "titles"
+        },
+        {
+          "page": "stock"
+        },
+        {
+          "page": "market-news"
+        },
+        {
+          "page": "stock-mechanics"
+        },
+        {
+          "page": "swan"
+        }
+      ]
+    },
+    {
+      "title": "物品与进度",
+      "items": [
+        {
+          "page": "items"
+        },
+        {
+          "page": "special-items"
+        },
+        {
+          "page": "weapon-skins"
+        },
+        {
+          "page": "advancements"
+        },
+        {
+          "page": "advancement-details"
+        },
+        {
+          "page": "resourcepack"
+        }
+      ]
+    },
+    {
+      "title": "合成配方",
+      "items": [
+        {
+          "page": "recipes"
+        },
+        {
+          "page": "recipes-basics"
+        },
+        {
+          "page": "recipes-wings"
+        },
+        {
+          "page": "recipes-reinforcement"
+        },
+        {
+          "page": "recipes-armor"
+        },
+        {
+          "page": "recipes-hats"
+        },
+        {
+          "page": "recipes-special"
+        }
+      ]
+    },
+    {
+      "title": "命令手册",
+      "items": [
+        {
+          "page": "commands"
+        },
+        {
+          "page": "commands-contribution"
+        },
+        {
+          "page": "commands-checkin"
+        },
+        {
+          "page": "commands-task"
+        },
+        {
+          "page": "commands-community"
+        },
+        {
+          "page": "commands-stock"
+        },
+        {
+          "page": "commands-shop"
+        },
+        {
+          "page": "commands-market"
+        },
+        {
+          "page": "commands-honor"
+        },
+        {
+          "page": "commands-account"
+        },
+        {
+          "page": "commands-shop-admin"
+        }
+      ]
+    },
+    {
+      "title": "服务器管理",
+      "items": [
+        {
+          "page": "installation"
+        },
+        {
+          "page": "permissions"
+        },
+        {
+          "page": "config"
+        },
+        {
+          "page": "data"
+        },
+        {
+          "page": "operations"
+        }
+      ]
+    },
+    {
+      "title": "开发与维护",
+      "items": [
+        {
+          "page": "api"
+        },
+        {
+          "page": "documentation"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    "home",
+    "features",
+    "basics",
+    "installation",
+    "account",
+    "development",
+    "statistics",
+    "rewards",
+    "checkin",
+    "tasks",
+    "mail",
+    "events",
+    "weekly",
+    "profiles",
+    "landmarks",
+    "chronicle",
+    "shop",
+    "auction",
+    "lottery",
+    "titles",
+    "stock",
+    "market-news",
+    "stock-mechanics",
+    "swan",
+    "items",
+    "advancements",
+    "resourcepack",
+    "interface",
+    "permissions",
+    "config",
+    "data",
+    "operations",
+    "api",
+    "commands",
+    "commands-contribution",
+    "commands-account",
+    "commands-checkin",
+    "commands-task",
+    "commands-community",
+    "commands-stock",
+    "commands-shop",
+    "commands-market",
+    "commands-honor",
+    "commands-shop-admin",
+    "documentation",
+    "special-items"
+  ],
+  "tabs": [
+    {
+      "label": "首页",
+      "page": "home",
+      "groups": []
+    },
+    {
+      "label": "玩法指南",
+      "page": "basics",
+      "groups": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "label": "物品图鉴",
+      "page": "items",
+      "groups": [
+        4,
+        5
+      ]
+    },
+    {
+      "label": "命令手册",
+      "page": "commands",
+      "groups": [
+        6
+      ]
+    },
+    {
+      "label": "服务器管理",
+      "page": "installation",
+      "groups": [
+        7,
+        8
+      ]
+    }
+  ]
+}

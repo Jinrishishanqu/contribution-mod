@@ -1,0 +1,216 @@
+{
+  "id": "api",
+  "title": "公共接口",
+  "summary": "其他 Fabric 模组可在逻辑服务端发放奖励、扣除贡献值或退款。本页用一次任务奖励说明怎么提交、辨认成功和处理超时。",
+  "sections": [
+    {
+      "title": "接入服务端",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "把与服务器同版的模组主文件放到调用方的 `libs/`，用 Gradle 的 `compileOnly` 引用。运行时由服务器安装模组及其依赖。若调用方必须依赖贡献值，在自己的 `fabric.mod.json` 的 `depends` 中声明 `contribution`。安装条件见[运行环境](page:installation)。"
+        },
+        {
+          "type": "code",
+          "language": "groovy",
+          "text": "dependencies {\n    compileOnly files(\"libs/CSU-YSU-contribution-system-0.12.1.jar\")\n}"
+        },
+        {
+          "type": "p",
+          "text": "公开类型位于 `cn.contribution.api`。服务端运行时初始化后，使用 `ContributionApi.getInstance()` 取得入口，所有增减都走同一个方法。"
+        },
+        {
+          "type": "code",
+          "language": "java",
+          "text": "CompletableFuture<BalanceChangeResult> changeBalance(BalanceChangeRequest request);"
+        },
+        {
+          "type": "p",
+          "text": "若抛出 `IllegalStateException` 并提示 `Contribution server runtime is not ready`，先检查是否在模组初始化阶段、客户端或停服后调用，再检查服务器的启动日志。不要主动调用 `install` 或跨存档缓存服务实例。"
+        }
+      ],
+      "id": "入口与依赖"
+    },
+    {
+      "title": "为一笔业务准备请求",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "例如玩家完成一次任务，应得 12 点。先在任务记录中保存本次领取的唯一编号、玩家标识和完整请求，再提交。领取编号只生成一次，同一任务的下一次独立领取另用新编号。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "构造参数（按顺序）",
+            "类型",
+            "要求"
+          ],
+          "rows": [
+            [
+              "`idempotencyId`",
+              "`UUID`",
+              "一次业务操作的全局唯一编号。由调用方保存，需与返回的流水编号区分。"
+            ],
+            [
+              "`target`",
+              "`AccountTarget`",
+              "用 `byUuid(uuid)` 或 `byName(name)` 选一个账户。名称须匹配 `[A-Za-z0-9_]{3,16}`，不支持选择器。"
+            ],
+            [
+              "`amount`",
+              "`int`",
+              "正数增加，负数扣减，不能为 0。"
+            ],
+            [
+              "`type`",
+              "`BalanceChangeType`",
+              "`EXTERNAL` 可增可减。`REFUND` 只接受正数。"
+            ],
+            [
+              "`source`",
+              "`Identifier`",
+              "来自 `net.minecraft.resources`。含命名空间在内最多 128 个字符，例如 `quest_mod:quest_reward`。"
+            ],
+            [
+              "`reason`",
+              "`String`",
+              "必填，不能全为空白，最多 64 个 Unicode 码点。"
+            ],
+            [
+              "`note`",
+              "`String`",
+              "最多 64 个 Unicode 码点。没有备注传 `\"\"`，传 `null` 会被拒绝。"
+            ],
+            [
+              "`affectTotalIncome`",
+              "`boolean`",
+              "为 `true` 时把同一带符号的变动量加到历史总收入。退款必须传 `false`。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "八参数构造器可明确控制历史总收入。省略最后一项时，正向 `EXTERNAL` 默认计入，负向 `EXTERNAL` 和退款默认不计入。一般消费扣余额即可。撤销曾计入收入的奖励时，用负向 `EXTERNAL` 并显式传 `true`，余额和历史总收入均需足够。"
+        }
+      ],
+      "id": "请求字段"
+    },
+    {
+      "title": "发放任务奖励并接收结果",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "下面的 `claimId` 和 `playerId` 都是已保存的 `UUID`，`server` 是当前 `MinecraftServer`。示例只反馈结果。实际接入时还需保存业务完成状态，处理玩家已经离线的情况。"
+        },
+        {
+          "type": "code",
+          "language": "java",
+          "text": "var request = new BalanceChangeRequest(\n        claimId, AccountTarget.byUuid(playerId), 12,\n        BalanceChangeType.EXTERNAL,\n        Identifier.fromNamespaceAndPath(\"quest_mod\", \"quest_reward\"),\n        \"完成任务\", \"\", true);\n\nContributionApi.getInstance().changeBalance(request)\n        .whenComplete((result, error) -> server.execute(() -> {\n            var player = server.getPlayerList().getPlayer(playerId);\n            if (player == null) return;\n            String text;\n            if (error != null) {\n                text = \"领取结果待确认，请勿重复领取\";\n            } else if (result.successful()) {\n                text = \"该笔奖励入账后余额 \" + result.balanceAfter().orElseThrow();\n            } else {\n                text = result.message();\n            }\n            player.sendSystemMessage(Component.literal(text));\n        }));"
+        },
+        {
+          "type": "p",
+          "text": "示例中的 `Component` 来自 `net.minecraft.network.chat`。服务端主线程不能用 `join()` 或 `get()` 等待数据库。完成回调可能运行在工作线程，访问玩家、世界或发送消息时用 `server.execute(...)` 切回服务器线程。业务记录的持久化也要避免阻塞主线程。"
+        }
+      ],
+      "id": "异步与线程规则"
+    },
+    {
+      "title": "根据返回状态决定下一步",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "先按 `BalanceChangeResult.status()` 分支。`successful()` 只在 `SUCCESS` 时成立。业务失败会正常返回结果，异常完成需要另行处理。`message()` 用于反馈，程序不要靠匹配中文文案做判断。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "`BalanceChangeStatus`",
+            "下一步"
+          ],
+          "rows": [
+            [
+              "`SUCCESS`",
+              "记录 `transactionId()` 和结算结果，按业务编号完成一次交付。若 `replayed()` 为 `true`，这是原成功结果。"
+            ],
+            [
+              "`ACCOUNT_NOT_FOUND`",
+              "核对目标名称或唯一标识。确认玩家已经建账，再决定是否重新受理。"
+            ],
+            [
+              "`INVALID_AMOUNT`",
+              "检查请求、编号、目标和类型是否齐全，再检查零值、退款方向和收入开关。"
+            ],
+            [
+              "`INVALID_TEXT`",
+              "检查来源长度、原因是否为空白、备注是否为 `null` 以及两个文本的长度。"
+            ],
+            [
+              "`INSUFFICIENT_BALANCE`",
+              "查看提示区分可用余额不足和历史总收入不足，停止本次扣除。"
+            ],
+            [
+              "`BALANCE_OVERFLOW`",
+              "结果将超过 `2,147,483,647`。核对余额和历史总收入，勿拆单规避。"
+            ],
+            [
+              "`DATABASE_UNAVAILABLE`",
+              "保留待确认记录，数据服务恢复后用原请求核对。"
+            ],
+            [
+              "`IN_PROGRESS`",
+              "为兼容保留。当前实现不会主动返回，收到时仍按待确认处理。"
+            ],
+            [
+              "`IDEMPOTENCY_CONFLICT`",
+              "停下重试，核对同一编号下的请求字段及业务记录。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "`idempotencyId()` 对应本次请求。`transactionId()` 是 `Optional<UUID>`，`balanceBefore()` 和 `balanceAfter()` 是 `OptionalInt`。拒绝时这些可选值为空。重放得到的是当时的余额快照，之后发生的消费或奖励要另查[账户流水](page:account)。对未知状态保留待核对分支。"
+        }
+      ],
+      "id": "返回状态"
+    },
+    {
+      "title": "在测试服验证重试",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "记录测试账户余额和历史总收入，提交示例中的 12 点奖励。两项都应增加 12，保存返回的流水编号。",
+            "原样再提交一次。预期仍为 `SUCCESS`，`replayed()` 为 `true`，流水编号相同，账户只有一笔新增流水。",
+            "保留相同编号，把金额改为 13 再提交。预期为 `IDEMPOTENCY_CONFLICT`，余额不变。",
+            "另用新业务编号测试退款。传正数和 `REFUND`，并设置 `affectTotalIncome=false`。核对余额增加、历史总收入不变。"
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "danger",
+          "title": "超时后先保留请求",
+          "text": "超时、异常完成或断线时，首笔操作可能已提交。恢复后重用原编号和完全相同的参数，包括目标的指定方式、原因、备注和收入开关。每次重新生成 `UUID` 会创建独立交易，可能重复发放或扣款。"
+        },
+        {
+          "type": "p",
+          "text": "贡献值流水只约束余额变动。调用方若还要发物品、推进任务或解锁奖励，应以同一业务编号记录交付状态。即使收到了重放成功，也要检查首次交付是否完成。"
+        }
+      ],
+      "id": "幂等与重试"
+    },
+    {
+      "title": "客户端输入与接口边界",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "从客户端只接收任务编号等必要信息。服务端根据连接确定玩家，检查任务资格和领取记录，再从服务端配置读取数量、来源与类型。`source` 用于审计，同一进程内的模组可以自行构造这个值。"
+        },
+        {
+          "type": "p",
+          "text": "对接只依赖 `cn.contribution.api`。让贡献值模组负责账户锁、余额校验、流水编号和事务提交。直接改表、借用内部数据库连接或先查余额再自行写入都会破坏并发校验。接口兼容约定覆盖同一主版本内的已公开类型与签名，调用方应能处理新增状态。"
+        }
+      ],
+      "id": "信任边界与-api-边界"
+    }
+  ]
+}

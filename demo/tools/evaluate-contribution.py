@@ -1,7 +1,8 @@
 """Small-server replay. Input quantities are accepted actions, not attempted clicks or machine output."""
-import json, re, random, statistics
+import argparse, json, re, random, statistics
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
+from economy_scenarios import scenarios
 ROOT=Path(__file__).resolve().parents[2]
 SRC=ROOT/'code/src/main'
 DATA=SRC/'resources/contribution'
@@ -9,6 +10,9 @@ JAVA=SRC/'java/cn/contribution'
 REPORT=ROOT/'demo/reports'
 CATALOG=json.loads((DATA/'cosmetics.json').read_text(encoding='utf8'))
 PRICES=sorted(r['price'] for r in CATALOG)
+FUN=[int(x) for x in re.findall(r'new Entry\(\s*"[^"]+",\s*"[^"]+",\s*"minecraft:[^"]+",\s*(\d+),',
+        (JAVA/'items/FunItems.java').read_text(encoding='utf8'))]
+TARGETS=(10,35,65,100,210,270)
 CONFIG=(JAVA/'config/RewardConfig.java').read_text(encoding='utf8')
 CYCLE=list(map(int,re.search(r'dailyCycleRewards = \{(.*?)\}',CONFIG)[1].split(',')))
 MINIMUM=int(re.search(r'dailyRequiredSeconds = (\d+)',CONFIG)[1])
@@ -74,13 +78,15 @@ def score(actions,phase,spent,carry):
         out.append(dict(work))
     return out
 
-def replay(roster,days,phase,seed=None,consume=False):
+def replay(roster,days,phase,seed=None,consume=False,tape=None):
     # Default sign-in once per active day. All ordinary sessions stay on one local date.
     rng=random.Random(seed)
     state=[dict(streak=0,carry=defaultdict(int),earned=0,bonus=0,paid=0,signin=0,cash=0,owned=0,spent=0,afford={}) for _ in roster]
     history=[]; trace=[]
     for day in range(days):
         daily=[defaultdict(int) for _ in roster]
+        actions_today=[Counter() for _ in roster]
+        baseline=[p['paid']+p['signin'] for p in state]
         sessions=[]
         for i,(name,hours,chance) in enumerate(roster):
             p=state[i]
@@ -101,6 +107,7 @@ def replay(roster,days,phase,seed=None,consume=False):
                 if seed is not None:
                     factor=rng.uniform(.55,1.35)
                     actions={k:round(v*factor) for k,v in actions.items()}
+                if tape is not None: actions_today[i].update(actions)
                 batches=score(actions,phase,daily[i],state[i]['carry']) if actions else [{},{},{}]
                 positions.append(batches)
                 work=defaultdict(int)
@@ -108,7 +115,7 @@ def replay(roster,days,phase,seed=None,consume=False):
                     for firm,units in batch.items(): work[firm]+=units
                 state[i]['earned']+=sum(work.values())
                 people.append({k:min(20000,v) for k,v in work.items() if v})
-            for b in range(3):
+            for b in range(3 if any(people) else 0):
                 sectors=[defaultdict(int) for p in state]
                 for i,batches in enumerate(positions):
                     for firm,units in batches[b].items(): sectors[i][SECTOR[firm]]+=units
@@ -125,12 +132,14 @@ def replay(roster,days,phase,seed=None,consume=False):
                 p['paid']+=due;p['cash']+=due
                 signin=CYCLE[(p['streak']-1)%len(CYCLE)] if hour==12 and p['streak'] else 0
                 incomes.append(due+signin)
-                for price in (10,35,100,210):
+                for price in TARGETS:
                     if p['signin']+p['paid']>=price:p['afford'].setdefault(price,day+1)
                 if consume and hour==23 and p['owned']<len(PRICES) and p['cash']>=PRICES[p['owned']]:
                     cost=PRICES[p['owned']];p['cash']-=cost;p['spent']+=cost;p['owned']+=1
                 assert p['cash']+p['spent']==p['signin']+p['paid']
             if seed is not None:trace.append([incomes,people])
+        if tape is not None:
+            tape.append([(p['paid']+p['signin']-baseline[i],actions_today[i]) for i,p in enumerate(state)])
     for p in state:
         del p['carry']
         p['bonus']=round(p['bonus']/20000,4)
@@ -138,13 +147,19 @@ def replay(roster,days,phase,seed=None,consume=False):
     return state,trace
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--no-output',action='store_true',help='print results without writing reports or traces')
+    args=parser.parse_args()
     source=(JAVA/'industry/activity/ActivityGroup.java').read_text(encoding='utf8')
     for group,values in LIMITS.items():
-        args=re.search(group+r'\(([^)]+)\)',source)[1].replace('_','')
-        assert tuple(map(int,args.split(',')))==values
+        params=re.search(group+r'\(([^)]+)\)',source)[1].replace('_','')
+        assert tuple(map(int,params.split(',')))==values
     for k in ('kill','kill_hostile'):
         assert RULES['event/entity/'+k]['group']=='INTERACTION'
-    assert len(CATALOG)==105 and sum(CYCLE)==105 and MINIMUM==600
+    assert len(CATALOG)==len({r['key'] for r in CATALOG})==149
+    assert [PRICES.count(n) for n in [100,210,270]]==[78,25,4]
+    assert FUN==[40,45,60,65,65,65,50,55,60,40,45,50]
+    assert sum(CYCLE)==105 and MINIMUM==600
     profiles={}
     for phase in range(3):
         levels={}
@@ -156,18 +171,20 @@ def main():
     for role in PROFILES:
         print(role,*[profiles[str(i)][role]['total'] for i in range(3)])
     roster=[(['红石工程','建筑','轻度协作'],2,.84),(['下界采矿','石层采钻','掘进','探索'],2,.65),(['挂机','农业','轻度协作'],1,.92)]
-    results=[];traces=[]
+    results=[];traces=[];tapes=[]
     for seed in range(32):
-        group,trace=replay(roster,84,2,seed,False)
+        tape=[]
+        group,trace=replay(roster,84,2,seed,False,tape)
         purchases,_=replay(roster,84,2,seed,True)
         assert all(p['cash']==q['cash']+q['spent'] for p,q in zip(group,purchases))
         results.extend(purchases)
         traces.append(trace)
+        tapes.append(tape)
     summary={}
     for i,role in enumerate(['施工','采掘','轻量']):
         ps=results[i::3]
         summary[role]={k:round(statistics.median(p[k] for p in ps),2) for k in ['cash','paid','signin','spent','owned']}
-        summary[role]['afford']={price:statistics.median(p['afford'][price] for p in ps) for price in [10,35,100,210]}
+        summary[role]['afford']={price:statistics.median(p['afford'][price] for p in ps) for price in TARGETS}
     assert profiles['2']['挂机']['total']==105
     assert profiles['2']['刷怪上界']['work']<=21 and profiles['2']['敲钟压力']['work']<=21
     assert profiles['2']['批量制作压力']['work']<=126 and profiles['2']['高速放置压力']['work']<=280
@@ -177,10 +194,14 @@ def main():
     # At 20 TPS about three complete game days per real hour without skipped nights.
     assert all(6<=p['afford'][100]<=12 for p in summary.values())
     assert all(10<=p['afford'][210]<=21 for p in summary.values())
-    report=dict(shopTotal=sum(PRICES),profiles=profiles,days=84,seeds=32,median=summary)
+    stress=scenarios(tapes,JAVA,CATALOG,FUN,CYCLE,RULES)
+    print('SCENARIOS',json.dumps(stress,ensure_ascii=False))
+    report=dict(shopTotal=sum(PRICES),permanentPrices=Counter(PRICES),physicalPrices=Counter(FUN),
+                oneOfEach=sum(PRICES)+sum(FUN),profiles=profiles,days=84,seeds=32,median=summary,scenarios=stress)
+    print('ECONOMY_PASS',summary)
+    if args.no_output: return
     (REPORT/'contribution-economy.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
     out=ROOT/'code/build/simulation'
     out.mkdir(exist_ok=True,parents=True)
     (out/'player-hours.json').write_text(json.dumps(traces,separators=(',',':')),encoding='utf8')
-    print('ECONOMY_PASS',summary)
 if __name__=='__main__':main()

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="展示物品用公示喇叭，播放点燃声用哑炮，采集玩家头颅要准备精准采集镐和一个头颅。旧原初物品仍能选款，每件只能定型一次。"><title>特殊道具 · 贡献值维基 0.12.1</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="special-items"><a class="skip-link" href="#special-items">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="special-items" data-page-title="特殊道具">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>物品与进度</div>
+        <h1>特殊道具</h1>
+        <div class="prose">
+          <p class="lead">展示物品用公示喇叭，播放点燃声用哑炮，采集玩家头颅要准备精准采集镐和一个头颅。旧原初物品仍能选款，每件只能定型一次。</p>
+          <dl class="facts"><div><dt>获取</dt><dd>合成或商店</dd></div><div><dt>制作</dt><dd><a class="wikilink" href="recipes-special.html#recipes-special">特殊道具配方</a></dd></div><div><dt>外观</dt><dd><a class="wikilink" href="weapon-skins.html#weapon-skins">装备皮肤</a></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#special-items-使用前准备">先把物品放对位置</a><a href="#special-items-中指手套">中指手套</a><a href="#special-items-公示喇叭">用公示喇叭展示副手物品</a><a href="#special-items-哑炮">用哑炮播放点燃声</a><a href="#special-items-头颅采集">把一个头颅换成玩家头颅</a><a href="#special-items-原初武器与一次性选肤">给旧原初物品选一次外观</a><a href="#special-items-添翼-强化与主题装备">其他穿戴类配方</a><a href="#special-items-无法触发时怎么排查">用过以后没反应</a></details>
+
+          <section class="wiki-section" id="special-items-使用前准备">
+<h2>先把物品放对位置</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要做什么</th><th scope="col">主手</th><th scope="col">副手</th></tr></thead>
+<tbody>
+<tr><td>向全服展示一件物品</td><td>公示喇叭</td><td>要展示的物品</td></tr>
+<tr><td>播放一次点燃声</td><td>哑炮</td><td>可空着</td></tr>
+<tr><td>采集玩家头颅</td><td>带精准采集附魔的镐</td><td>任意原版头颅</td></tr>
+<tr><td>给旧原初物品选外观</td><td>一件原初武器或工具</td><td>可空着</td></tr>
+</tbody>
+</table></div>
+<p>合成材料和摆法见<a class="wikilink" href="recipes.html#recipes">配方目录</a>。特殊道具要用对应配方的成品，给普通烟火之星或火药改名无法获得相同效果。</p>
+</section>
+<section class="wiki-section" id="special-items-中指手套">
+<h2>中指手套</h2>
+<figure class="media-figure single-figure"><div class="item-gallery"><figure class="gallery-item"><img class="item-icon" src="assets/images/gesture/middle_finger.png" alt="中指" width="16" height="16" loading="lazy" decoding="async"><figcaption>中指<small>可染色 · 可头戴</small></figcaption></figure></div></figure>
+<p>主手或副手拿着手套，对着空气按住使用键举起，松开后放下。用染料和手套一起合成可改变手套颜色，深色袖口和金扣保留原色。把手套手动拖进头盔栏即可佩戴，没有护甲加成。</p>
+<p>管理员在游戏中输入 <code>/loot give @s loot contribution:items/middle_finger</code> 发给自己。默认商店不出售，悦灵也不会掉落。若显示为皮革帽，请检查<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a>版本。</p>
+</section>
+<section class="wiki-section" id="special-items-公示喇叭">
+<h2>用公示喇叭展示副手物品</h2>
+<figure class="media-figure single-figure"><div class="item-gallery compact"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/contribution/textures/item/speaker.png" alt="公示喇叭" width="16" height="16" loading="lazy" decoding="async"><figcaption>公示喇叭</figcaption></figure></div></figure>
+<ol><li>用 5 个铁锭和 1 根木棍合成 1 个喇叭，摆法见<a class="wikilink" href="recipes-special.html#recipes-special">特殊道具配方</a>。</li><li>把要展示的物品放到副手，主手拿喇叭。对着空气按住使用键约 0.2 秒，等使用动作完成。</li><li>查看全服聊天。消息显示展示者、物品名称和数量，其他玩家可悬停查看物品信息。</li></ol>
+<p>例如，副手放 32 个潜影壳时，公示消息会带上数量 32，潜影壳仍留在副手。副手为空时会公示「空手」。生存模式每次消耗 1 个喇叭，冷却 10 秒。</p>
+</section>
+<section class="wiki-section" id="special-items-哑炮">
+<h2>用哑炮播放点燃声</h2>
+<figure class="media-figure single-figure"><div class="item-gallery compact"><figure class="gallery-item"><img class="item-icon" src="assets/images/source/minecraft/textures/item/gunpowder.png" alt="哑炮" width="16" height="16" loading="lazy" decoding="async"><figcaption>哑炮</figcaption></figure></div></figure>
+<p>在工作台中央放水桶，周围八格各放 1 个火药。拿走 8 个哑炮后，记得收回空桶。</p>
+<p>手持哑炮，对着空气按住使用键约 0.1 秒，会听到苦力怕点燃声。哑炮没有爆炸、伤害或地形破坏效果。生存模式每次消耗 1 个，冷却 1 秒。</p>
+</section>
+<section class="wiki-section" id="special-items-头颅采集">
+<h2>把一个头颅换成玩家头颅</h2>
+<figure class="media-figure single-figure"><div class="item-gallery compact"><figure class="gallery-item"><img class="item-icon" src="assets/images/icons/minecraft-player_head.png" alt="玩家头颅" width="128" height="128" loading="lazy" decoding="async"><figcaption>玩家头颅</figcaption></figure></div></figure>
+<ol><li>先征得对方同意，确认所在服务器和区域允许玩家互相造成伤害，给背包留出空位。</li><li>主手拿带精准采集附魔的镐，副手拿一个头颅，例如骷髅头颅。</li><li>直接用镐攻击另一名玩家。服务器接受这次伤害后，副手消耗 1 个头颅，你会得到对方的玩家头颅。</li></ol>
+<p>有效的一击即可，无需击杀。弓箭、环境伤害或被服务器取消的攻击不满足条件。背包放不下时，新头颅会掉在采集者附近。</p>
+</section>
+<section class="wiki-section" id="special-items-原初武器与一次性选肤">
+<h2>给旧原初物品选一次外观</h2>
+<p>已有的原初物品和旧订单仍可使用。未领取的实物先用 <code>/shop claim</code> 领取。若要给多件工具反复换装，请在<a class="wikilink" href="shop.html#shop">系统商店</a>按款解锁，选款可查<a class="wikilink" href="weapon-skins.html#weapon-skins">装备皮肤</a>。</p>
+<ol><li>把一件原初物品放在主手并使用，打开对应类别的选款列表。专用页面可用滚轮或翻页按钮换页。</li><li>选中外观查看大图。预览期间保留原初物品，按 <code>Esc</code> 返回该款所在页，关闭可留到以后再选。</li><li>确认喜欢这款后点击「确认定型」。服务器将主手原初物品换成对应的金质成品。确认前不要切换槽位、改名或改变主手物品。</li></ol>
+<p>定型只作用于这一件成品，不能重新选择，也不会给账号增加永久解锁。定型成品可用对应金质装备的<a class="wikilink" href="recipes-reinforcement.html#recipes-reinforcement">强化配方</a>，铁砧改名和强化都保留原先定型的外观。</p>
+</section>
+<section class="wiki-section" id="special-items-添翼-强化与主题装备">
+<h2>其他穿戴类配方</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">目标</th><th scope="col">要用的物品或配方</th></tr></thead>
+<tbody>
+<tr><td>穿着有护甲的胸甲滑翔</td><td>按<a class="wikilink" href="recipes-wings.html#recipes-wings">添翼配方</a>把升级模板、胸甲、鞘翅依次放入锻造台。</td></tr>
+<tr><td>同时显示主题装甲和翅膀</td><td>选择<a class="wikilink" href="recipes-armor.html#recipes-armor">主题盔甲配方</a>中的翼装款，第一格放主题材料。</td></tr>
+<tr><td>把物品外形戴在头上</td><td>按<a class="wikilink" href="recipes-hats.html#recipes-hats">帽子配方</a>准备线、指定头盔和造型材料，成品放进头部槽。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="special-items-无法触发时怎么排查">
+<h2>用过以后没反应</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">现象</th><th scope="col">处理方法</th></tr></thead>
+<tbody>
+<tr><td>按使用键打开了箱子或工作台</td><td>把准星移到空气中再试。等冷却结束，按住使用键直到完成。</td></tr>
+<tr><td>喇叭显示空手或展示错物品</td><td>检查副手。喇叭读取的是使用完成时副手的物品与数量。</td></tr>
+<tr><td>采集头颅没有成功</td><td>检查镐的精准采集附魔、两只手的物品和伤害是否生效。若副手头颅已减少，再看背包和脚边。</td></tr>
+<tr><td>选肤提示物品变化或页面失效</td><td>把原来的原初物品拿回主手，关闭旧页面后重新使用。</td></tr>
+<tr><td>功能有效，外观却显示异常</td><td>确认已经启用与服务器同版的<a class="wikilink" href="resourcepack.html#resourcepack">外观资源包</a>或安装同版客户端模组。</td></tr>
+</tbody>
+</table></div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="items.html#items"><small>上一篇</small>物品与装备</a><a href="weapon-skins.html#weapon-skins"><small>下一篇</small>装备皮肤</a></footer>
+      </article>
+      <nav class="toc" id="toc-special-items" aria-label="本页目录"><strong>本页目录</strong><a href="#special-items-使用前准备">先把物品放对位置</a><a href="#special-items-中指手套">中指手套</a><a href="#special-items-公示喇叭">用公示喇叭展示副手物品</a><a href="#special-items-哑炮">用哑炮播放点燃声</a><a href="#special-items-头颅采集">把一个头颅换成玩家头颅</a><a href="#special-items-原初武器与一次性选肤">给旧原初物品选一次外观</a><a href="#special-items-添翼-强化与主题装备">其他穿戴类配方</a><a href="#special-items-无法触发时怎么排查">用过以后没反应</a><a class="to-top" href="#special-items">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

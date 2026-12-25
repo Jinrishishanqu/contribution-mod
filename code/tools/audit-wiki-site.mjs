@@ -7,7 +7,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const output=path.join(root,'code/build/documentation/site-previews');
 await fs.mkdir(output,{recursive:true});
 const standalone=await fs.mkdtemp(path.join(root,'code/build/documentation/standalone-wiki-'));
-await fs.cp(path.join(root,'wiki'),standalone,{recursive:true});
+await fs.cp(path.join(root,'docs'),standalone,{recursive:true});
 const pages=(await fs.readdir(standalone)).filter(f=>f.endsWith('.html')).sort();
 const executablePath = process.env.WIKI_BROWSER || [
  'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -23,7 +23,25 @@ try{
   tab.on('requestfailed',request=>errors.push(`request: ${request.url()}`));
   for(const file of pages){
    await tab.goto(pathToFileURL(path.join(standalone,file)).href);
-   await tab.evaluate(async()=>{await Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode();}));});
+   // Decode every original frame, but don't pin hundreds of MB of pixels in a single batch.
+   await tab.evaluate(async()=>{
+     const images = [...document.images];
+     for (let i=0; i<images.length; i+=4) {
+       await Promise.all(images.slice(i,i+4).map(async img=>{
+         img.loading = 'eager';
+         // A hidden, lazy image can have no current request until the browser starts its load.
+         if (!img.complete) await new Promise((resolve,reject)=>{
+           img.addEventListener('load',resolve,{once:true});
+           img.addEventListener('error',()=>reject(new Error('Cannot load '+img.src)),{once:true});
+         });
+         try { await img.decode(); }
+         catch { throw Error('Cannot decode '+img.src+' on '+location.pathname+' ('+img.naturalWidth+'px)'); }
+       }));
+       // Decoded data is retained through the next paint. Let Chromium release the previous set.
+       if (images.slice(i,i+4).some(img=>img.naturalWidth>1600))
+         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+     }
+   });
    const result=await tab.evaluate(baseURL=>{
     const problems=[];
     if(document.documentElement.scrollWidth>innerWidth+2)problems.push('horizontal overflow');
@@ -90,10 +108,33 @@ try{
  await visit('stock.html');
  await desktop.locator('#theme-toggle').click();
  await desktop.screenshot({path:path.join(output,'stock-dark-1440.png')});
+ await visit('features.html');
+ const gallery = desktop.locator('#features-map .captures');
+ await desktop.screenshot({path:path.join(output,'guide-overview.png')});
+ await desktop.locator('.atlas-map a[href="#features-market"]').click();
+ await desktop.screenshot({path:path.join(output,'guide-market.png')});
+ if (!await desktop.locator('#features-market h2').evaluate(h => h.getBoundingClientRect().top < innerHeight && h.getBoundingClientRect().bottom > 0)) throw new Error('Guide map navigation');
+ await gallery.getByRole('button',{name:'原版首页'}).click();
+ const active = gallery.locator('figure:visible img');
+ if (!(await active.getAttribute('src')).endsWith('/vanilla-home.png')) throw new Error('Switch game screenshot');
+ await active.click();
+ const preview = desktop.locator('dialog[open]');
+ await preview.waitFor();
+ await desktop.keyboard.press('ArrowLeft');
+ if (!(await preview.locator('img').getAttribute('src')).endsWith('/home.png')) throw new Error('Previous screenshot');
+ await desktop.keyboard.press('Escape');
+ await preview.waitFor({state:'hidden'});
+ await desktop.locator('#features-market .captures').scrollIntoViewIfNeeded();
+ await desktop.locator('#features-market .capture-tabs button').nth(2).click();
+ await desktop.locator('#theme-toggle').click();
+ await desktop.screenshot({path:path.join(output,'guide-gallery.png')});
  await desktop.close();
  const noScript=await browser.newContext({viewport:{width:widths.at(-1),height:950},javaScriptEnabled:false});const tab=await noScript.newPage();
  await tab.goto(pathToFileURL(path.join(standalone,'index.html')).href);
  if(!await tab.locator('.wiki-page').isVisible()||!await tab.locator('.sidebar').isVisible())throw new Error('no-script navigation');
+ await tab.goto(pathToFileURL(path.join(standalone,'features.html')).href);
+ const raw = tab.locator('.game-frame');
+ if (!(await raw.count()) || await raw.count()!==await tab.locator('.game-frame:visible a[href$=".png"]').count()) throw new Error('Static game screenshots');
  await noScript.close();
  const legacy=await browser.newPage();
  await legacy.goto(pathToFileURL(path.join(root,'documentation/wiki.html')).href+'#recipes-basics');
@@ -104,6 +145,12 @@ try{
  await legacy.waitForSelector('#commands:not([hidden]) #cmd-stock-portfolio');
  await legacy.goBack();
  await legacy.waitForSelector('#recipes-basics:not([hidden])');
+ await legacy.goto(pathToFileURL(path.join(root,'documentation/wiki.html')).href+'#features-market');
+ await legacy.waitForSelector('#features-market .captures .game-frame:visible');
+ await legacy.locator('#features-market .capture-tabs button').nth(2).click();
+ const shot = legacy.locator('#features-market .game-frame:visible img');
+ await shot.evaluate(img=>img.decode());
+ if (!(await shot.getAttribute('src')).endsWith('../docs/assets/images/game/estimate.png')) throw new Error('Offline gallery path');
  await legacy.close();
  if(!(await fs.stat(path.join(standalone,'commands.xlsx'))).size)throw new Error('missing workbook');
  console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × ${widths.length} viewport(s), ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);

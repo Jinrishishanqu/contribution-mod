@@ -1,0 +1,237 @@
+{
+  "id": "home",
+  "title": "贡献值模组维基",
+  "summary": "查贡献值、接任务、逛商店、看行情，或从设施目录找到机器和使用手册。",
+  "topics": [
+    {
+      "page": "mail",
+      "title": "服务器邮局",
+      "text": "寄信给离线玩家，查找系统通知",
+      "image": "minecraft:paper"
+    },
+    {
+      "page": "events",
+      "title": "活动中心",
+      "text": "看集合点，报名和现场签到",
+      "image": "minecraft:clock"
+    },
+    {
+      "page": "weekly",
+      "title": "服务器周报",
+      "text": "读本周摘要、活动预告和往期周报",
+      "image": "minecraft:book"
+    },
+    {
+      "page": "profiles",
+      "title": "个人主页",
+      "text": "查看收藏、留言和回应",
+      "image": "minecraft:totem_of_undying"
+    },
+    {
+      "page": "landmarks",
+      "title": "设施管理系统",
+      "text": "查产物、使用手册、监控与报修",
+      "image": "minecraft:compass"
+    },
+    {
+      "page": "chronicle",
+      "title": "服务器大事记",
+      "text": "回顾里程碑和历次共同挑战",
+      "image": "minecraft:writable_book"
+    },
+    {
+      "page": "rewards",
+      "title": "活跃分与奖励",
+      "text": "哪些行为计分，奖励何时到账",
+      "image": "minecraft:emerald"
+    },
+    {
+      "page": "stock",
+      "title": "股票市场",
+      "text": "查常驻股、项目预告和持仓",
+      "image": "minecraft:gold_ingot"
+    },
+    {
+      "page": "shop",
+      "title": "系统商店",
+      "text": "挑选外观、试穿和领取物品",
+      "image": "minecraft:bundle"
+    },
+    {
+      "page": "recipes",
+      "title": "合成配方",
+      "text": "查材料用量、摆放位置和产物",
+      "image": "minecraft:knowledge_book"
+    },
+    {
+      "page": "items",
+      "title": "装备与道具",
+      "text": "查装备效果、使用方法和冷却",
+      "image": "minecraft:diamond_sword"
+    },
+    {
+      "page": "advancement-details",
+      "title": "更多乐趣进度",
+      "text": "逐项核对进度的触发条件",
+      "image": "minecraft:enchanted_book"
+    },
+    {
+      "page": "auction",
+      "title": "三日拍卖场",
+      "text": "核对出价、托管和退款",
+      "image": "minecraft:clock"
+    },
+    {
+      "page": "lottery",
+      "title": "商店抽奖",
+      "text": "查看本人奖池、概率和领取方式",
+      "image": "minecraft:nether_star"
+    },
+    {
+      "page": "titles",
+      "title": "称号与名片",
+      "text": "解锁和展示 30 款称号",
+      "image": "minecraft:name_tag"
+    },
+    {
+      "page": "tasks",
+      "title": "全服挑战",
+      "text": "看本周目标和个人获章条件",
+      "image": "minecraft:book"
+    },
+    {
+      "page": "market-news",
+      "title": "市场资讯",
+      "text": "查快讯、公司报告和模拟赛",
+      "image": "minecraft:spyglass"
+    },
+    {
+      "page": "commands-community",
+      "title": "社区命令",
+      "text": "查访客互动、设施管理与大事记命令",
+      "image": "minecraft:oak_sign"
+    }
+  ],
+  "shortcuts": [
+    [
+      "/contribution",
+      "查看账户"
+    ],
+    [
+      "/contribution activity",
+      "查看贡献回执"
+    ],
+    [
+      "/mail",
+      "服务器邮局"
+    ],
+    [
+      "/event",
+      "活动中心"
+    ],
+    [
+      "/weekly",
+      "服务器周报"
+    ],
+    [
+      "/task",
+      "打开任务大厅"
+    ],
+    [
+      "/task challenge",
+      "查全服挑战"
+    ],
+    [
+      "/profile",
+      "个人主页"
+    ],
+    [
+      "/facility",
+      "设施管理"
+    ],
+    [
+      "/chronicle",
+      "服务器大事记"
+    ],
+    [
+      "/stock news",
+      "市场快讯"
+    ],
+    [
+      "/stock",
+      "打开市场"
+    ],
+    [
+      "/stock portfolio",
+      "查看持仓"
+    ],
+    [
+      "/shop",
+      "逛商店"
+    ],
+    [
+      "/shop auction",
+      "参与竞拍"
+    ],
+    [
+      "/shop lottery",
+      "查看奖池"
+    ],
+    [
+      "/honor",
+      "我的称号"
+    ]
+  ],
+  "questions": [
+    [
+      "在线了，为什么还没领到签到奖励？",
+      "默认每天累计在线 10 分钟后自动签到。输入 `/contribution checkin` 查看今天的进度。跨过服务器设置的午夜后，在线时间分到两天计算。[查看签到周期](page:checkin)"
+    ],
+    [
+      "挖了很多方块，余额怎么没变？",
+      "先用 `/contribution activity` 看活跃分。每积满 1,000 分可换 1 点贡献值，默认每 5 分钟检查一次。挖掘次数和应得分数分开记录。[查看计分规则](page:rewards)"
+    ],
+    [
+      "完成委托要把物品交给谁？",
+      "任务按接取后在统计服完成的有效动作数量验收，物品由你自行保留。先在 `/task` 选任务，再用 `/task mine` 查进度和待收款。[查看任务规则](page:tasks)"
+    ],
+    [
+      "刚买的股票为什么卖不了？",
+      "新买入的股份要等下一个现实整点结算完成才可卖出。睡觉跳夜不会缩短等待时间。打开 `/stock portfolio` 查看持仓，再点选股票核对可卖数量和限制原因。[了解交易时间](page:stock)"
+    ],
+    [
+      "可以用原版客户端进服吗？",
+      "使用匹配版本的原版客户端即可连接。接受服务器资源包后能看到自定义外观，安装同版客户端模组还能使用专用界面。[查看资源包说明](page:resourcepack)"
+    ],
+    [
+      "别人能看到我收藏的全部皮肤吗？",
+      "收藏图鉴默认仅自己可见。输入 `/profile settings` 可单独设置图鉴公开范围和是否接收留言。[管理个人主页](page:profiles)"
+    ]
+  ],
+  "server": [
+    [
+      "installation",
+      "安装与更新"
+    ],
+    [
+      "permissions",
+      "权限分配"
+    ],
+    [
+      "config",
+      "配置文件"
+    ],
+    [
+      "operations",
+      "故障排查"
+    ],
+    [
+      "data",
+      "数据备份"
+    ],
+    [
+      "api",
+      "开发接口"
+    ]
+  ]
+}

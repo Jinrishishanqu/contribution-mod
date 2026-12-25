@@ -50,9 +50,55 @@ public final class StockUiNetwork {
         StockDialogs.forget(player);
     }
 
+    public static void clear() {
+        FORCE_VANILLA.clear();
+        CURRENT.clear();
+        StockDialogs.clear();
+    }
+
     public static boolean clientUi(ServerPlayer player) {
         return !FORCE_VANILLA.contains(player.getUUID())
                 && ServerPlayNetworking.canSend(player, StockSnapshotPayload.TYPE);
+    }
+
+    public static boolean analysisUi(ServerPlayer player) {
+        return player != null
+                && clientUi(player)
+                && ServerPlayNetworking.canSend(player, StockAnalysisPayload.TYPE);
+    }
+
+    public static int analysis(
+            CommandSourceStack source,
+            java.util.function.Supplier<
+                            java.util.concurrent.CompletableFuture<StockAnalysisPayload.View>>
+                    request) {
+        var player = source.getPlayer();
+        if (!analysisUi(player)) return 0;
+        if (!cn.contribution.command.RequestLimiter.allow(source)) {
+            source.sendFailure(Component.literal("操作过快，请稍候"));
+            return 0;
+        }
+        long revision = begin(player);
+        request.get()
+                .thenApply(StockAnalysisPayload.View::packet)
+                .whenComplete(
+                        (data, failure) ->
+                                source.getServer()
+                                        .execute(
+                                                () -> {
+                                                    if (!current(player, revision)
+                                                            || !analysisUi(player)) return;
+                                                    if (failure != null) {
+                                                        source.sendFailure(
+                                                                Component.literal("行情分析暂不可用，请刷新"));
+                                                        return;
+                                                    }
+                                                    ServerPlayNetworking.send(player, data);
+                                                    var page = UiPage.stock("analysis");
+                                                    if (page != null)
+                                                        page.sent(player.getUUID(), true);
+                                                }));
+        return 1;
     }
 
     private static final java.util.Map<UUID, Long> CURRENT = new ConcurrentHashMap<>();

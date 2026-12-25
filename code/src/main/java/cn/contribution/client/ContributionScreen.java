@@ -1,217 +1,83 @@
 package cn.contribution.client;
 
-import cn.contribution.ui.ContributionActionLayout;
-import cn.contribution.ui.ContributionUiNetwork;
-import cn.contribution.ui.HomeLayout;
+import cn.contribution.ui.ContributionUiNetwork.Action;
+import cn.contribution.ui.ContributionUiNetwork.Snapshot;
+import cn.contribution.ui.UiPage;
+
+import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-/** Optional pixel-aligned account tables; commands and data remain server-authoritative. */
+/** Opt-in client view. Data, permissions, pagination and actions come from the server. */
 final class ContributionScreen extends Screen {
-    private static final int PANEL = UiKit.PANEL, PANEL_ALT = UiKit.ALT;
-    private static final int TEXT = UiKit.TEXT, MUTED = UiKit.MUTED, ACCENT = UiKit.JADE;
-    private HomeLayout homeLayout;
-    private int bodyBottom;
-    private int mouseX, mouseY;
-    private ContributionUiNetwork.Snapshot snapshot;
-    private long searchDue;
-    private long lastNavigation;
-    private String submittedSearch = "";
-    private final Map<String, EditBox> fields = new HashMap<>();
-    private int scroll;
-    private String error = "";
+    private Snapshot snapshot;
+    private AccountLayout homeLayout;
+    private AccountLayout.CheckIn checkIn;
+    private int left, right, top, bottom, rowHeight, tableRight;
+    private int[] columns;
+    private List<List<String>> displayRows;
+    private int scroll, grabOffset = -1;
+    private StockScrollbar bar;
+    private final List<ContributionRowWidget> buttons = new ArrayList<>();
+    private EditBox target;
+    private long searchDue, lastNavigation;
+    private String error = "", submittedSearch = "", summary = "", range = "";
+    private Action query;
+    private AccountFooter footer;
+    private int sortColumn = -1;
+    private boolean descending;
+    private List<Integer> order = List.of();
+    private long revealed = System.nanoTime();
 
-    private ContributionScreen(ContributionUiNetwork.Snapshot snapshot) {
+    private float reveal() {
+        if (snapshot.rows().size() < 2 || !snapshot.rows().get(1).contains("animate")) return 1;
+        return Math.clamp((System.nanoTime() - revealed) / 180000000f, 0f, 1f);
+    }
+
+    private ContributionScreen(Snapshot snapshot) {
         super(Component.literal(snapshot.title()));
         this.snapshot = snapshot;
     }
 
-    static void receive(ContributionUiNetwork.Snapshot snapshot) {
+    static void receive(Snapshot page) {
         Minecraft client = Minecraft.getInstance();
         if (client.gui.screen() instanceof ContributionScreen current
-                && current.snapshot.view().equals(snapshot.view())) {
-            current.retainedFields.clear();
-            for (var entry : current.fields.entrySet())
-                current.retainedFields.put(entry.getKey(), entry.getValue().getValue());
-            current.snapshot = snapshot;
+                && current.snapshot.view().equals(page.view())) {
+            boolean refocus = current.target != null && current.target.isFocused();
+            String focused =
+                    current.getFocused() instanceof Button b
+                                    && !(b instanceof ContributionRowWidget)
+                            ? b.getMessage().getString()
+                            : "";
+            boolean samePage = AccountLayout.samePage(current.snapshot.actions(), page.actions());
+            if (!current.snapshot.rows().equals(page.rows())) current.revealed = System.nanoTime();
+            current.lastNavigation = 0;
+            current.snapshot = page;
+            if (!samePage) current.scroll = 0;
+            current.error = "";
             current.rebuildWidgets();
-            if (snapshot.view().equals("admin") && current.fields.containsKey("target"))
-                current.setFocused(current.fields.get("target"));
-            return;
-        }
-        client.gui.setScreen(new ContributionScreen(snapshot));
-    }
-
-    private final Map<String, String> retainedFields = new HashMap<>();
-
-    private boolean home() {
-        return "home".equals(snapshot.view());
-    }
-
-    private int top() {
-        return snapshot.fields().isEmpty() ? 62 : 104;
-    }
-
-    private int bottom() {
-        return bodyBottom;
-    }
-
-    private int rowHeight() {
-        return switch (snapshot.view()) {
-            case "history", "ranking" -> 18;
-            case "industries" -> 16;
-            default -> 23;
-        };
-    }
-
-    private int capacity() {
-        return Math.max(1, (bottom() - top()) / rowHeight());
-    }
-
-    private boolean profile() {
-        return "profile".equals(snapshot.view());
-    }
-
-    private int maxScroll() {
-        return profile()
-                ? Math.max(0, (172 - (bottom() - top()) + rowHeight() - 1) / rowHeight())
-                : Math.max(0, snapshot.rows().size() - capacity());
-    }
-
-    private final java.util.List<ContributionRowWidget> rowWidgets = new java.util.ArrayList<>();
-
-    private void syncRows() {
-        scroll = Math.max(0, Math.min(scroll, maxScroll()));
-        for (int slot = 0; slot < rowWidgets.size(); slot++) {
-            int index = scroll + slot;
-            var widget = rowWidgets.get(slot);
-            widget.visible =
-                    widget.active =
-                            index < snapshot.rowCommands().size()
-                                    && !snapshot.rowCommands().get(index).isBlank();
-        }
-    }
-
-    @Override
-    protected void init() {
-        fields.clear();
-        rowWidgets.clear();
-        int fieldCount = snapshot.fields().size();
-        if (fieldCount > 0) {
-            int fieldWidth = (width - 36 - (fieldCount - 1) * 8) / fieldCount;
-            for (int i = 0; i < fieldCount; i++) {
-                var definition = snapshot.fields().get(i);
-                EditBox box =
-                        addRenderableWidget(
-                                new UiKit.Field(
-                                        font,
-                                        18 + i * (fieldWidth + 8),
-                                        66,
-                                        fieldWidth,
-                                        19,
-                                        Component.literal(definition.label())));
-                box.setMaxLength(definition.maxLength());
-                box.setValue(retainedFields.getOrDefault(definition.key(), definition.value()));
-                fields.put(definition.key(), box);
-                if (snapshot.view().equals("admin") && definition.key().equals("target")) {
-                    submittedSearch = definition.value();
-                    box.setResponder(value -> searchDue = System.currentTimeMillis() + 450);
+            if (refocus && current.target != null) current.setFocused(current.target);
+            else if (!focused.isBlank()) {
+                for (var child : current.children()) {
+                    if (child instanceof Button button
+                            && button.active
+                            && focused.equals(button.getMessage().getString())) {
+                        current.setFocused(button);
+                        break;
+                    }
                 }
             }
-        }
-        var localActions =
-                snapshot.actions().stream().filter(action -> !navigation(action)).toList();
-        int count = localActions.size();
-        bodyBottom = height - 36 - ((count + 3) / 4) * 24;
-        if (home() && count > 0) {
-            homeLayout = HomeLayout.fit(width, height, count);
-            for (int i = 0; i < count; i++) {
-                var bounds = homeLayout.tile(i);
-                var action = localActions.get(i);
-                var destination = action.command().split(" ");
-                addRenderableWidget(
-                        new HomeTile(
-                                bounds.x(),
-                                bounds.y(),
-                                bounds.width(),
-                                bounds.height(),
-                                action.label(),
-                                destination.length > 2 ? destination[2] : "home",
-                                () -> run(action.command())));
-            }
-            addRenderableWidget(
-                    UiKit.button(Component.literal("关闭"), b -> closeAll())
-                            .bounds(
-                                    homeLayout.x() + homeLayout.width() - 70,
-                                    homeLayout.footer(),
-                                    70,
-                                    20)
-                            .build());
-            return;
-        }
-        for (int i = 0; i < count; i++) {
-            var action = localActions.get(i);
-            var bounds = ContributionActionLayout.bounds(snapshot.view(), count, i, width, height);
-            Button button =
-                    (action.label().equals("刷新")
-                                    ? UiKit.primary(
-                                            Component.literal(action.label()),
-                                            ignored -> run(action.command()))
-                                    : UiKit.button(
-                                            Component.literal(action.label()),
-                                            ignored -> run(action.command())))
-                            .bounds(bounds.x(), bounds.y(), bounds.width(), bounds.height())
-                            .build();
-            button.active = !action.command().isBlank();
-            addRenderableWidget(button);
-        }
-        int navWidth = Math.max(30, (width - 34) / 3);
-        var parent =
-                UiKit.button(Component.literal("返回上级"), ignored -> run("contribution ui back"))
-                        .bounds(12, height - 29, navWidth, 19)
-                        .build();
-        parent.active = !home();
-        addRenderableWidget(parent);
-        var root =
-                UiKit.button(Component.literal("首页"), ignored -> run("contribution ui home"))
-                        .bounds(17 + navWidth, height - 29, navWidth, 19)
-                        .build();
-        root.active = !home();
-        addRenderableWidget(root);
-        addRenderableWidget(
-                UiKit.button(Component.literal("关闭"), ignored -> closeAll())
-                        .bounds(22 + 2 * navWidth, height - 29, navWidth, 19)
-                        .build());
-        addRowWidgets();
-    }
-
-    private void addRowWidgets() {
-        if (profile() || snapshot.rowCommands().isEmpty()) return;
-        for (int slot = 0; slot < capacity(); slot++) {
-            final int offset = slot;
-            rowWidgets.add(
-                    addRenderableWidget(
-                            new ContributionRowWidget(
-                                    12,
-                                    top() + slot * rowHeight(),
-                                    width - 24,
-                                    rowHeight() - 2,
-                                    () -> {
-                                        int index = scroll + offset;
-                                        if (index < snapshot.rowCommands().size())
-                                            run(snapshot.rowCommands().get(index));
-                                    })));
-        }
-        syncRows();
+        } else client.gui.setScreen(new ContributionScreen(page));
     }
 
     @Override
@@ -219,8 +85,312 @@ final class ContributionScreen extends Screen {
         return false;
     }
 
-    cn.contribution.ui.UiPage observedPage() {
-        return cn.contribution.ui.UiPage.contribution(snapshot.view());
+    UiPage observedPage() {
+        return UiPage.contribution(snapshot.view());
+    }
+
+    private boolean home() {
+        return snapshot.view().equals("home");
+    }
+
+    private boolean profile() {
+        return snapshot.view().equals("profile");
+    }
+
+    private int capacity() {
+        return Math.max(1, (bottom - top) / rowHeight);
+    }
+
+    private boolean hasCommands() {
+        return !snapshot.rowCommands().isEmpty();
+    }
+
+    @Override
+    protected void init() {
+        grabOffset = -1;
+        buttons.clear();
+        List<Action> actions = snapshot.actions().stream().filter(a -> !navigation(a)).toList();
+        if (home()) {
+            initHome(actions);
+        } else {
+            left = Math.max(12, (width - 608) / 2);
+            right = width - left;
+            top = 34;
+            summary = AccountLayout.summary(snapshot.view(), snapshot.note());
+            if (snapshot.view().equals("checkin"))
+                checkIn = AccountLayout.CheckIn.from(snapshot.note());
+            if (checkIn != null) top += 32;
+            else if (!summary.isBlank()) top += 17;
+            var tabs = new ArrayList<Action>();
+            var tools = new ArrayList<Action>();
+            var inline = new ArrayList<Action>();
+            String refresh = "";
+            for (Action action : actions) {
+                if (action.label().equals("刷新")) refresh = action.command();
+                if (isTab(action)) tabs.add(action);
+                else if (!snapshot.fields().isEmpty()
+                        && (action.command().contains("$(target)")
+                                || action.command().equals("contribution ui admin")))
+                    inline.add(action);
+                else tools.add(action);
+            }
+            if (!tabs.isEmpty()) {
+                int w = Math.min(92, (right - left + 4) / tabs.size() - 4);
+                for (int i = 0; i < tabs.size(); i++) {
+                    Action tab = tabs.get(i);
+                    addAction(
+                            tab,
+                            left + i * (w + 4),
+                            top,
+                            w,
+                            20,
+                            AccountLayout.selected(tab.command(), refresh));
+                }
+                top += 25;
+            }
+            if (!snapshot.fields().isEmpty()) {
+                if (snapshot.view().equals("admin")
+                        && inline.stream()
+                                .noneMatch(a -> a.command().equals("contribution ui admin")))
+                    inline.add(new Action("重置列表", ""));
+                initSearch(inline);
+            }
+            initFooter(tools);
+            if (!profile()) initTable();
+            addAction(new Action("返回", "contribution ui back"), width - 118, 4, 34, 18, false);
+            addAction(new Action("首页", "contribution ui home"), width - 80, 4, 34, 18, false);
+        }
+        addRenderableWidget(UiKit.closeButton(width - 8, this::closeAll));
+    }
+
+    private int homeHeaderRight;
+
+    private void initHome(List<Action> actions) {
+        boolean hub = snapshot.rows().size() >= 2;
+        int topSpace = hub && snapshot.rows().size() > 2 ? 20 : 0;
+        homeLayout = AccountLayout.fit(width, height - topSpace);
+        if (topSpace > 0) {
+            var f = homeLayout;
+            homeLayout =
+                    new AccountLayout(
+                            f.x(), f.y() + topSpace, f.width(), f.height(), f.rail(), f.gap());
+            int n = snapshot.rows().size() - 2;
+            int step = (f.width() + 4) / n;
+            for (int i = 0; i < n; i++) {
+                var item = snapshot.rows().get(i + 2);
+                if (item.size() < 2) continue;
+                String text = item.getFirst();
+                var button =
+                        UiKit.button(
+                                        Component.literal(UiKit.fit(font, text, step - 14)),
+                                        b -> run(item.get(1)))
+                                .bounds(f.x() + step * i, homeLayout.y() - 22, step - 4, 18)
+                                .tooltip(
+                                        net.minecraft.client.gui.components.Tooltip.create(
+                                                Component.literal(text)))
+                                .build();
+                addRenderableWidget(button);
+            }
+        }
+        boolean admin = actions.stream().anyMatch(a -> a.command().equals("contribution ui admin"));
+        int edge = admin ? width - 116 : width - 46;
+        if (hub) {
+            int size = Math.min(116, Math.max(69, edge - 104));
+            addAction(
+                    new Action(size < 96 ? "待办与搜索" : "待办 · 搜索 · 收藏", "contribution hub"),
+                    edge - size,
+                    4,
+                    size,
+                    18,
+                    true);
+            edge -= size + 4;
+        }
+        homeHeaderRight = edge;
+        int[] count = new int[4];
+        for (Action a : actions) {
+            String[] parts = a.command().split(" ", 4);
+            String key = parts.length > 2 ? parts[2] : "";
+            int section = AccountLayout.section(key);
+            if (section >= 0 && section < 4) {
+                var box = homeLayout.tile(section, count[section]++);
+                addRenderableWidget(
+                        new HomeTile(box, a.label(), key, section == 0, () -> run(a.command())));
+            } else addAction(a, width - 112, 4, 66, 18, false);
+        }
+    }
+
+    private boolean isTab(Action a) {
+        return switch (snapshot.view()) {
+            case "ranking" ->
+                    switch (a.label()) {
+                        case "富豪榜", "历史贡献", "总建设度", "各行业榜" -> true;
+                        default -> false;
+                    };
+            case "history" ->
+                    switch (a.label()) {
+                        case "全部", "股票买入", "股票卖出" -> true;
+                        default -> false;
+                    };
+            default -> false;
+        };
+    }
+
+    private void addAction(Action a, int x, int y, int w, int h, boolean highlighted) {
+        Component label = Component.literal(a.label());
+        Button.OnPress press = b -> run(a.command());
+        var button =
+                (highlighted ? UiKit.primary(label, press) : UiKit.button(label, press))
+                        .bounds(x, y, w, h)
+                        .build();
+        button.active = !a.command().isBlank();
+        addRenderableWidget(button);
+    }
+
+    private void initSearch(List<Action> inline) {
+        var field = snapshot.fields().getFirst();
+        int end = right - 68 * inline.size();
+        if (target == null) {
+            target =
+                    new UiKit.Field(
+                            font, left, top, end - left, 20, Component.literal(field.label()));
+            target.setMaxLength(field.maxLength());
+            target.setHint(Component.literal(field.label()));
+            submittedSearch = field.value();
+            target.setValue(submittedSearch);
+            target.setResponder(
+                    value -> {
+                        error = "";
+                        searchDue = System.currentTimeMillis() + 450;
+                    });
+        } else {
+            // Reuse the actual editor while an asynchronous prefix search is pending.
+            target.setPosition(left, top);
+            target.setWidth(end - left);
+        }
+        addRenderableWidget(target);
+        query = null;
+        for (int i = 0; i < inline.size(); i++) {
+            Action a = inline.get(i);
+            boolean submit = a.command().contains("$(target)");
+            if (submit) query = a;
+            addAction(a, end + 4 + 68 * i, top, 64, 20, submit);
+        }
+        top += 25;
+    }
+
+    private void initFooter(List<Action> actions) {
+        footer = AccountFooter.layout(snapshot.view(), actions, left, right, height);
+        bottom = footer.top();
+        for (var slot : footer.slots()) {
+            Action a = slot.action();
+            addAction(a, slot.x(), slot.y(), slot.width(), 20, a.label().equals("查看流水"));
+        }
+    }
+
+    private void initTable() {
+        displayRows =
+                switch (snapshot.view()) {
+                    case "activity", "activity_raw" ->
+                            snapshot.rows().stream().map(AccountLayout::receiptRow).toList();
+                    default -> snapshot.rows();
+                };
+        if (!snapshot.headers().isEmpty()) top += 19;
+        rowHeight = AccountLayout.rowHeight(snapshot.view(), bottom - top);
+        tableRight = right - (snapshot.rows().size() > capacity() ? 10 : 0);
+        columns =
+                AccountLayout.columns(
+                        snapshot.view(), tableRight - left - 8 - (hasCommands() ? 33 : 0));
+        order = AccountLayout.sorted(snapshot.view(), displayRows, sortColumn, descending);
+        if (!snapshot.headers().isEmpty() && displayRows.size() > 1) {
+            int headerX = left + 4;
+            for (int col = 0; col < Math.min(columns.length, snapshot.headers().size()); col++) {
+                final int field = col;
+                var sorter =
+                        new ContributionRowWidget(
+                                headerX,
+                                top - 19,
+                                columns[col],
+                                19,
+                                () -> {
+                                    descending = sortColumn == field && !descending;
+                                    sortColumn = field;
+                                    order =
+                                            AccountLayout.sorted(
+                                                    snapshot.view(),
+                                                    displayRows,
+                                                    sortColumn,
+                                                    descending);
+                                    scrollTo(0);
+                                });
+                sorter.setMessage(Component.literal("按" + snapshot.headers().get(col) + "排序"));
+                sorter.setTooltip(
+                        net.minecraft.client.gui.components.Tooltip.create(
+                                Component.literal("按本页的" + snapshot.headers().get(col) + "排序")));
+                addRenderableWidget(sorter);
+                headerX += columns[col];
+            }
+        }
+        if (hasCommands() || !displayRows.isEmpty()) {
+            for (int slot = 0; slot < capacity(); slot++) {
+                final int offset = slot;
+                buttons.add(
+                        addRenderableWidget(
+                                new ContributionRowWidget(
+                                        left,
+                                        top + slot * rowHeight,
+                                        tableRight - left,
+                                        rowHeight,
+                                        () -> {
+                                            if (scroll + offset >= order.size()) return;
+                                            int index = order.get(scroll + offset);
+                                            if (!hasCommands())
+                                                minecraft.gui.setScreen(
+                                                        new RowDetails(
+                                                                this,
+                                                                snapshot.headers(),
+                                                                snapshot.rows().get(index)));
+                                            else if (index < snapshot.rowCommands().size())
+                                                run(snapshot.rowCommands().get(index));
+                                        })));
+            }
+        }
+        scrollTo(scroll);
+    }
+
+    private String rowAction() {
+        return snapshot.view().equals("checkin") ? "领取" : "查看";
+    }
+
+    private void scrollTo(int value) {
+        int size = snapshot.rows().size();
+        int maximum = Math.max(0, size - capacity());
+        scroll = Math.clamp(value, 0, maximum);
+        bar = new StockScrollbar(top, bottom, scroll, maximum, capacity());
+        range = maximum > 0 ? (scroll + 1) + " – " + (scroll + capacity()) + " / " + size : "";
+        for (int slot = 0; slot < buttons.size(); slot++) {
+            int index = scroll + slot < order.size() ? order.get(scroll + slot) : size;
+            var widget = buttons.get(slot);
+            widget.visible =
+                    widget.active =
+                            index < size
+                                    && (!hasCommands()
+                                            || index < snapshot.rowCommands().size()
+                                                    && !snapshot.rowCommands()
+                                                            .get(index)
+                                                            .isBlank());
+            if (widget.visible)
+                widget.setMessage(
+                        Component.literal(
+                                rowAction() + " " + snapshot.rows().get(index).getFirst()));
+            else if (widget.isFocused()) setFocused(null);
+        }
+    }
+
+    private static boolean navigation(Action a) {
+        return switch (a.command()) {
+            case "contribution ui back", "contribution ui home", "contribution ui close" -> true;
+            default -> false;
+        };
     }
 
     private static void command(String value) {
@@ -232,30 +402,33 @@ final class ContributionScreen extends Screen {
     }
 
     private void run(String template) {
-        long now = System.nanoTime();
-        if (now - lastNavigation < 250_000_000L) return;
-        lastNavigation = now;
-        String command = template;
-        for (var field : snapshot.fields()) {
-            EditBox box = fields.get(field.key());
-            String value = box == null ? "" : box.getValue().strip();
-            if (command.contains("$(" + field.key() + ")") && value.isBlank()) {
-                error = "请填写" + field.label();
+        if (template.isBlank()) return;
+        if (template.contains("$(target)")) {
+            String name = target.getValue().strip();
+            if (name.isEmpty()) {
+                error = "请输入玩家名称或 UUID";
+                setFocused(target);
                 return;
             }
-            command = command.replace("$(" + field.key() + ")", value);
+            template = template.replace("$(target)", name);
+        }
+        long now = System.nanoTime();
+        if (lastNavigation != 0
+                && now - lastNavigation < 250_000_000L
+                && !template.equals("contribution ui back")
+                && !template.equals("contribution ui home")) return;
+        lastNavigation = now;
+        searchDue = 0;
+        if (template.equals("contribution ui admin") && target != null) {
+            target.setValue("");
+            submittedSearch = "";
+            searchDue = 0;
         }
         error = "";
-        command(command);
+        command(template);
     }
 
-    private static boolean navigation(ContributionUiNetwork.Action action) {
-        return action.command().equals("contribution ui back")
-                || action.command().equals("contribution ui home")
-                || action.command().equals("contribution ui close");
-    }
-
-    private void closeAll() {
+    void closeAll() {
         command("contribution ui close");
         super.onClose();
     }
@@ -263,17 +436,15 @@ final class ContributionScreen extends Screen {
     @Override
     public void onClose() {
         if (home()) closeAll();
-        else command("contribution ui back");
+        else run("contribution ui back");
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (searchDue > 0
-                && System.currentTimeMillis() >= searchDue
-                && fields.containsKey("target")) {
+        if (searchDue > 0 && System.currentTimeMillis() >= searchDue && target != null) {
             searchDue = 0;
-            String value = fields.get("target").getValue().strip();
+            String value = target.getValue().strip();
             if (!value.equals(submittedSearch)) {
                 submittedSearch = value;
                 command(
@@ -285,215 +456,304 @@ final class ContributionScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(KeyEvent key) {
+        if (target != null && target.isFocused()) {
+            if (query != null
+                    && (key.key() == InputConstants.KEY_RETURN
+                            || key.key() == InputConstants.KEY_NUMPADENTER)) {
+                run(query.command());
+                return true;
+            }
+        } else if (bar != null && key.modifiers() == 0) {
+            if (!bar.scrollable()
+                    && (key.key() == InputConstants.KEY_PAGEUP
+                            || key.key() == InputConstants.KEY_PAGEDOWN)) {
+                String label = key.key() == InputConstants.KEY_PAGEUP ? "上一页" : "下一页";
+                for (var slot : footer.slots()) {
+                    if (slot.action().label().equals(label)) {
+                        run(slot.action().command());
+                        return true;
+                    }
+                }
+            }
+            if (!bar.scrollable()) return super.keyPressed(key);
+            int value =
+                    switch (key.key()) {
+                        case InputConstants.KEY_HOME -> 0;
+                        case InputConstants.KEY_END -> snapshot.rows().size();
+                        case InputConstants.KEY_PAGEUP -> scroll - capacity();
+                        case InputConstants.KEY_PAGEDOWN -> scroll + capacity();
+                        default -> Integer.MIN_VALUE;
+                    };
+            if (value != Integer.MIN_VALUE) {
+                scrollTo(value);
+                return true;
+            }
+        }
+        return super.keyPressed(key);
+    }
+
+    @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (y >= top() && y <= bottom()) {
-            scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(vertical)));
-            syncRows();
+        if (bar != null
+                && bar.scrollable()
+                && vertical != 0
+                && x >= left
+                && x < right
+                && y >= top
+                && y < bottom) {
+            scrollTo(scroll - (int) Math.signum(vertical));
             return true;
         }
         return super.mouseScrolled(x, y, horizontal, vertical);
     }
 
-    private int[] widths() {
-        int available = width - 32;
-        return switch (snapshot.view()) {
-            case "ranking" -> new int[] {available / 8, available * 3 / 8, available / 2};
-            case "history" ->
-                    new int[] {
-                        available * 18 / 100,
-                        available * 13 / 100,
-                        available * 11 / 100,
-                        available * 15 / 100,
-                        available * 17 / 100,
-                        available
-                                - available * 18 / 100
-                                - available * 13 / 100
-                                - available * 11 / 100
-                                - available * 15 / 100
-                                - available * 17 / 100
-                    };
-            case "industries" ->
-                    new int[] {
-                        available / 5,
-                        available / 5,
-                        available / 5,
-                        available / 5,
-                        available - 4 * (available / 5)
-                    };
-            case "stats" ->
-                    new int[] {available / 3, available / 3, available - 2 * (available / 3)};
-            case "account" ->
-                    new int[] {
-                        available / 6, available / 5, available - available / 6 - available / 5
-                    };
-            case "admin", "accounts" ->
-                    new int[] {
-                        available / 4, available / 6, available - available / 4 - available / 6
-                    };
-            case "checkin" ->
-                    new int[] {
-                        available / 4,
-                        available * 2 / 5,
-                        available - available / 4 - available * 2 / 5
-                    };
-            default -> new int[] {available};
-        };
-    }
-
-    private void cells(
-            GuiGraphicsExtractor graphics, List<String> values, int y, int[] widths, int color) {
-        int x = 18;
-        for (int column = 0; column < Math.min(values.size(), widths.length); column++) {
-            String value = values.get(column);
-            int max = Math.max(8, widths[column] - 7);
-            int tint = color;
-            if (color == TEXT) {
-                if (snapshot.view().equals("history") && column == 2)
-                    tint = value.startsWith("-") ? UiKit.RED : UiKit.GREEN;
-                if (snapshot.view().equals("ranking") && column == 0
-                        || profile() && column == 0 && values == snapshot.rows().getFirst())
-                    tint = UiKit.GOLD;
-            }
-            UiKit.label(graphics, font, value, x, y, max, tint);
-            if (mouseX >= x
-                    && mouseX < x + widths[column]
-                    && mouseY >= y - 4
-                    && mouseY < y + 11
-                    && mouseY >= top() - 13
-                    && mouseY < bottom()
-                    && font.width(value) > max)
-                graphics.setTooltipForNextFrame(font, Component.literal(value), mouseX, mouseY);
-            x += widths[column];
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0
+                && bar != null
+                && bar.scrollable()
+                && event.x() >= tableRight
+                && event.x() < right
+                && event.y() >= top
+                && event.y() < bottom) {
+            int offset = (int) event.y() - bar.thumbTop();
+            grabOffset = offset >= 0 && offset < bar.thumbHeight() ? offset : bar.thumbHeight() / 2;
+            scrollTo(bar.valueAt(event.y(), grabOffset));
+            return true;
         }
-    }
-
-    private void renderHome(GuiGraphicsExtractor g) {
-        var frame = homeLayout;
-        int x = frame.x(), y = frame.y(), w = frame.width(), h = frame.hero();
-        int mid = y + h / 2;
-        boolean full = w >= 390;
-        UiKit.panel(g, x, y, w, h, UiKit.RAISED, UiKit.EDGE);
-        g.fill(x + 2, y + 3, x + 4, y + h - 3, UiKit.JADE);
-        UiKit.icon(g, "home", x + 12, mid - 8);
-        int left = x + 34;
-        UiKit.label(g, font, snapshot.title(), left, mid - 11, w / 3, UiKit.GOLD);
-        var summary =
-                snapshot.rows().isEmpty() ? List.of("", "—", "—") : snapshot.rows().getFirst();
-        UiKit.label(g, font, summary.get(0), left, mid + 3, w / 3 - 28, UiKit.MUTED);
-        for (int i = 1; i <= 2; i++) {
-            int start = x + w * (i == 1 ? 40 : 70) / 100;
-            g.fill(start - 7, mid - 12, start - 6, mid + 12, UiKit.EDGE);
-            UiKit.label(g, font, i == 1 ? "可用贡献值" : "历史总收入", start, mid - 11, w / 4, UiKit.MUTED);
-            UiKit.label(
-                    g,
-                    font,
-                    summary.get(i),
-                    start,
-                    mid + 3,
-                    w / 4,
-                    i == 1 ? UiKit.JADE : UiKit.TEXT);
-        }
-        String message =
-                snapshot.note().isBlank()
-                        ? (full ? "CSU · YSU    /    贡献值系统" : "CSU · YSU")
-                        : snapshot.note();
-        UiKit.label(g, font, message, x, frame.footer() + 6, w - 78, UiKit.MUTED);
-    }
-
-    private void renderProfile(GuiGraphicsExtractor g) {
-        scroll = Math.min(scroll, maxScroll());
-        int y = top() - scroll * rowHeight(), available = width - 32;
-        int[] accountWidths = {
-            available / 6, available / 5, available - available / 6 - available / 5
-        };
-        int[] thirds = {available / 3, available / 3, available - 2 * (available / 3)};
-        g.enableScissor(12, top(), width - 12, bottom());
-        cells(g, List.of("余额", "历史总收入", "UUID"), y, accountWidths, ACCENT);
-        cells(g, snapshot.rows().get(0), y + 17, accountWidths, TEXT);
-        cells(g, List.of("原始放置", "原始挖掘", "个人总建设度"), y + 45, thirds, ACCENT);
-        cells(g, snapshot.rows().get(1), y + 62, thirds, TEXT);
-        g.text(font, "行业建设度", 18, y + 88, ACCENT, false);
-        for (int i = 2; i < snapshot.rows().size(); i++) {
-            int rowY = y + 105 + (i - 2) * 22;
-            g.fill(12, rowY - 4, width - 12, rowY + 15, i % 2 == 0 ? PANEL : PANEL_ALT);
-            cells(g, snapshot.rows().get(i), rowY, thirds, TEXT);
-        }
-        g.disableScissor();
-        if (maxScroll() > 0) {
-            g.fill(width - 12, top(), width - 9, bottom(), UiKit.EDGE);
-            int thumb = Math.max(10, (bottom() - top()) * (bottom() - top()) / 172);
-            int thumbY = top() + (bottom() - top() - thumb) * scroll / maxScroll();
-            g.fill(width - 12, thumbY, width - 9, thumbY + thumb, ACCENT);
-        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public void extractRenderState(
-            GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        this.mouseX = mouseX;
-        this.mouseY = mouseY;
-        UiKit.background(graphics, width, height);
-        if (home() && homeLayout != null) {
-            renderHome(graphics);
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (grabOffset < 0) return super.mouseDragged(event, dx, dy);
+        int value = bar.valueAt(event.y(), grabOffset);
+        if (value != scroll) scrollTo(value);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (grabOffset < 0) return super.mouseReleased(event);
+        grabOffset = -1;
+        return true;
+    }
+
+    private String icon() {
+        return switch (snapshot.view()) {
+            case "profile", "stats" -> "account";
+            case "accounts" -> "admin";
+            case "activity", "activity_raw" -> "receipt";
+            case "leaderboards", "leaderboard_industries" -> "ranking";
+            default -> snapshot.view();
+        };
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        UiKit.background(g, width, height);
+        String title =
+                switch (snapshot.title()) {
+                    case "流水 · self" -> "我的流水";
+                    case "流水 · *" -> "全服流水";
+                    default -> snapshot.title();
+                };
+        UiKit.header(
+                g,
+                font,
+                0,
+                0,
+                width,
+                icon(),
+                title,
+                home() ? homeHeaderRight : width - 125,
+                "",
+                UiKit.MUTED);
+        if (mx >= 32
+                && mx < (home() ? homeHeaderRight : width - 125)
+                && my >= 0
+                && my < 26
+                && font.width(title) > (home() ? homeHeaderRight : width - 125) - 32)
+            g.setTooltipForNextFrame(font, Component.literal(title), mx, my);
+        if (home()) new AccountOverview(g, font, mx, my).home(homeLayout, snapshot, reveal());
+        else {
+            if (profile()) {
+                new AccountOverview(g, font, mx, my)
+                        .profile(snapshot.rows(), left, top, right - left, bottom - top);
+            } else {
+                renderSummary(g, mx, my);
+                renderTable(g, mx, my);
+                if (!range.isEmpty() && footer.rangeWidth() > 0) {
+                    int w = Math.min(font.width(range), footer.rangeWidth());
+                    int x = footer.rangeX() + (footer.rangeWidth() - w) / 2;
+                    UiKit.label(g, font, range, x, height - 23, w, UiKit.MUTED);
+                    if (font.width(range) > w
+                            && mx >= x
+                            && mx < x + w
+                            && my >= height - 29
+                            && my < height - 9)
+                        g.setTooltipForNextFrame(font, Component.literal(range), mx, my);
+                }
+            }
+            g.fill(left, bottom, right, bottom + 1, UiKit.EDGE);
+        }
+        super.extractRenderState(g, mx, my, delta);
+    }
+
+    private void renderSummary(GuiGraphicsExtractor g, int mx, int my) {
+        if (checkIn != null) {
+            int max = right - left - 2;
+            UiKit.label(g, font, checkIn.label(), left + 1, 35, max, UiKit.TEXT);
+            int separator = summary.lastIndexOf(" · ");
+            if (separator >= 0) {
+                String zone = summary.substring(separator + 3);
+                int w = font.width(zone);
+                if (w + 10 + font.width(checkIn.label()) <= max)
+                    g.text(font, zone, right - w - 1, 35, UiKit.MUTED, false);
+            }
+            if (mx >= left && mx < right && my >= 32 && my < 57)
+                g.setTooltipForNextFrame(font, Component.literal(summary), mx, my);
+            g.fill(left, 51, right, 56, UiKit.RAISED);
+            int filled = checkIn.filled(right - left);
+            if (filled > 0) g.fill(left, 51, left + filled, 56, UiKit.JADE);
             return;
         }
-        String icon =
-                switch (snapshot.view()) {
-                    case "profile" -> "account";
-                    case "leaderboard_industries" -> "ranking";
-                    default -> snapshot.view();
-                };
-        UiKit.icon(graphics, icon, 12, 6);
-        UiKit.label(graphics, font, snapshot.title(), 34, 10, width - 48, UiKit.GOLD);
-        graphics.fill(8, 27, width - 8, 28, UiKit.EDGE);
-        String subtitle = error.isBlank() ? snapshot.note() : error;
+        String notice = error.isBlank() ? summary : error;
         UiKit.label(
-                graphics, font, subtitle, 14, 34, width - 28, error.isBlank() ? MUTED : UiKit.RED);
-        if (mouseY >= 29 && mouseY <= 45 && font.width(subtitle) > width - 28)
-            graphics.setTooltipForNextFrame(font, Component.literal(subtitle), mouseX, mouseY);
-        for (int i = 0; i < snapshot.fields().size(); i++) {
-            int fieldWidth =
-                    (width - 36 - (snapshot.fields().size() - 1) * 8) / snapshot.fields().size();
-            graphics.text(
+                g,
+                font,
+                notice,
+                left + 1,
+                34,
+                right - left - 2,
+                error.isBlank() ? UiKit.MUTED : UiKit.RED);
+        if (!notice.isBlank()
+                && error.isBlank()
+                && mx >= left
+                && mx < right
+                && my >= 30
+                && my < 47
+                && (!summary.equals(snapshot.note()) || font.width(summary) > right - left - 2))
+            g.setTooltipForNextFrame(font, Component.literal(snapshot.note()), mx, my);
+    }
+
+    private void renderTable(GuiGraphicsExtractor g, int mx, int my) {
+        if (!snapshot.headers().isEmpty()) {
+            g.fill(left, top - 19, tableRight, top, UiKit.RAISED);
+            cells(g, snapshot.headers(), top - 19, 19, true, mx, my);
+        }
+        if (snapshot.rows().isEmpty()) {
+            int mid = (top + bottom) / 2;
+            String empty =
+                    switch (snapshot.view()) {
+                        case "checkin" -> "当前没有限时签到活动";
+                        case "admin" -> "没有匹配的玩家";
+                        case "history" -> "当前筛选下没有流水";
+                        default -> "暂无记录";
+                    };
+            UiKit.icon(g, icon(), (left + right) / 2 - 8, mid - 16);
+            g.text(
                     font,
-                    snapshot.fields().get(i).label(),
-                    18 + i * (fieldWidth + 8),
-                    52,
-                    MUTED,
+                    empty,
+                    (left + right - font.width(empty)) / 2,
+                    mid + 7,
+                    UiKit.MUTED,
                     false);
         }
-        if (profile()) {
-            renderProfile(graphics);
-        } else if (!home()) {
-            int[] widths = widths();
-            if (!snapshot.headers().isEmpty()) {
-                graphics.fill(12, top() - 14, width - 12, top() - 1, UiKit.RAISED);
-                cells(graphics, snapshot.headers(), top() - 11, widths, ACCENT);
-            }
-            int size = snapshot.rows().size();
-            syncRows();
-            if (size == 0 && !snapshot.headers().isEmpty())
-                graphics.text(font, "暂无记录", 18, top() + 8, MUTED, false);
-            for (int index = scroll; index < Math.min(size, scroll + capacity()); index++) {
-                int y = top() + (index - scroll) * rowHeight();
-                graphics.fill(
-                        12, y, width - 12, y + rowHeight() - 2, index % 2 == 0 ? PANEL : PANEL_ALT);
-                cells(graphics, snapshot.rows().get(index), y + 5, widths, TEXT);
-            }
-            if (size > capacity()) {
-                int trackTop = top(), trackBottom = bottom() - 2;
-                graphics.fill(width - 12, trackTop, width - 9, trackBottom, UiKit.EDGE);
-                int thumb = Math.max(10, (trackBottom - trackTop) * capacity() / size);
-                int thumbY =
-                        trackTop
-                                + (trackBottom - trackTop - thumb)
-                                        * scroll
-                                        / Math.max(1, size - capacity());
-                graphics.fill(width - 12, thumbY, width - 9, thumbY + thumb, ACCENT);
-            }
+        int end = Math.min(snapshot.rows().size(), scroll + capacity());
+        for (int i = scroll; i < end; i++) {
+            int slot = i - scroll, y = top + slot * rowHeight;
+            var row = displayRows.get(order.get(i));
+            boolean mine = snapshot.view().equals("ranking") && row.get(1).endsWith("（我）");
+            boolean clickable = slot < buttons.size() && buttons.get(slot).active;
+            boolean hot =
+                    clickable
+                            && (buttons.get(slot).isFocused()
+                                    || mx >= left
+                                            && mx < tableRight
+                                            && my >= y
+                                            && my < y + rowHeight);
+            g.fill(
+                    left,
+                    y,
+                    tableRight,
+                    y + rowHeight,
+                    (mine || hot) ? UiKit.SELECTED : i % 2 == 0 ? UiKit.PANEL : UiKit.ALT);
+            if (mine) g.fill(left, y, left + 2, y + rowHeight, UiKit.GOLD);
+            cells(g, row, y, rowHeight, false, mx, my);
+            if (clickable && hasCommands())
+                g.text(
+                        font,
+                        rowAction(),
+                        tableRight - 27,
+                        y + (rowHeight - 8) / 2,
+                        hot ? UiKit.GOLD : UiKit.JADE,
+                        false);
         }
-        graphics.fill(12, height - 33, width - 12, height - 32, UiKit.EDGE);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (bar.scrollable()) {
+            g.fill(right - 6, top, right - 3, bottom, UiKit.EDGE);
+            g.fill(
+                    right - 7,
+                    bar.thumbTop(),
+                    right - 2,
+                    bar.thumbTop() + bar.thumbHeight(),
+                    grabOffset >= 0 || mx >= tableRight && mx < right ? UiKit.GOLD : UiKit.MUTED);
+        }
+    }
+
+    private void cells(
+            GuiGraphicsExtractor g,
+            List<String> cells,
+            int y,
+            int h,
+            boolean header,
+            int mx,
+            int my) {
+        int x = left + 4;
+        for (int i = 0; i < Math.min(cells.size(), columns.length); i++) {
+            String raw = cells.get(i);
+            String value =
+                    header
+                            ? (i == sortColumn ? (descending ? "↓ " : "↑ ") : "") + raw
+                            : AccountLayout.format(snapshot.view(), i, raw);
+            int cellWidth =
+                    cells.size() == 1 && columns.length > 1 ? tableRight - left - 8 : columns[i];
+            int available = cellWidth - 8;
+            int xpos = x + 4;
+            if (AccountLayout.numeric(snapshot.view(), i))
+                xpos += Math.max(0, available - font.width(value));
+            int tint = header ? UiKit.MUTED : color(i, raw);
+            UiKit.label(g, font, value, xpos, y + (h - 8) / 2, available, tint);
+            if (mx >= x
+                    && mx < x + cellWidth
+                    && my >= y
+                    && my < y + h
+                    && (!value.equals(raw) || font.width(value) > available))
+                g.setTooltipForNextFrame(
+                        font,
+                        Component.literal(value.equals(raw) ? raw : value + "  (" + raw + ")"),
+                        mx,
+                        my);
+            x += cellWidth;
+        }
+    }
+
+    private int color(int i, String value) {
+        return switch (snapshot.view()) {
+            case "ranking" -> i == 0 ? UiKit.GOLD : i == 2 ? UiKit.JADE : UiKit.TEXT;
+            case "history" ->
+                    i == 2
+                            ? (value.startsWith("-") ? UiKit.RED : UiKit.GREEN)
+                            : i == 0 ? UiKit.MUTED : UiKit.TEXT;
+            case "activity_raw" -> i == 1 ? UiKit.GOLD : UiKit.TEXT;
+            case "activity" -> {
+                if (value.startsWith("距下") || value.startsWith("本小时")) yield UiKit.GOLD;
+                if (value.startsWith("分组") || value.startsWith("勘探")) yield UiKit.JADE;
+                yield value.contains("封顶") ? UiKit.RED : UiKit.TEXT;
+            }
+            case "checkin" -> i == 2 ? UiKit.GOLD : UiKit.TEXT;
+            default -> UiKit.TEXT;
+        };
     }
 }

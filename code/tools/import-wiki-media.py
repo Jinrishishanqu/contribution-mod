@@ -8,8 +8,8 @@ import numpy as np
 from PIL import Image,ImageEnhance
 
 ROOT=Path(__file__).resolve().parents[2]
-DEST=ROOT/'wiki/assets/images'
-CONTENT=ROOT/'wiki/content'
+DEST=ROOT/'docs/assets/images'
+CONTENT=ROOT/'documentation/source/site'
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--assets',type=Path,required=True,help='Unpacked vanilla assets directory containing minecraft/')
 args=parser.parse_args()
@@ -18,7 +18,7 @@ if not (SOURCES['minecraft']/'items/emerald.json').is_file():
  parser.error('Expected the extracted Java assets folder with minecraft/items/')
 RES=ROOT/'code/src/main/resources/data/contribution'
 DEST.mkdir(parents=True,exist_ok=True)
-provenance={};icons={};models={};missing={}
+provenance={};icons={};models={};missing={};originals={}
 
 def split(id):return id.split(':',1) if ':' in id else ('minecraft',id)
 def source(id,kind,suffix):
@@ -26,8 +26,8 @@ def source(id,kind,suffix):
 def copied(file):
  file=file.resolve(); ns=next(ns for ns,base in SOURCES.items() if file.is_relative_to(base.resolve()))
  rel=file.relative_to(SOURCES[ns].resolve());out=DEST/'source'/ns/rel
- out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(file,out)
- key=out.relative_to(ROOT/'wiki').as_posix()
+ key=out.relative_to(ROOT/'docs').as_posix()
+ originals[key]=(file,ns,rel,out)
  original='assets/minecraft/'+rel.as_posix() if ns=='minecraft' else file.relative_to(ROOT).as_posix()
  provenance[key]={'source':original,'sha256':hashlib.sha256(file.read_bytes()).hexdigest()}
  return out
@@ -214,7 +214,7 @@ def raw_icon(key,file):
  # The browser scales the exact game pixels. Do not tint, crop, pad or re-encode them.
  out=copied(file)
  with Image.open(file) as im:
-  icons[key]={'src':out.relative_to(ROOT/'wiki').as_posix(),'kind':'original','width':im.width,'height':im.height}
+  icons[key]={'src':out.relative_to(ROOT/'docs').as_posix(),'kind':'original','width':im.width,'height':im.height}
 
 def register(key,node=None):
  if key in icons:return
@@ -235,7 +235,7 @@ def register(key,node=None):
      return
   image,kind=render_node(selected)
   name=key.replace(':','-').replace('/','-');out=DEST/'icons'/(name+'.png');out.parent.mkdir(parents=True,exist_ok=True);image.save(out)
-  icons[key]={'src':out.relative_to(ROOT/'wiki').as_posix(),'kind':kind,'width':128,'height':128}
+  icons[key]={'src':out.relative_to(ROOT/'docs').as_posix(),'kind':kind,'width':128,'height':128}
  except (KeyError,FileNotFoundError,ValueError) as e:missing[key]=str(e)
 
 requests=set()
@@ -267,6 +267,12 @@ for family in ['sword','axe','pickaxe','hoe','shovel','spear']:
    key='skin:'+family+'/'+label;register(key,entry['model']);skins[family].append({'key':key,'label':label})
 # Source inventory records exactly which originals were copied. Browser paths are wiki-local.
 if missing:raise SystemExit(f'Unresolved icons: {missing}')
+# Only publish the original PNGs that are displayed directly. Models, metadata
+# and the input layers of composited icons stay in the source tree.
+visible={icon['src'] for icon in icons.values() if icon['kind']=='original'}
+for key,(file,ns,rel,out) in originals.items():
+ if key not in visible:out=ROOT/'documentation/source/media'/ns/rel
+ out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(file,out)
 manifest={'schemaVersion':1,'origin':'Extracted Minecraft Java assets/minecraft and contribution mod assets','icons':icons,'skins':skins,'sources':provenance,'unresolved':missing}
 (CONTENT/'media.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'icons':len(icons),'sourceFiles':len(provenance),'unresolved':missing},ensure_ascii=False,indent=2))

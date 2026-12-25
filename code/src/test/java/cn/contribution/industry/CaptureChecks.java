@@ -26,6 +26,7 @@ public final class CaptureChecks {
 
     static void run() throws Exception {
         verifyMachinePolicy();
+        verifyFurnaceCache();
         var recipient = java.util.UUID.randomUUID();
         require(
                 CompletedCombat.treatmentAllowed(recipient, 0)
@@ -131,6 +132,27 @@ public final class CaptureChecks {
         System.out.println(
                 "CAPTURE_PASS machine injection policy, completed actions, discovery, pinned"
                         + " hooks");
+    }
+
+    private static void verifyFurnaceCache() {
+        var cache = new ProductionClassifier.FurnaceCache();
+        var first = new RuleSnapshot();
+        String mineral = "contribution:process/furnace/mineral_output";
+        String food = "contribution:process/furnace/food_output";
+        first.production.put("minecraft:iron_ingot", mineral);
+        var second = new RuleSnapshot();
+        second.production.put("minecraft:cooked_cod", food);
+        for (int n = 0; n < 1000; n++) {
+            require(
+                    mineral.equals(cache.lookup(first, Items.IRON_INGOT)),
+                    "repeated furnace match");
+            require(cache.lookup(first, Items.COOKED_COD) == null, "repeated furnace miss");
+        }
+        require(food.equals(cache.lookup(second, Items.COOKED_COD)), "invalidate old furnace miss");
+        require(cache.lookup(second, Items.IRON_INGOT) == null, "invalidate old furnace match");
+        require(
+                mineral.equals(cache.lookup(first, Items.IRON_INGOT)),
+                "return to original snapshot");
     }
 
     private static void verifyMachinePolicy() throws Exception {

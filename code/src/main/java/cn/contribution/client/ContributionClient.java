@@ -21,6 +21,8 @@ public final class ContributionClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientUiMonitor.initialize();
+        StockAnalysisScreen.register();
+        HubKeys.register();
         ClientPlayNetworking.registerGlobalReceiver(
                 cn.contribution.items.WeaponSkinPayload.TYPE,
                 (payload, context) ->

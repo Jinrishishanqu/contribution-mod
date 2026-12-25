@@ -1,3 +1,8 @@
 {
-  "contribution.ui.symbol": "%2$s"
+  "key.contribution.home": "Contribution home",
+  "key.contribution.hub": "Reminders and search",
+  "key.contribution.shop": "Contribution shop",
+  "key.contribution.market": "Company market",
+  "key.contribution.mail": "Server mail",
+  "contribution.dialog.preview": "%1$s"
 }

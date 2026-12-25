@@ -1,0 +1,993 @@
+{
+  "id": "features",
+  "title": "模组功能总览",
+  "summary": "从搭建中央仓库到邀请队友参加开机仪式，沿着示意图查看游戏操作怎样变成贡献值、任务进度和社区记录。点图中的节点可读专题，点截图可查看原图。",
+  "sections": [
+    {
+      "title": "从首页找到各项功能",
+      "id": "map",
+      "blocks": [
+        {
+          "type": "atlasMap",
+          "nodes": [
+            {
+              "target": "income",
+              "key": "minecraft:emerald",
+              "text": "贡献与统计"
+            },
+            {
+              "target": "work",
+              "key": "minecraft:iron_pickaxe",
+              "text": "个人与全服任务"
+            },
+            {
+              "target": "market",
+              "key": "minecraft:gold_ingot",
+              "text": "股票与行业"
+            },
+            {
+              "target": "shopping",
+              "key": "minecraft:chest",
+              "text": "商店与拍卖"
+            },
+            {
+              "target": "equipment",
+              "key": "minecraft:diamond_chestplate",
+              "text": "装备与进度"
+            },
+            {
+              "target": "identity",
+              "key": "minecraft:name_tag",
+              "text": "个人主页"
+            },
+            {
+              "target": "facility",
+              "key": "minecraft:comparator",
+              "text": "设施管理"
+            },
+            {
+              "target": "social",
+              "key": "minecraft:writable_book",
+              "text": "社区与活动"
+            },
+            {
+              "target": "server",
+              "key": "minecraft:shield",
+              "text": "部署与维护"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "输入 `/contribution` 打开首页。普通玩家有 11 个入口，管理员多一个管理入口。商店和股票可直接打开，邮局、活动、周报和设施在「服务器社区」里。"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "home",
+            "vanilla-home"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "以下实拍来自 Minecraft 26.3 隔离测试存档与本地专服，均在窗口最大化时截取完整游戏画面。示例资金、进度和活动仅用于演示。原版控件组只加载 Fabric 测试组件，没有安装贡献值模组或外观包。"
+        }
+      ]
+    },
+    {
+      "id": "income",
+      "title": "账户、签到与建设度",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "假设你在给中央仓库铺设漏斗。想知道自己赚了多少，看贡献回执和流水。想看工程规模，查行业建设度。机器运转后，站在旁边的玩家不会分走自动产量。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "亲手施工",
+              "nodes": [
+                {
+                  "key": "minecraft:iron_pickaxe",
+                  "text": "有效操作",
+                  "page": "statistics"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "贡献回执",
+                  "page": "rewards"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "个人账户",
+                  "page": "account"
+                }
+              ]
+            },
+            {
+              "label": "机器生产",
+              "nodes": [
+                {
+                  "key": "minecraft:comparator",
+                  "text": "统计产量",
+                  "page": "statistics"
+                },
+                {
+                  "key": "minecraft:chest",
+                  "text": "行业建设度",
+                  "page": "development"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "全服统计",
+                  "page": "development"
+                }
+              ]
+            },
+            {
+              "label": "在线达标",
+              "nodes": [
+                {
+                  "key": "minecraft:clock",
+                  "text": "每日签到",
+                  "page": "checkin"
+                },
+                {
+                  "key": "minecraft:gold_ingot",
+                  "text": "自动到账",
+                  "page": "account"
+                },
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "核对流水",
+                  "page": "account"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "economy",
+          "group": "income"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "receipt",
+            "account",
+            "history",
+            "industries",
+            "ranking",
+            "checkin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "个人任务、委托与全服挑战",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "个人任务先接后做，全服挑战直接累计。玩家委托通过系统托管和验收，不能用一段自由文字约定一项无法核实的工程。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "发布委托",
+              "nodes": [
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "选择模板",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:gold_ingot",
+                  "text": "托管与付费",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "等待接单",
+                  "page": "tasks"
+                }
+              ]
+            },
+            {
+              "label": "完成任务",
+              "nodes": [
+                {
+                  "key": "minecraft:book",
+                  "text": "接取目标",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:iron_pickaxe",
+                  "text": "有效操作",
+                  "page": "statistics"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "系统发奖",
+                  "page": "account"
+                }
+              ]
+            },
+            {
+              "label": "全服挑战",
+              "nodes": [
+                {
+                  "key": "minecraft:comparator",
+                  "text": "共同累计",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:clock",
+                  "text": "每周结算",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:nether_star",
+                  "text": "图鉴留念",
+                  "page": "profiles"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "economy",
+          "group": "work"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "tasks",
+            "jobs",
+            "templates",
+            "challenge",
+            "vanilla-task"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "title": "股票、项目与行业扶持",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "行业扶持按游戏核算日统计，每人每行业每天最多计入 1,000 有效分。公司业绩按现实小时统计，每人每家公司每小时最多计入 1,000 有效分。市场里的股价还受持仓等因素影响。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "常驻公司",
+              "nodes": [
+                {
+                  "key": "minecraft:iron_pickaxe",
+                  "text": "近期工作",
+                  "page": "stock-mechanics"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "公司业绩",
+                  "page": "stock-mechanics"
+                },
+                {
+                  "key": "minecraft:gold_ingot",
+                  "text": "报价与分红",
+                  "page": "stock"
+                }
+              ]
+            },
+            {
+              "label": "限时项目",
+              "nodes": [
+                {
+                  "key": "minecraft:clock",
+                  "text": "预告与开盘",
+                  "page": "stock-mechanics"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "停买可卖",
+                  "page": "stock"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "到期清算",
+                  "page": "stock-mechanics"
+                }
+              ]
+            },
+            {
+              "label": "冷门行业",
+              "nodes": [
+                {
+                  "key": "minecraft:comparator",
+                  "text": "行业有效分",
+                  "page": "swan"
+                },
+                {
+                  "key": "minecraft:spyglass",
+                  "text": "回看活跃日",
+                  "page": "swan"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "活跃分加成",
+                  "page": "swan"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "economy",
+          "group": "market"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "stock",
+            "detail",
+            "estimate",
+            "news",
+            "record",
+            "stocks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": "商店、试穿与竞拍",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "贡献值主要用于系统消费。默认目录的 177 件商品分为 151 款装备外观、14 件展柜藏品和 12 种随身实物。先看商品类型，再决定是解锁、竞拍还是领取实物。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "装备外观",
+              "nodes": [
+                {
+                  "key": "minecraft:diamond_sword",
+                  "text": "免费试穿",
+                  "page": "shop"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "永久解锁",
+                  "page": "shop"
+                },
+                {
+                  "key": "minecraft:diamond_chestplate",
+                  "text": "自备装备换装",
+                  "page": "weapon-skins"
+                }
+              ]
+            },
+            {
+              "label": "随身实物",
+              "nodes": [
+                {
+                  "key": "minecraft:chest",
+                  "text": "按份购买",
+                  "page": "shop"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "待发订单",
+                  "page": "shop"
+                },
+                {
+                  "key": "minecraft:torch",
+                  "text": "领取使用",
+                  "page": "shop"
+                }
+              ]
+            },
+            {
+              "label": "三日拍卖",
+              "nodes": [
+                {
+                  "key": "minecraft:gold_ingot",
+                  "text": "出价付款",
+                  "page": "auction"
+                },
+                {
+                  "key": "minecraft:clock",
+                  "text": "被超价退款",
+                  "page": "auction"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "重新出价",
+                  "page": "auction"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "items",
+          "group": "shopping"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "shop",
+            "armor",
+            "back",
+            "weapon",
+            "world-try",
+            "auction",
+            "lottery",
+            "vanilla-shop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipment",
+      "title": "合成、装备与进度",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "128 个配方和 35 项进度挑战都有独立条目。合成条件来自模组资源，解锁一款外观不会替你制作装备。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "制作装备",
+              "nodes": [
+                {
+                  "key": "minecraft:book",
+                  "text": "查材料",
+                  "page": "recipes"
+                },
+                {
+                  "key": "minecraft:anvil",
+                  "text": "锻造与强化",
+                  "page": "recipes-reinforcement"
+                },
+                {
+                  "key": "minecraft:diamond_chestplate",
+                  "text": "装备成品",
+                  "page": "items"
+                }
+              ]
+            },
+            {
+              "label": "挑战进度",
+              "nodes": [
+                {
+                  "key": "minecraft:knowledge_book",
+                  "text": "查触发条件",
+                  "page": "advancement-details"
+                },
+                {
+                  "key": "minecraft:comparator",
+                  "text": "完成动作",
+                  "page": "advancements"
+                },
+                {
+                  "key": "minecraft:nether_star",
+                  "text": "进度树",
+                  "page": "advancements"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "items",
+          "group": "equipment"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "craft",
+            "advancements"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "称号、主页与收藏",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "系统把个人展示和公开记录分开。称号可以佩戴，收藏可以展示，留言和图鉴可见性由主页主人设置。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "个人身份",
+              "nodes": [
+                {
+                  "key": "minecraft:name_tag",
+                  "text": "解锁称号",
+                  "page": "titles"
+                },
+                {
+                  "key": "minecraft:shield",
+                  "text": "佩戴称号",
+                  "page": "titles"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "玩家名片",
+                  "page": "profiles"
+                }
+              ]
+            },
+            {
+              "label": "收藏来源",
+              "nodes": [
+                {
+                  "key": "minecraft:nether_star",
+                  "text": "挑战纪念章",
+                  "page": "tasks"
+                },
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "收藏图鉴",
+                  "page": "profiles"
+                },
+                {
+                  "key": "minecraft:map",
+                  "text": "个人主页",
+                  "page": "profiles"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "community",
+          "group": "identity"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "profile",
+            "album",
+            "titles",
+            "catalog",
+            "community",
+            "vanilla-community"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "facility",
+      "title": "设施登记、监控与报修",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "把中央仓库登记为仓储设施，标好服务器、维度、坐标和署名。接手的人能查到开机方法、上次维修和关键按钮的变化。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "日常维护",
+              "nodes": [
+                {
+                  "key": "minecraft:compass",
+                  "text": "登记位置",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "填写手册",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "记录交接",
+                  "page": "landmarks"
+                }
+              ]
+            },
+            {
+              "label": "排查故障",
+              "nodes": [
+                {
+                  "key": "minecraft:observer",
+                  "text": "方块历史",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "指定维修人",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "生成待办",
+                  "page": "landmarks"
+                }
+              ]
+            },
+            {
+              "label": "维修收尾",
+              "nodes": [
+                {
+                  "key": "minecraft:comparator",
+                  "text": "完成待办",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:oak_sign",
+                  "text": "自动公告",
+                  "page": "landmarks"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "邮件反馈",
+                  "page": "mail"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "community",
+          "group": "facility"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "building",
+            "create",
+            "facility",
+            "monitor",
+            "repair"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "title": "邮局、活动、周报与大事记",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "以中央仓库开机仪式为例，管理员安排集合时间，玩家从周报找到预告、报名并收到通知。到场签到和每天在线签到各自独立。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "活动开始前",
+              "nodes": [
+                {
+                  "key": "minecraft:clock",
+                  "text": "管理员发布",
+                  "page": "events"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "周报预告",
+                  "page": "weekly"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "报名通知",
+                  "page": "mail"
+                }
+              ]
+            },
+            {
+              "label": "活动结束后",
+              "nodes": [
+                {
+                  "key": "minecraft:compass",
+                  "text": "有现场签到",
+                  "page": "events"
+                },
+                {
+                  "key": "minecraft:clock",
+                  "text": "正常结束",
+                  "page": "events"
+                },
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "大事记与票根",
+                  "page": "chronicle"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "community",
+          "group": "social"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "highlights",
+            "events",
+            "event",
+            "inbox",
+            "letter",
+            "publish",
+            "joined",
+            "write",
+            "weekly",
+            "chronicle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "title": "客户端、跨服与管理维护",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "在 Velocity 群组中，玩家通过代理进入各后端。后端用同一套业务数据核对账户和权限，各自保存本地运行记录。主服也是游戏后端。只有指定为统计服的节点采集相应统计。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "玩家连接",
+              "nodes": [
+                {
+                  "key": "minecraft:compass",
+                  "text": "原版或选装",
+                  "page": "interface"
+                },
+                {
+                  "key": "minecraft:map",
+                  "text": "Velocity 代理",
+                  "page": "config"
+                },
+                {
+                  "key": "minecraft:chest",
+                  "text": "游戏后端",
+                  "page": "installation"
+                }
+              ]
+            },
+            {
+              "label": "统计数据",
+              "nodes": [
+                {
+                  "key": "minecraft:iron_pickaxe",
+                  "text": "统计服采集",
+                  "page": "config"
+                },
+                {
+                  "key": "minecraft:book",
+                  "text": "共享 MySQL",
+                  "page": "data"
+                },
+                {
+                  "key": "minecraft:clock",
+                  "text": "主服结算",
+                  "page": "operations"
+                }
+              ]
+            },
+            {
+              "label": "故障处理",
+              "nodes": [
+                {
+                  "key": "minecraft:observer",
+                  "text": "本地记录",
+                  "page": "operations"
+                },
+                {
+                  "key": "minecraft:paper",
+                  "text": "诊断与导出",
+                  "page": "operations"
+                },
+                {
+                  "key": "minecraft:shield",
+                  "text": "核对与恢复",
+                  "page": "data"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "service",
+          "group": "server"
+        }
+      ]
+    },
+    {
+      "title": "建一座机器，哪些数字会变",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "以搭建自动仓储为例。亲手放置漏斗、安装中继器、调整延时等符合规则的操作，会给操作者累计活跃分。机器建成后，红石电路反复运转不会给旁边的玩家重复加分。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "在哪里看",
+            "这个数表示什么"
+          ],
+          "rows": [
+            [
+              "`/contribution activity`",
+              "查看已提交的个人计分进度。每 1,000 点活跃分折算 1 贡献值，未凑够的部分留到下次。"
+            ],
+            [
+              "行业建设度",
+              "查看全服建设和生产规模。符合统计条件的机器产量也可能计入，所以全服建设度不能直接换算成你的收入。"
+            ],
+            [
+              "`/stock sectors`",
+              "行业扶持按游戏核算日汇总。每人每行业每日最多计入 1,000 有效分。"
+            ],
+            [
+              "公司业绩",
+              "按现实小时汇总，单人对每家公司每小时最多贡献 1,000 有效分。参与公司对应的活动才会影响它的经营表现。"
+            ]
+          ]
+        }
+      ],
+      "id": "模块之间的关系"
+    },
+    {
+      "title": "按目标找入口",
+      "blocks": [
+        {
+          "type": "details",
+          "title": "展开按目标整理的入口与命令",
+          "blocks": [
+            {
+              "type": "table",
+              "columns": [
+                "我想做什么",
+                "从这里开始",
+                "详细说明"
+              ],
+              "rows": [
+                [
+                  "查看今天的奖励",
+                  "在 `/contribution` 里点「每日签到」。每日签到按在线时长自动完成，限时活动要在期限内领取。",
+                  "[签到](page:checkin)"
+                ],
+                [
+                  "接任务或发布委托",
+                  "动工前用 `/task` 选择目标，去统计服完成要求。也可以付费发布委托，请其他玩家接取。",
+                  "[任务大厅](page:tasks) · [任务命令](page:commands-task)"
+                ],
+                [
+                  "全服一起做任务",
+                  "`/task challenge` 查共同目标和获章门槛。",
+                  "[全服挑战](page:tasks)"
+                ],
+                [
+                  "寄信给离线玩家，查找系统通知",
+                  "`/mail`",
+                  "[服务器邮局](page:mail)"
+                ],
+                [
+                  "看集合点，报名和现场签到",
+                  "`/event`",
+                  "[活动中心](page:events)"
+                ],
+                [
+                  "读本周摘要、活动预告和往期周报",
+                  "`/weekly`",
+                  "[服务器周报](page:weekly)"
+                ],
+                [
+                  "看收藏与留言",
+                  "`/profile` 查自己的主页，`/profile view Steve` 拜访其他玩家。",
+                  "[个人主页](page:profiles)"
+                ],
+                [
+                  "去哪里找机器",
+                  "`/facility lookup` 按产物找机器，查看手册、取货点与近期维修记录。",
+                  "[设施管理](page:landmarks)"
+                ],
+                [
+                  "了解服务器历史",
+                  "`/chronicle` 看里程碑、活动与历次挑战。",
+                  "[服务器大事记](page:chronicle)"
+                ],
+                [
+                  "查公司近况",
+                  "`/stock news` 看市场快讯，`/stock watch` 查自选股。",
+                  "[市场资讯](page:market-news)"
+                ],
+                [
+                  "查工程进度和个人得分",
+                  "「我的账户」展示个人统计。「行业建设度」可看全服各行业的变化。用 `/contribution activity` 打开贡献回执，核对本小时进度和剩余额度。",
+                  "[玩家统计](page:statistics) · [行业建设度](page:development) · [计分](page:rewards)"
+                ],
+                [
+                  "查一笔收支",
+                  "打开「我的流水」，按时间和类型核对发奖、购买与股票交易。",
+                  "[贡献值账户](page:account)"
+                ],
+                [
+                  "看看今天做什么有加分",
+                  "用 `/stock sectors` 找到标有扶持的行业。参与该行业的计分活动就有机会获得额外活跃分，无需持股。",
+                  "[行业扶持](page:swan)"
+                ],
+                [
+                  "换皮肤或装饰展柜",
+                  "在 `/shop` 按款解锁皮肤，自备相应装备。展柜藏品用于展示，随身小物按份领取。",
+                  "[系统商店](page:shop) · [皮肤图鉴](page:weapon-skins)"
+                ],
+                [
+                  "买卖股票",
+                  "从第 3 个游戏日起，打开 `/stock` 查看常驻股和项目股。关注分红选常驻公司，买项目股先查清算期限。",
+                  "[股票市场](page:stock)"
+                ],
+                [
+                  "制作装备或接新挑战",
+                  "查配方给胸甲添翼、给工具强化，或按默认键 `L` 查看「更多乐趣」进度。",
+                  "[物品与装备](page:items) · [特殊道具](page:special-items) · [进度](page:advancements)"
+                ],
+                [
+                  "参与竞拍",
+                  "`/shop auction` 查看当期拍品与价格。",
+                  "[三日拍卖场](page:auction)"
+                ],
+                [
+                  "查看奖池",
+                  "`/shop lottery` 查看本次费用和每件奖品的概率。",
+                  "[商店抽奖](page:lottery)"
+                ],
+                [
+                  "佩戴称号",
+                  "`/honor` 选称号，`/honor card` 看名片。",
+                  "[称号与名片](page:titles)"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "id": "已实现"
+    },
+    {
+      "title": "余额没有变化时怎么查",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "先看 `/contribution activity`。如果能看到新增进度，检查是否已凑够 1,000 分，并等服务器下一次自动发放。",
+            "再查「我的流水」。签到、活跃奖励、商店消费和股票交易分开记录。买东西会减少可用余额，历史总收入保持原值。",
+            "若希望看到装备皮肤和趣味物品模型，请查看[外观资源包](page:resourcepack)。原版客户端也能使用账户、商店和股票功能。"
+          ]
+        }
+      ],
+      "id": "尚未实现"
+    }
+  ]
+}

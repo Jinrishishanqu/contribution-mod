@@ -4,7 +4,9 @@ import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.ShopUiNetwork;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -15,15 +17,26 @@ import java.util.Map;
 /** Full product editor; the server authorizes and validates every submitted field. */
 final class ShopAdminScreen extends Screen {
     private final ShopOffer offer;
+    private final ShopScreen parent;
+
+    ShopScreen parent() {
+        return parent;
+    }
+
     private final Map<String, EditBox> fields = new LinkedHashMap<>();
     private final Map<String, String> retained = new LinkedHashMap<>();
     private boolean listed;
     private String error = "";
+    private String invalid = "";
+    private Button saveButton;
+    private boolean saving;
+    private long responseDeadline;
 
-    ShopAdminScreen(ShopUiNetwork.Snapshot snapshot) {
+    ShopAdminScreen(ShopUiNetwork.Snapshot snapshot, ShopScreen parent) {
         super(
                 Component.literal(
                         snapshot.editing() == null ? "新建商品" : "编辑商品 #" + snapshot.editing().id()));
+        this.parent = parent;
         offer = snapshot.editing();
         listed = offer == null || offer.listed();
     }
@@ -54,7 +67,7 @@ final class ShopAdminScreen extends Screen {
                 2048);
         field(
                 "count",
-                fixed ? "数量 · 固定" : "数量 1—64",
+                fixed ? "数量 · 固定" : "每份 1–64 个",
                 offer == null ? "1" : "" + offer.itemCount(),
                 l.column(0),
                 l.row(2),
@@ -62,7 +75,7 @@ final class ShopAdminScreen extends Screen {
                 2);
         field(
                 "price",
-                "售价（点）",
+                "单价（点）",
                 offer == null ? "1" : "" + offer.price(),
                 l.column(1),
                 l.row(2),
@@ -70,7 +83,7 @@ final class ShopAdminScreen extends Screen {
                 10);
         field(
                 "order",
-                "排序 · 小值在前",
+                "排序（小值在前）",
                 offer == null ? "0" : "" + offer.sortOrder(),
                 l.column(2),
                 l.row(2),
@@ -90,34 +103,50 @@ final class ShopAdminScreen extends Screen {
             fields.get("count").setEditable(false);
             fields.get("item").setTextColorUneditable(UiKit.MUTED);
             fields.get("count").setTextColorUneditable(UiKit.MUTED);
-        } else {
-            fields.get("item")
-                    .setResponder(text -> preview = ShopScreen.parsePreview(text.strip()));
         }
+        addRenderableWidget(UiKit.closeButton(width - 8, () -> minecraft.gui.setScreen(null)));
+        addRenderableWidget(UiKit.homeButton(width - 8));
+        addRenderableWidget(
+                UiKit.button(Component.literal("返回"), b -> ShopScreen.command("shop admin"))
+                        .tooltip(Tooltip.create(Component.literal("返回商品管理")))
+                        .bounds(width - 118, 4, 34, 18)
+                        .build());
         if (offer != null)
             addRenderableWidget(
                     UiKit.button(
                                     Component.literal("重新读取"),
                                     b -> ShopScreen.command("shop admin edit " + offer.id()))
-                            .bounds(width - 80, 5, 72, 18)
+                            .tooltip(Tooltip.create(Component.literal("丢弃未保存的更改，重新读取服务器商品")))
+                            .bounds(l.column(0), l.footer(), l.third(), 20)
                             .build());
-        addRenderableWidget(
-                UiKit.button(Component.literal("返回管理"), b -> onClose())
-                        .bounds(l.column(0), l.footer(), l.third(), 20)
-                        .build());
         addRenderableWidget(
                 UiKit.button(
                                 Component.literal(stateLabel()),
                                 button -> {
                                     listed = !listed;
                                     button.setMessage(Component.literal(stateLabel()));
+                                    saveButton.setMessage(saveLabel());
                                 })
+                        .tooltip(Tooltip.create(Component.literal("切换上架或下架，保存后生效")))
                         .bounds(l.column(1), l.footer(), l.third(), 20)
                         .build());
-        addRenderableWidget(
-                UiKit.primary(Component.literal("保存商品"), b -> save())
-                        .bounds(l.column(2), l.footer(), l.right() - l.column(2), 20)
-                        .build());
+        saveButton =
+                addRenderableWidget(
+                        UiKit.primary(saveLabel(), b -> save())
+                                .bounds(l.column(2), l.footer(), l.right() - l.column(2), 20)
+                                .build());
+        fields.get("name").setHint(Component.literal("输入玩家看到的商品名称"));
+        fields.get("description").setHint(Component.literal("可选，建议说明用途和使用方法"));
+        fields.forEach(
+                (key, box) ->
+                        box.setResponder(
+                                text -> {
+                                    if (key.equals("item"))
+                                        preview = ShopScreen.parsePreview(text.strip());
+                                    if (!saving) error = "";
+                                    validateFields();
+                                }));
+        validateFields();
     }
 
     private void field(String key, String label, String value, int x, int y, int width, int limit) {
@@ -135,10 +164,46 @@ final class ShopAdminScreen extends Screen {
 
     void feedback(String value) {
         error = value;
+        saving = false;
+        saveButton.setMessage(saveLabel());
+        validateFields();
     }
 
     private String stateLabel() {
-        return listed ? "上架 · 切换" : "下架 · 切换";
+        return listed ? "状态 · 上架" : "状态 · 下架";
+    }
+
+    private Component saveLabel() {
+        return Component.literal(saving ? "已提交" : listed ? "保存并上架" : "保存并下架");
+    }
+
+    private void validateFields() {
+        invalid = invalidField();
+        saveButton.active = !saving && invalid.isEmpty();
+        saveButton.setTooltip(
+                invalid.isEmpty() ? null : Tooltip.create(Component.literal(invalid)));
+    }
+
+    private String invalidField() {
+        if (value("name").isBlank()) return "请输入商品名称";
+        if (value("item").isBlank()) return "请填写物品 ID，可附带组件";
+        try {
+            int count = Integer.parseInt(value("count"));
+            if (count < 1 || count > 64) return "每份数量应为 1–64 个";
+        } catch (NumberFormatException invalidCount) {
+            return "每份数量应为 1–64 的整数";
+        }
+        try {
+            if (Integer.parseInt(value("price")) < 1) return "售价至少 1 点";
+        } catch (NumberFormatException invalidPrice) {
+            return "售价应为正整数，最多 2147483647 点";
+        }
+        try {
+            Integer.parseInt(value("order"));
+        } catch (NumberFormatException invalidOrder) {
+            return "排序应为 -2147483648 到 2147483647 的整数";
+        }
+        return "";
     }
 
     static String quote(String value) {
@@ -146,35 +211,41 @@ final class ShopAdminScreen extends Screen {
     }
 
     private void save() {
-        try {
-            int count = Integer.parseInt(value("count")), price = Integer.parseInt(value("price"));
-            int order = Integer.parseInt(value("order"));
-            if (count < 1 || count > 64 || price < 1 || value("name").isBlank()) {
-                error = "名称不能为空，数量为 1—64，售价必须为正整数";
-                return;
-            }
-            String command =
-                    offer == null
-                            ? "shop admin publish "
-                            : "shop admin save " + offer.id() + " " + offer.revision() + " ";
-            ShopScreen.command(
-                    command
-                            + value("item").strip()
-                            + " "
-                            + quote(value("name"))
-                            + " "
-                            + count
-                            + " "
-                            + price
-                            + " "
-                            + order
-                            + " "
-                            + listed
-                            + " "
-                            + quote(value("description")));
-            error = "已提交，等待服务器确认";
-        } catch (NumberFormatException invalid) {
-            error = "数量、售价和排序需要填写整数";
+        if (saving || !saveButton.active) return;
+        int count = Integer.parseInt(value("count")), price = Integer.parseInt(value("price"));
+        int order = Integer.parseInt(value("order"));
+        String command =
+                offer == null
+                        ? "shop admin publish "
+                        : "shop admin save " + offer.id() + " " + offer.revision() + " ";
+        saving = true;
+        responseDeadline = System.nanoTime() + 8_000_000_000L;
+        saveButton.active = false;
+        saveButton.setMessage(saveLabel());
+        ShopScreen.command(
+                command
+                        + value("item").strip()
+                        + " "
+                        + quote(value("name"))
+                        + " "
+                        + count
+                        + " "
+                        + price
+                        + " "
+                        + order
+                        + " "
+                        + listed
+                        + " "
+                        + quote(value("description")));
+        error = "已提交，等待服务器确认";
+    }
+
+    @Override
+    public void tick() {
+        // Publishing a new item has no revision token. Never unlock a duplicate on timeout.
+        if (saving && responseDeadline != 0 && System.nanoTime() >= responseDeadline) {
+            responseDeadline = 0;
+            error = "尚未收到保存结果，请返回管理核实，勿重复上架";
         }
     }
 
@@ -191,7 +262,6 @@ final class ShopAdminScreen extends Screen {
 
     @Override
     public void onClose() {
-        super.onClose();
         ShopScreen.command("shop admin");
     }
 
@@ -199,9 +269,17 @@ final class ShopAdminScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int x, int y, float delta) {
         var l = layout;
         UiKit.background(g, width, height);
-        UiKit.icon(g, "admin", 12, 6);
-        UiKit.label(g, font, getTitle().getString(), 34, 10, width - 124, UiKit.GOLD);
-        g.fill(8, 27, width - 8, 28, UiKit.EDGE);
+        UiKit.header(
+                g,
+                font,
+                0,
+                0,
+                width,
+                "admin",
+                getTitle().getString(),
+                width - 124,
+                "商品管理",
+                UiKit.MUTED);
         UiKit.panel(
                 g,
                 l.left() - 9,
@@ -210,7 +288,13 @@ final class ShopAdminScreen extends Screen {
                 l.footer() - l.top() - 15,
                 UiKit.PANEL,
                 UiKit.EDGE);
-        UiKit.panel(g, l.left(), l.top(), l.preview(), l.preview(), UiKit.ALT, UiKit.EDGE);
+        g.fillGradient(
+                l.left(),
+                l.top(),
+                l.left() + l.preview(),
+                l.top() + l.preview(),
+                UiKit.RAISED,
+                UiKit.ALT);
         if (preview.isEmpty()) {
             UiKit.label(
                     g,
@@ -236,7 +320,14 @@ final class ShopAdminScreen extends Screen {
                     field.getY() - 12,
                     field.getWidth(),
                     UiKit.MUTED);
-        String hint = !error.isBlank() ? error : listed ? "保存后上架，玩家可购买" : "保存后下架，已有订单及外观权益保留";
+        String hint =
+                !error.isBlank()
+                        ? error
+                        : !invalid.isEmpty()
+                                ? invalid
+                                : preview.isEmpty()
+                                        ? "无法预览，请检查物品 ID 与组件"
+                                        : listed ? "保存后玩家可立即购买" : "下架后保留已有订单与外观权益";
         UiKit.label(
                 g,
                 font,
@@ -244,7 +335,13 @@ final class ShopAdminScreen extends Screen {
                 l.left(),
                 l.footer() - 15,
                 l.right() - l.left(),
-                !error.isBlank() ? UiKit.GOLD : listed ? UiKit.JADE : UiKit.RED);
+                !error.isBlank()
+                        ? UiKit.GOLD
+                        : !invalid.isEmpty()
+                                ? UiKit.RED
+                                : preview.isEmpty()
+                                        ? UiKit.GOLD
+                                        : listed ? UiKit.JADE : UiKit.MUTED);
         if (x >= l.left()
                 && x < l.right()
                 && y >= l.footer() - 18

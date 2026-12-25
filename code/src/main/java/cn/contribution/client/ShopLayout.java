@@ -14,11 +14,11 @@ public record ShopLayout(
     public static final int GAP = 4;
 
     public static ShopLayout of(int width, int height) {
-        int panel = Math.min(width - 16, 884);
+        int panel = Math.min(width - 16, 960);
         int left = (width - panel) / 2;
-        int detail = Math.clamp(panel * 37 / 100, 124, 258);
-        int grid = panel - detail - 10;
-        int columns = Math.clamp((grid + GAP) / 85, 1, 7);
+        int detail = Math.clamp(panel * (rail(panel) == 0 ? 37 : 31) / 100, 124, 260);
+        int grid = panel - detail - rail(panel) - 10;
+        int columns = Math.clamp((grid + GAP) / 84, 1, 7);
         int bottom = height - 34;
         int available = bottom - TOP - 16;
         int rows = Math.clamp((available + GAP) / 65, 1, 8);
@@ -33,8 +33,24 @@ public record ShopLayout(
                 Math.min(110, (available + GAP) / rows - GAP));
     }
 
+    private static int rail(int available) {
+        return available >= 484 ? 88 : 0;
+    }
+
+    public int catalogLeft() {
+        return left + rail(right - left);
+    }
+
+    public boolean sidebar() {
+        return catalogLeft() != left;
+    }
+
+    public int categoryStride() {
+        return Math.min(24, (bottom - TOP) / 8);
+    }
+
     public int columnX(int slot) {
-        return left + slot % columns * (cardWidth + GAP);
+        return catalogLeft() + slot % columns * (cardWidth + GAP);
     }
 
     public int rowY(int slot) {
@@ -50,7 +66,7 @@ public record ShopLayout(
     }
 
     public int gridRight() {
-        return left + columns * (cardWidth + GAP) - GAP;
+        return catalogLeft() + columns * (cardWidth + GAP) - GAP;
     }
 
     public int gridBottom() {
@@ -65,8 +81,46 @@ public record ShopLayout(
         return bottom - 25;
     }
 
+    /** Keep the action clear of the quantity field and the try-on button, even on a 320 px GUI. */
+    public int actionX() {
+        return detailLeft + Math.clamp(detailWidth() / 3, 56, 82);
+    }
+
+    public int actionWidth() {
+        return right - actionX() - 6;
+    }
+
+    public record Footer(int left, int right, int y, int width) {
+        public int previousX() {
+            return right - 2 * width - 4;
+        }
+
+        public int nextX() {
+            return right - width;
+        }
+
+        public int start() {
+            return left + width + 4;
+        }
+
+        public int available() {
+            return previousX() - 4 - start();
+        }
+    }
+
+    public Footer footer() {
+        return new Footer(left, right, bottom + 5, right - left < 348 ? 38 : 52);
+    }
+
+    /** Page movement is reversible even when the final grid has fewer than a page of new rows. */
+    public int pageScroll(int scroll, int count, int direction) {
+        int last = maxScroll(count);
+        int aligned = direction < 0 ? (scroll - 1) / rows * rows : (scroll / rows + 1) * rows;
+        return Math.clamp(aligned, 0, last);
+    }
+
     public int previewHeight() {
-        return Math.min(detailWidth() - 14, Math.clamp((bottom - TOP - 80) * 2 / 3, 30, 164));
+        return Math.min(detailWidth() - 14, Math.clamp((bottom - TOP - 80) * 3 / 5, 30, 164));
     }
 
     public int titleY() {

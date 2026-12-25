@@ -8,4 +8,6 @@ public final class ServerConfig {
     public int databaseQueueCapacity = 1_024;
     public DatabaseConfig database = new DatabaseConfig();
     public RewardConfig rewards = new RewardConfig();
+    public cn.contribution.shop.LotteryService.Pool lottery =
+            new cn.contribution.shop.LotteryService.Pool(0, java.util.Map.of());
 }

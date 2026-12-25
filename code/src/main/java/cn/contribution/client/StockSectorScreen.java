@@ -4,8 +4,11 @@ import cn.contribution.industry.BuiltInIndustry;
 import cn.contribution.stock.StockView;
 import cn.contribution.ui.StockBriefing;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -29,6 +32,7 @@ final class StockSectorScreen extends Screen {
     private final List<StockView.News> news;
     private final List<FormattedCharSequence> noticeLines = new ArrayList<>();
     private int page, noticeRows, pages;
+    private StockNavigation.Controls controls;
     private boolean notices;
 
     StockSectorScreen(
@@ -64,6 +68,9 @@ final class StockSectorScreen extends Screen {
     protected void init() {
         span = Math.min(width - 20, 610);
         left = (width - span) / 2;
+        addRenderableWidget(UiKit.closeButton(width - 8, StockScreen::exitMarket));
+        addRenderableWidget(UiKit.homeButton(width - 8));
+        addRenderableWidget(StockNavigation.control(12, height, "返回", this::onClose));
         if (notices) {
             initNotices();
             return;
@@ -105,7 +112,7 @@ final class StockSectorScreen extends Screen {
                                     () -> select.accept(name)));
             open.setMessage(Component.literal("查看" + name + "股票"));
         }
-        int bottom = top + rowHeight * count;
+        int y = StockNavigation.bottom(height);
         addRenderableWidget(
                 UiKit.primary(
                                 Component.literal(
@@ -115,7 +122,11 @@ final class StockSectorScreen extends Screen {
                                     page = 0;
                                     rebuildWidgets();
                                 })
-                        .bounds(left, bottom + 21, 78, 19)
+                        .bounds(68, y, 78, 20)
+                        .build());
+        addRenderableWidget(
+                UiKit.button(Component.literal("快讯与自选"), b -> StockScreen.command("stock news"))
+                        .bounds(150, y, Math.min(90, width - 240), 20)
                         .build());
         if (!companies.isEmpty())
             addRenderableWidget(
@@ -125,12 +136,8 @@ final class StockSectorScreen extends Screen {
                                         report = !report;
                                         rebuildWidgets();
                                     })
-                            .bounds(left + span - 134, bottom + 21, 72, 19)
+                            .bounds(width - 84, y, 72, 20)
                             .build());
-        addRenderableWidget(
-                UiKit.button(Component.literal("返回"), b -> onClose())
-                        .bounds(left + span - 57, bottom + 21, 57, 19)
-                        .build());
     }
 
     /** Pages stay still while the player reads. Long notices wrap instead of clipping a ticker. */
@@ -142,32 +149,35 @@ final class StockSectorScreen extends Screen {
         noticeLines.addAll(font.split(Component.literal("交易规则").withColor(UiKit.JADE), span - 16));
         for (String rule : StockBriefing.rules(!companies.isEmpty()))
             noticeLines.addAll(font.split(Component.literal(rule), span - 16));
+        int first = page * noticeRows;
         noticeRows = new Layout(height).noticeRows(font.lineHeight);
-        pages = Math.ceilDiv(noticeLines.size(), noticeRows);
-        page = Math.clamp(page, 0, pages - 1);
-        int y = height - 30;
-        addRenderableWidget(
-                                UiKit.button(Component.literal("上一页"), b -> move(-1))
-                                        .bounds(left, y, 64, 19)
-                                        .build())
-                        .active =
-                page > 0;
-        addRenderableWidget(
-                                UiKit.button(Component.literal("下一页"), b -> move(1))
-                                        .bounds(left + 68, y, 64, 19)
-                                        .build())
-                        .active =
-                page + 1 < pages;
-        addRenderableWidget(
-                UiKit.button(Component.literal("返回简报"), b -> onClose())
-                        .bounds(left + span - 75, y, 75, 19)
-                        .build());
+        var paging = StockNavigation.Pages.forRow(first, noticeLines.size(), noticeRows);
+        page = paging.page();
+        pages = paging.count();
+        controls = paging.buttons(this::addRenderableWidget, width, height, false, this::move);
     }
 
     private void move(int change) {
-        if (page + change < 0 || page + change >= pages) return;
+        if (change == 0 || page + change < 0 || page + change >= pages) return;
         page += change;
-        rebuildWidgets();
+        controls.update(new StockNavigation.Pages(page, pages));
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (notices) {
+            switch (event.key()) {
+                case InputConstants.KEY_PAGEUP -> move(-1);
+                case InputConstants.KEY_PAGEDOWN -> move(1);
+                case InputConstants.KEY_HOME -> move(-page);
+                case InputConstants.KEY_END -> move(pages - 1 - page);
+                default -> {
+                    return super.keyPressed(event);
+                }
+            }
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override
@@ -196,10 +206,9 @@ final class StockSectorScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
         UiKit.background(g, width, height);
         if (notices) {
-            UiKit.icon(g, "stock", left, 10);
-            g.text(font, "市场公告与交易规则", left + 22, 14, UiKit.GOLD, false);
             String index = (page + 1) + " / " + pages;
-            g.text(font, index, left + span - font.width(index), 14, UiKit.MUTED, false);
+            UiKit.header(
+                    g, font, 0, 0, width, "stock", "市场公告与交易规则", width - 88, index, UiKit.MUTED);
             UiKit.panel(g, left, 33, span, height - 69, UiKit.PANEL, UiKit.EDGE);
             int end = Math.min(noticeLines.size(), (page + 1) * noticeRows);
             for (int i = page * noticeRows, y = 40; i < end; i++, y += font.lineHeight + 5)
@@ -207,11 +216,22 @@ final class StockSectorScreen extends Screen {
             super.extractRenderState(g, mx, my, delta);
             return;
         }
-        UiKit.icon(g, "industries", left, top - 46);
-        g.text(font, title, left + 22, top - 42, UiKit.GOLD, false);
+        String date =
+                samples == 0 ? "尚无活跃日样本" : "最近活跃日 " + reference + " · 已采样 " + samples + "/6 日";
+        UiKit.header(
+                g,
+                font,
+                0,
+                0,
+                width,
+                "industries",
+                report ? "经营简报" : "行业扶持",
+                width - 88,
+                report ? stamp : date,
+                UiKit.MUTED);
+        g.fill(left, top - 22, left + span, top - 2, UiKit.RAISED);
         if (report) {
-            UiKit.label(g, font, stamp, left + 100, top - 42, span - 100, UiKit.MUTED);
-            drawLine(g, top - 19, UiKit.JADE, "公司", "24h分", "7天分", "预算/类型", "合格/期限");
+            drawLine(g, top - 16, UiKit.MUTED, "公司", "24h业绩", "7天业绩", "预算/类型", "合格/期限");
             int y = top;
             for (int i = 0; i < companies.size(); i++, y += rowHeight) {
                 var row = companies.get(i);
@@ -241,15 +261,11 @@ final class StockSectorScreen extends Screen {
                                 ? (StockBriefing.closing(row) ? "剩" : "≤") + r.hoursLeft() + "h"
                                 : Integer.toString(r.eligible()));
             }
-            UiKit.label(g, font, "常驻股持满整周可分红 · 项目股无分红，期限以小时计", left, y + 5, span, UiKit.MUTED);
-            UiKit.label(g, font, "单击看详情", left + 84, y + 26, span - 222, UiKit.JADE);
+            UiKit.label(g, font, "点公司看详情  ·  常驻股持满整周可分红，项目股无分红", left, y + 5, span, UiKit.MUTED);
             super.extractRenderState(g, mx, my, delta);
             return;
         }
-        String date =
-                samples == 0 ? "尚无活跃日样本" : "最近活跃日 " + reference + " · 已采样 " + samples + "/6 日";
-        UiKit.label(g, font, date, left + 100, top - 42, span - 100, UiKit.MUTED);
-        drawLine(g, top - 19, UiKit.JADE, "行业", "有效分", "人数", "日均分", "扶持");
+        drawLine(g, top - 16, UiKit.MUTED, "行业", "有效分", "人数", "日均分", "扶持");
         int y = top;
         for (int i = 0; i < INDUSTRIES.length; i++, y += rowHeight) {
             String name = INDUSTRIES[i].displayName();
@@ -273,8 +289,7 @@ final class StockSectorScreen extends Screen {
                     present ? Integer.toString(sector.average()) : "—",
                     cold ? "有 +25%" : present && sector.samples() >= 6 ? "无" : "采样中");
         }
-        UiKit.label(g, font, "近 6 个活跃日合计不足 100 分的行业可获扶持", left, y + 5, span, UiKit.MUTED);
-        UiKit.label(g, font, "单击筛选", left + 84, y + 26, span - 222, UiKit.JADE);
+        UiKit.label(g, font, "点行业筛选  ·  近 6 个活跃日不足 100 分可获扶持", left, y + 5, span, UiKit.MUTED);
         super.extractRenderState(g, mx, my, delta);
     }
 

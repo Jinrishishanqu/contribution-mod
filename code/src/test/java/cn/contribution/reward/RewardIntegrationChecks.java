@@ -49,6 +49,7 @@ public final class RewardIntegrationChecks {
                 .forEach(
                         net.minecraft.core.component.DataComponentInitializers.PendingComponents
                                 ::apply);
+        DeliveryInventoryChecks.run(lookup);
         boolean mysql = args.length > 0 && args[0].equals("mysql");
         String schema =
                 "contribution_reward_test_"
@@ -68,6 +69,7 @@ public final class RewardIntegrationChecks {
             checkWeaponSkinCatalog(db, config);
             checkNewFamilies();
             checkFunPurchases(db, config);
+            checkReviewAndDelivery(db, config);
             Telemetry.start(
                     Files.createTempDirectory(Path.of("build"), "reward-observations-"),
                     "test",
@@ -157,7 +159,30 @@ public final class RewardIntegrationChecks {
             check(
                     events.list().join().contains(event),
                     "event range round trips independent of JVM timezone");
+            var open =
+                    events.listFor(player).join().stream()
+                            .filter(e -> e.event().equals(event))
+                            .findFirst()
+                            .orElseThrow();
+            check(
+                    open.unavailable(today.minusDays(1)).equals("未开始")
+                            && open.unavailable(today).isEmpty()
+                            && open.unavailable(today.plusDays(2)).isEmpty()
+                            && open.unavailable(today.plusDays(3)).equals("已结束"),
+                    "check-in action window");
             check(events.claim(player, "autumn").join().startsWith("活动签到成功"), "event claim");
+            check(
+                    events.listFor(player).join().stream()
+                                    .anyMatch(
+                                            e ->
+                                                    e.event().equals(event)
+                                                            && e.unavailable(today).equals("已领取"))
+                            && events.listFor(UUID.randomUUID()).join().stream()
+                                    .anyMatch(
+                                            e ->
+                                                    e.event().equals(event)
+                                                            && e.unavailable(today).isEmpty()),
+                    "claim button belongs to the viewing player");
             check(events.claim(player, "autumn").join().contains("已经签到"), "event duplicate");
             check(balance(accounts, player) == 215, "event credited once");
 
@@ -279,9 +304,9 @@ public final class RewardIntegrationChecks {
                         connection -> {
                             var fresh = ShopCatalog.list(connection, true);
                             check(
-                                    fresh.size() == 153
-                                            && Cosmetic.catalog().size() == 149
-                                            && FunItems.catalog().size() == 4
+                                    fresh.size() == 177
+                                            && Cosmetic.catalog().size() == 165
+                                            && FunItems.catalog().size() == 12
                                             && fresh.stream()
                                                             .filter(
                                                                     o ->
@@ -289,9 +314,9 @@ public final class RewardIntegrationChecks {
                                                                                     && o.cosmetic()
                                                                                             .skin())
                                                             .count()
-                                                    == 135,
-                                    "new worlds offer 135 skins, 14 display items and four physical"
-                                            + " toys");
+                                                    == 151,
+                                    "new worlds offer 151 skins, 14 display items and twelve"
+                                            + " physical toys");
                             check(
                                     fresh.stream()
                                             .filter(o -> o.cosmeticKey() != null)
@@ -637,7 +662,7 @@ public final class RewardIntegrationChecks {
                     "all 256 custom slots available, never 257");
             var full = ShopCatalog.list(connection, true);
             check(
-                    full.size() == 409
+                    full.size() == 433
                             && full.containsAll(fresh)
                             && full.getLast().name().equals("末位"),
                     "no built-in or custom product lost at full capacity");
@@ -651,17 +676,18 @@ public final class RewardIntegrationChecks {
         var account = new AccountService(db, "toy-test");
         var shop = new ShopService(db, config);
         account.registerPlayer(player, "PhysicalTester").join();
+        int startingBalance = 2 * FunItems.catalog().stream().mapToInt(FunItems.Entry::price).sum();
         account.changeBalance(
                         new BalanceChangeRequest(
                                 UUID.randomUUID(),
                                 AccountTarget.byUuid(player),
-                                1000,
+                                startingBalance,
                                 BalanceChangeType.EXTERNAL,
                                 Identifier.parse("contribution:test"),
                                 "test",
                                 ""))
                 .join();
-        int left = 1000;
+        int left = startingBalance;
         for (var item : FunItems.catalog()) {
             var order = UUID.randomUUID();
             String alias = "fun_" + item.key();
@@ -922,6 +948,164 @@ public final class RewardIntegrationChecks {
             }
     }
 
+    private static void checkReviewAndDelivery(DatabaseService db, ServerConfig config) {
+        var account = new AccountService(db, "review-test");
+        var player = UUID.randomUUID();
+        account.registerPlayer(player, "ReviewTester").join();
+        account.changeBalance(
+                        new BalanceChangeRequest(
+                                UUID.randomUUID(),
+                                AccountTarget.byUuid(player),
+                                1000,
+                                BalanceChangeType.EXTERNAL,
+                                Identifier.parse("contribution:test"),
+                                "review",
+                                ""))
+                .join();
+        var a = new ShopService(db, config);
+        var b = new ShopService(db, config);
+        var product = db.transaction(c -> ShopCatalog.find(c, "bread", false)).join();
+        var id = Long.toString(product.id());
+        var review = a.review(player, product.id(), 3, product.revision()).join();
+        check(
+                review.valid()
+                        && review.total() == 60
+                        && review.remaining() == 940
+                        && balance(account, player) == 1000,
+                "review alone never charges");
+        var changed = a.review(player, product.id(), 3, product.revision() + 1).join();
+        check(
+                changed.changed() && !review.order().equals(changed.order()),
+                "stale revision shown with a new confirmation");
+        check(
+                !b.confirm(UUID.randomUUID(), review.order()).join().success()
+                        && !a.retry(player, review.order(), "torch", 3).join().success()
+                        && !b.retry(player, review.order(), id, 2).join().success()
+                        && !a.purchase(player, "torch", 3, review.order(), null).join().success()
+                        && balance(account, player) == 1000,
+                "caller cannot replace reviewed player, item or quantity");
+        for (String mutation :
+                List.of(
+                        "revision=revision+1",
+                        "unit_price=unit_price+1",
+                        "expires_at=TIMESTAMPADD(MINUTE,-1,CURRENT_TIMESTAMP(6))")) {
+            var stale = a.review(player, product.id(), 3, product.revision()).join();
+            db.transaction(
+                            c -> {
+                                try (var update =
+                                        c.prepareStatement(
+                                                "UPDATE shop_review SET "
+                                                        + mutation
+                                                        + " WHERE order_id=?")) {
+                                    update.setBytes(1, AccountService.uuidBytes(stale.order()));
+                                    update.executeUpdate();
+                                }
+                                return null;
+                            })
+                    .join();
+            check(
+                    !b.confirm(player, stale.order()).join().success()
+                            && balance(account, player) == 1000,
+                    "review price, revision and expiry are authoritative");
+        }
+        var first = a.confirm(player, review.order());
+        var second = b.confirm(player, review.order());
+        check(
+                first.join().success()
+                        && second.join().success()
+                        && b.retry(player, review.order(), id, 3).join().success()
+                        && balance(account, player) == 940
+                        && count(db, player, "SHOP_BUY") == 1,
+                "concurrent confirmation and cross-server replay charge once");
+        check(
+                !b.retry(player, UUID.randomUUID(), id, 3).join().success()
+                        && balance(account, player) == 940,
+                "unknown order is never charged as a fresh purchase");
+        check(
+                !b.orderStatus(UUID.randomUUID(), review.order()).join().contains("已支付")
+                        && b.orderStatus(player, review.order()).join().contains("已支付 60"),
+                "owner-only order lookup");
+        var inventory = new java.util.ArrayList<ItemStack>();
+        for (int slot = 0; slot < 36; slot++) inventory.add(new ItemStack(Items.STONE, 64));
+        var prototype = new ItemStack(Items.BREAD);
+        var mailbox = new DeliveryService(db);
+        var full = mailbox.reserve(player).join();
+        check(
+                full.count() == review.items()
+                        && full.count() >= 3
+                        && !DeliveryInventory.hasRoom(inventory, prototype)
+                        && DeliveryInventory.insert(inventory, prototype, full.count()) == 0
+                        && mailbox.complete(full, null, 0).join(),
+                "full inventory preserves the entire delivery");
+        inventory.set(0, new ItemStack(Items.BREAD, 63));
+        var named = new ItemStack(Items.BREAD, 1);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("reserved"));
+        inventory.set(1, named);
+        var partial = mailbox.reserve(player).join();
+        var token = UUID.randomUUID();
+        check(
+                mailbox.beginHandoff(partial, token).join()
+                        && !mailbox.complete(partial, null, 0).join()
+                        && !mailbox.complete(partial, UUID.randomUUID(), 1).join(),
+                "handoff requires the exact generation");
+        int inserted = DeliveryInventory.insert(inventory, prototype, partial.count());
+        check(
+                inserted == 1
+                        && named.getCount() == 1
+                        && mailbox.complete(partial, token, inserted).join(),
+                "partial insertion preserves existing stack components");
+        var restarted = new DeliveryService(db);
+        var left = restarted.reserve(player).join();
+        check(
+                left.count() == full.count() - 1 && left.id().equals(full.id()),
+                "new backend resumes only the undispatched remainder");
+        var timeout = UUID.randomUUID();
+        check(
+                restarted.beginHandoff(left, timeout).join()
+                        && !mailbox.resolve(timeout, 0).join().startsWith("已核对"),
+                "live handoff cannot be manually released");
+        db.transaction(
+                        c -> {
+                            try (var update =
+                                    c.prepareStatement(
+                                            "UPDATE reward_delivery SET"
+                                                + " lease_until=TIMESTAMPADD(MINUTE,-1,CURRENT_TIMESTAMP(6))"
+                                                + " WHERE delivery_id=?")) {
+                                update.setBytes(1, AccountService.uuidBytes(left.id()));
+                                update.executeUpdate();
+                            }
+                            return null;
+                        })
+                .join();
+        check(
+                mailbox.reserve(player).join() == null
+                        && mailbox.pending(player).join().contains(timeout.toString())
+                        && a.orderStatus(player, review.order())
+                                .join()
+                                .contains(timeout.toString()),
+                "lost acknowledgement is visible and never auto-replayed");
+        check(
+                mailbox.review(1, null).join().contains(timeout.toString())
+                        && !mailbox.resolve(timeout, full.count()).join().startsWith("已核对")
+                        && mailbox.resolve(timeout, 1).join().startsWith("已核对")
+                        && restarted.resolve(timeout, 0).join().startsWith("已处理")
+                        && restarted.review(1, timeout).join().contains("本次 1")
+                        && !mailbox.review(1, null).join().contains(timeout.toString()),
+                "one bounded operator reconciliation");
+        var last = restarted.reserve(player).join();
+        inventory.set(2, ItemStack.EMPTY);
+        var finalToken = UUID.randomUUID();
+        check(
+                last.count() == full.count() - 2
+                        && restarted.beginHandoff(last, finalToken).join()
+                        && DeliveryInventory.insert(inventory, prototype, last.count())
+                                == last.count()
+                        && restarted.complete(last, finalToken, last.count()).join()
+                        && mailbox.reserve(player).join() == null
+                        && a.orderStatus(player, review.order()).join().contains("全部领取"),
+                "remainder completes exactly once");
+    }
+
     private static void checkMailbox(DatabaseService db, UUID player) {
         var firstServer = new DeliveryService(db);
         var secondServer = new DeliveryService(db);
@@ -933,7 +1117,7 @@ public final class RewardIntegrationChecks {
                 abandoned.fresh(abandoned.started())
                         && !abandoned.fresh(abandoned.started() + 120_000_000_000L),
                 "stalled delivery expires before inventory access");
-        check(firstServer.complete(abandoned, false).join(), "release offline claim");
+        check(firstServer.complete(abandoned, null, 0).join(), "release offline claim");
         var live = secondServer.reserve(player).join();
         check(
                 live != null && live.id().equals(abandoned.id()),
@@ -946,12 +1130,14 @@ public final class RewardIntegrationChecks {
                         live.lease().minusMinutes(3),
                         live.started());
         check(
-                !firstServer.complete(stale, true).join()
-                        && !firstServer.complete(stale, false).join(),
+                !firstServer.beginHandoff(stale, UUID.randomUUID()).join()
+                        && !firstServer.complete(stale, null, 0).join(),
                 "stale receipt cannot confirm or cancel the current delivery");
+        UUID token = UUID.randomUUID();
         check(
-                secondServer.complete(live, true).join()
-                        && !secondServer.complete(live, true).join(),
+                secondServer.beginHandoff(live, token).join()
+                        && secondServer.complete(live, token, live.count()).join()
+                        && !secondServer.complete(live, token, live.count()).join(),
                 "receipt changes state once");
         check(
                 firstServer.reserve(player).join() == null,

@@ -233,6 +233,7 @@ public final class StatisticsIntegrationChecks {
                         .join();
                 check(StatisticMath.add(Long.MAX_VALUE, 1) == Long.MAX_VALUE, "saturation");
                 if (embedded) verifyCatchUp(db, config, stats, snapshot, day);
+                RuleEpochChecks.run(db, day + 33, snapshot, stats);
                 check(
                         Arrays.equals(snapshot.hash(), RuleSnapshot.parse(snapshot.json()).hash()),
                         "stable rule snapshot hash");

@@ -3,36 +3,20 @@ package cn.contribution.client;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 
-/** Real row control: table paints text; widget paints only the hover outline. */
-final class ContributionRowWidget extends AbstractWidget {
-    private final Runnable click;
-
+/** Text is rendered with its table. A real button adds keyboard activation and narration. */
+final class ContributionRowWidget extends Button {
     ContributionRowWidget(int x, int y, int width, int height, Runnable click) {
-        super(x, y, width, height, Component.literal("查看详情"));
-        this.click = click;
+        super(x, y, width, height, Component.empty(), ignored -> click.run(), DEFAULT_NARRATION);
     }
 
     @Override
-    public void onClick(MouseButtonEvent event, boolean doubleClick) {
-        click.run();
-    }
-
-    @Override
-    protected void extractWidgetRenderState(
-            GuiGraphicsExtractor graphics, int x, int y, float delta) {
+    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         if (isHoveredOrFocused()) {
-            graphics.outline(getX(), getY(), width, height, UiKit.JADE);
-            graphics.requestCursor(CursorTypes.POINTING_HAND);
+            g.outline(getX(), getY(), width, height, UiKit.GOLD);
+            if (isHovered()) g.requestCursor(CursorTypes.POINTING_HAND);
         }
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {
-        defaultButtonNarrationText(output);
     }
 }

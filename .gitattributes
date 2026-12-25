@@ -3,18 +3,22 @@
 *.json text eol=lf
 *.md text eol=lf
 *.mjs text eol=lf
-code/tools/*.py text eol=lf
+code/tools/**/*.py text eol=lf
 code/tools/import-stock-candidates.py -text
 code/src/itemResourcePack/pack.mcmeta text eol=lf
 code/src/main/resources/assets/**/*.mcmeta -text
 .editorconfig text eol=lf
-wiki/assets/*.js text eol=lf
-wiki/assets/*.css text eol=lf
-wiki/assets/images/source/** -text
+docs/assets/*.js text eol=lf
+docs/assets/*.css text eol=lf
+docs/assets/images/source/** -text
+documentation/source/media/** -text
+docs/.nojekyll -text
 *.html text eol=lf
 *.gradle text eol=lf
 *.properties text eol=lf
 *.sql text eol=lf
+# Keep published Flyway resources byte-for-byte across checkouts.
+code/src/main/resources/db/migration/** -text !eol
 *.ps1 text eol=lf
 *.xlsx binary
 *.png binary

@@ -173,9 +173,13 @@ public final class RuleSnapshot {
     }
 
     public byte[] hash() {
+        return hashJson(json());
+    }
+
+    static byte[] hashJson(String serialized) {
         try {
             return MessageDigest.getInstance("SHA-256")
-                    .digest(json().getBytes(StandardCharsets.UTF_8));
+                    .digest(serialized.getBytes(StandardCharsets.UTF_8));
         } catch (java.security.NoSuchAlgorithmException error) {
             throw new IllegalStateException(error);
         }

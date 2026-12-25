@@ -27,6 +27,29 @@ final class FunItemChecks {
         int[] uses = {0};
         Runnable effect = () -> uses[0]++;
         var random = new Random(2005);
+        var id = java.util.UUID.randomUUID();
+        var p = new net.minecraft.core.BlockPos(-1, 5, -16);
+        var pose = new PocketTools.Pose(id, "test", p, 0, 90, 0);
+        check(PocketTools.chunk(p, false).contains("-1, -1 · 局部 XZ 15, 0"), "negative chunks");
+        check(PocketTools.chunk(p, true).equals("西 15 · 东 0 · 北 0 · 南 15"), "edge distances");
+        PocketTools.measure(id, "overworld", p, false);
+        check(
+                PocketTools.measure(id, "overworld", p.offset(3, 4, 0), false).contains("5.00"),
+                "3D distance");
+        check(PocketTools.measure(id, "nether", p, false).contains("切换维度"), "dimension reset");
+        PocketTools.watch(id, 0, 100, false);
+        check(
+                PocketTools.watch(id, 2_000_000_000L, 132, false).equals("2.00 秒 · 32 游戏刻"),
+                "independent clocks");
+        FunItems.forget(id);
+        check(
+                PocketTools.watch(id, 0, 200, false).startsWith("开始")
+                        && PocketTools.measure(id, "nether", p, false).startsWith("起点"),
+                "disconnect");
+        FunItems.clear();
+        check(
+                PocketTools.play(0, 2).endsWith("你赢了") && PocketTools.play(2, 0).endsWith("对手胜"),
+                "rock scissors");
         for (var entry : FunItems.catalog()) {
             check(
                     ids.add(entry.key()) && entry.key().matches("[a-z_]+") && entry.price() > 0,
@@ -92,8 +115,8 @@ final class FunItemChecks {
                     !cooldowns.isOnCooldown(new ItemStack(stack.getItem())),
                     "ordinary ingredient cooldown");
             for (int i = 0; i < 100; i++) {
-                var basic = FunEffect.draw(entry, false, random);
-                var alternate = FunEffect.draw(entry, true, random);
+                var basic = FunEffect.draw(entry, false, random, pose);
+                var alternate = FunEffect.draw(entry, true, random, pose);
                 check(
                         !basic.equals(alternate) && basic.pitch() > 0 && basic.pitch() < 2,
                         "two distinct actions");
@@ -127,17 +150,33 @@ final class FunItemChecks {
                                     basic.pattern() == FunEffect.Pattern.MAJOR
                                             && alternate.pattern() == FunEffect.Pattern.MINOR,
                                     "chime");
+                    case "heart_box" ->
+                            check(
+                                    basic.pattern() == FunEffect.Pattern.HEART
+                                            && alternate.pattern() == FunEffect.Pattern.LOOP,
+                                    "heart and infinity");
+                    case "fold_rule",
+                            "pocket_watch",
+                            "chunk_dial",
+                            "hand_game",
+                            "palette_fan",
+                            "reed_pipe",
+                            "wind_rose" ->
+                            check(
+                                    basic.text().startsWith(entry.name())
+                                            && alternate.text().startsWith(entry.name()),
+                                    "private tool");
                     default -> throw new AssertionError(entry.key());
                 }
             }
         }
-        check(ids.size() == 4 && rolls.size() == 6 && faces.size() == 2, "catalog and outcomes");
+        check(ids.size() == 12 && rolls.size() == 6 && faces.size() == 2, "catalog and outcomes");
         ItemStack first = ItemStackSpec.parse(lookup, FunItems.catalog().getFirst().spec());
         for (int i = 0; i < 29; i++) cooldowns.tick();
         check(cooldowns.isOnCooldown(first), "cooldown ended early");
         cooldowns.tick();
         check(!cooldowns.isOnCooldown(first), "cooldown never expired");
-        System.out.println("FUN_ITEMS_PASS: four tokens, private outcomes and shared cooldown");
+        System.out.println("FUN_ITEMS_PASS: twelve tokens, private outcomes and shared cooldown");
     }
 
     private static void check(boolean ok, String reason) {

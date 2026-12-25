@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
@@ -45,7 +46,26 @@ def itemPack = tasks.register('itemResourcePack', Zip) {
     reproducibleFileOrder = true
 }
 
+// Fingerprint deployable inputs, including uncommitted changes. Stable across machine paths.
+def buildStamp = tasks.register('writeBuildStamp') {
+    def sources = files(fileTree('src/main'), 'gradle.properties', 'build.gradle', itemPack)
+    inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
+    def stamp = layout.buildDirectory.file('stamp/contribution-build.txt')
+    outputs.file(stamp)
+    doLast {
+        def md = MessageDigest.getInstance('SHA-256')
+        sources.files.findAll { it.file }.sort { relativePath(it) }.each { f ->
+            md.update(relativePath(f).getBytes('UTF-8'))
+            md.update((byte)0)
+            md.update(MessageDigest.getInstance('SHA-256').digest(f.bytes))
+        }
+        stamp.get().asFile.text = md.digest().encodeHex().toString()
+    }
+}
+
 processResources {
+    from(buildStamp)
+
     dependsOn itemPack
     from(itemPack) { into 'contribution-packs'; rename { 'items-resource-pack.zip' } }
     inputs.property 'version', project.version
@@ -99,208 +119,81 @@ def formatterJar = file('../.test-tools/google-java-format-1.37.0-all-deps.jar')
 }
 tasks.check.dependsOn tasks.verifyJavaStyle, tasks.verifyDocumentation
 
-tasks.register('verifyDatabaseLifecycle', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.database.DatabaseLifecycleChecks'
-}
-tasks.check.dependsOn tasks.verifyDatabaseLifecycle
-
-tasks.register('verifyStockChart', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.stock.StockChartChecks'
-}
-tasks.check.dependsOn tasks.verifyStockChart
-
-tasks.register('verifyAccountQueries', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.AccountQueryChecks'
-}
-
-tasks.register('verifyDistanceAccounting', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.DistanceAccountingChecks'
-}
-
 tasks.test {
     failOnNoDiscoveredTests = false
 }
 
-tasks.register('verifyDatabaseIntegration', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.DatabaseIntegrationChecks'
-}
-tasks.register('verifyMySqlCreation', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.MySqlCreationChecks'
-}
-
-tasks.register('verifyStatisticsIntegration', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.StatisticsIntegrationChecks'
-}
-tasks.register('verifyEmbeddedAccounts', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.DatabaseIntegrationChecks'
-    args 'embedded'
-}
-tasks.register('verifyEmbeddedStatistics', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.StatisticsIntegrationChecks'
-    args 'embedded'
+// All standalone checks use the test runtime (including the same Minecraft and JDBC versions).
+def testProgram = { String taskName, String entry, List parameters = [] ->
+    tasks.register(taskName, JavaExec) {
+        dependsOn tasks.testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = "cn.contribution.${entry}"
+        args parameters
+    }
 }
 
-tasks.register('verifyMeasuredStatistics', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.MeasuredStatisticsChecks'
+// Register and require each self-contained check in one place.
+[
+    verifyAccountIdentity:       'account.AccountIdentityChecks',
+    verifyAccountQueries:        'account.AccountQueryChecks',
+    verifyActivity:              'industry.ActivityChecks',
+    verifyAuction:               'auction.AuctionChecks',
+    verifyChallenges:            'task.ChallengeChecks',
+    verifyChronicle:             'chronicle.ChronicleChecks',
+    verifyCommands:              'command.CommandChecks',
+    verifyConfigCompatibility:   'config.ConfigCompatibilityChecks',
+    verifyDatabaseLifecycle:     'database.DatabaseLifecycleChecks',
+    verifyDevelopmentTotals:     'industry.DevelopmentTotalsChecks',
+    verifyDialogs:               'ui.DialogChecks',
+    verifyDistanceAccounting:    'industry.DistanceAccountingChecks',
+    verifyEmbeddedPersistence:   'account.EmbeddedPersistenceChecks',
+    verifyEmbeddedStocks:        'stock.StockIntegrationChecks',
+    verifyEvents:                'event.EventChecks',
+    verifyFacilityManual:        'landmark.FacilityManualChecks',
+    verifyFacilityMonitor:       'landmark.FacilityMonitorChecks',
+    verifyFacilityWork:          'landmark.FacilityWorkChecks',
+    verifyInsights:              'stock.InsightChecks',
+    verifyItemComponents:        'shop.ItemComponentChecks',
+    verifyItemContent:           'items.ItemContentChecks',
+    verifyLandmarks:             'landmark.LandmarkChecks',
+    verifyLeaderboards:          'account.LeaderboardChecks',
+    verifyMail:                  'mail.MailChecks',
+    verifyMaintenance:           'runtime.MaintenanceChecks',
+    verifyMarket:                'shop.MarketChecks',
+    verifyMeasuredStatistics:    'industry.MeasuredStatisticsChecks',
+    verifyObservations:          'telemetry.TelemetryChecks',
+    verifyOnlineRoster:          'stock.OnlinePlayerSnapshotChecks',
+    verifyProfiles:              'profile.ProfileChecks',
+    verifyResources:             'industry.ResourceChecks',
+    verifyRewardPages:           'industry.DevelopmentRewardPageChecks',
+    verifyRewards:               'reward.RewardIntegrationChecks',
+    verifySkinPreview:           'shop.PreviewChecks',
+    verifyStockChart:            'stock.StockChartChecks',
+    verifyStockModel:            'stock.StockModelChecks',
+    verifyStockScrollbars:       'client.StockScrollbarChecks',
+    verifyTasks:                 'task.TaskChecks',
+    verifyTitles:                'title.TitleChecks',
+    verifyWeaponSkins:           'items.WeaponSkinChecks',
+    verifyWeekly:                'weekly.WeeklyChecks',
+    verifyMonthly:               'monthly.MonthlyChecks',
+    verifyHub:                   'hub.HubChecks'
+].each { taskName, entry ->
+    tasks.check.dependsOn testProgram(taskName, entry)
 }
-tasks.check.dependsOn tasks.verifyMeasuredStatistics
-tasks.register('verifyEmbeddedPersistence', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.EmbeddedPersistenceChecks'
-}
-tasks.register('verifyStockModel', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.stock.StockModelChecks'
-}
-tasks.check.dependsOn tasks.verifyStockModel
+tasks.check.dependsOn testProgram('verifyEmbeddedAccounts', 'account.DatabaseIntegrationChecks', ['embedded'])
+tasks.check.dependsOn testProgram('verifyEmbeddedStatistics', 'industry.StatisticsIntegrationChecks', ['embedded'])
 
-tasks.register('verifyEmbeddedStocks', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.stock.StockIntegrationChecks'
+// Explicit opt-in only. These use an external database or measure performance.
+testProgram('activityBenchmark', 'industry.ActivityBenchmark')
+testProgram('facilityIndexBenchmark', 'landmark.FacilityIndexBenchmark').configure {
+    jvmArgs '-Xms256M', '-Xmx768M', '-XX:ActiveProcessorCount=3'
 }
-tasks.register('verifyAccountIdentity', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.AccountIdentityChecks'
-}
-tasks.register('verifyRewards', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.reward.RewardIntegrationChecks'
-}
-tasks.register('verifyMySqlRewards', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.reward.RewardIntegrationChecks'
-    args 'mysql'
-}
-tasks.check.dependsOn tasks.verifyRewards
-tasks.register('verifyActivity', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.ActivityChecks'
-}
-tasks.check.dependsOn tasks.verifyActivity
-
-tasks.register('verifyObservations', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.telemetry.TelemetryChecks'
-}
-tasks.check.dependsOn tasks.verifyObservations
-
-tasks.register('verifyCommands', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.command.CommandChecks'
-}
-tasks.check.dependsOn tasks.verifyCommands
-tasks.register('activityBenchmark', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.ActivityBenchmark'
-}
-tasks.register('verifyRewardPages', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.DevelopmentRewardPageChecks'
-}
-tasks.register('verifyOnlineRoster', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.stock.OnlinePlayerSnapshotChecks'
-}
-tasks.check.dependsOn tasks.verifyRewardPages, tasks.verifyOnlineRoster
-tasks.check.dependsOn tasks.verifyAccountIdentity
-tasks.register('verifyMySqlStocks', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.stock.StockIntegrationChecks'
-    args 'mysql'
-}
-tasks.register('verifyConfigCompatibility', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.config.ConfigCompatibilityChecks'
-}
-
-tasks.register('verifyMaintenance', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.runtime.MaintenanceChecks'
-}
-tasks.check.dependsOn tasks.verifyMaintenance
-
-tasks.register('verifyLeaderboards', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.account.LeaderboardChecks'
-}
-tasks.check.dependsOn tasks.verifyLeaderboards
-tasks.register('verifyDialogs', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.ui.DialogChecks'
-}
-tasks.check.dependsOn tasks.verifyDialogs
-
-tasks.register('verifyStockScrollbars', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.client.StockScrollbarChecks'
-}
-tasks.check.dependsOn tasks.verifyStockScrollbars
-
-tasks.register('verifyResources', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.ResourceChecks'
-}
-tasks.check.dependsOn tasks.verifyResources
-
-tasks.register('verifyItemContent', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.items.ItemContentChecks'
-}
-tasks.check.dependsOn tasks.verifyItemContent
-
-tasks.register('verifyWeaponSkins', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.items.WeaponSkinChecks'
-}
-tasks.check.dependsOn tasks.verifyWeaponSkins
-
-tasks.register('verifyItemComponents', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.shop.ItemComponentChecks'
-}
-tasks.check.dependsOn tasks.verifyItemComponents
+testProgram('verifyDatabaseIntegration', 'account.DatabaseIntegrationChecks')
+testProgram('verifyMySqlCreation', 'account.MySqlCreationChecks')
+testProgram('verifyMySqlRewards', 'reward.RewardIntegrationChecks', ['mysql'])
+testProgram('verifyMySqlStocks', 'stock.StockIntegrationChecks', ['mysql'])
+testProgram('verifyStatisticsIntegration', 'industry.StatisticsIntegrationChecks')
 
 // Launch the distributable JAR, with its nested database libraries instead of development output.
 tasks.register('verifyPackagedServer', JavaExec) {
@@ -319,18 +212,6 @@ tasks.register('verifyPackagedServer', JavaExec) {
     }
 }
 
-tasks.check.dependsOn tasks.verifyAccountQueries, tasks.verifyDistanceAccounting,
-        tasks.verifyEmbeddedAccounts, tasks.verifyEmbeddedStatistics, tasks.verifyEmbeddedPersistence,
-        tasks.verifyEmbeddedStocks,
-        tasks.verifyConfigCompatibility
-
-tasks.register('verifyDevelopmentTotals', JavaExec) {
-    dependsOn tasks.testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'cn.contribution.industry.DevelopmentTotalsChecks'
-}
-tasks.check.dependsOn tasks.verifyDevelopmentTotals
-
 publishing {
     publications {
         create('mavenJava', MavenPublication) {
@@ -339,3 +220,24 @@ publishing {
         }
     }
 }
+
+// File hashes for the deployables complement the input stamp used by the handshake.
+def releaseManifest = tasks.register('releaseManifest') {
+    dependsOn tasks.jar, itemPack, buildStamp
+    def binaries = files(tasks.jar, itemPack)
+    def output = layout.buildDirectory.file("libs/"+project.archives_base_name+"-"+project.version+"-release.json")
+    inputs.files(binaries,buildStamp)
+    outputs.file(output)
+    doLast {
+        def filesByName = binaries.files.sort { it.name }.collectEntries { f ->
+            [(f.name):MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()]
+        }
+        def latest = fileTree('src/main/resources/db/migration').matching { include 'V*.sql' }.files.collect {
+            it.name.substring(1,it.name.indexOf('__')).toInteger()
+        }.max()
+        def stamp = layout.buildDirectory.file('stamp/contribution-build.txt').get().asFile.text.trim()
+        def release = [version: project.version.toString(), build:stamp.take(16), migration:latest, sha256:filesByName]
+        output.get().asFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(release)), 'UTF-8')
+    }
+}
+tasks.build.dependsOn releaseManifest
