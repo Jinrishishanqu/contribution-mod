@@ -11,6 +11,7 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
 
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Pure stack transformations. Previews use detached copies. Equipping real items requires
@@ -53,7 +54,15 @@ public final class Wardrobe {
     public static ItemStack apply(ItemStack original, Cosmetic skin) {
         if (original.isEmpty() || original.getCount() != 1 || !skin.skin()) return ItemStack.EMPTY;
         Identifier type = BuiltInRegistries.ITEM.getKey(original.getItem());
-        if (skin.armor() || skin.hat()) return armor(original, type, skin);
+        if (skin.wings()) return WingSkins.apply(original, skin);
+        if (skin.armor() || skin.hat()) {
+            var wings = WingSkins.applied(original);
+            if (wings == null) return armor(original, type, skin);
+            var clean = WingSkins.restore(original);
+            if (clean.isEmpty()) return ItemStack.EMPTY;
+            var dressed = armor(clean, type, skin);
+            return dressed.isEmpty() ? ItemStack.EMPTY : WingSkins.apply(dressed, wings);
+        }
         if (!matches(type, skin.family())) return ItemStack.EMPTY;
         ItemStack changed = original.copy();
         var model = original.get(DataComponents.ITEM_MODEL);
@@ -78,9 +87,59 @@ public final class Wardrobe {
         return changed;
     }
 
+    /** A winged chestplate can carry two independent, permanent unlocks. */
+    record Layers(Cosmetic base, Cosmetic wings) {
+        private static boolean locked(Cosmetic skin, Set<String> owned) {
+            return skin != null && !owned.contains(skin.key());
+        }
+
+        // EMPTY means no safe change, never remove the stack. Reuse all manual restore checks.
+        ItemStack restoreLocked(ItemStack stack, Set<String> owned) {
+            if (!locked(base, owned))
+                return locked(wings, owned) ? WingSkins.restore(stack) : ItemStack.EMPTY;
+            var restored = Wardrobe.restore(stack);
+            if (restored.isEmpty() || wings == null || locked(wings, owned)) return restored;
+            return WingSkins.apply(restored, wings);
+        }
+
+        Cosmetic firstLocked(Set<String> owned) {
+            return locked(base, owned) ? base : locked(wings, owned) ? wings : null;
+        }
+    }
+
+    /**
+     * Read only the catalog keys used by the wardrobe. No lore, names or other model namespaces.
+     */
+    static Layers layers(ItemStack stack) {
+        if (stack.isEmpty() || stack.getCount() != 1) return null;
+        var wings = WingSkins.applied(stack);
+        var model = stack.get(DataComponents.ITEM_MODEL);
+        if (!inWardrobe(model)) return wings == null ? null : new Layers(null, wings);
+        String key = model.getPath().substring(PREFIX.length());
+        if (model.getPath().startsWith(ARMOR_MODEL)) {
+            int part = key.lastIndexOf('_');
+            if (part < 0) return null;
+            key = key.substring(0, part);
+        }
+        var skin = Cosmetic.catalog().get(key);
+        if (skin == null) return null;
+        if (skin.wings()) return skin.equals(wings) ? new Layers(null, wings) : null;
+        if (!skin.wearable()
+                && !matches(BuiltInRegistries.ITEM.getKey(stack.getItem()), skin.family()))
+            return null;
+        return new Layers(skin, wings);
+    }
+
     public static ItemStack restore(ItemStack original) {
         if (original.isEmpty()) return ItemStack.EMPTY;
+        var bare = WingSkins.restore(original);
+        if (!bare.isEmpty()) {
+            var armor = restore(bare);
+            return armor.isEmpty() ? bare : armor;
+        }
         var model = original.get(DataComponents.ITEM_MODEL);
+        if (inWardrobe(model) && model.getPath().startsWith(PREFIX + "skin/elytra/"))
+            return ItemStack.EMPTY;
         if (!inWardrobe(model)) return ItemStack.EMPTY;
         if (model.getPath().startsWith(ARMOR_MODEL) || model.getPath().startsWith(HAT_MODEL))
             return armor(original, BuiltInRegistries.ITEM.getKey(original.getItem()), null);
@@ -139,7 +198,7 @@ public final class Wardrobe {
         return Cosmetic.catalog().get("skin/armor/" + set);
     }
 
-    /** A suit is one entitlement. Only the held part's two visual components are changed. */
+    /** A suit is one entitlement. Only the target part's two visual components are changed. */
     private static ItemStack armor(ItemStack stack, Identifier type, Cosmetic skin) {
         if (stack.getCount() != 1 || !type.getNamespace().equals("minecraft"))
             return ItemStack.EMPTY;
@@ -223,6 +282,15 @@ public final class Wardrobe {
             if (!wearing && !oldWings) return ItemStack.EMPTY;
             sound = base.equipSound();
         }
+        return withVisuals(stack, baseModel, baseAsset, current, sound);
+    }
+
+    static ItemStack withVisuals(
+            ItemStack stack,
+            Identifier baseModel,
+            Identifier baseAsset,
+            Equippable current,
+            net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound) {
         ItemStack result = stack.copy();
         result.set(DataComponents.ITEM_MODEL, baseModel);
         result.set(

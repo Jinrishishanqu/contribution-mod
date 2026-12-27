@@ -147,8 +147,9 @@ public final class LotteryService {
 
     public CompletableFuture<String> draw(UUID player, Offer expected, UUID request) {
         Objects.requireNonNull(request);
-        return database.transaction(
-                c -> {
+        return CosmeticGrants.transaction(
+                database,
+                (c, grants) -> {
                     AuctionService.lock(c);
                     int cash = balance(c, player, true);
                     try (var q =
@@ -183,16 +184,7 @@ public final class LotteryService {
                     if (paid.message().contains("重复")) return "请求已使用，请核对流水";
                     var physical = item(prize.key());
                     if (physical == null) {
-                        try (var q =
-                                c.prepareStatement(
-                                        "INSERT INTO"
-                                            + " player_cosmetic(player_uuid,cosmetic_key,receipt_id,unlocked_at)"
-                                            + " VALUES(?,?,?,CURRENT_TIMESTAMP(6))")) {
-                            q.setBytes(1, uuidBytes(player));
-                            q.setString(2, prize.key());
-                            q.setBytes(3, uuidBytes(request));
-                            q.executeUpdate();
-                        }
+                        grants.insert(c, player, prize.key(), request);
                     } else {
                         try (var q =
                                 c.prepareStatement(

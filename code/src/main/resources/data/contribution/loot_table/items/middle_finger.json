@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:leather_helmet",
+          "name": "minecraft:firework_star",
           "modifier": [
             {
               "type": "minecraft:set_components",
@@ -15,7 +15,7 @@
                   "text": "中指"
                 },
                 "minecraft:item_model": "contribution:middle_finger",
-                "minecraft:attribute_modifiers": [],
+                "minecraft:max_stack_size": 1,
                 "minecraft:equippable": {
                   "slot": "head",
                   "swappable": false,

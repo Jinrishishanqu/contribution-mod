@@ -1,7 +1,6 @@
 package cn.contribution.items;
 
 import cn.contribution.client.ShopLayout;
-import cn.contribution.client.WeaponSkinLayout;
 import cn.contribution.shop.ItemStackSpec;
 
 import com.google.gson.JsonParser;
@@ -26,14 +25,6 @@ public final class WeaponSkinChecks {
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        check(
-                WeaponSkins.interactionSuccess(true)
-                        == net.minecraft.world.InteractionResult.SUCCESS,
-                "client must send Fabric UseItem packet");
-        check(
-                WeaponSkins.interactionSuccess(false)
-                        == net.minecraft.world.InteractionResult.SUCCESS_SERVER,
-                "server-authoritative interaction result");
         var lookup =
                 VanillaRegistries.createReloadableLookup(VanillaRegistries.createWorldLookup());
         net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
@@ -52,6 +43,7 @@ public final class WeaponSkinChecks {
         ArmorResourceChecks.verify();
         var ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
         ArmorWardrobeChecks.verify(lookup, ops);
+        WingChecks.verify(ops);
         try (var vanilla =
                 new java.util.zip.ZipFile(
                         "../.gradle-home/caches/fabric-loom/26.3/minecraft-client.jar")) {
@@ -83,8 +75,7 @@ public final class WeaponSkinChecks {
             net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, encoded).getOrThrow();
             var body =
                     (net.minecraft.server.dialog.body.ItemBody) dialog.common().body().getFirst();
-            boolean ownPreview =
-                    cosmetic.armor() || cosmetic.hat() || cosmetic.key().contains("/atlas_");
+            boolean ownPreview = cosmetic.wearable() || cosmetic.key().contains("/atlas_");
             int expectedSize = cosmetic.skin() && !ownPreview ? 96 : 16;
             check(
                     body.width() == expectedSize && body.height() == expectedSize,
@@ -109,7 +100,7 @@ public final class WeaponSkinChecks {
                                     + ".json");
             var content = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
             net.minecraft.client.renderer.item.ClientItem.CODEC.parse(ops, content).getOrThrow();
-            if (cosmetic.armor() || cosmetic.hat()) continue;
+            if (cosmetic.wearable()) continue;
             if (!ownPreview) {
                 var legacy =
                         JsonParser.parseString(
@@ -148,13 +139,6 @@ public final class WeaponSkinChecks {
                         .encodeStart(ops, cabinet)
                         .getOrThrow();
         net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, cabinetJson).getOrThrow();
-        boolean emptyRejected = false;
-        try {
-            new WeaponSkinPayload("test", "test", List.of());
-        } catch (IllegalArgumentException expected) {
-            emptyRejected = true;
-        }
-        check(emptyRejected, "empty skin payload rejected");
         Path spearRoot =
                 Path.of("src/main/resources/assets/contribution/models/item/weapon_skin/spear");
         var spearTemplate =
@@ -237,32 +221,8 @@ public final class WeaponSkinChecks {
                                 && editor.row(3) + 31 < editor.footer() - 15
                                 && editor.footer() + 20 <= h - 8,
                         "editor preview, inputs, status and save " + size);
-                var skins = WeaponSkinLayout.of(w, h);
-                check(
-                        skins.columns() >= 3
-                                && skins.rows() >= 2
-                                && skins.cardHeight() >= 79
-                                && skins.top() >= 34
-                                && skins.bottom() < h - 30
-                                && skins.right() + 6 < w,
-                        "skin cards between title and footer " + size);
             }
         }
-        for (int w : new int[] {160, 240, 320, 640, 960, 1920})
-            for (int h : new int[] {120, 180, 240, 480, 1080}) {
-                var l = WeaponSkinLayout.of(w, h);
-                check(
-                        l.capacity() > 0
-                                && l.left() >= 0
-                                && l.left() + l.columns() * l.cardWidth() <= w
-                                && l.top() + l.rows() * l.cardHeight() <= h - 28,
-                        "responsive skin grid bounds " + w + "x" + h);
-            }
-        check(WeaponSkinLayout.of(480, 250).rows() >= 2, "normal GUI uses multiple rows");
-        check(WeaponSkinLayout.of(480, 120).rows() == 1, "short GUI uses one row");
-        check(
-                WeaponSkinLayout.of(1920, 1080).cardHeight() <= 120,
-                "cards never stretch vertically");
         for (String type : new String[] {"sword", "axe", "pickaxe", "hoe", "shovel", "spear"}) {
             Path definition =
                     Path.of(
@@ -283,48 +243,15 @@ public final class WeaponSkinChecks {
                     json.toString().contains("minecraft:item_name")
                             && !json.toString().contains("custom_name"),
                     "item_name selector");
-            ItemStack skin = new ItemStack(Items.FIREWORK_STAR);
-            skin.set(
-                    DataComponents.ITEM_MODEL,
-                    Identifier.fromNamespaceAndPath("contribution", "weapon_skin/" + type));
-            var family = WeaponSkins.family(skin);
-            ItemStack given =
+            // Previously issued weapons still render and survive vanilla smithing.
+            ItemStack converted =
                     ItemStackSpec.parse(
                             lookup,
-                            "minecraft:firework_star[item_model='contribution:weapon_skin/"
+                            "minecraft:golden_"
                                     + type
-                                    + "',item_name='"
-                                    + family.initialName()
-                                    + "']");
-            check(WeaponSkins.eligible(given), "native give item is eligible " + type);
-            var previewDialog = WeaponSkins.previewDialog(given, family, "test-token", 0);
-            var itemBody =
-                    (net.minecraft.server.dialog.body.ItemBody)
-                            previewDialog.common().body().get(0);
-            check(
-                    itemBody.description().isEmpty()
-                            && itemBody.width() == 96
-                            && itemBody.height() == 96,
-                    "centered Dialog preview, separate description");
-            check(
-                    itemBody.item()
-                            .create()
-                            .get(DataComponents.ITEM_MODEL)
-                            .getPath()
-                            .equals("weapon_skin/preview/" + type),
-                    "isolated enlarged preview model");
-            check(
-                    previewDialog != null && WeaponSkins.eligible(given),
-                    "preview does not consume or lock starter " + type);
-            check(
-                    WeaponSkins.previewDialog(given, family, "test-token", 999) == null,
-                    "invalid preview rejected");
-            var previewJson =
-                    net.minecraft.server.dialog.Dialog.DIRECT_CODEC
-                            .encodeStart(ops, previewDialog)
-                            .getOrThrow();
-            net.minecraft.server.dialog.Dialog.DIRECT_CODEC.parse(ops, previewJson).getOrThrow();
-            ItemStack converted = WeaponSkins.select(given, given.copy(), family, 0);
+                                    + "[item_model='contribution:weapon_skin/"
+                                    + type
+                                    + "',item_name='纪念装备',custom_data={'contribution:weapon_skin_selected':true}]");
             check(
                     converted
                             .get(DataComponents.ATTRIBUTE_MODIFIERS)
@@ -337,7 +264,6 @@ public final class WeaponSkinChecks {
             check(
                     converted.getMaxStackSize() == 1 && converted.getMaxDamage() > 0,
                     "native golden durability and stack limit " + type);
-            ItemStack legacy = new ItemStack(Items.WOODEN_SWORD);
             var upgradeRecipe =
                     (net.minecraft.world.item.crafting.SmithingTransformRecipe)
                             net.minecraft.world.item.crafting.Recipe.DIRECT_CODEC
@@ -373,7 +299,6 @@ public final class WeaponSkinChecks {
                 check(
                         java.util.Objects.equals(converted.get(component), upgraded.get(component)),
                         "reinforcement preserves skin component " + component + " " + type);
-            check(!WeaponSkins.eligible(upgraded), "reinforced skin stays locked " + type);
             check(
                     upgraded.get(DataComponents.LORE).lines().size() == 2
                             && upgraded.get(DataComponents.LORE)
@@ -387,58 +312,19 @@ public final class WeaponSkinChecks {
                                     .getString()
                                     .equals("下界合金强化"),
                     "reinforcement tooltip preserves lore " + type);
-            legacy.set(DataComponents.ITEM_MODEL, skin.get(DataComponents.ITEM_MODEL));
-            legacy.set(DataComponents.ITEM_NAME, Component.literal("未定型" + family.label()));
-            check(WeaponSkins.eligible(legacy), "legacy unselected item remains usable " + type);
-            skin.set(DataComponents.ITEM_NAME, Component.literal(family.initialName()));
-            skin.set(DataComponents.CUSTOM_NAME, Component.literal("铁砧名不选择外观"));
-            skin.set(DataComponents.DAMAGE, 7);
-            skin.remove(DataComponents.ATTRIBUTE_MODIFIERS);
-            check(WeaponSkins.eligible(skin), "blank is eligible");
-            String spec = ItemStackSpec.serialize(lookup, skin);
-            ItemStack restored = ItemStackSpec.parse(lookup, spec);
+            converted.set(DataComponents.CUSTOM_NAME, Component.literal("新铁砧名"));
+            converted.set(DataComponents.DAMAGE, 7);
+            converted.remove(DataComponents.ATTRIBUTE_MODIFIERS);
             check(
-                    ItemStack.isSameItemSameComponents(skin, restored),
+                    ItemStack.matches(
+                            converted,
+                            ItemStackSpec.parse(
+                                    lookup, ItemStackSpec.serialize(lookup, converted))),
                     "hand snapshot roundtrip incl removals");
-            ItemStack stale = skin.copy();
-            stale.set(DataComponents.DAMAGE, 8);
-            check(WeaponSkins.select(skin, stale, family, 0).isEmpty(), "stale item rejected");
-            check(
-                    WeaponSkins.select(skin, skin.copy(), family, 999).isEmpty(),
-                    "invalid choice rejected");
-            ItemStack before = skin.copy();
-            skin = WeaponSkins.select(skin, skin.copy(), family, 0);
-            check(!skin.isEmpty(), "one-shot selection");
-            check(
-                    before.is(Items.FIREWORK_STAR)
-                            && before.get(DataComponents.ITEM_NAME)
-                                    .getString()
-                                    .equals(family.initialName()),
-                    "input snapshot unchanged");
-            check(
-                    net.minecraft.core.registries.BuiltInRegistries.ITEM
-                            .getKey(skin.getItem())
-                            .getPath()
-                            .equals("golden_" + type),
-                    "correct golden base " + type);
-            check(!WeaponSkins.eligible(skin), "selected cannot reopen");
-            check(
-                    skin.get(DataComponents.DAMAGE) == 7
-                            && skin.get(DataComponents.CUSTOM_NAME).getString().equals("铁砧名不选择外观"),
-                    "other components preserved");
-            skin.set(DataComponents.CUSTOM_NAME, Component.literal("新铁砧名"));
-            check(
-                    !WeaponSkins.eligible(
-                            ItemStackSpec.parse(lookup, ItemStackSpec.serialize(lookup, skin))),
-                    "anvil and reload cannot unlock");
         }
-        check(
-                !WeaponSkins.eligible(new ItemStack(Items.WOODEN_SWORD)),
-                "ordinary weapon untouched");
         System.out.println(
                 "WEAPON_SKINS_PASS: 14 armor sets, 6 hats, ten tool families, 92 atlas states,"
-                    + " native models, item_name, one-shot lock, stale item, hand serialization and"
-                    + " removals");
+                        + " native models, item_name, smithing and hand serialization");
     }
 
     private static void check(boolean condition, String message) {
@@ -491,6 +377,8 @@ public final class WeaponSkinChecks {
         var roundTrip = codec.encodeStart(ops, table).getOrThrow().toString();
         check(
                 roundTrip.contains("contribution:middle_finger")
+                        && roundTrip.contains("minecraft:firework_star")
+                        && roundTrip.contains("minecraft:max_stack_size")
                         && roundTrip.contains("minecraft:equippable")
                         && roundTrip.contains("minecraft:consumable"),
                 "gesture components lost during loot decoding");
@@ -616,6 +504,19 @@ public final class WeaponSkinChecks {
             throws Exception {
         var shapes = new HashSet<String>();
         for (var c : cn.contribution.shop.Cosmetic.catalog().values()) {
+            if (c.wings()) {
+                var entry =
+                        JsonParser.parseString(
+                                Files.readString(
+                                        root.resolve("items/wardrobe/" + c.key() + ".json")));
+                verifyBranches(root, vanilla, entry);
+                var condition = entry.getAsJsonObject().getAsJsonObject("model");
+                check(
+                        condition.get("property").getAsString().equals("minecraft:broken")
+                                && !condition.get("on_true").equals(condition.get("on_false")),
+                        "dedicated broken glider icon " + c.key());
+                continue;
+            }
             if (!c.key().contains("/atlas_")) continue;
             String series = c.key().split("/atlas_")[1];
             String id = c.icon().substring("minecraft:".length());

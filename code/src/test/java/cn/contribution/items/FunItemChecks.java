@@ -55,7 +55,26 @@ final class FunItemChecks {
                     ids.add(entry.key()) && entry.key().matches("[a-z_]+") && entry.price() > 0,
                     "catalog key and price");
             ItemStack stack = ItemStackSpec.parse(lookup, entry.spec());
-            check(FunItems.match(stack) == entry && stack.getMaxStackSize() == 1, "shop token");
+            check(
+                    FunItems.match(stack) == entry
+                            && stack.getMaxStackSize() == 1
+                            && stack.is(Items.FIREWORK_STAR),
+                    "shop token");
+            var previous =
+                    ItemStackSpec.parse(
+                            lookup,
+                            entry.previousItemId()
+                                    + entry.spec().substring(entry.itemId().length()));
+            previous.set(DataComponents.CUSTOM_NAME, Component.literal("旧款"));
+            var upgraded = FunItems.upgrade(previous);
+            check(
+                    FunItems.match(previous) == entry
+                            && FunItems.match(upgraded) == entry
+                            && upgraded.is(Items.FIREWORK_STAR)
+                            && upgraded.getCount() == 1
+                            && upgraded.get(DataComponents.CUSTOM_NAME).getString().equals("旧款")
+                            && FunItems.upgrade(upgraded) == upgraded,
+                    "upgrade only the matching old token once");
             check(
                     BuiltInRegistries.ITEM
                             .getKey(stack.getItem())
@@ -88,7 +107,17 @@ final class FunItemChecks {
             check(FunItems.match(copy) == null, "invalid token");
             var wrongBase = new ItemStack(Items.STICK);
             wrongBase.applyComponents(stack.getComponentsPatch());
-            check(FunItems.match(wrongBase) == null, "wrong base");
+            check(
+                    FunItems.match(wrongBase) == null && FunItems.upgrade(wrongBase) == wrongBase,
+                    "wrong base");
+            check(FunItems.match(new ItemStack(Items.FIREWORK_STAR)) == null, "ordinary star");
+            check(
+                    FunItems.match(
+                                    ItemStackSpec.parse(
+                                            lookup,
+                                            "minecraft:firework_star[max_stack_size=1,item_model='contribution:weapon_skin/sword',item_name='原初剑']"))
+                            == null,
+                    "no right click on retired blanks");
             check(
                     FunItems.activate(stack, cooldowns, true, false, effect)
                             == InteractionResult.PASS,

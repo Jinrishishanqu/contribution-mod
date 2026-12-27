@@ -12,6 +12,15 @@
 
 以下内容记录早期独立试验，主要用于对照和多人原型测试。
 
+## 搜打撤实服规则实验
+
+从仓库根目录执行 `code/run-gradle.ps1 exportRaidEconomy exportRaidSquads --offline`，再运行以下两个标准库脚本。样本由当前 Java 地图、掉落、仓库价目和撤离判定直接计算，和本目录的股票网页演示相互独立。
+
+- `python -B demo/tools/raid_economy.py --seeds 16 --out demo/reports/raid-remix.json` 用出勤表、不同配装和成功率假设估算长期资产。详见[报价对照](../iter/13-战备经济与设计表.md)和[高架桶复验](../iter/21-高架桶和战利品分布.md)。
+- `python -B demo/tools/raid_squads.py` 对同一地图的单人和 2 至 6 人合作进行配对试验。详见[多人供给边界](../iter/23-多人共享物资上限.md)。这组试验假设全部成功撤离，不提供组队胜率预测。
+- `python -B demo/tools/summarize-feedback.py raid-server.zip --out report.md` 汇总已经授权导出的搜打撤节点本地记录，区分实际成交、物资估值与停机退装。
+
+
 ## 方块交易所 · 玩家盘（小服 PvP Demo）
 
 一个给**约 10 位活跃、5 位同时在线、30 位总玩家级别的小服**设计的长期股票博弈：**70% 的乐趣来自玩家对玩家，30% 来自系统提供的行情、兜底与规则**。没有赛季，也没有最终交易日。

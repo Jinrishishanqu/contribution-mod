@@ -1,0 +1,273 @@
+{
+  "note": "按各自一次隔离试验汇总，所有身份与账本均为测试数据。首撤已包含在实发中，货物估值不计入余额。不同试验不可相加。全部使用与本机安装相同的模组 JAR。H2 数据来自正常停止后测试库的只读副本，MySQL 数据来自测试服运行时对临时库的查询断言。orders 只数非零订单。allOrders 另含装卸操作。runs 排除中断。",
+  "scenarios": [
+    {
+      "test": "单人普通操作步行搜撤和保存热更",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "搜打撤",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {
+            "EXTRACTED": 1
+          },
+          "first": 120,
+          "earned": 120,
+          "cargoQuantity": 1,
+          "cargoSaleEstimate": 40
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 120,
+          "runs": 1,
+          "extracted": 1,
+          "pending": 0,
+          "allOrders": 0,
+          "moneyOrders": 0,
+          "stock": 1
+        }
+      ]
+    },
+    {
+      "test": "两份存档在一个客户端往返",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "生电",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {},
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        },
+        {
+          "world": "搜打撤",
+          "orders": 1,
+          "orderDelta": 200,
+          "outcomes": {
+            "EXTRACTED": 1
+          },
+          "first": 120,
+          "earned": 120,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 320,
+          "runs": 1,
+          "extracted": 1,
+          "pending": 0,
+          "allOrders": 1,
+          "moneyOrders": 1,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "test": "无贡献模组探针通过 Velocity 兑换及盘中切服",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "生电",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {},
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        },
+        {
+          "world": "搜打撤",
+          "orders": 1,
+          "orderDelta": 200,
+          "outcomes": {
+            "ABANDONED": 1
+          },
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        }
+      ],
+      "verifiedMySQL": {
+        "balance": 8,
+        "totalIncome": 10,
+        "credits": 200,
+        "active": 0,
+        "exchanges": 1,
+        "phase": "ABANDONED"
+      }
+    },
+    {
+      "test": "模组探针通过 Velocity 兑换及盘中切服",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "生电",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {},
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        },
+        {
+          "world": "搜打撤",
+          "orders": 1,
+          "orderDelta": 200,
+          "outcomes": {
+            "ABANDONED": 1
+          },
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        }
+      ],
+      "verifiedMySQL": {
+        "balance": 8,
+        "totalIncome": 10,
+        "credits": 200,
+        "active": 0,
+        "exchanges": 1,
+        "phase": "ABANDONED"
+      }
+    },
+    {
+      "test": "混合组队合作、争夺、准备中断",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "搜打撤",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {
+            "EXTRACTED": 3,
+            "DEAD": 1,
+            "INTERRUPTED": 2
+          },
+          "first": 240,
+          "earned": 240,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 120,
+          "runs": 2,
+          "extracted": 1,
+          "pending": 0,
+          "allOrders": 0,
+          "moneyOrders": 0,
+          "stock": 0
+        },
+        {
+          "credits": 120,
+          "runs": 2,
+          "extracted": 2,
+          "pending": 0,
+          "allOrders": 0,
+          "moneyOrders": 0,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "test": "三种地图轮换和机关",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "搜打撤",
+          "orders": 0,
+          "orderDelta": 0,
+          "outcomes": {
+            "EXTRACTED": 3
+          },
+          "first": 120,
+          "earned": 120,
+          "cargoQuantity": 6,
+          "cargoSaleEstimate": 250
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 120,
+          "runs": 3,
+          "extracted": 3,
+          "pending": 0,
+          "allOrders": 0,
+          "moneyOrders": 0,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "test": "核心收益、实装、消费及阵亡",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "搜打撤",
+          "orders": 6,
+          "orderDelta": -265,
+          "outcomes": {
+            "EXTRACTED": 3,
+            "DEAD": 1
+          },
+          "first": 120,
+          "earned": 360,
+          "cargoQuantity": 2,
+          "cargoSaleEstimate": 280
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 95,
+          "runs": 4,
+          "extracted": 3,
+          "pending": 0,
+          "allOrders": 10,
+          "moneyOrders": 6,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "test": "付费配装停服、重连两次后变卖",
+      "jarSHA256": "812f168f5a6e57216cd40efb6e29986bb74d28ebfb60bb682fadf31eba056821",
+      "checks": [
+        {
+          "world": "搜打撤",
+          "orders": 3,
+          "orderDelta": 65,
+          "outcomes": {
+            "INTERRUPTED": 1
+          },
+          "first": 0,
+          "earned": 0,
+          "cargoQuantity": 0,
+          "cargoSaleEstimate": 0
+        }
+      ],
+      "verifiedH2": [
+        {
+          "credits": 65,
+          "runs": 0,
+          "extracted": 0,
+          "pending": 0,
+          "allOrders": 5,
+          "moneyOrders": 3,
+          "stock": 0
+        }
+      ]
+    }
+  ]
+}

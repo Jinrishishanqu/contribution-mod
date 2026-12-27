@@ -304,6 +304,62 @@
       "caption": "八块原木围成一圈，中间留空。一次可以取出四个箱子。",
       "mode": "mod",
       "sha256": "e799d5ebc2940ffbad9e0afb054af8818f515599d7cffda21ea5f4bd73464794"
+    },
+    "raid-lobby": {
+      "title": "集结大厅",
+      "caption": "正前方是出击调度。左侧办理入仓与回收，右侧购买战备。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "17fffa1b5b1eb19ab07be9d3b5ab0a70a8eace69ffb077016936fbe61d7287ec"
+    },
+    "raid-terminal": {
+      "title": "行动面板",
+      "caption": "先看地图、配装和个人路线，核对后再点底部的准备出发。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "1669e494ef19518bae1ddd5c9598fd9972f980f9ef42b9404c0368e4393fddbe"
+    },
+    "raid-vanilla": {
+      "title": "纯原版箱子菜单",
+      "caption": "原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。",
+      "mode": "native",
+      "version": "1.0.0",
+      "sha256": "1b4c33e1c27273c597bc2c28ac512423053fd7d9c74a96635989ad8d1746928e"
+    },
+    "raid-routes": {
+      "title": "个人路线",
+      "caption": "初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "a582a6ce3ac30aeac4a659f0836a393cd60cf4618f7dff17f1a982a8631698d4"
+    },
+    "raid-maps": {
+      "title": "选择地图",
+      "caption": "选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "aa4adf85ac4c668940d110090f2155e986ff0c4c788c4670f9b7a612f0e3c0aa"
+    },
+    "raid-forge": {
+      "title": "铸造厂的高架通道",
+      "caption": "沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "edeb432edf07f2d0945f1a733460f07c41678e06d5c812c4df9a0d6939e77e5a"
+    },
+    "raid-patrol": {
+      "title": "外圈巡检",
+      "caption": "搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "03e009b10c113416e2178fb43987412f8fa4f7ebf9c56c326f970a09c5a744fd"
+    },
+    "raid-exit": {
+      "title": "单人撤离回执",
+      "caption": "首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。",
+      "mode": "mod",
+      "version": "1.0.0",
+      "sha256": "323dcdf5aa7a3a7b51c83022bb038735e741463cf21e615e26e69e148f12455d"
     }
   },
   "articles": {
@@ -426,6 +482,20 @@
     ],
     "recipes-basics": [
       "craft"
+    ],
+    "raid": [
+      "raid-lobby",
+      "raid-terminal",
+      "raid-vanilla",
+      "raid-routes",
+      "raid-maps",
+      "raid-forge",
+      "raid-patrol",
+      "raid-exit"
+    ],
+    "commands-raid": [
+      "raid-terminal",
+      "raid-vanilla"
     ]
   }
 }

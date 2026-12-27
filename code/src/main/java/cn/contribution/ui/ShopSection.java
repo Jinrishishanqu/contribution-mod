@@ -9,16 +9,32 @@ import java.util.regex.Pattern;
 public enum ShopSection {
     ALL("全部分类"),
     ANIMATED("动态皮肤"),
-    ARMOR("盔甲头饰"),
+    ARMOR("穿戴外观"),
     SKINS("全部皮肤"),
     DISPLAY("展示小物"),
     FUN("趣味实物"),
     ORDINARY("普通实物"),
     PERSONAL("已拥有");
 
-    public static final String HAT_GUIDE = "只换头部。将普通头盔或海龟壳拿在主手后应用，穿上可见。还原后恢复原有纹饰。";
-    public static final String ARMOR_GUIDE =
-            "主手逐件换装，穿上后可见。请自备头盔、胸甲、护腿或靴子。支持海龟壳和本模组普通添翼胸甲，不支持主题甲或特殊模型。";
+    public static final String SKIN_OWNERSHIP = "转送装备不会转移解锁。每 6000 游戏刻检查双手和穿戴栏，未解锁的外观会被还原。";
+    public static final String WING_GUIDE = "请穿上鞘翅或普通添翼胸甲。只换翅膀，保留胸甲外观。";
+    public static final String HAT_GUIDE = "请先戴上普通头盔或海龟壳。只替换头部外观，保留原有纹饰数据。";
+    public static final String ARMOR_GUIDE = "请穿上头盔、胸甲、护腿或靴子。一次换装所有兼容部位，支持海龟壳和普通添翼胸甲，跳过主题甲与特殊模型。";
+
+    public enum Restore {
+        HAND("还原主手外观", "shop restore"),
+        HEAD("仅还原头部外观", "shop restore head"),
+        WINGS("仅还原鞘翅外观", "shop restore wings"),
+        WORN("还原全部穿戴外观", "shop restore worn");
+
+        public final String label;
+        public final String command;
+
+        Restore(String label, String command) {
+            this.label = label;
+            this.command = command;
+        }
+    }
 
     private static final ShopSection[] ORDER = values();
     private static final Pattern FUN_MODEL =
@@ -67,8 +83,9 @@ public enum ShopSection {
 
     public static String cosmeticAction(ShopOffer offer) {
         var cosmetic = offer.cosmetic();
-        if (cosmetic.hat()) return offer.owned() ? "主手头盔换装" : "永久解锁头饰";
-        if (cosmetic.armor()) return offer.owned() ? "主手单件换装" : "永久解锁整套";
+        if (cosmetic.wings()) return offer.owned() ? "鞘翅换装" : "永久解锁鞘翅";
+        if (cosmetic.hat()) return offer.owned() ? "头部换装" : "永久解锁头饰";
+        if (cosmetic.armor()) return offer.owned() ? "穿戴栏换装" : "永久解锁整套";
         if (!offer.owned()) return "永久解锁";
         if (cosmetic.skin()) return "应用到主手";
         return offer.equipped() ? "隐藏小物" : "展示小物";
@@ -78,9 +95,7 @@ public enum ShopSection {
         return switch (this) {
             case ALL -> true;
             case ANIMATED -> animated(offer);
-            case ARMOR ->
-                    offer.cosmetic() != null
-                            && (offer.cosmetic().armor() || offer.cosmetic().hat());
+            case ARMOR -> offer.cosmetic() != null && offer.cosmetic().wearable();
             case SKINS -> offer.cosmeticKey() != null && offer.cosmeticKey().startsWith("skin/");
             case DISPLAY ->
                     offer.cosmeticKey() != null && offer.cosmeticKey().startsWith("vanity/");
@@ -103,6 +118,7 @@ public enum ShopSection {
         if (cosmetic == null) return (fun(offer) ? FUN : ORDINARY).label.contains(query);
         return cosmetic.key().contains(query)
                 || cosmetic.category().contains(query)
+                || (cosmetic.wings() && "翅膀 翼面 添翼 滑翔 wings".contains(query))
                 || (cosmetic.hat() && "头盔 帽子 海龟壳".contains(query))
                 || (cosmetic.modeledHead() && "立体 动态头盔".contains(query))
                 || (cosmetic.armor() && "头盔 胸甲 护腿 靴子 海龟壳 添翼 铠甲".contains(query))

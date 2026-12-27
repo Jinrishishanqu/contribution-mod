@@ -225,7 +225,7 @@ public final class TitleService {
                         }
                         q.executeBatch();
                     }
-                    if (title == null) return new Result(true, "已摘下称号，展柜和名片不再显示。");
+                    if (title == null) return new Result(true, "已摘下称号，头顶名牌、展柜和名片不再显示。");
                     if (title.kind() != Kind.SHOP) {
                         try (var q =
                                 c.prepareStatement(
@@ -236,7 +236,7 @@ public final class TitleService {
                             q.executeUpdate();
                         }
                     }
-                    return new Result(true, "已佩戴「" + title.name() + "」，展柜和名片将公开展示。");
+                    return new Result(true, "已佩戴「" + title.name() + "」，头顶名牌、展柜和名片将公开展示。");
                 });
     }
 

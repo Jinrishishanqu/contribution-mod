@@ -204,24 +204,19 @@
     "type": "gallery",
     "items": [
       {
-        "key": "minecraft:bread",
-        "label": "面包",
-        "text": "默认 4 个 / 20 贡献值"
+        "key": "skin:sword/龙霜骨血剑",
+        "label": "龙霜骨血剑",
+        "text": "初始售价 100 贡献值"
       },
       {
-        "key": "minecraft:torch",
-        "label": "火把",
-        "text": "默认 16 个 / 20 贡献值"
+        "key": "skin:pickaxe/终级碾碎器",
+        "label": "终级碾碎器",
+        "text": "初始售价 100 贡献值"
       },
       {
-        "key": "minecraft:iron_pickaxe",
-        "label": "铁镐",
-        "text": "默认 1 个 / 80 贡献值"
-      },
-      {
-        "key": "model:contribution:weapon_skin/sword",
-        "label": "原初剑",
-        "text": "右键选择外观"
+        "key": "skin:spear/破晓之光",
+        "label": "破晓之光",
+        "text": "初始售价 210 贡献值"
       }
     ]
   },
@@ -371,8 +366,8 @@
         "label": "玩家头颅"
       },
       {
-        "key": "model:contribution:weapon_skin/sword",
-        "label": "原初剑"
+        "key": "model:contribution:middle_finger",
+        "label": "中指手套"
       }
     ]
   },

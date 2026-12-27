@@ -37,10 +37,46 @@ dependencies {
     include "org.flywaydb:flyway-mysql:${project.flyway_version}"
 }
 
+// Equipment components have one asset_id. Compose the wing panel with the original armor
+// layers once at build time so the vanilla pack and the mod use exactly the same resources.
+def wingLayers = tasks.register('generateWingLayers') {
+    def assets = file('src/main/resources/assets/contribution')
+    def panels = fileTree(new File(assets,'textures/entity/equipment/wings/wardrobe')) { include '*.png' }
+    def armor = fileTree(new File(assets,'equipment')) { include 'winged/*.json', '*_winged.json' }
+    def output = layout.buildDirectory.dir('generated/wingLayers')
+    inputs.files(panels, armor).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(output)
+    doLast {
+        def folder = new File(output.get().asFile,'assets/contribution/equipment/flight')
+        def definitions = [:]
+        armor.files.each { f ->
+            def path = new File(assets,'equipment').toPath().relativize(f.toPath()).toString().replace(File.separator, '/')
+            definitions[path] = new groovy.json.JsonSlurper().parse(f)
+        }
+        def generated = [] as Set
+        panels.files.each { texture ->
+            def name = texture.name - '.png'
+            def wings = [[texture:"contribution:wardrobe/$name"]]
+            def writeAsset = { String relative, Map info ->
+                def target = new File(folder, relative)
+                target.parentFile.mkdirs()
+                target.setText(groovy.json.JsonOutput.toJson(info) + '\n', 'UTF-8')
+                generated.add(target)
+            }
+            writeAsset("${name}.json", [layers:[wings:wings]])
+            definitions.each { path, info ->
+                writeAsset("$name/$path", info + [layers:info.layers + [wings:wings]])
+            }
+        }
+        fileTree(folder).matching { include '**/*.json' }.files.findAll { !generated.contains(it) }.each { it.delete() }
+    }
+}
+
 def itemPack = tasks.register('itemResourcePack', Zip) {
     archiveFileName = "CSU-YSU-items-${project.mod_version}-resource-pack.zip"
     destinationDirectory = layout.buildDirectory.dir('libs')
     from('src/main/resources') { include 'assets/contribution/**', 'assets/minecraft/textures/trims/entity/wings/**', 'assets/minecraft/items/middle_finger_left.json', 'assets/minecraft/items/middle_finger_right.json' }
+    from(wingLayers)
     from('src/itemResourcePack') { include 'pack.mcmeta' }
     preserveFileTimestamps = false
     reproducibleFileOrder = true
@@ -65,6 +101,7 @@ def buildStamp = tasks.register('writeBuildStamp') {
 
 processResources {
     from(buildStamp)
+    from(wingLayers)
 
     dependsOn itemPack
     from(itemPack) { into 'contribution-packs'; rename { 'items-resource-pack.zip' } }
@@ -103,9 +140,15 @@ def formatterJar = file('../.test-tools/google-java-format-1.37.0-all-deps.jar')
         }
         args '--aosp'
         args flags
+        def codeRoot = projectDir.toPath()
         doFirst {
             if (!formatterJar.exists()) throw new GradleException('Run tools/setup-formatter.ps1 first')
-            args fileTree('src').matching { include '**/*.java' }.files.sort().collect { it.absolutePath }
+            // Keep the Windows launcher below its 32K command-line limit as the source set grows.
+            def sources = fileTree('src').matching { include '**/*.java' }.files.sort()
+            def list = new File(temporaryDir, 'source-files.args')
+            // google-java-format reads one literal path per line after the main class.
+            list.setText(sources.collect { codeRoot.relativize(it.toPath()).toString().replace('\\', '/') }.join('\n') + '\n', 'UTF-8')
+            args '@' + list.absolutePath
         }
     }
 }
@@ -135,6 +178,13 @@ def testProgram = { String taskName, String entry, List parameters = [] ->
 
 // Register and require each self-contained check in one place.
 [
+    verifyRaidFrame:             'raid.RaidFrameChecks',
+    verifyRaidLayout:            'raid.RaidLayoutChecks',
+    verifyRaidMission:           'raid.RaidMissionChecks',
+    verifyRaidParty:             'raid.RaidPartyChecks',
+    verifyRaidScreen:            'client.RaidScreenChecks',
+    verifyRaidStore:             'raid.RaidStoreChecks',
+    verifyRaidWorld:             'raid.RaidWorldChecks',
     verifyAccountIdentity:       'account.AccountIdentityChecks',
     verifyAccountQueries:        'account.AccountQueryChecks',
     verifyActivity:              'industry.ActivityChecks',
@@ -194,6 +244,26 @@ testProgram('verifyMySqlCreation', 'account.MySqlCreationChecks')
 testProgram('verifyMySqlRewards', 'reward.RewardIntegrationChecks', ['mysql'])
 testProgram('verifyMySqlStocks', 'stock.StockIntegrationChecks', ['mysql'])
 testProgram('verifyStatisticsIntegration', 'industry.StatisticsIntegrationChecks')
+
+tasks.register('exportRaidEconomy', JavaExec) {
+    group = 'verification'
+    description = 'Replay representative successful expeditions for the small-server simulation.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidEconomySamples'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.file('reports/raid/routes.txt').get().asFile.absolutePath
+}
+
+tasks.register('exportRaidSquads', JavaExec) {
+    group = 'verification'
+    description = 'Compare finite co-op supplies with separate maps using actual mission state.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidSquadSamples'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.file('reports/raid/squads.csv').get().asFile.absolutePath
+}
 
 // Launch the distributable JAR, with its nested database libraries instead of development output.
 tasks.register('verifyPackagedServer', JavaExec) {

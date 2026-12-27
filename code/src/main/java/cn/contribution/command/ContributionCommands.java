@@ -47,6 +47,7 @@ public final class ContributionCommands {
     public static void register(
             CommandDispatcher<CommandSourceStack> dispatcher,
             net.minecraft.commands.CommandBuildContext registry) {
+        cn.contribution.raid.RaidCommands.register(dispatcher);
         var checkin = RewardCommands.checkinCommand().build();
         var account = accountBranch();
         var balance =
@@ -223,7 +224,6 @@ public final class ContributionCommands {
                         .then(shop.getChild("take_off").getChild("id"))
                         .build());
         manager.addChild(shop.getChild("modify"));
-        cn.contribution.items.WeaponSkins.register(dispatcher);
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> adminPage(String name, Page page) {

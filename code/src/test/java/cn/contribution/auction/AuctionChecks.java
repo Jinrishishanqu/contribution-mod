@@ -57,11 +57,14 @@ public final class AuctionChecks {
         var ring = AuctionCatalog.arrange(catalog);
         check(ring.equals(AuctionCatalog.arrange(catalog.reversed())), "database input order");
         check(new java.util.HashSet<>(ring).size() == catalog.size(), "one slot per item");
-        check(ring.size() == 165, "catalog size");
-        checkRotation(ring, 861, 2, 0, 0);
+        check(ring.size() == 175, "catalog size");
+        checkRotation(ring, 933, 2, 0, 0);
+        var prior = catalog.stream().filter(p -> !p.key().startsWith("skin/elytra/")).toList();
+        check(prior.size() == 165, "pre-wing rotation pool");
+        checkRotation(AuctionCatalog.arrange(prior), 861, 2, 0, 0);
         // The pre-expansion pool is still reproducible when the additions are unlisted.
         var old =
-                catalog.stream()
+                prior.stream()
                         .filter(
                                 p ->
                                         !p.key().startsWith("skin/hat/")
@@ -101,7 +104,14 @@ public final class AuctionChecks {
                         && max == expectedMax
                         && lowGaps == expectedLow
                         && highGaps == expectedHigh,
-                "fixed catalog rotation");
+                "fixed catalog rotation: "
+                        + categories
+                        + "/"
+                        + max
+                        + "/"
+                        + lowGaps
+                        + "/"
+                        + highGaps);
     }
 
     private void run(Path file) {
@@ -321,7 +331,11 @@ public final class AuctionChecks {
                             AuctionService.lock(c);
                             var mark = c.setSavepoint();
                             for (var row : AuctionCatalog.current(c, 6802))
-                                AuctionEscrow.close(c, row, config.serverId);
+                                AuctionEscrow.close(
+                                        c,
+                                        row,
+                                        config.serverId,
+                                        new cn.contribution.shop.CosmeticGrants());
                             c.rollback(mark);
                             return null;
                         })

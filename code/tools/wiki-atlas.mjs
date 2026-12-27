@@ -76,8 +76,8 @@ export function atlasRenderer({art, inline, escape}) {
   const map = block => `<figure class="atlas-map" aria-label="功能总览，选择分支跳到对应小节">
     <div class="map-head">${art.image('minecraft:compass','指南针','atlas-icon')}<code>/contribution</code></div>
     <svg viewBox="0 0 600 27" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0V27M100 27V12H500V27" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
-    <div class="map-columns">${['积累与投资','消费与收藏','协作与管理'].map((name, i) =>
-      `<div><strong>${name}</strong>${block.nodes.slice(i*3,i*3+3).map(n=>node(n, 'features-'+n.target)).join('')}</div>`).join('')}
+    <div class="map-columns">${['积累与投资','消费、收藏与行动','协作与管理'].map((name, i) =>
+      `<div><strong>${name}</strong>${block.nodes.filter((n,k) => (n.branch ?? Math.floor(k/3)) === i).map(n=>node(n, 'features-'+n.target)).join('')}</div>`).join('')}
     </div></figure>`;
   const arrow = `<svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg>`;
   const routes = block => `<figure class="atlas-routes" aria-label="流程示意图，从左向右阅读">${block.rows.map(row=>

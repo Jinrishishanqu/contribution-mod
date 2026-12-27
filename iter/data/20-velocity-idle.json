@@ -1,0 +1,79 @@
+{
+  "scenario": "Velocity 26.3 · 单人停留在集结大厅，生电端空服。包含启动与退出窗口。",
+  "source": "world/contribution/telemetry/server/events · performance",
+  "note": "服务器整体耗时按 Fabric 起止回调计。贡献值模组的末尾回调不含所有监听器、实体和后台线程。窗口均值分位数不代表单刻分位数。",
+  "raid": {
+    "windows": 600,
+    "seconds": 35990.8,
+    "ticks": 719701,
+    "online": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        599
+      ]
+    ],
+    "fabricTick": {
+      "weightedMeanUs": 788.889,
+      "p95OfWindowMeansUs": 1174.575,
+      "maxIndividualUs": 3752680
+    },
+    "endCallback": {
+      "weightedMeanUs": 5.947,
+      "p95OfWindowMeansUs": 6.47,
+      "maxIndividualUs": 140502
+    },
+    "totals": {
+      "over_50_ms": 125,
+      "over_100_ms": 76,
+      "over_250_ms": 35,
+      "jobs": 15592,
+      "failures": 0,
+      "rejected": 0
+    },
+    "dbWindows": [
+      [
+        "AVAILABLE",
+        600
+      ]
+    ]
+  },
+  "survival": {
+    "windows": 601,
+    "seconds": 36033.71,
+    "ticks": 720481,
+    "online": [
+      [
+        0,
+        601
+      ]
+    ],
+    "fabricTick": {
+      "weightedMeanUs": 188.241,
+      "p95OfWindowMeansUs": 424.401,
+      "maxIndividualUs": 4080946
+    },
+    "endCallback": {
+      "weightedMeanUs": 22.963,
+      "p95OfWindowMeansUs": 25.635,
+      "maxIndividualUs": 8147
+    },
+    "totals": {
+      "over_50_ms": 121,
+      "over_100_ms": 107,
+      "over_250_ms": 36,
+      "jobs": 57898,
+      "failures": 0,
+      "rejected": 0
+    },
+    "dbWindows": [
+      [
+        "AVAILABLE",
+        601
+      ]
+    ]
+  }
+}

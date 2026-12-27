@@ -29,12 +29,9 @@ public final class ContributionMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        cn.contribution.items.WeaponSkins.initialize();
+        cn.contribution.raid.RaidHooks.register();
+        cn.contribution.raid.RaidNetwork.register();
         cn.contribution.items.FunItems.initialize();
-        PayloadTypeRegistry.clientboundPlay()
-                .register(
-                        cn.contribution.items.WeaponSkinPayload.TYPE,
-                        cn.contribution.items.WeaponSkinPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
                 .register(StockSnapshotPayload.TYPE, StockSnapshotPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
@@ -45,6 +42,10 @@ public final class ContributionMod implements ModInitializer {
                 .register(ShopSnapshotPayload.TYPE, ShopSnapshotPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
                 .register(ContributionSnapshotPayload.TYPE, ContributionSnapshotPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay()
+                .register(
+                        cn.contribution.title.TitleLabelPayload.TYPE,
+                        cn.contribution.title.TitleLabelPayload.CODEC);
         cn.contribution.network.VersionCompatibility.register();
         IndustryRegistry.bootstrap();
         ServerLifecycleEvents.SERVER_STARTED.register(

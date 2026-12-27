@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:broken",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "contribution:item/wardrobe/elytra/orrery"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "contribution:item/wardrobe/elytra/orrery_broken"
+    }
+  }
+}

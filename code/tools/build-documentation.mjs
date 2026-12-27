@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
 import { gameContent } from './wiki-game-content.mjs';
+import { appendRaidTables } from './raid-catalog.mjs';
 import { layout } from './wiki-layout.mjs';
 import { loadAtlas, atlasRenderer } from './wiki-atlas.mjs';
 import { writeSite, searchIndex } from './wiki-site.mjs';
@@ -21,6 +22,7 @@ const editorial = await loadEditorial(root);
 const art = mediaRenderer(media);
 const game = await gameContent(root);
 wiki.pages.push(...game.pages);
+appendRaidTables(root, wiki.pages.find(page => page.id === 'raid-items'));
 const overview = await loadAtlas(root, wiki, exported.commands);
 editorial.facts.features = [
   ['使用入口', '`/contribution`'],

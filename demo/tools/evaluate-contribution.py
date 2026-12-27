@@ -10,7 +10,7 @@ JAVA=SRC/'java/cn/contribution'
 REPORT=ROOT/'demo/reports'
 CATALOG=json.loads((DATA/'cosmetics.json').read_text(encoding='utf8'))
 PRICES=sorted(r['price'] for r in CATALOG)
-FUN=[int(x) for x in re.findall(r'new Entry\(\s*"[^"]+",\s*"[^"]+",\s*"minecraft:[^"]+",\s*(\d+),',
+FUN=[int(x) for x in re.findall(r'new Entry\(\s*"[^"]+",\s*"[^"]+",\s*(?:BASE|"minecraft:[^"]+"),\s*(\d+),',
         (JAVA/'items/FunItems.java').read_text(encoding='utf8'))]
 TARGETS=(10,35,65,100,210,270)
 CONFIG=(JAVA/'config/RewardConfig.java').read_text(encoding='utf8')

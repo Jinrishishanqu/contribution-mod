@@ -155,7 +155,7 @@ final class TitleDialogs {
                     case MANUAL -> "管理员授予后可自行佩戴，撤回时自动摘下。";
                     case SHOP -> "已购称号永久保留。商店和图鉴共用一个展示位。";
                 };
-        body.add(DialogStyle.body(note + "\n佩戴后，仅称号会出现在公开展柜和名片。"));
+        body.add(DialogStyle.body(note + "\n佩戴后，称号会出现在头顶名牌、展柜和名片。"));
         var controls = new ArrayList<ActionButton>();
         if (s.selected()) controls.add(button("摘下称号", "honor clear"));
         else if (s.available()) controls.add(button("佩戴称号", "honor equip " + title.key()));

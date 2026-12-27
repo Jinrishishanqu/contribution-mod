@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从虚空大厅出发，在一座停工的厂区搜索物资。你可以搜完一个木桶就走，也可以接通两路电源，去中央控制室取回纪念品。只有成功撤离，收获才会进仓。"><title>搜打撤 · 贡献值维基 1.0.0</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="raid"><a class="skip-link" href="#raid">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+<a href="#raid" data-page="raid">搜打撤</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="raid" data-page-title="搜打撤">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>贡献值、任务与行动</div>
+        <h1>搜打撤</h1>
+        <div class="prose">
+          <p class="lead">从虚空大厅出发，在一座停工的厂区搜索物资。你可以搜完一个木桶就走，也可以接通两路电源，去中央控制室取回纪念品。只有成功撤离，收获才会进仓。</p>
+          <dl class="facts"><div><dt>行动终端</dt><dd><code>/raid</code></dd></div><div><dt>行动时限</dt><dd>12 分钟</dd></div><div><dt>首撤奖励</dt><dd>120 战备点</dd></div><div><dt>组队人数</dt><dd>2 至 6 人</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-navigation">途中改变计划</a><a href="#raid-layout">地图、机关与撤离口</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">仓库、配装和风险</a><a href="#raid-pay">什么能换到战备点</a><a href="#raid-screens">游戏实拍</a></details>
+
+          <section class="wiki-section" id="raid-first">
+<h2>第一局，带回一件东西</h2>
+<p>进入“搜打撤”世界或对应的群组服后，右键大厅柜台、工作人员或输入 <code>/raid</code>。背包和装备栏都要留空。第一次不用花贡献值，也不需要提前准备武器。</p>
+<figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/map.png" alt="选分拣中心" width="16" height="16" loading="lazy" decoding="async"><strong>选分拣中心</strong><span>在“地图”选择场地，在“个人路线”选外围巡检。</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/compass_16.png" alt="跟着指南针搜" width="16" height="16" loading="lazy" decoding="async"><strong>跟着指南针搜</strong><span>按“准备出发”并确认。进场后跟随提示，靠近木桶右键搜索。</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="守住绿垫" width="16" height="16" loading="lazy" decoding="async"><strong>守住绿垫</strong><span>搜到一件后转向出口。在已开放的绿垫上连续停留 5 秒。</span></li></ol></figure>
+<p>结算页显示带回的物资、本局奖励和下局配装。点“查看仓库”回收零件，获得战备点，再到“补给”挑选装备。纪念品会单独保留。点“单人再战”进入新的出击确认页，和朋友再打需要回大厅重新集结。</p>
+</section>
+<section class="wiki-section" id="raid-navigation">
+<h2>途中改变计划</h2>
+<p>右键快捷栏最后一格的指南针或输入 <code>/raid</code>，可以查看携行袋和切换目标。指南针指的是方位，遇到墙壁需要自己找门。看到可拆的封板时，右键就能打开近路。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">个人路线</th><th scope="col">下一个目标</th><th scope="col">适合什么时候选</th></tr></thead>
+<tbody>
+<tr><td>最近出口</td><td>指向最近的开放出口。</td><td>已经拿到想要的东西，准备撤离。</td></tr>
+<tr><td>外围巡检</td><td>优先找巡检箱或运输箱，合作时尽量分开指路。拿到任一物资后转向出口。</td><td>熟悉场地，试走一条短路线。</td></tr>
+<tr><td>接通一侧</td><td>去配电室，完成一次配电后找出口。</td><td>想打开另一条退路，愿意应付增援。</td></tr>
+<tr><td>停机取证</td><td>接通东西两路电，前往中央控制室取停机核心。</td><td>想找地图纪念品，带上补给走长线。</td></tr>
+</tbody>
+</table></div>
+<p>个人路线只影响自己。队友先到目标，自动路线会按当前进度调整。携行袋满或只剩最后一分钟时，自动路线优先指向出口。也可单独指定目标。局内菜单打开时，倒计时和敌人仍在行动。</p>
+</section>
+<section class="wiki-section" id="raid-layout">
+<h2>地图、机关与撤离口</h2>
+<p>每次出击会重新布置房间、出入口、木桶和岗哨。固定的是大厅里选的风格。想换口味可以选随机地图。东西两侧的高架栈道都有额外的物资，地面的靶子负责本侧机关。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">地图</th><th scope="col">右键靶子的效果</th><th scope="col">监工蓄力后的威胁</th></tr></thead>
+<tbody>
+<tr><td>分拣中心</td><td>启动输送带，利用加速穿过分拣通道。</td><td>把人击退，撤离时要留意身后。</td></tr>
+<tr><td>霜港冷库</td><td>启动供暖，解除本侧低温通道的减速。</td><td>造成迟缓，看到蓄力环要早点移动。</td></tr>
+<tr><td>熔芯铸造厂</td><td>冷却危险地面，原来的岩浆块变成玄武岩。</td><td>能点燃玩家，可以穿防火装备。</td></tr>
+</tbody>
+</table></div>
+<p>南门常开。操作西配电室可开北门，操作东配电室可开东门。两侧通电后，中央的主控柜与停机核心才能搜索。配电和打开中央物资会引来增援。监工蓄力时跑出圈、躲进掩体或用强磁线圈打断。</p>
+<p>跟着动作栏提示找到出口，站在绿垫上连续等满 100 游戏刻，正常速度约 5 秒。被击退或主动走出范围，进度都会清零。开始撤离前要留够时间。</p>
+</section>
+<section class="wiki-section" id="raid-squad">
+<h2>合作与争夺</h2>
+<p>一个人可以直接出发。多人游玩时，队长先选地图，再点“多人集结”。合作局关闭友伤并在附近集合。争夺局分散入场，允许玩家互相攻击。服务器关闭玩家对战时不能开始争夺局。</p>
+<p>同一队可有 2 至 6 人。成员核对配装再点准备，队长最后确认。人员变化时重新确认，调整配装后自己要再准备一次。准备有效期为 2 分钟，长时间没有操作的集结会解散。</p>
+<p>同一个箱子全队只能搜一次。合作巡检会尽量给每人指向不同的箱子，谁先搜归谁，别人取走后指针会换目标。接电会改变全场出口，只有操作者得到配电奖励。你可以先走，仍在场的合作队友会收到离场提示。</p>
+</section>
+<section class="wiki-section" id="raid-kit">
+<h2>仓库、配装和风险</h2>
+<p>免费巡检包含近战、弓箭、基础护具和一份应急药包。自选配装最多带 1 把武器、1 套防具和 2 种不同的战术道具。随身战利品最多 10 件，勘探装可带 14 件。物资满时可在携行袋中选一件丢弃并确认。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">结束方式</th><th scope="col">带入的东西</th><th scope="col">本局搜到的东西</th></tr></thead>
+<tbody>
+<tr><td>撤离</td><td>退回武器、防具和未用道具。</td><td>存入仓库，发放本局奖励。</td></tr>
+<tr><td>阵亡、放弃、超时、开局后掉线或换服</td><td>损失这次带入的配装。</td><td>清空携行袋，未撤离的奖励不发。</td></tr>
+<tr><td>地图准备时队员离场</td><td>全队取消，退回原配装。</td><td>尚未进入地图。</td></tr>
+<tr><td>搜打撤服中断，行动未结算</td><td>重新登录后恢复托管配装。</td><td>不补发局内收获。</td></tr>
+</tbody>
+</table></div>
+<p>免费物品只在本局有效。仓库中没带进去的物资不会因阵亡丢失。最近八份记录可在“战报”中查看。</p>
+<p>确认出击时显示的是按当前价格重新买齐配装需要的战备点。失败只损失带入配装和局内物资，账上不会再扣这笔重购费。个人选图和出发前的指引保留到断线，加入队伍听从队长选图。</p>
+</section>
+<section class="wiki-section" id="raid-pay">
+<h2>什么能换到战备点</h2>
+<p>战备点只用于搜打撤。首撤额外奖励 120 点。成功撤离时，每击倒一名守卫得 5 点，最多 100 点。每次配电得 25 点，取到核心得 70 点。零件和纪念品的回收另算。</p>
+<p>例如，第一次出发捡到一只估值 40 点的压力计，直接走南门，没有击倒和配电。撤离时先得 120 点，之后出售压力计才有 160 点。</p>
+<p>生电服攒下的可用贡献值可以在“补给”兑换。每周一按服务器签到时区刷新，每周最多一次，用 2 贡献值换 200 战备点。没有反向兑换。装备、背包和战利品都留在搜打撤世界。</p>
+<p>查<a class="wikilink" href="raid-items.html#raid-items">物品和搜获概率</a>、<a class="wikilink" href="commands-raid.html#commands-raid">箱子菜单和命令</a>或<a class="wikilink" href="installation.html#installation">世界配对与部署</a>。</p>
+</section>
+<section class="wiki-section" id="raid-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/raid-lobby.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-lobby.png" alt="集结大厅，正前方是出击调度。左侧办理入仓与回收，右侧购买战备。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>集结大厅</strong><small>安装模组 · 2560 × 1351</small></div>正前方是出击调度。左侧办理入仓与回收，右侧购买战备。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-terminal.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先看地图、配装和个人路线，核对后再点底部的准备出发。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>安装模组 · 2560 × 1351</small></div>先看地图、配装和个人路线，核对后再点底部的准备出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-vanilla.png" alt="纯原版箱子菜单，原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>纯原版箱子菜单</strong><small>原版控件 · 2560 × 1351</small></div>原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-routes.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-routes.png" alt="个人路线，初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>个人路线</strong><small>安装模组 · 2560 × 1351</small></div>初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-maps.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-maps.png" alt="选择地图，选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>选择地图</strong><small>安装模组 · 2560 × 1351</small></div>选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-forge.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-forge.png" alt="铸造厂的高架通道，沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>铸造厂的高架通道</strong><small>安装模组 · 2560 × 1351</small></div>沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-patrol.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-patrol.png" alt="外圈巡检，搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>外圈巡检</strong><small>安装模组 · 2560 × 1351</small></div>搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-exit.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-exit.png" alt="单人撤离回执，首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>单人撤离回执</strong><small>安装模组 · 2560 × 1351</small></div>首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。</figcaption></figure>
+    </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="tasks.html#tasks"><small>上一篇</small>任务大厅</a><a href="mail.html#mail"><small>下一篇</small>服务器邮局</a></footer>
+      </article>
+      <nav class="toc" id="toc-raid" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-navigation">途中改变计划</a><a href="#raid-layout">地图、机关与撤离口</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">仓库、配装和风险</a><a href="#raid-pay">什么能换到战备点</a><a href="#raid-screens">游戏实拍</a><a class="to-top" href="#raid">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

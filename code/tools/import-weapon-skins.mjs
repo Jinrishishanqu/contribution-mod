@@ -74,18 +74,15 @@ async function model(ref, family) {
   return `contribution:${target}`;
 }
 const sources = {sword:'diamond_sword', axe:'diamond_axe', pickaxe:'diamond_pickaxe', hoe:'diamond_hoe', spear:'trident', shovel:null};
-const labels = {sword:'剑', axe:'斧', pickaxe:'镐', hoe:'锄', spear:'矛', shovel:'铲'};
-const catalog = [];
+let imported = 0;
 for (const [family, file] of Object.entries(sources)) {
   const entries = file ? (await read(path.join(source, 'items', file + '.json'))).model.cases : [];
-  const names = [];
   const cases = [];
   for (const entry of entries) {
     // The old trident's charging branch is inapplicable to the wooden-sword carrier.
     const branch = entry.model.on_false ?? entry.model;
     if (!branch.model.startsWith(`minecraft:item/${family === 'spear' ? 'trident' : family}/`)) continue;
     const ref = await model(branch.model, family);
-    names.push(entry.when);
     let selected = {type:'minecraft:model', model:ref};
     if (family === 'spear') {
       const leaf = await read(path.join(assets, 'models', ref.split(':')[1] + '.json'));
@@ -110,7 +107,6 @@ for (const [family, file] of Object.entries(sources)) {
     }
     cases.push({when:entry.when, model:selected});
   }
-  const blankName = `原初${labels[family]}`;
   const blank = `contribution:item/weapon_skin/${family}/static`;
   await fs.mkdir(path.join(assets, 'textures/item/weapon_skin', family), {recursive:true});
   await fs.copyFile(path.join(root, `design/static_${family}.png`), path.join(assets, `textures/item/weapon_skin/${family}/static.png`));
@@ -128,14 +124,13 @@ for (const [family, file] of Object.entries(sources)) {
       fallback:{type:'minecraft:model',model:'contribution:item/weapon_skin/spear/static_in_hand'}};
   }
   // No legacy shovel skins exist; provide an explicit vanilla-looking choice.
-  if (!file) { names.push('铁铲'); cases.push({when:'铁铲',model:{type:'minecraft:model',model:'minecraft:item/iron_shovel'}}); }
+  if (!file) { cases.push({when:'铁铲',model:{type:'minecraft:model',model:'minecraft:item/iron_shovel'}}); }
   await write(path.join(assets, `items/weapon_skin/${family}.json`), { ...(family === 'spear' ? {swap_animation_scale:1.95} : {}), model:{
     type:'minecraft:select',property:'minecraft:component',component:'minecraft:item_name',cases,
     fallback
   }});
-  catalog.push({type:family, label:labels[family], initialName:blankName, names});
+  imported += cases.length;
 }
-await write(path.join(output, 'contribution/weapon-skins.json'), catalog);
 // Remove only obsolete, content-hashed parents owned by this generator.
 const base = path.join(assets, 'models/item/weapon_skin/base');
 for (const name of await fs.readdir(base)) {
@@ -143,4 +138,4 @@ for (const name of await fs.readdir(base)) {
   if (/^(sword|axe|pickaxe|hoe|spear|shovel)_[a-f0-9]{12}\.json$/.test(name) && !generatedModels.has(file))
     await fs.unlink(file);
 }
-console.log(`WEAPON_SKINS_IMPORTED: ${catalog.reduce((sum,c)=>sum+c.names.length,0)} choices, ${copied.size} leaves, ${parents.size} shared parents`);
+console.log(`WEAPON_SKINS_IMPORTED: ${imported} models, ${copied.size} leaves, ${parents.size} shared parents`);

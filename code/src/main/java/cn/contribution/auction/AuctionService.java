@@ -7,6 +7,7 @@ import static cn.contribution.auction.AuctionCatalog.SLOTS;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
+import cn.contribution.shop.CosmeticGrants;
 
 import net.minecraft.server.MinecraftServer;
 
@@ -223,8 +224,9 @@ public final class AuctionService {
 
     CompletableFuture<Void> maintain() {
         if (!config.mainServer) return CompletableFuture.completedFuture(null);
-        return db.transaction(
-                c -> {
+        return CosmeticGrants.transaction(
+                db,
+                (c, grants) -> {
                     long previous = lockPeriod(c);
                     long current = Math.floorDiv(clock.now(c), PERIOD);
                     if (current <= previous) return null;
@@ -239,7 +241,7 @@ public final class AuctionService {
                         }
                     } else {
                         for (var lot : AuctionCatalog.current(c, previous))
-                            AuctionEscrow.close(c, lot, config.serverId);
+                            AuctionEscrow.close(c, lot, config.serverId, grants);
                     }
                     // No backdated lots for periods spent offline.
                     AuctionCatalog.open(c, current);

@@ -42,6 +42,7 @@ public final class SkinPreview {
     public static List<Pair<EquipmentSlot, ItemStack>> gear(Cosmetic skin) {
         if (skin == null || !skin.skin() || !skin.equals(Cosmetic.catalog().get(skin.key())))
             throw new IllegalArgumentException("Unknown skin");
+        if (skin.wings()) return List.of(part(EquipmentSlot.CHEST, Items.ELYTRA, skin));
         if (skin.hat()) return List.of(part(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, skin));
         if (skin.armor())
             return List.of(
@@ -120,7 +121,7 @@ public final class SkinPreview {
 
     private static void show(ServerPlayer player, ShopOffer offer) {
         var outfit = gear(offer.cosmetic());
-        float yaw = player.getYRot() + 180;
+        float yaw = player.getYRot() + (offer.cosmetic().wings() ? 0 : 180);
         var model = mannequin(player.level(), player.getGameProfile());
         var pos = anchor(player.getEyePosition(), player.getYRot());
         model.setPos(pos);

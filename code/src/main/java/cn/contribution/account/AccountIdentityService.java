@@ -48,7 +48,11 @@ public final class AccountIdentityService {
         "checkin_event_claim",
         "reward_delivery",
         "shop_order",
-        "stock_notice"
+        "stock_notice",
+        "raid_order",
+        "raid_stock",
+        "raid_run",
+        "raid_profile"
     };
     private final DatabaseService database;
 
@@ -132,7 +136,8 @@ public final class AccountIdentityService {
                     for (UUID id : bots) {
                         byte[] uuid = AccountService.uuidBytes(id);
                         // An account rename must never strand another player's escrow.
-                        if (hasTasks(connection, id, true)
+                        if (deployed(connection, id)
+                                || hasTasks(connection, id, true)
                                 || hasCommunity(connection, id)
                                 || cn.contribution.auction.AuctionService.hasIdentity(
                                         connection, id, false)) continue;
@@ -196,6 +201,7 @@ public final class AccountIdentityService {
         Account next = account(connection, target, false);
         if (old == null) return "源 UUID 没有账户；未做任何修改";
         if (next != null && (next.balance != 0 || next.income != 0)) return "目标账户已有余额或历史收入，禁止覆盖";
+        if (deployed(connection, source)) return "请等玩家结束搜打撤行动再迁移";
         if (hasCommunity(connection, target)) return "目标 UUID 已有社区数据，禁止覆盖";
         if (hasTasks(connection, target, false)) return "目标 UUID 已有任务记录，禁止覆盖";
         if (cn.contribution.auction.AuctionService.hasIdentity(connection, target, false))
@@ -284,6 +290,17 @@ public final class AccountIdentityService {
             query.setBytes(2, AccountService.uuidBytes(id));
             try (var rows = query.executeQuery()) {
                 return rows.next();
+            }
+        }
+    }
+
+    private static boolean deployed(Connection connection, UUID id) throws SQLException {
+        try (var q =
+                connection.prepareStatement(
+                        "SELECT active_run FROM raid_profile WHERE player_uuid=? FOR UPDATE")) {
+            q.setBytes(1, AccountService.uuidBytes(id));
+            try (var row = q.executeQuery()) {
+                return row.next() && row.getBytes(1) != null;
             }
         }
     }

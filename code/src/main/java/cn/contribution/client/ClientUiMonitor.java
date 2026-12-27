@@ -158,7 +158,6 @@ final class ClientUiMonitor {
             case StockReviewScreen ignored -> UiPage.REVIEW;
             case StockSectorScreen ignored -> UiPage.SECTORS;
             case StockReceiptScreen ignored -> UiPage.RECEIPT;
-            case WeaponSkinScreen view -> view.observedPage();
             case null, default -> null;
         };
     }

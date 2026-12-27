@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="输入 /profile 查看自己的主页。访问其他玩家可以留言、点赞、点踩或点问号。收藏图鉴默认仅本人可见。"><title>个人主页与收藏图鉴 · 贡献值维基 0.12.1</title>
+<meta name="description" content="输入 /profile 查看自己的主页。访问其他玩家可以留言、点赞、点踩或点问号。收藏图鉴默认仅本人可见。"><title>个人主页与收藏图鉴 · 贡献值维基 1.0.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="profiles"><a class="skip-link" href="#profiles">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,13 +19,14 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+<a href="raid.html#raid" data-page="raid">搜打撤</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -50,6 +51,7 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -72,6 +74,7 @@
 <a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
 <a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
 <a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
 <a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
 <a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
 <a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
@@ -118,12 +121,12 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">分类</th><th scope="col">款数</th><th scope="col">记录方式</th></tr></thead>
 <tbody>
-<tr><td>装备皮肤</td><td>151</td><td>按款解锁，盔甲一套计一款，独立头饰每顶计一款</td></tr>
+<tr><td>装备皮肤</td><td>161</td><td>按款解锁，盔甲一套计一款，独立头饰和鞘翅分别按款计数</td></tr>
 <tr><td>展柜小物</td><td>11</td><td>已解锁的非称号小物</td></tr>
 <tr><td>称号</td><td>30</td><td>按当前可用资格计算，含三款商店称号。失去榜位或被撤回时数字可能减少</td></tr>
 </tbody>
 </table></div>
-<p>全服挑战纪念章、活动纪念票和股东纪念册有独立入口，不计入上述 192 款。趣味实物可以转送、消耗或丢失，不算永久收藏。</p>
+<p>全服挑战纪念章、活动纪念票和股东纪念册有独立入口，不计入上述 202 款。趣味实物可以转送、消耗或丢失，不算永久收藏。</p>
 <p>图鉴默认仅你可见。到「主页设置」选择「公开图鉴」后，其他人也能看到你的收藏、可用称号、挑战纪念章和两本纪念册。随时可切回私密。查看图鉴不发放物品。</p>
 </section>
 <section class="wiki-section" id="profiles-互动">

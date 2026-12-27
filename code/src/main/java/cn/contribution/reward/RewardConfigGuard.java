@@ -20,7 +20,8 @@ public final class RewardConfigGuard {
 
     public static CompletableFuture<Void> initialize(
             DatabaseService database, ServerConfig config) {
-        if (!config.mainServer) return CompletableFuture.completedFuture(null);
+        if (!config.mainServer && !database.usesEmbeddedDatabase())
+            return CompletableFuture.completedFuture(null);
         return database.transaction(
                 connection -> {
                     cn.contribution.shop.ShopCatalog.seed(connection, config.rewards.shopOffers);

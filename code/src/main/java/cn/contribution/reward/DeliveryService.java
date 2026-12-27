@@ -22,15 +22,22 @@ import java.util.concurrent.TimeUnit;
 /** Persistent reward mailbox; claim explicitly or when the player joins. */
 public final class DeliveryService {
     private final DatabaseService database;
+    private final boolean enabled;
     private final Set<UUID> busy = new HashSet<>();
 
     private final Set<UUID> requested = new HashSet<>();
 
     public DeliveryService(DatabaseService database) {
+        this(database, true);
+    }
+
+    public DeliveryService(DatabaseService database, boolean enabled) {
         this.database = database;
+        this.enabled = enabled;
     }
 
     public void claim(ServerPlayer player) {
+        if (!enabled) return;
         var server = player.level().getServer();
         if (server.getPlayerList().getPlayer(player.getUUID()) != player
                 || player.hasDisconnected()) return;
@@ -57,6 +64,7 @@ public final class DeliveryService {
     }
 
     CompletableFuture<Delivery> reserve(UUID uuid) {
+        if (!enabled) return CompletableFuture.completedFuture(null);
         return database.transaction(
                 connection -> {
                     long started = System.nanoTime();
@@ -464,6 +472,7 @@ public final class DeliveryService {
     }
 
     public CompletableFuture<String> pending(UUID player) {
+        if (!enabled) return CompletableFuture.completedFuture("实物保留在待领列表，请回到生电服领取。");
         return database.transaction(
                 connection -> {
                     try (var query =

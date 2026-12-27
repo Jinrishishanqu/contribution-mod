@@ -5,11 +5,11 @@ import cn.contribution.command.RequestLimiter;
 import cn.contribution.event.EventCommands;
 import cn.contribution.industry.CompletedCombat;
 import cn.contribution.items.FunItems;
-import cn.contribution.items.WeaponSkins;
 import cn.contribution.landmark.FacilityManualCommands;
 import cn.contribution.landmark.FacilityWorkCommands;
 import cn.contribution.landmark.LandmarkCommands;
 import cn.contribution.mail.MailCommands;
+import cn.contribution.raid.RaidEngine;
 import cn.contribution.shop.ShopUiNetwork;
 import cn.contribution.shop.SkinPreview;
 import cn.contribution.stock.StockUiNetwork;
@@ -37,7 +37,6 @@ public final class PlayerSessions {
     private static final List<Cleanup> CACHES =
             List.of(
                     new Cleanup(CompletedCombat::forget, CompletedCombat::clear),
-                    new Cleanup(WeaponSkins::forget, WeaponSkins::clear),
                     new Cleanup(RequestLimiter::forget, RequestLimiter::clear),
                     new Cleanup(ContributionDialogs::forget, ContributionDialogs::clear),
                     new Cleanup(TaskDialogs::forget, TaskDialogs::clear),
@@ -59,6 +58,7 @@ public final class PlayerSessions {
     }
 
     private static void joined(MinecraftServer server, ServerPlayer player) {
+        if (RaidEngine.current() != null) RaidEngine.current().joined(player);
         var stocks = ContributionRuntime.stocks();
         if (stocks != null) stocks.invalidateOnlinePlayers();
         if (AccountIdentityService.isBotName(player.getGameProfile().name())) return;
@@ -74,6 +74,8 @@ public final class PlayerSessions {
     }
 
     private static void left(ServerPlayer player) {
+        if (RaidEngine.current() != null) RaidEngine.current().left(player);
+        ContributionRuntime.disconnectPlayer(player);
         var id = player.getUUID();
         if (Telemetry.enabled()
                 && !AccountIdentityService.isBotName(player.getGameProfile().name()))

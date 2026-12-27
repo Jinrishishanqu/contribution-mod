@@ -62,8 +62,7 @@ final class ShopInterfaceChecks {
             offers.add(offer);
             check(
                     ShopSection.SKINS.includes(offer, false) == cosmetic.skin()
-                            && ShopSection.ARMOR.includes(offer, false)
-                                    == (cosmetic.armor() || cosmetic.hat())
+                            && ShopSection.ARMOR.includes(offer, false) == cosmetic.wearable()
                             && ShopSection.DISPLAY.includes(offer, false) != cosmetic.skin()
                             && ShopSection.matches(offer, cosmetic.category())
                             && ShopSection.matches(offer, cosmetic.key())
@@ -73,6 +72,13 @@ final class ShopInterfaceChecks {
                 if (armor < 0) armor = index;
                 suits.add(cosmetic.key());
                 verifyArmor(lookup, offer);
+            } else if (cosmetic.wings()) {
+                check(
+                        ShopSection.matches(offer, "鞘翅")
+                                && ShopSection.matches(offer, "翅膀")
+                                && !ShopSection.matches(offer, "头盔")
+                                && ShopSection.cosmeticAction(offer).contains("鞘翅"),
+                        "wing filter");
             } else if (cosmetic.hat()) {
                 check(
                         ShopSection.matches(offer, "帽子")
@@ -115,9 +121,9 @@ final class ShopInterfaceChecks {
                 "ordinary product");
         check(
                 offers.size() == ShopCatalog.MAX_PRODUCTS
-                        && offers.size() == 433
+                        && offers.size() == 443
                         && offers.stream().filter(o -> ShopSection.SKINS.includes(o, false)).count()
-                                == 151
+                                == 161
                         && suits.size() == 14
                         && suits.containsAll(
                                 Set.of(
@@ -127,11 +133,11 @@ final class ShopInterfaceChecks {
                                         "skin/armor/astral"))
                         && families.size() == 12
                         && offers.stream().filter(ShopSection::animated).count() == 56,
-                "151 skins including fourteen armor sets and six hats, 14 display items, twelve"
-                        + " toys and all custom slots");
+                "161 skins including fourteen sets, six hats and ten elytras, 14 display items,"
+                        + " twelve toys and all custom slots");
         int pages = ShopDialogs.pageCount(offers.size());
         check(
-                pages == 55 && ShopDialogs.pageCount(0) == 1 && ShopDialogs.pageCount(8) == 1,
+                pages == 56 && ShopDialogs.pageCount(0) == 1 && ShopDialogs.pageCount(8) == 1,
                 "native page capacity");
         String home = page(offers, 0);
         check(
@@ -142,8 +148,12 @@ final class ShopInterfaceChecks {
                         && home.contains("/shop page " + (atlas / 8))
                         && home.contains("盔甲套装")
                         && home.contains("立体头饰")
+                        && home.contains("鞘翅皮肤")
+                        && home.contains("/shop restore wings")
                         && home.contains("/shop page " + (armor / 8))
                         && !home.contains("/shop admin")
+                        && home.contains("/shop restore head")
+                        && home.contains("/shop restore worn")
                         && home.contains("趣味实物")
                         && home.contains("/shop page " + (toys / 8)),
                 "native jumps reflect actual offer order");
@@ -283,12 +293,13 @@ final class ShopInterfaceChecks {
                         && ShopSection.PERSONAL.includes(owned, true)
                         && ShopSection.cosmeticCommand(owned).equals("shop equip " + owned.id())
                         && equipped.contains("/shop equip " + owned.id())
-                        && equipped.contains("主手单件换装")
+                        && equipped.contains("穿戴栏换装")
                         && equipped.contains("头盔、胸甲、护腿或靴子")
-                        && equipped.contains("/shop restore")
+                        && equipped.contains("/shop restore worn")
+                        && !equipped.contains("主手")
                         && !equipped.contains("/shop buy ")
                         && !equipped.contains("/shop hide "),
-                "an owned retired set can still dress one item and be restored");
+                "an owned retired set can still dress the worn outfit and be restored");
     }
 
     private static String page(List<ShopOffer> offers, int page) {

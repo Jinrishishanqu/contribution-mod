@@ -3,6 +3,7 @@ package cn.contribution.items;
 import cn.contribution.shop.Cosmetic;
 import cn.contribution.shop.ItemStackSpec;
 import cn.contribution.shop.Wardrobe;
+import cn.contribution.shop.WornArmor;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -14,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -27,11 +29,106 @@ import net.minecraft.world.item.equipment.trim.TrimPatterns;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumMap;
 import java.util.List;
 
 /** Actual item components, ordinary and winged armor recipes, and smithing copy semantics. */
 final class ArmorWardrobeChecks {
     private ArmorWardrobeChecks() {}
+
+    private static void wornOutfit(List<Cosmetic> suits, RegistryOps<JsonElement> ops)
+            throws Exception {
+        var slots = new EnumMap<EquipmentSlot, ItemStack>(EquipmentSlot.class);
+        var main = new ItemStack(Items.DIAMOND_HELMET);
+        var head = new ItemStack(Items.TURTLE_HELMET);
+        var chest =
+                assemble(
+                        recipe(ops, "wings/diamond"),
+                        new ItemStack(Items.DIAMOND_CHESTPLATE),
+                        new ItemStack(Items.ELYTRA));
+        var legs = new ItemStack(Items.CHAINMAIL_LEGGINGS);
+        var boots = new ItemStack(Items.LEATHER_BOOTS);
+        slots.put(EquipmentSlot.MAINHAND, main);
+        slots.put(EquipmentSlot.HEAD, head);
+        slots.put(EquipmentSlot.CHEST, chest);
+        slots.put(EquipmentSlot.LEGS, legs);
+        slots.put(EquipmentSlot.FEET, boots);
+        var original = new EnumMap<>(slots);
+        for (var suit : suits) {
+            var request = new WornArmor(slots::get);
+            var result = request.equip(suit, slots::get, slots::put);
+            check(
+                    result.matched() == 4
+                            && result.skipped() == 0
+                            && !result.stale()
+                            && slots.get(EquipmentSlot.MAINHAND) == main,
+                    "only four worn slots");
+            check(
+                    slots.get(EquipmentSlot.CHEST).has(DataComponents.GLIDER),
+                    "wings still attached");
+            var hat =
+                    Cosmetic.catalog().values().stream()
+                            .filter(Cosmetic::hat)
+                            .findFirst()
+                            .orElseThrow();
+            var helmetOnly = new WornArmor(slots::get);
+            var bottom = slots.get(EquipmentSlot.FEET);
+            slots.put(EquipmentSlot.FEET, ItemStack.EMPTY);
+            check(
+                    helmetOnly.equip(hat, slots::get, slots::put).matched() == 1
+                            && ItemStack.matches(
+                                    slots.get(EquipmentSlot.HEAD), Wardrobe.apply(head, hat)),
+                    "hat ignores changes outside head");
+            slots.put(EquipmentSlot.FEET, bottom);
+            check(
+                    WornArmor.restore(true, slots::get, slots::put).matched() == 1
+                            && ItemStack.matches(slots.get(EquipmentSlot.HEAD), head),
+                    "head-only restore");
+            check(
+                    WornArmor.restore(false, slots::get, slots::put).matched() == 3,
+                    "restore other pieces");
+            original.forEach(
+                    (slot, stack) ->
+                            check(
+                                    ItemStack.matches(stack, slots.get(slot)),
+                                    "component roundtrip " + slot));
+        }
+        slots.put(EquipmentSlot.FEET, ItemStack.EMPTY);
+        var pending = new WornArmor(slots::get);
+        slots.put(EquipmentSlot.FEET, boots);
+        check(
+                pending.equip(
+                                suits.getFirst(),
+                                slots::get,
+                                (slot, stack) -> {
+                                    throw new AssertionError("partial stale write");
+                                })
+                        .stale(),
+                "even filling an empty slot invalidates the request");
+        var changed = new WornArmor(slots::get);
+        slots.get(EquipmentSlot.FEET).setDamageValue(7);
+        check(
+                changed.equip(
+                                suits.getFirst(),
+                                slots::get,
+                                (slot, stack) -> {
+                                    throw new AssertionError("partial damage write");
+                                })
+                        .stale(),
+                "mutated component invalidates whole suit");
+        var elytra = new ItemStack(Items.ELYTRA);
+        slots.put(EquipmentSlot.CHEST, elytra);
+        slots.put(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        slots.put(EquipmentSlot.FEET, legs);
+        var mixed = new WornArmor(slots::get).equip(suits.getFirst(), slots::get, slots::put);
+        check(
+                mixed.matched() == 1
+                        && mixed.skipped() == 2
+                        && slots.get(EquipmentSlot.CHEST) == elytra
+                        && slots.get(EquipmentSlot.FEET) == legs
+                        && slots.get(EquipmentSlot.HEAD).isEmpty(),
+                "skip unsupported, empty and wrong-slot items");
+    }
 
     static void verify(HolderLookup.Provider lookup, RegistryOps<JsonElement> ops)
             throws Exception {
@@ -39,6 +136,7 @@ final class ArmorWardrobeChecks {
         check(
                 suits.size() == 14 && suits.stream().filter(Cosmetic::modeledHead).count() == 10,
                 "four classic and ten modeled suits");
+        wornOutfit(suits, ops);
         for (String id : List.of("diver", "oni", "rose", "astral")) {
             var suit = Cosmetic.catalog().get("skin/armor/" + id);
             check(

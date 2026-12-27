@@ -107,6 +107,16 @@ public final class PreviewChecks {
                                 equippable.slot() == EquipmentSlot.HEAD
                                         && equippable.assetId().isEmpty(),
                                 "render head item");
+                    } else if (cosmetic.wings()) {
+                        check(
+                                pair.getFirst() == EquipmentSlot.CHEST
+                                        && item.is(net.minecraft.world.item.Items.ELYTRA)
+                                        && item.has(DataComponents.GLIDER)
+                                        && ItemStack.matches(
+                                                cn.contribution.shop.Wardrobe.restore(item),
+                                                new net.minecraft.world.item.ItemStack(
+                                                        net.minecraft.world.item.Items.ELYTRA)),
+                                "elytra preview uses wearable item and no other part");
                     } else if (cosmetic.armor()) {
                         var equippable = item.get(DataComponents.EQUIPPABLE);
                         check(
@@ -147,7 +157,7 @@ public final class PreviewChecks {
             gear.getFirst().getSecond().shrink(1);
             check(!SkinPreview.gear(cosmetic).getFirst().getSecond().isEmpty(), "no shared stacks");
         }
-        check(skins == 151 && suits == 14 && animated == 56, "skin catalog");
+        check(skins == 161 && suits == 14 && animated == 56, "skin catalog");
         check(
                 SkinPreview.finished(240, 8)
                         && !SkinPreview.finished(239, 8)

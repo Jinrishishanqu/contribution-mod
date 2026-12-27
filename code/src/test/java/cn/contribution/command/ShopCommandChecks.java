@@ -41,6 +41,7 @@ public final class ShopCommandChecks {
 
     private ShopCommandChecks(CommandBuildContext registry) {
         ContributionCommands.register(dispatcher, registry);
+        check(dispatcher.getRoot().getChild("weapon_skin") == null, "removed weapon selector");
     }
 
     public static void run() throws Exception {
@@ -87,13 +88,16 @@ public final class ShopCommandChecks {
         for (String command :
                 List.of(
                         "shop",
+                        "shop restore",
+                        "shop restore head",
+                        "shop restore wings",
+                        "shop restore worn",
                         "shop admin",
                         "shop admin create",
                         "shop admin edit 7",
                         "shop preview 7",
                         "shop equip 7",
                         "shop hide 7",
-                        "shop restore",
                         "shop claim",
                         "shop showcase",
                         "shop admin unlist 7",

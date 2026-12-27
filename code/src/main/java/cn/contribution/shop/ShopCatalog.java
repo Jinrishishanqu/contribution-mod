@@ -92,6 +92,7 @@ public final class ShopCatalog {
                 throw new SQLException("Shop catalog not ready");
         }
         retireDefaults(connection);
+        refreshBuiltIns(connection);
         java.util.Set<String> existing = new java.util.HashSet<>();
         try (var query =
                         connection.prepareStatement(
@@ -149,6 +150,45 @@ public final class ShopCatalog {
         }
     }
 
+    /**
+     * Keep order snapshots, offer IDs and administrator fields intact. Run under the catalog seed
+     * lock. A changed revision also invalidates previews of the old physical product.
+     */
+    private static void refreshBuiltIns(Connection connection) throws SQLException {
+        try (var update =
+                connection.prepareStatement(
+                        "UPDATE shop_offer SET item_id=?, item_spec=?, revision=revision+1,"
+                            + " updated_at=CURRENT_TIMESTAMP(6) WHERE legacy_id=? AND cosmetic_key"
+                            + " IS NULL AND item_id=? AND item_spec=?")) {
+            for (var item : FunItems.catalog()) {
+                String previous = item.previousItemId();
+                if (previous == null) continue;
+                update.setString(1, item.itemId());
+                update.setString(2, item.spec());
+                update.setString(3, "fun:" + item.key());
+                update.setString(4, previous);
+                update.setString(5, previous + item.spec().substring(item.itemId().length()));
+                update.addBatch();
+            }
+            update.executeBatch();
+        }
+        // Only the original bundled text should change. Leave custom descriptions alone.
+        try (var update =
+                connection.prepareStatement(
+                        "UPDATE shop_offer SET description=?, revision=revision+1,"
+                                + " updated_at=CURRENT_TIMESTAMP(6) WHERE cosmetic_key=? AND"
+                                + " description=?")) {
+            for (var item : Cosmetic.catalog().values()) {
+                if (!item.armor() || !item.description().contains("穿好盔甲，一次应用到兼容部位")) continue;
+                update.setString(1, item.description());
+                update.setString(2, item.key());
+                update.setString(3, item.description().replace("穿好盔甲，一次应用到兼容部位", "自备盔甲，逐件拿在主手应用"));
+                update.addBatch();
+            }
+            update.executeBatch();
+        }
+    }
+
     private static void addDefault(
             PreparedStatement insert,
             String cosmetic,
@@ -194,18 +234,23 @@ public final class ShopCatalog {
                     80,
                     "minecraft:iron_pickaxe",
                     "");
-            for (var old : cn.contribution.items.WeaponSkins.starters()) {
-                retire(
-                        retire,
-                        "weapon_skin_" + old.type(),
-                        old.name(),
-                        "minecraft:firework_star",
-                        1,
-                        100,
-                        old.itemSpec(),
-                        "主手右键选择一次外观；选后转换为对应木质武器或工具，不能重选。");
-            }
             retire.executeBatch();
+        }
+        // Retire only the discontinued blank offers, including repriced ones. Keep their
+        // ledger references, existing weapons and any admin products reusing the aliases.
+        try (var hide =
+                connection.prepareStatement(
+                        "UPDATE shop_offer SET listed=FALSE, revision=revision+1,"
+                            + " updated_at=CURRENT_TIMESTAMP(6) WHERE listed=TRUE AND cosmetic_key"
+                            + " IS NULL AND legacy_id=? AND item_id IN"
+                            + " ('minecraft:firework_star','minecraft:wooden_sword') AND item_spec"
+                            + " LIKE ?")) {
+            for (String type : List.of("sword", "axe", "pickaxe", "hoe", "shovel", "spear")) {
+                hide.setString(1, "weapon_skin_" + type);
+                hide.setString(2, "%contribution:weapon_skin/" + type + "%");
+                hide.addBatch();
+            }
+            hide.executeBatch();
         }
     }
 
@@ -380,6 +425,14 @@ public final class ShopCatalog {
         if (change.itemSpec() != null
                 && !change.itemSpec().equals(change.itemId())
                 && !change.itemSpec().startsWith(change.itemId() + "[")) return "物品定义与物品 ID 不一致";
+        if (Boolean.TRUE.equals(change.listed())
+                && change.itemSpec() != null
+                && change.itemSpec().contains("contribution:weapon_skin/")
+                && (change.itemId().equals("minecraft:firework_star")
+                        || (change.itemId().equals("minecraft:wooden_sword")
+                                && (change.itemSpec().contains("未定型")
+                                        || change.itemSpec().contains("原初")))))
+            return "原初武器已停用，请直接上架或购买具体款式";
         if (change.itemCount() == null || change.itemCount() < 1 || change.itemCount() > 64)
             return "每份数量需要 1—64 个";
         if (change.price() == null || change.price() < 1) return "售价需要 1—2147483647 贡献值";

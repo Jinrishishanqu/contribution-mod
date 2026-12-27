@@ -132,13 +132,22 @@ public final class ShopDialogs {
                 break;
             }
         }
+        for (int i = 0; i < offers.size(); i++) {
+            var item = offers.get(i).cosmetic();
+            if (item == null || !item.wings()) continue;
+            int target = i / PAGE_SIZE;
+            if (target != page)
+                buttons.add(button("鞘翅皮肤 · 第 " + (target + 1) + " 页", navigation + target));
+            break;
+        }
         buttons.add(button("刷新本页", navigation + page));
         buttons.add(button("三日拍卖场", "/shop auction"));
         buttons.add(button("商店抽奖", "/shop lottery"));
         buttons.add(button("我的展柜", "/shop showcase"));
         buttons.add(button("我的称号", "/honor"));
         buttons.add(button("领取待发物品", "/shop claim"));
-        buttons.add(button("还原主手外观", "/shop restore"));
+        for (var target : ShopSection.Restore.values())
+            buttons.add(button(target.label, "/" + target.command));
         buttons.add(button("贡献值首页", "/contribution ui home"));
         lines.add("选商品后核对订单，确认才扣款。背包放不下的物品保留待领。");
         return ContributionDialogs.create("系统商店", lines, List.of(), buttons, false, 2);
@@ -229,19 +238,21 @@ public final class ShopDialogs {
         boolean physical = cosmetic == null;
         boolean skin = !physical && cosmetic.skin();
         boolean armor = !physical && cosmetic.armor();
-        boolean legacyPreview = skin && !armor && !ShopSection.animated(offer);
+        boolean legacyPreview = skin && !cosmetic.wearable() && !ShopSection.animated(offer);
         String explanation =
                 physical
                         ? "每份 " + offer.itemCount() + " 个。背包放不下的部分保留待领。"
-                        : cosmetic.hat()
-                                ? ShopSection.HAT_GUIDE
-                                : armor
-                                        ? "永久解锁整套，含四部位外观。" + ShopSection.ARMOR_GUIDE
-                                        : skin
-                                                ? "只改变外观，主手需自备一件"
-                                                        + offer.cosmetic().category()
-                                                        + "。"
-                                                : "仅在展柜内显示，不发放实物。";
+                        : cosmetic.wings()
+                                ? ShopSection.WING_GUIDE
+                                : cosmetic.hat()
+                                        ? ShopSection.HAT_GUIDE
+                                        : armor
+                                                ? "永久解锁整套，含四部位外观。" + ShopSection.ARMOR_GUIDE
+                                                : skin
+                                                        ? "只改变外观，主手需自备一件"
+                                                                + offer.cosmetic().category()
+                                                                + "。"
+                                                        : "仅在展柜内显示，不发放实物。";
         // Only legacy weapons scale and center their own 96px preview. Animated skins and
         // armor sets have their own GUI model. Keep the full-set icon, not a wearable part.
         var display = preview.copy();
@@ -275,6 +286,7 @@ public final class ShopDialogs {
         if (!offer.description().isBlank())
             body.add(DialogStyle.line(offer.description(), DialogStyle.TEXT));
         body.add(DialogStyle.line(explanation, DialogStyle.MUTED));
+        if (skin) body.add(DialogStyle.line(ShopSection.SKIN_OWNERSHIP, DialogStyle.MUTED));
         var actions = new ArrayList<ActionButton>();
         if (skin) actions.add(button("免费试穿 · 12 秒", "/shop try " + offer.id()));
         if (offer.owned())
@@ -283,7 +295,15 @@ public final class ShopDialogs {
                             ShopSection.cosmeticAction(offer),
                             "/" + ShopSection.cosmeticCommand(offer)));
         else actions.add(button("核对订单 · " + offer.price() + " 点", reviewCommand(offer, 1)));
-        if (offer.owned() && skin) actions.add(button("还原主手外观", "/shop restore"));
+        if (offer.owned() && skin) {
+            var target =
+                    cosmetic.wings()
+                            ? ShopSection.Restore.WINGS
+                            : cosmetic.hat()
+                                    ? ShopSection.Restore.HEAD
+                                    : armor ? ShopSection.Restore.WORN : ShopSection.Restore.HAND;
+            actions.add(button(target.label, "/" + target.command));
+        }
         return DialogStyle.page(
                 skin ? "skin" : "shop",
                 offer.name() + " · " + (physical ? "实物" : offer.cosmetic().category()),

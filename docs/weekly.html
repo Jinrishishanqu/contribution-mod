@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从服务器社区或 /weekly 阅读最新一期。每周一早上换周，归档后全服玩家会在邮局收到一封周报。第一期发布前可以先看本周预览。"><title>服务器周报 · 贡献值维基 0.12.1</title>
+<meta name="description" content="从服务器社区或 /weekly 阅读最新一期。每周一早上换周，归档后全服玩家会在邮局收到一封周报。第一期发布前可以先看本周预览。"><title>服务器周报 · 贡献值维基 1.0.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="weekly"><a class="skip-link" href="#weekly">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,13 +19,14 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+<a href="raid.html#raid" data-page="raid">搜打撤</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -50,6 +51,7 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -72,6 +74,7 @@
 <a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
 <a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
 <a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
 <a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
 <a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
 <a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>

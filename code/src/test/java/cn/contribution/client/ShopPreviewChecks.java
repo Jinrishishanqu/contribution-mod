@@ -7,7 +7,44 @@ import cn.contribution.ui.ShopSection;
 public final class ShopPreviewChecks {
     private ShopPreviewChecks() {}
 
+    private static void drag() {
+        var rotation = new PreviewRotation(true);
+        check(rotation.spinning(), "automatic preview");
+        rotation.press(320.5, 120.25);
+        rotation.move(270.5, 160.25);
+        check(
+                !rotation.spinning()
+                        && rotation.dragging()
+                        && rotation.yaw(.5f) == 60
+                        && rotation.pitch() == 30,
+                "both axes from absolute GUI coordinates");
+        rotation.move(270.5, 160.25);
+        check(rotation.yaw(0) == 60 && rotation.pitch() == 30, "move and drag do not double apply");
+        rotation.move(270.5, -80);
+        check(rotation.pitch() == -60, "out-of-stage drag clamps pitch");
+        rotation.release();
+        rotation.tick();
+        rotation.move(345, 250);
+        check(rotation.yaw(0) == 60 && rotation.pitch() == -60, "release stops manual motion");
+        rotation.press(345, 250);
+        rotation.move(295, 500);
+        check(rotation.yaw(0) == 140 && rotation.pitch() == 60, "second drag preserves heading");
+        rotation.face(180);
+        check(
+                rotation.facing(180) && !rotation.dragging() && rotation.pitch() == 0,
+                "preset levels model");
+        rotation.toggle();
+        rotation.tick();
+        check(rotation.spinning() && rotation.yaw(0) > 180, "automatic rotation resumes");
+        rotation.reset();
+        check(rotation.facing(-20), "headwear reset");
+        var tool = new PreviewRotation(false);
+        tool.reset();
+        check(tool.facing(-90), "side-on tool reset");
+    }
+
     public static void run() {
+        drag();
         ShopOffer goods = new ShopOffer(1, "普通物品", "minecraft:torch", 36, 10, "", true, 1, 3);
         var q = ShopQuote.estimate(goods, 640, "64");
         check(
@@ -63,7 +100,9 @@ public final class ShopPreviewChecks {
                                 && l.actionX() + l.actionWidth() == l.right() - 6,
                         "quantity, try-on and permanent unlock targets cannot overlap");
                 for (int count :
-                        new int[] {0, 1, l.capacity(), l.capacity() + 1, 161, 177, 417, 433}) {
+                        new int[] {
+                            0, 1, l.capacity(), l.capacity() + 1, 161, 177, 187, 417, 433, 443
+                        }) {
                     int last = l.maxScroll(count);
                     int current = 0;
                     while (current < last) {

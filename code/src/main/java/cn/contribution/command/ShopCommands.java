@@ -1,9 +1,12 @@
 package cn.contribution.command;
 
 import cn.contribution.runtime.ContributionRuntime;
+import cn.contribution.shop.Cosmetic;
 import cn.contribution.shop.ShopCatalog;
 import cn.contribution.shop.ShopUiNetwork;
 import cn.contribution.shop.Wardrobe;
+import cn.contribution.shop.WingSkins;
+import cn.contribution.shop.WornArmor;
 import cn.contribution.ui.ShopDialogs;
 import cn.contribution.ui.ShopSection;
 
@@ -28,6 +31,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
@@ -226,7 +230,14 @@ public final class ShopCommands {
                                 .then(
                                         Commands.argument("id", LongArgumentType.longArg(1))
                                                 .executes(context -> equip(context, false))))
-                .then(Commands.literal("restore").executes(ShopCommands::restore))
+                .then(
+                        Commands.literal("restore")
+                                .executes(ShopCommands::restore)
+                                .then(
+                                        Commands.literal("wings")
+                                                .executes(ShopCommands::restoreWings))
+                                .then(Commands.literal("worn").executes(c -> restoreWorn(c, false)))
+                                .then(Commands.literal("head").executes(c -> restoreWorn(c, true))))
                 .then(
                         Commands.literal("showcase")
                                 .executes(
@@ -665,73 +676,121 @@ public final class ShopCommands {
         var player = source.getPlayerOrException();
         if (!allow(context)) return 0;
         ItemStack expected = player.getMainHandItem().copy();
+        var worn = new WornArmor(player::getItemBySlot);
         ContributionRuntime.shop()
                 .equip(player.getUUID(), id(context), show)
-                .whenComplete(
-                        (item, error) ->
-                                source.getServer()
-                                        .execute(
-                                                () -> {
-                                                    if (player.hasDisconnected()) return;
-                                                    if (error != null) {
-                                                        fail(source, "外观数据暂时不可用");
-                                                        return;
-                                                    }
-                                                    if (item == null) {
-                                                        fail(
-                                                                source,
-                                                                show
-                                                                        ? "请先在 /shop 确认已解锁该款外观"
-                                                                        : "只能隐藏已解锁的展示小物。还原主手皮肤请用"
-                                                                                + " /shop restore");
-                                                        return;
-                                                    }
-                                                    if (item.skin()) {
-                                                        ItemStack actual = player.getMainHandItem();
-                                                        if (!ItemStack.matches(expected, actual)) {
-                                                            fail(source, "主手物品已变更，请重新装备");
-                                                            return;
-                                                        }
-                                                        if (player.isUsingItem()
-                                                                && player.getUsedItemHand()
-                                                                        == InteractionHand
-                                                                                .MAIN_HAND) {
-                                                            fail(source, "请先停止使用主手物品，再装备外观");
-                                                            return;
-                                                        }
-                                                        ItemStack updated =
-                                                                Wardrobe.apply(actual, item);
-                                                        if (updated.isEmpty()) {
-                                                            fail(
-                                                                    source,
-                                                                    item.hat()
-                                                                            ? ShopSection.HAT_GUIDE
-                                                                            : item.armor()
-                                                                                    ? ShopSection
-                                                                                            .ARMOR_GUIDE
-                                                                                    : "请在主手持有一件可用的"
-                                                                                            + item
-                                                                                                    .category());
-                                                            return;
-                                                        }
-                                                        player.setItemInHand(
-                                                                InteractionHand.MAIN_HAND, updated);
-                                                        player.containerMenu.broadcastChanges();
-                                                    }
-                                                    String message =
-                                                            item.armor()
-                                                                    ? "已为主手这件盔甲换上「"
-                                                                            + item.name()
-                                                                            + "」外观。其余部位也可逐件换装。"
-                                                                    : (show ? "已装备" : "已隐藏")
-                                                                            + "「"
-                                                                            + item.name()
-                                                                            + "」";
-                                                    source.sendSuccess(
-                                                            () -> Component.literal(message),
-                                                            false);
-                                                    ShopUiNetwork.refresh(source);
-                                                }));
+                .whenCompleteAsync(
+                        (item, error) -> {
+                            if (player.hasDisconnected()
+                                    || source.getServer()
+                                                    .getPlayerList()
+                                                    .getPlayer(player.getUUID())
+                                            != player) return;
+                            if (error != null) {
+                                fail(source, "外观数据暂时不可用");
+                                return;
+                            }
+                            if (item == null) {
+                                fail(
+                                        source,
+                                        show
+                                                ? "请先在 /shop 确认已解锁该款外观"
+                                                : "只能隐藏已解锁的展示小物。请在商店选择「还原外观」卸下皮肤");
+                                return;
+                            }
+                            if (item.category().equals("称号"))
+                                ContributionRuntime.refreshTitle(player);
+                            if (item.skin() && !player.isAlive()) return;
+                            String message;
+                            if (item.wearable()) {
+                                var result =
+                                        worn.equip(
+                                                item, player::getItemBySlot, player::setItemSlot);
+                                if (result.stale()) {
+                                    fail(source, "穿戴的装备已变更，请重新换装");
+                                    return;
+                                }
+                                if (result.matched() == 0) {
+                                    fail(
+                                            source,
+                                            item.wings()
+                                                    ? ShopSection.WING_GUIDE
+                                                    : item.hat()
+                                                            ? ShopSection.HAT_GUIDE
+                                                            : ShopSection.ARMOR_GUIDE);
+                                    return;
+                                }
+                                player.containerMenu.broadcastChanges();
+                                message =
+                                        "已为 "
+                                                + result.matched()
+                                                + " 件穿戴装备换上「"
+                                                + item.name()
+                                                + "」"
+                                                + (result.skipped() == 0
+                                                        ? ""
+                                                        : "，跳过 " + result.skipped() + " 件不兼容装备");
+                            } else {
+                                if (item.skin() && !equipHand(source, player, expected, item))
+                                    return;
+                                message = (show ? "已装备" : "已隐藏") + "「" + item.name() + "」";
+                            }
+                            source.sendSuccess(() -> Component.literal(message), false);
+                            ShopUiNetwork.refresh(source);
+                        },
+                        source.getServer());
+        return 1;
+    }
+
+    private static boolean equipHand(
+            CommandSourceStack source,
+            net.minecraft.server.level.ServerPlayer player,
+            ItemStack expected,
+            Cosmetic item) {
+        ItemStack actual = player.getMainHandItem();
+        if (!ItemStack.matches(expected, actual)) {
+            fail(source, "主手物品已变更，请重新装备");
+            return false;
+        }
+        if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND) {
+            fail(source, "请先停止使用主手物品，再装备外观");
+            return false;
+        }
+        ItemStack updated = Wardrobe.apply(actual, item);
+        if (updated.isEmpty()) {
+            fail(source, "请在主手持有一件可用的" + item.category());
+            return false;
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, updated);
+        player.containerMenu.broadcastChanges();
+        return true;
+    }
+
+    private static int restoreWings(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = source.getPlayerOrException();
+        if (!allow(context)) return 0;
+        var restored = WingSkins.restore(player.getItemBySlot(EquipmentSlot.CHEST));
+        if (restored.isEmpty()) return fail(source, "穿戴的装备没有可还原的鞘翅皮肤");
+        player.setItemSlot(EquipmentSlot.CHEST, restored);
+        player.containerMenu.broadcastChanges();
+        source.sendSuccess(() -> Component.literal("已还原鞘翅外观，保留胸甲皮肤"), false);
+        ShopUiNetwork.feedback(source, "已还原鞘翅外观，保留胸甲皮肤");
+        return 1;
+    }
+
+    private static int restoreWorn(CommandContext<CommandSourceStack> context, boolean headOnly)
+            throws CommandSyntaxException {
+        var source = context.getSource();
+        var player = source.getPlayerOrException();
+        if (!allow(context)) return 0;
+        var result = WornArmor.restore(headOnly, player::getItemBySlot, player::setItemSlot);
+        if (result.matched() == 0) return fail(source, (headOnly ? "头部" : "穿戴栏") + "没有可还原的商店皮肤");
+        player.containerMenu.broadcastChanges();
+        String message = headOnly ? "已还原头部外观" : "已还原 " + result.matched() + " 件穿戴装备的外观";
+        source.sendSuccess(() -> Component.literal(message), false);
+        ShopUiNetwork.feedback(source, message);
         return 1;
     }
 

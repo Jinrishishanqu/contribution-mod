@@ -43,7 +43,7 @@
         },
         {
           "type": "p",
-          "text": "安装主文件 `CSU-YSU-contribution-system-0.12.1.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。外观资源包是单独的压缩文件。"
+          "text": "安装主文件 `CSU-YSU-contribution-system-1.0.0.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。外观资源包是单独的压缩文件。"
         }
       ],
       "id": "运行环境要求"
@@ -159,10 +159,48 @@
         },
         {
           "type": "p",
-          "text": "升级 0.12.1 的群组服，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
+          "text": "群组服升级到 1.0.0 时，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
         }
       ],
       "id": "单服与群组服"
+    },
+    {
+      "id": "raid-world",
+      "title": "增加一个搜打撤世界",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "已有世界按原玩法运行。搜打撤只在明确标记的全新虚空世界启用。不要把标记写进已有生存存档。改世界名称不会切换玩法。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "使用方式",
+            "需要的设置",
+            "如何备份"
+          ],
+          "rows": [
+            [
+              "本地配对体验",
+              "两个存档在各自的 `contribution/gameplay.json` 中分别用 `survival` 和 `raid`，两边的 `localPair` 填同一个规范小写 UUID。仅限嵌入式数据库，轮流进入。",
+              "关闭游戏，备份两个存档和实例目录下 `contribution-pairs/<UUID>`。只备份存档会漏掉共享账本。"
+            ],
+            [
+              "Velocity 群组服",
+              "生电服为唯一主服。搜打撤后端使用独立世界、独立 `serverId`、`mainServer=false`，从全部节点的 `statisticsServers` 排除搜打撤节点。两端共用 MySQL。",
+              "关闭所有写入端，备份世界、数据库、配置与恢复日志。禁止跨后端同步背包、末影箱和玩家存档。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "专用服先在全新世界目录放置 `contribution/gameplay.json`，内容为 `{\"mode\":\"raid\"}`，不填 `localPair`。在 `server.properties` 设置 `level-type=minecraft:flat`、`generate-structures=false`、`generator-settings={\"biome\":\"minecraft:the_void\",\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}],\"structure_overrides\":[]}`。首次启动前就要设好。"
+        },
+        {
+          "type": "p",
+          "text": "先让主服完成 `V54` 迁移，再启动同版本副服。通过代理进入两端，确认玩家 UUID 相同。搜打撤启动日志应显示 `Raid void dimension count=1` 和 `Raid hub ready`。右键柜台或输入 `/raid` 进入[集结大厅](page:raid)。换服前先撤离。"
+        }
+      ]
     },
     {
       "title": "开服失败或版本提示",

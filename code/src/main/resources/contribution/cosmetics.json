@@ -1164,7 +1164,7 @@
     "name": "深潜者套装",
     "category": "盔甲套装",
     "price": 270,
-    "description": "深海黄铜潜水盔。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "description": "深海黄铜潜水盔。一次解锁四个部位，穿好盔甲，一次应用到兼容部位。需配套资源包。",
     "icon": "minecraft:diamond_chestplate"
   },
   {
@@ -1172,7 +1172,7 @@
     "name": "赤鬼套装",
     "category": "盔甲套装",
     "price": 270,
-    "description": "黑红金配色的武士甲。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "description": "黑红金配色的武士甲。一次解锁四个部位，穿好盔甲，一次应用到兼容部位。需配套资源包。",
     "icon": "minecraft:diamond_chestplate"
   },
   {
@@ -1180,7 +1180,7 @@
     "name": "白蔷薇套装",
     "category": "盔甲套装",
     "price": 270,
-    "description": "白银蔷薇骑士甲。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "description": "白银蔷薇骑士甲。一次解锁四个部位，穿好盔甲，一次应用到兼容部位。需配套资源包。",
     "icon": "minecraft:diamond_chestplate"
   },
   {
@@ -1188,7 +1188,7 @@
     "name": "逐星者套装",
     "category": "盔甲套装",
     "price": 270,
-    "description": "星月纹饰的兜帽与长衣。一次解锁四个部位，自备盔甲，逐件拿在主手应用。需配套资源包。",
+    "description": "星月纹饰的兜帽与长衣。一次解锁四个部位，穿好盔甲，一次应用到兼容部位。需配套资源包。",
     "icon": "minecraft:diamond_chestplate"
   },
   {
@@ -1318,5 +1318,85 @@
     "price": 100,
     "description": "一只搪瓷水壶，壶嘴冒出小气泡。仅限头盔或海龟壳。需配套资源包。",
     "icon": "minecraft:diamond_helmet"
+  },
+  {
+    "key": "skin/elytra/luna",
+    "name": "月眠凤蝶",
+    "category": "鞘翅",
+    "price": 210,
+    "description": "紫罗兰翅脉包住一对金色眼斑，后翅垂下两根细长的燕尾。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/sunbird",
+    "name": "赤焰金翎",
+    "category": "鞘翅",
+    "price": 100,
+    "description": "三层朱红飞羽向翼尖收拢，最外侧留一缕金焰。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/rime",
+    "name": "凛冬骨翼",
+    "category": "鞘翅",
+    "price": 100,
+    "description": "冰蓝的长骨撑开深海色翼膜，弧形缺口间探出三枚霜爪。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/rotor",
+    "name": "黄铜蜂鸟",
+    "category": "鞘翅",
+    "price": 210,
+    "description": "黄铜齿圈锁住青绿轴心，三片排气栅下伸出成对的推进器。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/glasswing",
+    "name": "薄荷琉璃",
+    "category": "鞘翅",
+    "price": 100,
+    "description": "两瓣蜻蜓翅被碧色细脉隔开，透明缝隙里能透出背后的天空。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/koi",
+    "name": "锦鲤逐浪",
+    "category": "鞘翅",
+    "price": 35,
+    "description": "朱砂斑点穿过珠白鱼鳞，水蓝的鳍尾分成两股浪花。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/crane",
+    "name": "赤印纸鹤",
+    "category": "鞘翅",
+    "price": 210,
+    "description": "米白纸面压出利落折线，朱印和墨黑翼尖衬出纸鹤的长羽。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/sakura",
+    "name": "垂樱花信",
+    "category": "鞘翅",
+    "price": 35,
+    "description": "漆枝托着两重粉樱，金线下坠着一对小小的花铃。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/orrery",
+    "name": "星舟夜航",
+    "category": "鞘翅",
+    "price": 210,
+    "description": "靛青星帆上嵌着金色弦月，流星在帆外拖出短短的光尾。需配套资源包。",
+    "icon": "minecraft:elytra"
+  },
+  {
+    "key": "skin/elytra/fracture",
+    "name": "末隙晶刃",
+    "category": "鞘翅",
+    "price": 210,
+    "description": "黑曜护片下悬着三把错落的晶刃，裂面透出紫光与末影绿。需配套资源包。",
+    "icon": "minecraft:elytra"
   }
 ]

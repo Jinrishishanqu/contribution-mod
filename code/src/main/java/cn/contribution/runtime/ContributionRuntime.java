@@ -25,18 +25,22 @@ import cn.contribution.landmark.LandmarkService;
 import cn.contribution.mail.MailService;
 import cn.contribution.monthly.MonthlyService;
 import cn.contribution.profile.ProfileService;
+import cn.contribution.raid.RaidEngine;
+import cn.contribution.raid.RaidWorld;
 import cn.contribution.reward.CheckinService;
 import cn.contribution.reward.DeliveryService;
 import cn.contribution.reward.EventCheckinService;
 import cn.contribution.reward.RewardConfigGuard;
 import cn.contribution.shop.LotteryService;
 import cn.contribution.shop.ShopService;
+import cn.contribution.shop.SkinAudit;
 import cn.contribution.shop.SkinPreview;
 import cn.contribution.stock.MarketInsights;
 import cn.contribution.stock.StockService;
 import cn.contribution.task.TaskService;
 import cn.contribution.telemetry.ServerSamples;
 import cn.contribution.telemetry.Telemetry;
+import cn.contribution.title.TitleNameplates;
 import cn.contribution.title.TitleService;
 import cn.contribution.weekly.WeeklyService;
 
@@ -73,7 +77,9 @@ public final class ContributionRuntime {
     private static EventCheckinService eventCheckins;
     private static DeliveryService deliveries;
     private static ShopService shop;
+    private static volatile SkinAudit skinAudit;
     private static TitleService titles;
+    private static TitleNameplates nameplates;
     private static AuctionService auctions;
     private static LotteryService lottery;
     private static TransactionArchive archive;
@@ -93,18 +99,29 @@ public final class ContributionRuntime {
         maintenance = new MaintenanceDiagnostics();
         try {
             ServerConfig config = ConfigLoader.load();
-            activeConfig = config;
             lastDatabaseRetryTick = 0;
             Path dataDirectory =
                     server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
                             .resolve("contribution");
             Files.createDirectories(dataDirectory);
+            var mode =
+                    RaidWorld.resolve(
+                            dataDirectory,
+                            FabricLoader.getInstance().getGameDir(),
+                            server.isDedicatedServer(),
+                            config);
+            if (mode.raid()) cn.contribution.raid.world.VoidWorld.check(server);
+            activeConfig = config;
+            ContributionMod.LOGGER.info(
+                    "CONTRIBUTION_WORLD mode={} server={}",
+                    mode.raid() ? "raid" : "survival",
+                    config.serverId);
             Path journalDirectory = dataDirectory.resolve("statistics-journal");
             Path previousJournal =
                     FabricLoader.getInstance()
                             .getConfigDir()
                             .resolve("contribution/statistics-journal");
-            if (Files.exists(previousJournal)) {
+            if (!mode.raid() && Files.exists(previousJournal)) {
                 if (Files.exists(journalDirectory)) {
                     throw new IOException(
                             "Both old and new statistics journals exist; preserve both and resolve"
@@ -114,7 +131,7 @@ public final class ContributionRuntime {
                 ContributionMod.LOGGER.info(
                         "Moved statistics recovery journal into world/contribution");
             }
-            database = new DatabaseService(config, dataDirectory.resolve("contribution"));
+            database = new DatabaseService(config, mode.ledger());
             ServerSamples.start(dataDirectory, config);
             accounts = new AccountService(database, config.serverId);
             leaderboards = new LeaderboardService(database);
@@ -137,16 +154,21 @@ public final class ContributionRuntime {
             hub = new HubService(database);
             insights = new MarketInsights(database);
             eventCheckins = new EventCheckinService(database, config);
-            deliveries = new DeliveryService(database);
+            deliveries = new DeliveryService(database, !mode.raid());
             shop = new ShopService(database, config);
+            skinAudit = new SkinAudit(server, database);
             titles = new TitleService(database);
+            nameplates = new TitleNameplates(server, titles);
             auctions = new AuctionService(database, config);
             lottery = new LotteryService(database, config.serverId);
             ContributionApi.install(accounts);
             try {
                 cn.contribution.industry.activity.ActivityRules.bootstrap();
                 RuleManager.start(server, config);
-                statistics = new StatisticsService(database, config, journalDirectory);
+                statistics =
+                        mode.raid()
+                                ? null
+                                : new StatisticsService(database, config, journalDirectory);
                 settlement = config.mainServer ? new IndustrySettlement(database, config) : null;
             } catch (RuntimeException error) {
                 statistics = null;
@@ -155,6 +177,8 @@ public final class ContributionRuntime {
                         "Statistics are paused because industry rules or recovery data are invalid",
                         error);
             }
+            if (mode.raid())
+                RaidEngine.start(server, database, java.time.Clock.system(displayZone()));
             connect(server, database, config);
         } catch (IOException | IllegalArgumentException exception) {
             ContributionMod.LOGGER.error(
@@ -163,8 +187,12 @@ public final class ContributionRuntime {
     }
 
     public static synchronized void stop(MinecraftServer server) {
+        if (RaidEngine.current() != null) RaidEngine.current().close();
         PlayerSessions.clear();
+        if (skinAudit != null) skinAudit.clear();
+        skinAudit = null;
         if (database == null) {
+            activeConfig = null;
             return;
         }
         ServerSamples.flush(server, database, statistics);
@@ -207,6 +235,8 @@ public final class ContributionRuntime {
         deliveries = null;
         shop = null;
         titles = null;
+        if (nameplates != null) nameplates.clear();
+        nameplates = null;
         auctions = null;
         lottery = null;
         archive = null;
@@ -219,6 +249,10 @@ public final class ContributionRuntime {
             throw new IllegalStateException("Contribution runtime has not started");
         }
         return database;
+    }
+
+    public static boolean raidWorld() {
+        return activeConfig != null && activeConfig.raidWorld;
     }
 
     public static AccountService accounts() {
@@ -301,6 +335,20 @@ public final class ContributionRuntime {
         return deliveries;
     }
 
+    public static void refreshTitle(ServerPlayer player) {
+        if (nameplates != null && player != null) nameplates.changed(player);
+    }
+
+    public static void skinUnlocked(DatabaseService source, java.util.UUID player, String key) {
+        var audit = skinAudit;
+        if (audit != null) audit.unlocked(source, player, key);
+    }
+
+    static void disconnectPlayer(ServerPlayer player) {
+        if (skinAudit != null) skinAudit.left(player);
+        if (nameplates != null) nameplates.left(player);
+    }
+
     public static TitleService titles() {
         return titles;
     }
@@ -377,6 +425,7 @@ public final class ContributionRuntime {
 
     public static void tick(MinecraftServer server) {
         long began = Telemetry.enabled() ? System.nanoTime() : 0;
+        if (RaidEngine.current() != null) RaidEngine.current().tick();
         tickServices(server);
         if (began != 0) ServerSamples.finishTick(server, began, database, statistics);
     }
@@ -390,8 +439,10 @@ public final class ContributionRuntime {
             maintenance.tick(server, database, activeConfig);
         SkinPreview.tick(server);
         int tick = server.getTickCount();
+        if (skinAudit != null) skinAudit.tick(tick);
         if (monitor != null) monitor.tick(tick);
         if (tick % 20 == 0 && database != null && database.state() == DatabaseState.AVAILABLE) {
+            if (nameplates != null) nameplates.tick(tick);
             if (mail != null) mail.tick(server);
             if (events != null && tick % 200 == 0) events.tick(server);
             if (weekly != null && activeConfig.mainServer && tick % 1200 == 0) weekly.tick(server);
@@ -491,6 +542,10 @@ public final class ContributionRuntime {
                                         if (accounts != service
                                                 || server.getPlayerList().getPlayer(id) != player
                                                 || player.hasDisconnected()) return;
+                                        if (RaidEngine.current() != null)
+                                            RaidEngine.current().registered(player);
+                                        if (nameplates != null) nameplates.joined(player);
+                                        if (skinAudit != null) skinAudit.joined(player);
                                         if (facilityWork != null) facilityWork.joined();
                                         if (mail != null) mail.joined(id);
                                         if (deliveries != null) deliveries.claim(player);

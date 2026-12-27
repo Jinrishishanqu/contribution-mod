@@ -171,7 +171,7 @@ public final class ProfileChecks {
                 .join();
         var album = first.album(host, null, "all").join();
         check(
-                album.visible().size() == 192
+                album.visible().size() == 202
                         && album.visible().stream().filter(ProfileAlbum.Item::available).count()
                                 == 2,
                 "deduplicated titles and cosmetics");
@@ -185,11 +185,13 @@ public final class ProfileChecks {
         for (var category : ProfileAlbum.SECTIONS.keySet()) {
             var section = second.album(visitor, "Builder", category).join();
             check(section != null && !section.visible().isEmpty(), "visible section " + category);
+            if ("elytra".equals(category))
+                check(section.visible().size() == 10, "ten flight skins in the album");
             wire(ProfileDialogs.album(section, Integer.MAX_VALUE));
         }
         wire(ProfileDialogs.album(second.album(visitor, "Builder", "medals").join(), 1));
         check(
-                second.album(visitor, "Builder", "missing").join().visible().size() == 190,
+                second.album(visitor, "Builder", "missing").join().visible().size() == 200,
                 "missing filter");
         check(
                 second.album(visitor, "Builder", "owned").join().visible().size() == 2,

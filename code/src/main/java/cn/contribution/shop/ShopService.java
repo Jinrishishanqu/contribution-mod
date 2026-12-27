@@ -254,8 +254,9 @@ public final class ShopService {
     /** An absent legacy order is never re-created at a new price. Only a valid review can spend. */
     public CompletableFuture<Purchase> retry(
             UUID player, UUID order, String requestedOffer, int requestedQuantity) {
-        return database.transaction(
-                connection -> {
+        return CosmeticGrants.transaction(
+                database,
+                (connection, grants) -> {
                     var terms = ShopReview.lock(connection, order);
                     if (terms != null && !terms.player().equals(player))
                         return Purchase.rejected("订单不存在或不属于当前玩家");
@@ -289,6 +290,7 @@ public final class ShopService {
                     }
                     return perform(
                             connection,
+                            grants,
                             player,
                             id,
                             quantity,
@@ -307,14 +309,16 @@ public final class ShopService {
         }
         OrderAttempt attempt = new OrderAttempt(player, quantity);
         var purchase =
-                database.transaction(
-                        connection -> {
+                CosmeticGrants.transaction(
+                        database,
+                        (connection, grants) -> {
                             // Direct callers cannot substitute a product or version on a UI-issued
                             // order.
                             var quote = ShopReview.lock(connection, orderId);
                             if (quote != null) return Purchase.rejected("请用核对订单中的确认操作提交");
                             return perform(
                                     connection,
+                                    grants,
                                     player,
                                     offerId,
                                     quantity,
@@ -333,6 +337,7 @@ public final class ShopService {
 
     private Purchase perform(
             Connection connection,
+            CosmeticGrants grants,
             UUID player,
             String offerId,
             int quantity,
@@ -374,6 +379,8 @@ public final class ShopService {
         }
         if (offer == null || !offer.listed())
             return attempt.reject(offer, "unlisted", "商品不存在或已经下架");
+        if (config.raidWorld && offer.cosmeticKey() == null)
+            return attempt.reject(offer, "world", "请回到生电服购买和领取实物。");
         if ((expectedRevision != null && expectedRevision != offer.revision())
                 || (unitPrice != null && unitPrice != offer.price()))
             return attempt.reject(offer, "revision", "商品信息已更新，请刷新商店后购买");
@@ -415,24 +422,15 @@ public final class ShopService {
         }
         UUID delivery = UUID.randomUUID();
         if (offer.cosmeticKey() != null) {
-            try (var receipt =
-                    connection.prepareStatement(
-                            "INSERT INTO player_cosmetic (player_uuid,"
-                                    + " cosmetic_key, receipt_id, unlocked_at)"
-                                    + " VALUES (?, ?, ?, CURRENT_TIMESTAMP(6))")) {
-                receipt.setBytes(1, AccountService.uuidBytes(player));
-                receipt.setString(2, offer.cosmeticKey());
-                receipt.setBytes(3, AccountService.uuidBytes(delivery));
-                receipt.executeUpdate();
-                cn.contribution.mail.PostOffice.send(
-                        connection,
-                        player,
-                        "shop:" + orderId,
-                        "award",
-                        "新收藏已解锁",
-                        "在商店解锁了「" + offer.name() + "」，已计入你的收藏。",
-                        "profile album");
-            }
+            grants.insert(connection, player, offer.cosmeticKey(), delivery);
+            cn.contribution.mail.PostOffice.send(
+                    connection,
+                    player,
+                    "shop:" + orderId,
+                    "award",
+                    "新收藏已解锁",
+                    "在商店解锁了「" + offer.name() + "」，已计入你的收藏。",
+                    "profile album");
         } else
             try (PreparedStatement insert =
                     connection.prepareStatement(
@@ -464,6 +462,17 @@ public final class ShopService {
             insert.executeUpdate();
         }
         if (Telemetry.enabled()) attempt.observe(offer, total, null);
+        if (offer.cosmetic() != null && offer.cosmetic().wings())
+            return new Purchase(
+                    true,
+                    false,
+                    "购买成功，扣除 "
+                            + total
+                            + " 贡献值。「"
+                            + offer.name()
+                            + "」已永久解锁。穿上鞘翅或普通添翼胸甲后，使用 /shop equip "
+                            + offer.id()
+                            + " 更换翼面。");
         if (offer.cosmetic() != null && offer.cosmetic().hat())
             return new Purchase(
                     true,
@@ -472,7 +481,7 @@ public final class ShopService {
                             + total
                             + " 贡献值。「"
                             + offer.name()
-                            + "」已永久解锁。主手持头盔或海龟壳，使用 /shop equip "
+                            + "」已永久解锁。戴上头盔或海龟壳，使用 /shop equip "
                             + offer.id()
                             + " 换装。");
         if (offer.cosmetic() != null && offer.cosmetic().armor())
@@ -484,9 +493,9 @@ public final class ShopService {
                             + " 贡献值。「"
                             + offer.name()
                             + "」整套已永久解锁。"
-                            + "请将盔甲拿到主手，使用 /shop equip "
+                            + "请穿好盔甲，使用 /shop equip "
                             + offer.id()
-                            + " 逐件换装。");
+                            + " 一次替换所有兼容部位的外观。");
         if (offer.cosmeticKey() != null)
             return new Purchase(
                     true,

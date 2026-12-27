@@ -22,7 +22,10 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.permissions.PermissionSet;
@@ -66,6 +69,7 @@ public final class TitleChecks {
                         net.minecraft.core.component.DataComponentInitializers.PendingComponents
                                 ::apply);
         commands();
+        labels();
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
         config.databaseThreads = 2;
@@ -79,6 +83,33 @@ public final class TitleChecks {
             tests.admin();
         }
         System.out.println("TITLES_PASS");
+    }
+
+    private static void labels() {
+        cn.contribution.client.ClientTitleLabelChecks.run();
+        var who = UUID.randomUUID();
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            for (var name : List.of("", "开荒先遣队", "萌新引路人")) {
+                var payload = new TitleLabelPayload(who, name);
+                TitleLabelPayload.CODEC.encode(buffer, payload);
+                check(
+                        TitleLabelPayload.CODEC.decode(buffer).equals(payload)
+                                && !buffer.isReadable(),
+                        "bounded name tag update");
+            }
+            var team = TitleNameplates.temporaryTeam(who, "Alice", "萌新引路人");
+            var packet = ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true);
+            check(
+                    packet.getPlayers().size() == 1
+                            && packet.getPlayers().contains("Alice")
+                            && team.getPlayerPrefix().getString().equals("「萌新引路人」 ")
+                            && !team.canSeeFriendlyInvisibles()
+                            && team.getScoreboard().getPlayerTeam("Alice") == null,
+                    "vanilla prefix uses detached metadata only");
+        } finally {
+            buffer.release();
+        }
     }
 
     private static void commands() {

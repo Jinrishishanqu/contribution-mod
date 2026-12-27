@@ -39,7 +39,7 @@ export async function gameContent(root) {
       id:'recipes-reinforcement', title:'强化配方', prefix:'reinforcement/',
       intro:'保留原装备的材质、附魔和皮肤，获得下界合金装备的耐久上限和战斗属性。',
       use:'锻造台左格放下界合金升级锻造模板，中格放想保留的装备，右格放同类下界合金成品。强化金镐要消耗一把下界合金镐，只放下界合金锭无法强化。模板也会消耗。',
-      note:'成品会标出「下界合金强化」，名称和皮肤定型状态沿用中格装备。镐、斧、锹、锄的采集等级升到下界合金级，挖掘速度与修复材料仍由原材质决定。下表中的攻击修正还要加上玩家的基础值。'
+      note:'成品会标出「下界合金强化」，名称和皮肤沿用中格装备。镐、斧、锹、锄的采集等级升到下界合金级，挖掘速度与修复材料仍由原材质决定。下表中的攻击修正还要加上玩家的基础值。'
     },
     {
       id:'recipes-armor', title:'主题盔甲配方', prefix:'armor/',
@@ -243,15 +243,22 @@ export async function gameContent(root) {
   const familyPrices = [];
   const armor = skinCatalog.filter(item=>item.key.startsWith('skin/armor/'));
   const hats = skinCatalog.filter(item=>item.key.startsWith('skin/hat/'));
+  const wings = skinCatalog.filter(item=>item.key.startsWith('skin/elytra/'));
+  skinSections.push({title:'鞘翅',blocks:[
+    {type:'gallery',items:wings.map(({key,name,price,description})=>({key,label:name,text:`${description.split('。')[0]} · ${price} 点`}))},
+    paragraph('[对照十款鞘翅的展翅与收翅实拍](file:assets/images/dialogs/elytra.png)。模组试衣间从背面展翅开始，点「收翅」看站立时的样子，按 R 回到初始视角。用原版客户端时，加载同版资源包，输入 `/shop try <商品编号>` 看转身人偶。'),
+    paragraph('穿好鞘翅或普通添翼胸甲，在商店点「鞘翅换装」。套装和翼面可以分开搭配。比如先给钻石添翼胸甲穿上「深潜者」，再换「黄铜蜂鸟」，会保留潜水服。特殊主题翼装不支持覆盖。'),
+    paragraph('只想换回原来的翅膀，穿着装备输入 `/shop restore wings`。这会保留胸甲皮肤和滑翔能力。输入 `/shop restore worn` 会把整身商店外观一起还原。')
+  ]});
   skinSections.push({title:'盔甲套装',blocks:[
     {type:'gallery',items:armor.map(({key,name,price,description})=>({key,label:name,text:`${description.split('。')[0]} · 整套 ${price} 点`}))},
-    paragraph('选择「永久解锁整套」后，把自己的头盔、胸甲、护腿或靴子逐件拿在主手，点「主手单件换装」。同一商品编号适用四个部位，可以跨套混搭。穿上装备后用第三人称查看。'),
+    paragraph('选择「永久解锁整套」后，穿好自己的盔甲，点「穿戴栏换装」。所有兼容部位一次换好。想保留某件的外观，先把它脱下，换装后再穿回去。'),
     paragraph('支持皮革、锁链、铜、铁、金、钻石、下界合金，也支持海龟壳和普通添翼胸甲。已有主题外观的装备和特殊帽子无法覆盖。先添翼或先换装都能保留套装和翅膀。还原胸甲外观后依然可以滑翔。'),
-    paragraph('龙渊等十套的头盔带局部动画，试穿时转到侧面或背面就能看见角、帽檐和羽饰。立体头部暂时遮住原头盔纹饰，其他部位仍可见。皮甲染色与纹饰数据均保留。把盔甲拿在主手执行 `/shop restore` 可恢复原色。')
+    paragraph('龙渊等十套的头盔带局部动画，试穿时转到侧面或背面就能看见角、帽檐和羽饰。立体头部暂时遮住原头盔纹饰，其他部位仍可见。皮甲染色与纹饰数据均保留。输入 `/shop restore worn` 还原整身外观，`/shop restore head` 只还原头部。')
   ]});
   skinSections.push({title:'独立立体头饰',blocks:[
     {type:'gallery',items:hats.map(({key,name,price,description})=>({key,label:name,text:`${description.split('。')[0]} · ${price} 点`}))},
-    paragraph('想让橘猫趴在头上，或想试试长草的效果，可以只解锁一顶头饰。先免费试戴，解锁后把普通头盔或海龟壳拿到主手，选「主手头盔换装」，再穿到头上。头饰不附送盔甲，其余三件装备不变。')
+    paragraph('想让橘猫趴在头上，或想试试长草的效果，可以只解锁一顶头饰。先免费试戴，解锁后戴好普通头盔或海龟壳，选「头部换装」。头饰不附送盔甲，其余三件装备不变。')
   ]});
   const groups = {sword:'剑',axe:'斧',pickaxe:'镐',hoe:'锄',shovel:'铲',spear:'矛',bow:'弓',crossbow:'弩',fishing_rod:'钓鱼竿',mace:'重锤'};
   for (const [family, label] of Object.entries(groups)) {
@@ -272,36 +279,31 @@ export async function gameContent(root) {
       key:'atlas:'+item.key.slice(5).replace('/atlas_', '/'),label:item.name,text:`动态 · ${item.price} 贡献值`
     }))}];
     if (original.length) {
-      const definition = JSON.parse(await fs.readFile(path.join(root, `code/src/main/resources/assets/contribution/items/weapon_skin/${family}.json`), 'utf8'));
-      const cases = definition.model.cases;
       blocks.push({type:'gallery',compact:true,items:original.map(item => ({
         ...item,label:displayName(item.label),text:`初始售价 ${prices.get(item.label)} 贡献值`
-      }))}, {type:'details',title:'旧原初物品的名称与模型对照',blocks:[
-        table(['定型名称（`item_name`）','模型数据'],cases.flatMap(entry =>
-          (Array.isArray(entry.when) ? entry.when : [entry.when]).map(label => [label,'`'+JSON.stringify(entry.model)+'`'])
-        ))
-      ]});
+      }))});
     }
     skinSections.push({title:label,blocks});
   }
+  familyPrices.push(['鞘翅',String(wings.length),...tiers.map(price=>
+    String(wings.filter(item=>item.price===price).length || '—'))]);
   familyPrices.push(['独立立体头饰',String(hats.length),...tiers.map(price=>
     String(hats.filter(item=>item.price===price).length || '—'))]);
   familyPrices.push(['盔甲套装',String(armor.length),...tiers.map(price=>
     String(armor.filter(item=>item.price===price).length || '—'))]);
   pages.push({
     id:'weapon-skins',title:'装备皮肤',
-    summary:`默认商店有 ${skinCatalog.length} 款皮肤，含 ${armor.length} 套盔甲和 ${hats.length} 顶独立头饰。解锁后可重复使用。换装保留原装备的名称、附魔、耐久和强化属性。`,
+    summary:`默认商店有 ${skinCatalog.length} 款皮肤，含 ${armor.length} 套盔甲、${hats.length} 顶独立头饰和 ${wings.length} 款鞘翅。解锁后可重复使用。换装保留原装备的名称、附魔、耐久和强化属性。`,
     sections:[{id:'获取与定型',title:'获取与使用',blocks:[
       {type:'list',ordered:true,items:[
-        '从下方图鉴记下款式名称，到[系统商店](page:shop)查找同名商品。已知编号可以输入 `/shop preview <商品编号>` 预览，核对当前售价后点「永久解锁」或「永久解锁整套」。',
-        '把对应的一件原版装备拿在主手。分材质的工具支持木、石、铜、铁、金、钻石和下界合金。弓、弩、钓鱼竿和重锤各有自己的款式。盔甲可分部位换装。',
-        '在已解锁的款式里点「应用到主手」、盔甲的「主手单件换装」或「主手头盔换装」，也可输入 `/shop equip <商品编号>`。收到提示前保持主手物品不变。',
+        '从下方图鉴记下款式名称，到[系统商店](page:shop)查找同名商品。已知编号可以输入 `/shop preview <商品编号>` 预览，核对当前售价后点对应的永久解锁按钮。',
+        '武器和工具请拿在主手。分材质的工具支持木、石、铜、铁、金、钻石和下界合金。弓、弩、钓鱼竿和重锤各有自己的款式。盔甲、头饰和鞘翅要先穿在身上。',
+        '在已解锁的款式里点「应用到主手」、「穿戴栏换装」、「头部换装」或「鞘翅换装」，也可输入 `/shop equip <商品编号>`。收到提示前保持对应物品不变。',
         '要换另一款，直接应用已解锁的同类皮肤。主手拿着装备输入 `/shop restore`，可恢复这件装备原来的外观。'
       ]},
       paragraph('武器与工具图鉴最上面四款是「潮汐」「熔日」「蔷薇」「星轨」。图鉴展示静帧，游戏内会有流光。弓会随拉力改变弦的位置，弩能辨认装的是箭还是烟花，钓竿抛出后显示真正的钓线，矛在背包和手中有不同的比例。'),
       paragraph('拉弓、装填或蓄力时，请先结束动作再换肤。已装填的弩可以直接换肤，弹药仍保留。'),
-      paragraph('把换好皮肤的工具交给别人，外观会随工具转移，解锁记录仍属于你的账号。如果只能看到原版工具，请检查[外观资源包](page:resourcepack)。'),
-      paragraph('旧原初物品按单件定型，每件只能选一次，不会解锁商店里的同款皮肤。选款与强化步骤见[特殊道具](page:special-items)。'),
+      paragraph('转送装备不会转移解锁。每 6000 游戏刻，服务器会还原双手和穿戴栏中未解锁的外观。若已解锁并换装却只能看到原版工具，请检查[外观资源包](page:resourcepack)。'),
       paragraph('按预算选款时，可以先看各初始价位有多少款。表头和图片下的价格单位都是贡献值，实际售价以服务器商店为准。'),
       table(['类别','总款数',...tiers.map(String)],familyPrices)
     ]},...skinSections]

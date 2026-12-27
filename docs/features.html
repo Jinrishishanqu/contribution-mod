@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从搭建中央仓库到邀请队友参加开机仪式，沿着示意图查看游戏操作怎样变成贡献值、任务进度和社区记录。点图中的节点可读专题，点截图可查看原图。"><title>模组功能总览 · 贡献值维基 0.12.1</title>
+<meta name="description" content="从搭建中央仓库到邀请队友参加开机仪式，沿着示意图查看游戏操作怎样变成贡献值、任务进度和社区记录。点图中的节点可读专题，点截图可查看原图。"><title>模组功能总览 · 贡献值维基 1.0.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="features"><a class="skip-link" href="#features">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,13 +19,14 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+<a href="raid.html#raid" data-page="raid">搜打撤</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -50,6 +51,7 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -72,6 +74,7 @@
 <a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
 <a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
 <a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
 <a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
 <a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
 <a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
@@ -99,17 +102,17 @@
         <h1>模组功能总览</h1>
         <div class="prose">
           <p class="lead">从搭建中央仓库到邀请队友参加开机仪式，沿着示意图查看游戏操作怎样变成贡献值、任务进度和社区记录。点图中的节点可读专题，点截图可查看原图。</p>
-          <dl class="facts"><div><dt>使用入口</dt><dd><code>/contribution</code></dd></div><div><dt>功能分类</dt><dd>9 组 · 47 项</dd></div><div><dt>游戏实拍</dt><dd>50 张 · 2560 × 1351</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#features-map">从首页找到各项功能</a><a href="#features-income">账户、签到与建设度</a><a href="#features-work">个人任务、委托与全服挑战</a><a href="#features-market">股票、项目与行业扶持</a><a href="#features-shopping">商店、试穿与竞拍</a><a href="#features-equipment">合成、装备与进度</a><a href="#features-identity">称号、主页与收藏</a><a href="#features-facility">设施登记、监控与报修</a><a href="#features-social">邮局、活动、周报与大事记</a><a href="#features-server">客户端、跨服与管理维护</a><a href="#features-模块之间的关系">建一座机器，哪些数字会变</a><a href="#features-已实现">按目标找入口</a><a href="#features-尚未实现">余额没有变化时怎么查</a></details>
+          <dl class="facts"><div><dt>使用入口</dt><dd><code>/contribution</code></dd></div><div><dt>功能分类</dt><dd>10 组 · 49 项</dd></div><div><dt>游戏实拍</dt><dd>58 张 · 2560 × 1351</dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#features-map">从首页找到各项功能</a><a href="#features-income">账户、签到与建设度</a><a href="#features-work">个人任务、委托与全服挑战</a><a href="#features-raid">搜打撤、配装与撤离</a><a href="#features-market">股票、项目与行业扶持</a><a href="#features-shopping">商店、试穿与竞拍</a><a href="#features-equipment">合成、装备与进度</a><a href="#features-identity">称号、主页与收藏</a><a href="#features-facility">设施登记、监控与报修</a><a href="#features-social">邮局、活动、周报与大事记</a><a href="#features-server">客户端、跨服与管理维护</a><a href="#features-模块之间的关系">建一座机器，哪些数字会变</a><a href="#features-已实现">按目标找入口</a><a href="#features-尚未实现">余额没有变化时怎么查</a></details>
 
           <section class="wiki-section" id="features-map">
 <h2>从首页找到各项功能</h2>
 <figure class="atlas-map" aria-label="功能总览，选择分支跳到对应小节">
     <div class="map-head"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/compass_16.png" alt="指南针" width="16" height="16" loading="lazy" decoding="async"><code>/contribution</code></div>
     <svg viewBox="0 0 600 27" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0V27M100 27V12H500V27" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
-    <div class="map-columns"><div><strong>积累与投资</strong><a href="#features-income"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="贡献与统计" width="16" height="16" loading="lazy" decoding="async"><span>贡献与统计</span></a><a href="#features-work"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/iron_pickaxe.png" alt="个人与全服任务" width="16" height="16" loading="lazy" decoding="async"><span>个人与全服任务</span></a><a href="#features-market"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/gold_ingot.png" alt="股票与行业" width="16" height="16" loading="lazy" decoding="async"><span>股票与行业</span></a></div><div><strong>消费与收藏</strong><a href="#features-shopping"><img class="atlas-icon" src="assets/images/icons/minecraft-chest.png" alt="商店与拍卖" width="128" height="128" loading="lazy" decoding="async"><span>商店与拍卖</span></a><a href="#features-equipment"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/diamond_chestplate.png" alt="装备与进度" width="16" height="16" loading="lazy" decoding="async"><span>装备与进度</span></a><a href="#features-identity"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/name_tag.png" alt="个人主页" width="16" height="16" loading="lazy" decoding="async"><span>个人主页</span></a></div><div><strong>协作与管理</strong><a href="#features-facility"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/comparator.png" alt="设施管理" width="16" height="16" loading="lazy" decoding="async"><span>设施管理</span></a><a href="#features-social"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/writable_book.png" alt="社区与活动" width="16" height="16" loading="lazy" decoding="async"><span>社区与活动</span></a><a href="#features-server"><img class="atlas-icon" src="assets/images/icons/minecraft-shield.png" alt="部署与维护" width="128" height="128" loading="lazy" decoding="async"><span>部署与维护</span></a></div>
+    <div class="map-columns"><div><strong>积累与投资</strong><a href="#features-income"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="贡献与统计" width="16" height="16" loading="lazy" decoding="async"><span>贡献与统计</span></a><a href="#features-work"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/iron_pickaxe.png" alt="个人与全服任务" width="16" height="16" loading="lazy" decoding="async"><span>个人与全服任务</span></a><a href="#features-market"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/gold_ingot.png" alt="股票与行业" width="16" height="16" loading="lazy" decoding="async"><span>股票与行业</span></a></div><div><strong>消费、收藏与行动</strong><a href="#features-shopping"><img class="atlas-icon" src="assets/images/icons/minecraft-chest.png" alt="商店与拍卖" width="128" height="128" loading="lazy" decoding="async"><span>商店与拍卖</span></a><a href="#features-equipment"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/diamond_chestplate.png" alt="装备与进度" width="16" height="16" loading="lazy" decoding="async"><span>装备与进度</span></a><a href="#features-identity"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/name_tag.png" alt="个人主页" width="16" height="16" loading="lazy" decoding="async"><span>个人主页</span></a><a href="#features-raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/iron_sword.png" alt="搜打撤" width="16" height="16" loading="lazy" decoding="async"><span>搜打撤</span></a></div><div><strong>协作与管理</strong><a href="#features-facility"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/comparator.png" alt="设施管理" width="16" height="16" loading="lazy" decoding="async"><span>设施管理</span></a><a href="#features-social"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/writable_book.png" alt="社区与活动" width="16" height="16" loading="lazy" decoding="async"><span>社区与活动</span></a><a href="#features-server"><img class="atlas-icon" src="assets/images/icons/minecraft-shield.png" alt="部署与维护" width="128" height="128" loading="lazy" decoding="async"><span>部署与维护</span></a></div>
     </div></figure>
-<p>输入 <code>/contribution</code> 打开首页。普通玩家有 11 个入口，管理员多一个管理入口。商店和股票可直接打开，邮局、活动、周报和设施在「服务器社区」里。</p>
+<p>输入 <code>/contribution</code> 打开首页。普通玩家有 11 个入口，管理员多一个管理入口。商店和股票可直接打开，邮局、活动、周报和设施在「服务器社区」里。 进入搜打撤世界后，输入 <code>/raid</code> 或右键大厅柜台。</p>
 <div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     <figure class="game-frame"><a href="assets/images/game/home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/home.png" alt="贡献值首页，左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。" width="2560" height="1351" loading="lazy" decoding="async">
@@ -117,7 +120,7 @@
       <img src="assets/images/game/vanilla-home.png" alt="原版首页，未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。" width="2560" height="1351" loading="lazy" decoding="async">
       <span>查看原图 ↗</span></a><figcaption><div><strong>原版首页</strong><small>原版控件 · 2560 × 1351</small></div>未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。</figcaption></figure>
     </div>
-<p>以下实拍来自 Minecraft 26.3 隔离测试存档与本地专服，均在窗口最大化时截取完整游戏画面。示例资金、进度和活动仅用于演示。原版控件组只加载 Fabric 测试组件，没有安装贡献值模组或外观包。</p>
+<p>以下实拍来自 Minecraft 26.3 隔离测试存档与本地专服，均在窗口最大化时截取完整游戏画面。示例资金、进度和活动仅用于演示。搜打撤箱子菜单由纯原版客户端连接本地群组服实拍。其余原版控件画面只加载 Fabric 测试组件，没有安装贡献值模组或外观包。</p>
 </section>
 <section class="wiki-section" id="features-income">
 <h2>账户、签到与建设度</h2>
@@ -173,6 +176,35 @@
       <span>查看原图 ↗</span></a><figcaption><div><strong>原版任务大厅</strong><small>原版控件 · 2560 × 1351</small></div>无需安装贡献值模组也可以接任务和发委托。</figcaption></figure>
     </div>
 </section>
+<section class="wiki-section" id="features-raid">
+<h2>搜打撤、配装与撤离</h2>
+<p>在独立的虚空世界里参加行动。先用免费装备走一趟，再决定要不要用贡献值补充战备。商店外观和搜打撤战备分开管理。</p>
+<figure class="atlas-routes" aria-label="流程示意图，从左向右阅读"><div><strong>第一次出击</strong><a href="raid.html#raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/map.png" alt="选择地图" width="16" height="16" loading="lazy" decoding="async"><span>选择地图</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid.html#raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/compass_16.png" alt="外围巡检" width="16" height="16" loading="lazy" decoding="async"><span>外围巡检</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid.html#raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="南门撤离" width="16" height="16" loading="lazy" decoding="async"><span>南门撤离</span></a></div><div><strong>带回战利品</strong><a href="raid-items.html#raid-items"><img class="atlas-icon" src="assets/images/icons/minecraft-chest.png" alt="查看仓库" width="128" height="128" loading="lazy" decoding="async"><span>查看仓库</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid-items.html#raid-items"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/gold_ingot.png" alt="回收零件" width="16" height="16" loading="lazy" decoding="async"><span>回收零件</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid-items.html#raid-items"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/iron_chestplate.png" alt="配装再出发" width="16" height="16" loading="lazy" decoding="async"><span>配装再出发</span></a></div><div><strong>多人行动</strong><a href="commands-raid.html#commands-raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/paper.png" alt="建立队伍" width="16" height="16" loading="lazy" decoding="async"><span>建立队伍</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid.html#raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/iron_sword.png" alt="队员确认" width="16" height="16" loading="lazy" decoding="async"><span>队员确认</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="raid.html#raid"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/writable_book.png" alt="个人战报" width="16" height="16" loading="lazy" decoding="async"><span>个人战报</span></a></div></figure>
+<div class="atlas-list"><div class="atlas-entry"><h3><a href="raid.html#raid">大厅与行动终端<span aria-hidden="true"> ›</span></a></h3>
+      <div class="atlas-command"><code>/raid</code></div>
+      <p>选择地图，整理配装或邀请同伴。免费巡检包可以直接出发，个人路线不会改变队友的指引。</p><p>行动中右键指南针即可整理携行袋。绿垫上连续站满 5 秒才能把物资送入仓库。开局后掉线或换服按放弃处理。</p></div><div class="atlas-entry"><h3><a href="raid-items.html#raid-items">箱子菜单与战备仓库<span aria-hidden="true"> ›</span></a></h3>
+      <div class="atlas-command"><code>/raid vanilla</code></div>
+      <p>使用原版物品槽操作。先查看物品效果和价格，再核对出售、购买或兑换。每周最多兑换一次战备点。</p><p>战备点只能在搜打撤使用。仓库批量出售会保留装备、道具和纪念品，发现记录不随出售清除。</p></div></div>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/raid-lobby.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-lobby.png" alt="集结大厅，正前方是出击调度。左侧办理入仓与回收，右侧购买战备。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>集结大厅</strong><small>安装模组 · 2560 × 1351</small></div>正前方是出击调度。左侧办理入仓与回收，右侧购买战备。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-terminal.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先看地图、配装和个人路线，核对后再点底部的准备出发。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>安装模组 · 2560 × 1351</small></div>先看地图、配装和个人路线，核对后再点底部的准备出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-vanilla.png" alt="纯原版箱子菜单，原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>纯原版箱子菜单</strong><small>原版控件 · 2560 × 1351</small></div>原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-routes.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-routes.png" alt="个人路线，初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>个人路线</strong><small>安装模组 · 2560 × 1351</small></div>初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-maps.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-maps.png" alt="选择地图，选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>选择地图</strong><small>安装模组 · 2560 × 1351</small></div>选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-forge.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-forge.png" alt="铸造厂的高架通道，沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>铸造厂的高架通道</strong><small>安装模组 · 2560 × 1351</small></div>沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-patrol.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-patrol.png" alt="外圈巡检，搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>外圈巡检</strong><small>安装模组 · 2560 × 1351</small></div>搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-exit.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-exit.png" alt="单人撤离回执，首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>单人撤离回执</strong><small>安装模组 · 2560 × 1351</small></div>首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。</figcaption></figure>
+    </div>
+</section>
 <section class="wiki-section" id="features-market">
 <h2>股票、项目与行业扶持</h2>
 <p>行业扶持按游戏核算日统计，每人每行业每天最多计入 1,000 有效分。公司业绩按现实小时统计，每人每家公司每小时最多计入 1,000 有效分。市场里的股价还受持仓等因素影响。</p>
@@ -208,15 +240,15 @@
 </section>
 <section class="wiki-section" id="features-shopping">
 <h2>商店、试穿与竞拍</h2>
-<p>贡献值主要用于系统消费。默认目录的 177 件商品分为 151 款装备外观、14 件展柜藏品和 12 种随身实物。先看商品类型，再决定是解锁、竞拍还是领取实物。</p>
+<p>贡献值主要用于系统消费。默认目录的 187 件商品分为 161 款装备外观、14 件展柜藏品和 12 种随身实物。先看商品类型，再决定是解锁、竞拍还是领取实物。</p>
 <figure class="atlas-routes" aria-label="流程示意图，从左向右阅读"><div><strong>装备外观</strong><a href="shop.html#shop"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/diamond_sword.png" alt="免费试穿" width="16" height="16" loading="lazy" decoding="async"><span>免费试穿</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="shop.html#shop"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="永久解锁" width="16" height="16" loading="lazy" decoding="async"><span>永久解锁</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="weapon-skins.html#weapon-skins"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/diamond_chestplate.png" alt="自备装备换装" width="16" height="16" loading="lazy" decoding="async"><span>自备装备换装</span></a></div><div><strong>随身实物</strong><a href="shop.html#shop"><img class="atlas-icon" src="assets/images/icons/minecraft-chest.png" alt="按份购买" width="128" height="128" loading="lazy" decoding="async"><span>按份购买</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="shop.html#shop"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/paper.png" alt="待发订单" width="16" height="16" loading="lazy" decoding="async"><span>待发订单</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="shop.html#shop"><img class="atlas-icon" src="assets/images/source/minecraft/textures/block/torch.png" alt="领取使用" width="16" height="16" loading="lazy" decoding="async"><span>领取使用</span></a></div><div><strong>三日拍卖</strong><a href="auction.html#auction"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/gold_ingot.png" alt="出价付款" width="16" height="16" loading="lazy" decoding="async"><span>出价付款</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="auction.html#auction"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="被超价退款" width="16" height="16" loading="lazy" decoding="async"><span>被超价退款</span></a><svg class="route-line" viewBox="0 0 32 12" aria-hidden="true"><path d="M0 6H29 M23 1L29 6 23 11" stroke="currentColor" fill="none" stroke-width="2"></path></svg><a href="auction.html#auction"><img class="atlas-icon" src="assets/images/source/minecraft/textures/item/book.png" alt="重新出价" width="16" height="16" loading="lazy" decoding="async"><span>重新出价</span></a></div></figure>
 <div class="atlas-list"><div class="atlas-entry"><h3><a href="shop.html#shop">系统商店<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/shop</code></div>
-      <p>新服默认上架 177 种商品。装备皮肤和展柜小物按账号永久解锁，趣味实物按份购买。</p><p>先看商品编号、当前价格和交付方式。管理员可以改价、下架或添加商品。购买实物后若背包已满，腾出空格再用 <code>/shop claim</code> 领取。</p></div><div class="atlas-entry"><h3><a href="shop.html#shop">免费试穿<span aria-hidden="true"> ›</span></a></h3>
+      <p>新服默认上架 187 种商品。装备皮肤和展柜小物按账号永久解锁，趣味实物按份购买。</p><p>先看商品编号、当前价格和交付方式。管理员可以改价、下架或添加商品。购买实物后若背包已满，腾出空格再用 <code>/shop claim</code> 领取。</p></div><div class="atlas-entry"><h3><a href="shop.html#shop">免费试穿<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/shop try &lt;id&gt;</code></div>
-      <p>用商品编号试穿在售或已解锁的装备皮肤。前方会出现只有自己可见的旋转人偶，正常服速下约 12 秒后收起。</p><p>试穿不扣点，也不用脱下装备。原版客户端要启用配套资源包才能看到外观。装模组后还可在商店试衣间拖动、缩放或暂停旋转。</p></div><div class="atlas-entry"><h3><a href="weapon-skins.html#weapon-skins">武器、工具和盔甲换装<span aria-hidden="true"> ›</span></a></h3>
+      <p>用商品编号试穿在售或已解锁的装备皮肤。前方会出现只有自己可见的旋转人偶，正常服速下约 12 秒后收起。</p><p>试穿不扣点，也不用脱下装备。原版客户端要启用配套资源包才能看到外观。装模组后按住商店右侧商品图就能试穿。左右转向、上下俯仰，滚轮缩放。</p></div><div class="atlas-entry"><h3><a href="weapon-skins.html#weapon-skins">武器、工具和盔甲换装<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/shop equip &lt;id&gt;</code></div>
-      <p>151 款装备皮肤包含 131 款武器工具、14 套盔甲和 6 顶单独出售的立体头饰。把对应装备拿在主手即可换装，盔甲按套解锁，四个部位可混搭。</p><p>原物品保留耐久和附魔。用 <code>/shop restore</code> 还原主手这一件。送出带皮肤的装备后，收件人能看到外观，永久解锁仍归原账号。</p></div><div class="atlas-entry"><h3><a href="shop.html#shop">个人展柜<span aria-hidden="true"> ›</span></a></h3>
+      <p>161 款装备皮肤包含 131 款武器工具、14 套盔甲、6 顶独立头饰和 10 款鞘翅。武器与工具作用于主手，套装一次替换已穿戴的兼容盔甲，头饰只换头部，翼面可单独搭配。</p><p>原物品保留耐久和附魔。用 <code>/shop restore</code> 还原主手这一件，用 <code>/shop restore worn</code> 还原穿戴栏。装备可转送，解锁归原账号。每 6000 游戏刻检查双手和穿戴栏，只还原当前玩家未解锁的外观。</p></div><div class="atlas-entry"><h3><a href="shop.html#shop">个人展柜<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/shop showcase</code></div>
       <p>用 14 款展柜小物搭配称号、边框、票根和徽记。输入 <code>/shop showcase &lt;player&gt;</code> 可查看在线玩家的搭配。</p><p>同类别只展示一件，商店称号与称号图鉴共用展示位。隐藏后仍可重新选用，展柜里的预览物品不会发到背包。</p></div><div class="atlas-entry"><h3><a href="shop.html#shop">随身趣味小物<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/shop claim</code></div>
@@ -253,13 +285,13 @@
       <div class="atlas-command">工作台</div>
       <p>内置 128 个配方。基础配方可用原木批量做箱子或木棍，用投掷器直接合成发射器，也能复制海洋之心和鞘翅。</p><p>复制鞘翅时取出一件新鞘翅，原件返还并保留附魔。两件都只剩 1 点耐久，先修好再起飞。</p></div><div class="atlas-entry"><h3><a href="recipes-wings.html#recipes-wings">胸甲添翼<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">锻造台</div>
-      <p>按顺序放入下界合金升级锻造模板、胸甲和鞘翅。七种材质的胸甲都能添翼，穿好后可直接滑翔。</p><p>滑翔与受击共用一条耐久，添翼不会修复已有损耗。普通添翼胸甲可继续穿戴商店套装，还原外观后仍能滑翔。</p></div><div class="atlas-entry"><h3><a href="recipes-reinforcement.html#recipes-reinforcement">装备强化<span aria-hidden="true"> ›</span></a></h3>
+      <p>按顺序放入下界合金升级锻造模板、胸甲和鞘翅。七种材质的胸甲都能添翼，穿好后可直接滑翔。</p><p>滑翔与受击共用一条耐久，添翼不会修复已有损耗。普通添翼胸甲可分别搭配套装与翼面，还原外观后仍能滑翔。</p></div><div class="atlas-entry"><h3><a href="recipes-reinforcement.html#recipes-reinforcement">装备强化<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">锻造台</div>
       <p>61 个强化配方让装备保留原材质并提升耐久或性能。例如强化金镐保留金质挖掘速度，最大耐久达到 2031，能采集的方块与下界合金镐相同。</p><p>左格放下界合金升级锻造模板，中格放要保留的装备，右格放同类的下界合金成品。右侧装备会被消耗，重复强化不会叠加属性。</p></div><div class="atlas-entry"><h3><a href="items.html#items">主题盔甲与变形帽子<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">工作台或锻造台</div>
       <p>马克六型、纳米和量子盔甲各有普通款与胸甲翼装。另有 37 款变形帽子，可把铁砧、盾牌等造型戴在头上。</p><p>量子翼装在锻造台依次放末影珍珠、下界合金胸甲和鞘翅。想做铁砧帽子，换成线、皮革帽子和铁砧即可。</p></div><div class="atlas-entry"><h3><a href="special-items.html#special-items">公示喇叭、哑炮与展示道具<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">手持使用</div>
-      <p>主手使用公示喇叭，全服就能看到副手物品及数量。哑炮只播放点燃声，不会炸坏机器。</p><p>旧原初武器和工具仍可一次性选款，定型只对这件物品生效。管理员另可发放中指手套，按住使用键展示，或染色后戴在头上。</p></div><div class="atlas-entry"><h3><a href="special-items.html#special-items">玩家头颅采集<span aria-hidden="true"> ›</span></a></h3>
+      <p>主手使用公示喇叭，全服就能看到副手物品及数量。哑炮只播放点燃声，不会炸坏机器。</p><p>管理员可发放以烟火之星为本体的中指手套，按住使用键展示，或染色后戴在头上。</p></div><div class="atlas-entry"><h3><a href="special-items.html#special-items">玩家头颅采集<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">精准采集镐与头颅</div>
       <p>主手持精准采集镐、副手持原版头颅，直接击中另一名玩家并造成有效伤害，即可消耗一个副手头颅换取对方的玩家头颅。</p><p>无需击杀。被服务器取消的攻击不会触发，背包装不下时成品掉在采集者附近。</p></div><div class="atlas-entry"><h3><a href="advancements.html#advancements">更多乐趣进度<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command">默认按 L</div>
@@ -280,11 +312,11 @@
       <div class="atlas-command"><code>/contribution</code></div>
       <p>首页点「服务器社区」，可以查设施、找玩家、收信、报名、读周报，也能直达全服挑战、市场快讯和纪念册。</p><p>输入 <code>/contribution ui community</code> 可直达社区。从周报预告打开活动时，页尾的「返回周报」会带你回到原来那一期。</p></div><div class="atlas-entry"><h3><a href="titles.html#titles">称号与名片<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/honor</code></div>
-      <p>查阅 30 款称号的条件和进度，选择一款佩戴。历史收入、排行、挖掘与放置、活跃进度、行业建设、商店购买和管理员授予都能解锁称号。</p><p>用 <code>/honor card</code> 预览名片。消费不会降低历史收入，跌出榜位会暂停展示对应的排行称号。</p></div><div class="atlas-entry"><h3><a href="profiles.html#profiles">个人主页与留言板<span aria-hidden="true"> ›</span></a></h3>
+      <p>查阅 30 款称号的条件和进度，选择一款佩戴。历史收入、排行、挖掘与放置、活跃进度、行业建设、商店购买和管理员授予都能解锁称号。</p><p>佩戴后称号和玩家名在头顶整行居中。用 <code>/honor card</code> 预览名片。消费不会降低历史收入，跌出榜位会暂停展示对应的排行称号。</p></div><div class="atlas-entry"><h3><a href="profiles.html#profiles">个人主页与留言板<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/profile</code></div>
       <p>写签名、展示称号和展柜小物，或用 <code>/profile view &lt;name&gt;</code> 访问朋友的主页。对方离线时也能给他留言。</p><p>点赞、点踩和问号只能选一项，再点同一项即可取消。主人可关闭新留言，访客在主页看不到主人的余额和持仓。</p></div><div class="atlas-entry"><h3><a href="profiles.html#profiles">收藏图鉴<span aria-hidden="true"> ›</span></a></h3>
       <div class="atlas-command"><code>/profile album</code></div>
-      <p>按类别查看已收集和缺少的款式。151 款装备皮肤、11 款展柜小物与 30 款称号合计 192 款，一套盔甲算一款。</p><p>挑战纪念章、活动纪念票和股东纪念册单独陈列。图鉴默认仅自己可见，公开后访客也能查看这些收藏。</p></div></div>
+      <p>按类别查看已收集和缺少的款式。161 款装备皮肤、11 款展柜小物与 30 款称号合计 202 款，一套盔甲算一款。</p><p>挑战纪念章、活动纪念票和股东纪念册单独陈列。图鉴默认仅自己可见，公开后访客也能查看这些收藏。</p></div></div>
 <div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     <figure class="game-frame"><a href="assets/images/game/profile.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/profile.png" alt="个人主页，从玩家主页进入图鉴、留言和各项设置。" width="2560" height="1351" loading="lazy" decoding="async">
@@ -434,6 +466,6 @@
         </div><!-- end prose -->
         <footer class="pager"><a href="basics.html#basics"><small>上一篇</small>玩法入门</a><a href="interface.html#interface"><small>下一篇</small>界面操作</a></footer>
       </article>
-      <nav class="toc" id="toc-features" aria-label="本页目录"><strong>本页目录</strong><a href="#features-map">从首页找到各项功能</a><a href="#features-income">账户、签到与建设度</a><a href="#features-work">个人任务、委托与全服挑战</a><a href="#features-market">股票、项目与行业扶持</a><a href="#features-shopping">商店、试穿与竞拍</a><a href="#features-equipment">合成、装备与进度</a><a href="#features-identity">称号、主页与收藏</a><a href="#features-facility">设施登记、监控与报修</a><a href="#features-social">邮局、活动、周报与大事记</a><a href="#features-server">客户端、跨服与管理维护</a><a href="#features-模块之间的关系">建一座机器，哪些数字会变</a><a href="#features-已实现">按目标找入口</a><a href="#features-尚未实现">余额没有变化时怎么查</a><a class="to-top" href="#features">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-features" aria-label="本页目录"><strong>本页目录</strong><a href="#features-map">从首页找到各项功能</a><a href="#features-income">账户、签到与建设度</a><a href="#features-work">个人任务、委托与全服挑战</a><a href="#features-raid">搜打撤、配装与撤离</a><a href="#features-market">股票、项目与行业扶持</a><a href="#features-shopping">商店、试穿与竞拍</a><a href="#features-equipment">合成、装备与进度</a><a href="#features-identity">称号、主页与收藏</a><a href="#features-facility">设施登记、监控与报修</a><a href="#features-social">邮局、活动、周报与大事记</a><a href="#features-server">客户端、跨服与管理维护</a><a href="#features-模块之间的关系">建一座机器，哪些数字会变</a><a href="#features-已实现">按目标找入口</a><a href="#features-尚未实现">余额没有变化时怎么查</a><a class="to-top" href="#features">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

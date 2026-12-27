@@ -299,13 +299,21 @@ public final class RewardIntegrationChecks {
         return java.time.ZoneId.of(config.rewards.timeZone);
     }
 
+    private static String retiredSpec(String type) {
+        return "minecraft:firework_star[max_stack_size=1,item_model='contribution:weapon_skin/"
+                + type
+                + "',item_name='原初"
+                + type
+                + "']";
+    }
+
     private static void checkWeaponSkinCatalog(DatabaseService db, ServerConfig config) {
         db.transaction(
                         connection -> {
                             var fresh = ShopCatalog.list(connection, true);
                             check(
-                                    fresh.size() == 177
-                                            && Cosmetic.catalog().size() == 165
+                                    fresh.size() == 187
+                                            && Cosmetic.catalog().size() == 175
                                             && FunItems.catalog().size() == 12
                                             && fresh.stream()
                                                             .filter(
@@ -314,8 +322,8 @@ public final class RewardIntegrationChecks {
                                                                                     && o.cosmetic()
                                                                                             .skin())
                                                             .count()
-                                                    == 151,
-                                    "new worlds offer 151 skins, 14 display items and twelve"
+                                                    == 161,
+                                    "new worlds offer 161 skins, 14 display items and twelve"
                                             + " physical toys");
                             check(
                                     fresh.stream()
@@ -331,6 +339,7 @@ public final class RewardIntegrationChecks {
                                                                                     o.cosmetic()
                                                                                             .previewSpec())),
                                     "correct preview and price");
+                            checkCatalogUpgrade(connection);
                             checkBuiltInCapacity(connection, fresh);
                             ShopCatalog.seedWeaponSkins(connection);
                             check(
@@ -343,14 +352,17 @@ public final class RewardIntegrationChecks {
                                             "INSERT INTO shop_offer"
                                                 + " (legacy_id,name,item_id,item_count,price,description,item_spec,updated_at)"
                                                 + " VALUES (?,?,?,?,?,?,?,CURRENT_TIMESTAMP(6))")) {
-                                for (var starter : cn.contribution.items.WeaponSkins.starters()) {
-                                    insert.setString(1, "weapon_skin_" + starter.type());
-                                    insert.setString(2, starter.name());
+                                for (var type :
+                                        List.of(
+                                                "sword", "axe", "pickaxe", "hoe", "shovel",
+                                                "spear")) {
+                                    insert.setString(1, "weapon_skin_" + type);
+                                    insert.setString(2, "原初" + type);
                                     insert.setString(3, "minecraft:firework_star");
                                     insert.setInt(4, 1);
-                                    insert.setInt(5, 100);
+                                    insert.setInt(5, type.equals("sword") ? 200 : 100);
                                     insert.setString(6, "主手右键选择一次外观；选后转换为对应木质武器或工具，不能重选。");
-                                    insert.setString(7, starter.itemSpec());
+                                    insert.setString(7, retiredSpec(type));
                                     insert.executeUpdate();
                                 }
                                 for (String id : java.util.List.of("bread", "torch")) {
@@ -371,13 +383,23 @@ public final class RewardIntegrationChecks {
                                             && ShopCatalog.find(connection, "torch", false)
                                                     .listed(),
                                     "retire defaults only");
-                            for (var starter : cn.contribution.items.WeaponSkins.starters()) {
+                            for (var type :
+                                    List.of("sword", "axe", "pickaxe", "hoe", "shovel", "spear")) {
                                 var old =
-                                        ShopCatalog.find(
-                                                connection, "weapon_skin_" + starter.type(), false);
+                                        ShopCatalog.find(connection, "weapon_skin_" + type, false);
                                 check(
-                                        !old.listed() && old.itemSpec().equals(starter.itemSpec()),
+                                        !old.listed() && old.itemSpec().equals(retiredSpec(type)),
                                         "old item preserved and unlisted");
+                                check(
+                                        !ShopCatalog.modify(
+                                                        connection,
+                                                        old.id(),
+                                                        new ShopCatalog.Change(
+                                                                null, null, null, null, null, true,
+                                                                null),
+                                                        old.revision())
+                                                .success(),
+                                        "a retired blank cannot be relisted");
                             }
                             ShopCatalog.modify(
                                     connection,
@@ -613,6 +635,76 @@ public final class RewardIntegrationChecks {
         }
     }
 
+    private static void checkCatalogUpgrade(Connection connection) throws SQLException {
+        var point = connection.setSavepoint();
+        try {
+            try (var old =
+                    connection.prepareStatement(
+                            "UPDATE shop_offer SET item_id=?, item_spec=?, price=207, listed=FALSE,"
+                                    + " revision=3, description='自定说明', sort_order=998 WHERE"
+                                    + " legacy_id=?")) {
+                for (var entry : FunItems.catalog()) {
+                    old.setString(1, entry.previousItemId());
+                    old.setString(
+                            2,
+                            entry.previousItemId()
+                                    + entry.spec().substring(entry.itemId().length()));
+                    old.setString(3, "fun:" + entry.key());
+                    old.addBatch();
+                }
+                old.executeBatch();
+            }
+            var before = ShopCatalog.find(connection, "fun:sugar_die", false);
+            var diver = Cosmetic.catalog().get("skin/armor/diver");
+            try (var description =
+                    connection.prepareStatement(
+                            "UPDATE shop_offer SET description=? WHERE cosmetic_key=?")) {
+                description.setString(
+                        1, diver.description().replace("穿好盔甲，一次应用到兼容部位", "自备盔甲，逐件拿在主手应用"));
+                description.setString(2, diver.key());
+                description.executeUpdate();
+                description.setString(1, "独立维护的盔甲说明");
+                description.setString(2, "skin/armor/oni");
+                description.executeUpdate();
+            }
+            ShopCatalog.seedWeaponSkins(connection);
+            for (var entry : FunItems.catalog()) {
+                var offer = ShopCatalog.find(connection, "fun:" + entry.key(), false);
+                check(
+                        offer.itemId().equals("minecraft:firework_star")
+                                && offer.itemSpec().equals(entry.spec())
+                                && offer.revision() == 4
+                                && offer.price() == 207
+                                && offer.sortOrder() == 998
+                                && !offer.listed()
+                                && offer.description().equals("自定说明"),
+                        "upgrade old base only " + entry.key());
+            }
+            var current = ShopCatalog.list(connection, true);
+            check(
+                    ShopCatalog.find(connection, "fun:sugar_die", false).id() == before.id()
+                            && current.stream()
+                                    .anyMatch(
+                                            row ->
+                                                    diver.key().equals(row.cosmeticKey())
+                                                            && row.description()
+                                                                    .equals(diver.description()))
+                            && current.stream()
+                                    .anyMatch(
+                                            row ->
+                                                    "skin/armor/oni".equals(row.cosmeticKey())
+                                                            && row.description()
+                                                                    .equals("独立维护的盔甲说明")),
+                    "stable IDs and selective refresh of obsolete bundled text");
+            ShopCatalog.seedWeaponSkins(connection);
+            check(
+                    current.equals(ShopCatalog.list(connection, true)),
+                    "no changes on second restart");
+        } finally {
+            connection.rollback(point);
+        }
+    }
+
     private static void checkBuiltInCapacity(Connection connection, List<ShopOffer> fresh)
             throws SQLException {
         int position = 2000;
@@ -653,7 +745,7 @@ public final class RewardIntegrationChecks {
                                     .equals("minecraft:stick")
                             && ShopCatalog.find(connection, "fun:sugar_die", false)
                                     .itemId()
-                                    .equals("minecraft:clay_ball"),
+                                    .equals("minecraft:firework_star"),
                     "old alias keeps its product while built-in remains visible by number");
             var custom = new ShopCatalog.Change("末位", "minecraft:stone", 1, 20, "", true, 3000);
             check(
@@ -662,7 +754,7 @@ public final class RewardIntegrationChecks {
                     "all 256 custom slots available, never 257");
             var full = ShopCatalog.list(connection, true);
             check(
-                    full.size() == 433
+                    full.size() == 443
                             && full.containsAll(fresh)
                             && full.getLast().name().equals("末位"),
                     "no built-in or custom product lost at full capacity");

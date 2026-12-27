@@ -71,6 +71,7 @@ final class ShopScreen extends Screen {
         CATALOG,
         SECTIONS,
         SORT,
+        RESTORE,
         REVIEW
     }
 
@@ -360,17 +361,12 @@ final class ShopScreen extends Screen {
             String[] labels =
                     stride < 51
                             ? new String[] {"拍卖", "抽奖", "称号", "展柜", "还原", "领取"}
-                            : new String[] {"三日拍卖", "商店抽奖", "我的称号", "我的展柜", "还原主手", "领取待发"};
+                            : new String[] {"三日拍卖", "商店抽奖", "我的称号", "我的展柜", "还原外观", "领取待发"};
             String[] commands = {
-                "shop auction",
-                "shop lottery",
-                "honor",
-                "shop showcase",
-                "shop restore",
-                "shop claim"
+                "shop auction", "shop lottery", "honor", "shop showcase", null, "shop claim"
             };
             String[] tips = {
-                "查看竞拍与退款", "查看奖池与概率", "佩戴或解除称号", "查看个人展柜", "将主手物品还原为原版外观", "领取已付款的待发物品"
+                "查看竞拍与退款", "查看奖池与概率", "佩戴或解除称号", "查看个人展柜", "选择还原主手、头部、鞘翅或全部穿戴外观", "领取已付款的待发物品"
             };
             var symbols =
                     List.of(
@@ -394,7 +390,10 @@ final class ShopScreen extends Screen {
                                         stride >= 72 ? symbols.get(i) : null,
                                         true,
                                         () -> false,
-                                        b -> command(target)));
+                                        b -> {
+                                            if (target == null) mode(Mode.RESTORE);
+                                            else command(target);
+                                        }));
                 tab.setTooltip(Tooltip.create(Component.literal(tips[i])));
             }
         }
@@ -498,9 +497,12 @@ final class ShopScreen extends Screen {
             var cosmetic = chosen.cosmetic();
             boolean armor = cosmetic != null && cosmetic.armor();
             details = chosen.description().isBlank() ? "暂无商品描述" : chosen.description();
+            if (cosmetic != null && cosmetic.wings())
+                details = ShopSection.WING_GUIDE + "\n" + chosen.description();
             if (cosmetic != null && cosmetic.hat())
                 details = ShopSection.HAT_GUIDE + "\n" + chosen.description();
             if (armor) details = ShopSection.ARMOR_GUIDE + "\n" + chosen.description();
+            if (cosmetic != null && cosmetic.skin()) details += "\n" + ShopSection.SKIN_OWNERSHIP;
             selectedType =
                     cosmetic == null
                             ? "每份 " + chosen.itemCount() + " 个 · " + chosen.price() + " 点"
@@ -555,12 +557,18 @@ final class ShopScreen extends Screen {
     }
 
     private void dressingRoom() {
+        dressingRoom(null);
+    }
+
+    private void dressingRoom(MouseButtonEvent press) {
         var chosen = chosenOffer;
         if (chosen == null
                 || chosen.cosmetic() == null
                 || !chosen.cosmetic().skin()
                 || minecraft.player == null) return;
-        minecraft.gui.setScreen(new SkinPreviewScreen(this, chosen));
+        var screen = new SkinPreviewScreen(this, chosen);
+        minecraft.gui.setScreen(screen);
+        if (press != null && minecraft.gui.screen() == screen) screen.beginDrag(press);
     }
 
     private void act() {
@@ -666,6 +674,7 @@ final class ShopScreen extends Screen {
         return switch (mode) {
             case REVIEW -> 174;
             case SECTIONS -> 166;
+            case RESTORE -> 164;
             default -> 116;
         };
     }
@@ -691,6 +700,22 @@ final class ShopScreen extends Screen {
                                     .build());
             // On short screens the initiating button can be directly under confirmation.
             confirm.active = reviewed.valid() && System.nanoTime() >= confirmAfter;
+            return;
+        }
+        if (mode == Mode.RESTORE) {
+            int y = top + 29;
+            for (var target : ShopSection.Restore.values()) {
+                addRenderableWidget(
+                        UiKit.button(
+                                        Component.literal(target.label),
+                                        b -> {
+                                            mode(Mode.CATALOG);
+                                            command(target.command);
+                                        })
+                                .bounds(left, y, w - 24, 20)
+                                .build());
+                y += 24;
+            }
             return;
         }
         boolean categories = mode == Mode.SECTIONS;
@@ -750,6 +775,7 @@ final class ShopScreen extends Screen {
                 switch (mode) {
                     case SECTIONS -> "选择分类";
                     case SORT -> "排序方式";
+                    case RESTORE -> "选择要还原的外观";
                     default -> reviewed.changed() ? "商品已更新，请按新内容重新核对" : "核对订单";
                 };
         UiKit.label(g, font, title, left, top + 11, w - 24, UiKit.GOLD);
@@ -757,7 +783,7 @@ final class ShopScreen extends Screen {
         var chosenOffer = reviewed.offer();
         var quote = reviewed;
         var item = preview(chosenOffer);
-        if (!item.isEmpty()) WeaponSkinScreen.largeItem(g, item, left, top + 29, 42);
+        if (!item.isEmpty()) UiKit.largeItem(g, item, left, top + 29, 42);
         int content = left + 52, space = w - 76;
         String name = chosenOffer.name() + "  #" + chosenOffer.id();
         UiKit.label(g, font, name, content, top + 33, space, UiKit.TEXT);
@@ -772,11 +798,15 @@ final class ShopScreen extends Screen {
                                 + " 份，共 "
                                 + quote.items()
                                 + " 个"
-                        : cosmetic.hat()
-                                ? "永久解锁 · 单件头饰"
-                                : cosmetic.armor()
-                                        ? "永久解锁 · 整套四部位"
-                                        : cosmetic.skin() ? "永久解锁 · 武器或工具外观" : "永久解锁 · 展柜小物";
+                        : cosmetic.wings()
+                                ? "永久解锁 · 鞘翅外观"
+                                : cosmetic.hat()
+                                        ? "永久解锁 · 单件头饰"
+                                        : cosmetic.armor()
+                                                ? "永久解锁 · 整套四部位"
+                                                : cosmetic.skin()
+                                                        ? "永久解锁 · 武器或工具外观"
+                                                        : "永久解锁 · 展柜小物";
         UiKit.label(g, font, detail, content, top + 54, space, UiKit.MUTED);
         g.fill(left, top + 78, left + w - 24, top + 79, UiKit.EDGE);
         UiKit.label(g, font, "支付 " + quote.total() + " 点", left, top + 88, w - 24, UiKit.GOLD);
@@ -791,7 +821,15 @@ final class ShopScreen extends Screen {
         String note =
                 cosmetic == null
                         ? "背包放不下的部分保留待领，可用 /shop claim 领取。"
-                        : cosmetic.skin() ? "购买后请自备装备，在商店应用到主手。" : "购买后可在展柜展示，不发放实物。";
+                        : cosmetic.wings()
+                                ? "穿上鞘翅或普通添翼胸甲后，在商店换装。"
+                                : cosmetic.hat()
+                                        ? "戴好头盔或海龟壳后，在商店更换头部外观。"
+                                        : cosmetic.armor()
+                                                ? "穿好盔甲后，在商店一次更换所有兼容部位的外观。"
+                                                : cosmetic.skin()
+                                                        ? "购买后请自备装备，在商店应用到主手。"
+                                                        : "购买后可在展柜展示，不发放实物。";
         UiKit.label(
                 g,
                 font,
@@ -870,6 +908,10 @@ final class ShopScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (doubleClick && mode == Mode.REVIEW) return true;
+        if (mode == Mode.CATALOG && event.button() == 0 && canTryAt(event.x(), event.y())) {
+            dressingRoom(event);
+            return true;
+        }
         if (mode == Mode.CATALOG
                 && event.button() == 0
                 && gridBar.scrollable()
@@ -1029,6 +1071,17 @@ final class ShopScreen extends Screen {
         super.extractRenderState(g, x, y, delta);
     }
 
+    private boolean canTryAt(double x, double y) {
+        return !management
+                && chosenOffer != null
+                && chosenOffer.cosmetic() != null
+                && chosenOffer.cosmetic().skin()
+                && x >= layout.detailLeft()
+                && x < layout.right()
+                && y >= ShopLayout.TOP
+                && y < ShopLayout.TOP + layout.previewHeight() + 6;
+    }
+
     private void drawDetail(GuiGraphicsExtractor g, int x, int y) {
         ShopLayout l = layout;
         int top = ShopLayout.TOP, left = l.detailLeft() + 7, space = l.detailWidth() - 14;
@@ -1050,8 +1103,10 @@ final class ShopScreen extends Screen {
                 UiKit.PANEL);
         var item = preview(offer);
         if (!item.isEmpty()) {
-            WeaponSkinScreen.largeItem(g, item, ix, top + 8, side);
-            if (x >= ix && x < ix + side && y >= top + 8 && y < top + 8 + side)
+            UiKit.largeItem(g, item, ix, top + 8, side);
+            if (canTryAt(x, y)) {
+                g.setTooltipForNextFrame(Component.literal(offer.name() + " · 点击或拖动试穿"), x, y);
+            } else if (x >= ix && x < ix + side && y >= top + 8 && y < top + 8 + side)
                 g.setTooltipForNextFrame(font, item, x, y);
         }
         int title = l.titleY();

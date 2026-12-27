@@ -15,7 +15,8 @@
             "管理员输入 `/contribution admin` 选账户、调账、活动或运维。商品管理用 `/shop admin`。控制台省略开头的斜杠。旧 `bot_check` 只会显示数量，[清理步骤](page:permissions)已调整。",
             "兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。",
             "核对[拍卖与抽奖](page:commands-market)用的金额和领取方式。查看[称号命令](page:commands-honor)，输入 `/honor help` 查看佩戴方法。",
-            "拜访玩家、查找设施、报告故障、回顾服务器历史，见[社区命令](page:commands-community)。每周目标用 `/task challenge` 查看，市场资讯从 `/stock news` 进入。"
+            "拜访玩家、查找设施、报告故障、回顾服务器历史，见[社区命令](page:commands-community)。每周目标用 `/task challenge` 查看，市场资讯从 `/stock news` 进入。",
+            "在搜打撤世界输入 `/raid` 打开行动终端，`/raid vanilla` 可切到箱子菜单。详见[搜打撤命令](page:commands-raid)。"
           ]
         }
       ]

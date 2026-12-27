@@ -21,7 +21,7 @@ SERVER_KINDS = {"join", "leave", "online_time", "account_created", "daily_checki
                 "event_checkin", "activity_payout", "activity_score", "activity_support",
                 "wallet", "task", "auction", "shop_purchase", "shop_reject", "stock_trade", "stock_reject", "stock_dividend",
                 "ui_present", "company_hour", "company_dividend", "performance", "statistics_health",
-                "project_lifecycle", "project_hour", "project_redemption"}
+                "project_lifecycle", "project_hour", "project_redemption", "raid_order", "raid_result"}
 CLIENT_KINDS = {"client_ui_wait", "client_ui_visit", "client_ui_decode_error"}
 GROUPS = dict(interaction="交互", bulk="批量", engineering="工程", exploration="探索")
 INDUSTRIES = dict(construction_landscaping="土建园林", mining_metallurgy="采矿冶金",
@@ -36,6 +36,10 @@ WALLET = dict(CHECK_IN="日常签到", EVENT_CHECK_IN="活动签到", DEVELOP="�
               AUCTION_BID="拍卖托管", AUCTION_REFUND="拍卖退款", LOTTERY_DRAW="商店抽奖",
               ADMIN="管理调整", SPEND="消费", BONUS="奖励", EXTERNAL="扩展", TAX="税费")
 AUCTION_ACTIONS = dict(bid="出价", outbid="被超越", duplicate="未发放转退", claimed="领取退款", won="中标")
+RAID_THEMES = dict(depot="分拣中心", frost="霜港冷库", forge="熔芯铸造厂", other="其他场地")
+RAID_GUIDES = dict(EXIT="最近出口", PATROL="外围巡检", POWER="接通一侧", CORE="停机取证", UNKNOWN="无引导记录")
+RAID_ORDERS = dict(BUY="购买战备", SELL="单件回收", LIQUIDATE="批量回收", EXCHANGE="兑换到账")
+RAID_RESULTS = {"EXTRACTED", "DEAD", "ABANDONED", "TIMEOUT", "INTERRUPTED"}
 TASK_ACTIONS = dict(posted="发布", accepted="接取", abandoned="放弃", cancelled="撤回",
                     paid="奖励到账", refunded="退款到账")
 TASK_GOALS = dict(carrots="收割成熟胡萝卜", end_stone="挖掘末地石", wheat="收割成熟小麦",
@@ -199,6 +203,7 @@ class Report:
         self.wallet, self.shop, self.popular = (defaultdict(Counter) for _ in range(3))
         self.tasks, self.activity_pages = defaultdict(Counter), Counter()
         self.task_money, self.auctions = Counter(), Counter()
+        self.raid_orders, self.raid_groups = defaultdict(Counter), defaultdict(Counter)
         self.scores, self.sectors, self.by_rule = (defaultdict(Counter) for _ in range(3))
         self.trades, self.rejects = defaultdict(Counter), defaultdict(Counter)
         self.phases, self.redemptions = Counter(), Counter()
@@ -316,6 +321,14 @@ class Report:
                 elif (value >= 0 if flow in ("TASK_POST", "TASK_FEE") else value <= 0):
                     bucket = "unknown"
                 self.task_money[bucket] += value
+        elif kind == "raid_order":
+            action = token(row, "action")
+            delta = number(row, "delta", -(2**31), 2**31 - 1)
+            number(row, "credits", 0, 2**31 - 1)
+            require(action in RAID_ORDERS and delta != 0 and (action == "BUY") == (delta < 0))
+            add(self.raid_orders[action], delta=delta)
+        elif kind == "raid_result":
+            self.raid_result(row)
         elif kind == "auction":
             action = token(row, "action")
             require(action in AUCTION_ACTIONS)
@@ -400,6 +413,37 @@ class Report:
                 self.activity_pages[mode] += 1
         self.players[kind].add(pid)
 
+    def raid_result(self, row):
+        theme, guide, outcome = (token(row, k) for k in ("theme", "guide", "outcome"))
+        require(theme in RAID_THEMES and guide in RAID_GUIDES and outcome in RAID_RESULTS)
+        party, contested = number(row, "party", 1, 6), flag(row, "contested")
+        require(party > 1 or not contested)
+        mode = "争夺" if contested else "合作" if party > 1 else "单人"
+        earned, bonus = number(row, "earned"), number(row, "first_bonus")
+        kit, loss = number(row, "kit_value"), number(row, "lost_value")
+        cargo, value = number(row, "carried", 0, 14), number(row, "cargo_value")
+        ticks, kills = number(row, "ticks", 0, 14_400), number(row, "kills")
+        stations, core = number(row, "stations", 0, 2), flag(row, "core")
+        equipped = flag(row, "equipped")
+        number(row, "credits", 0, 2**31 - 1)
+        won, interrupted = outcome == "EXTRACTED", outcome == "INTERRUPTED"
+        require(bonus <= earned and (won or not earned) and loss <= kit)
+        require(not interrupted or loss == 0)
+        require(won or interrupted or loss == kit)
+        require(not equipped or kit > 0)
+        observed = guide != "UNKNOWN"
+        # Only aggregate validated fixed labels. Do not use notes, player IDs or raw field values.
+        for key in ["全部", mode, RAID_THEMES[theme], RAID_GUIDES[guide]]:
+            group = self.raid_groups[key]
+            group[outcome] += 1
+            if interrupted:
+                continue
+            add(group, earned=earned, bonus=bonus, kit=kit, loss=loss, equipped=int(equipped),
+                recovered=value if won else 0, brought=cargo if won else 0)
+            if observed:
+                group.update(observed=1, ticks=ticks, kills=kills, stations=stations, cores=int(core),
+                             lost_cargo=value if not won else 0)
+
     def client(self, kind, row):
         name = SURFACES.get(token(row, "surface"), "其他")
         if kind == "client_ui_wait":
@@ -483,9 +527,9 @@ class Report:
                     "在线含挂机，只累加新增秒数。计分人数只含实际增加行为进度的玩家。"])
         active = set().union(*(self.players[t] for t in ("join", "online_time", "earned", "daily_checkin",
                              "event_checkin", "shop_purchase", "stock_trade", "ui_present", "task_active",
-                             "auction_active")))
+                             "auction_active", "raid_order", "raid_result")))
         if active:
-            out.append(f"\n观察到 {len(active)} 名活跃玩家，按进服、在线、有效计分、签到、主动操作任务或拍卖、成交或收到界面中的任一项计入。")
+            out.append(f"\n观察到 {len(active)} 名活跃玩家，按进服、在线、有效计分、签到、主动操作任务或拍卖、搜打撤结算或战备交易、成交或收到界面中的任一项计入。")
         if k["online_time"]:
             out.append(f"\n累计在线 {a['online_time'] / 3600:.2f} 人时（{a['online_time']} 秒）。")
         labels = {"join": "进入服务器", "online_time": "在线记录", "earned": "有效行为计分",
@@ -513,6 +557,7 @@ class Report:
                 delta = -m["TASK_POST"] - m["TASK_REFUND"] - m["transfer"]
                 out.append(f"按本批流水推算，委托本金托管净增 {delta} 点（含待领）。"
                            "仅在全服同窗、无漏记时成立。负数可来自以前的委托。")
+        self.raid_report(out)
         if self.auctions or "拍卖托管" in self.wallet or "拍卖退款" in self.wallet:
             out.extend(["", "### 拍卖", ""])
             if self.auctions:
@@ -608,6 +653,37 @@ class Report:
         self.performance(out)
         self.interfaces(out)
         return "\n".join(out).rstrip() + "\n"
+
+    def raid_report(self, out):
+        if not self.raid_orders and not self.raid_groups:
+            return
+        out.extend(["", "## 搜打撤与战备点", "",
+                    "按个人结算统计，同一场多人分别计数。中断退装单列，撤离率分母不含中断。"
+                    "各行分别按模式、场地和出发时选择的引导切分，勿跨行加总。引导不代表实际路线。"])
+        total = self.raid_groups.get("全部", Counter())
+        rows, field = [], []
+        for label in ["全部", "单人", "合作", "争夺", *RAID_THEMES.values(), *RAID_GUIDES.values()]:
+            group = self.raid_groups.get(label)
+            if not group:
+                continue
+            n, wins = group["n"], group["EXTRACTED"]
+            rows.append((label, n, wins, group["DEAD"], group["ABANDONED"], group["TIMEOUT"],
+                         group["INTERRUPTED"], rate(wins, n), rate(group["equipped"], n)))
+            seen = group["observed"]
+            if seen:
+                field.append((label, seen, f"{group['ticks'] / seen / 20:.1f}", group["kills"],
+                              group["stations"], group["cores"], group["lost_cargo"]))
+        table(out, "分组 出击 撤离 阵亡 放弃或掉线 超时 中断 撤离率 带武器或防具率", rows)
+        table(out, "分组 有现场数据 人均游戏秒 击倒 接电 停机 遗失物资估值", field)
+        if rows:
+            out.append(f"共带回 {total['brought']} 件，按回收报价估值 {total['recovered']}，"
+                       f"带入配装标价 {total['kit']}，其中消耗或遗失标价 {total['loss']}。"
+                       "两项估值均不计现金流。时长按每秒 20 游戏刻折算，不含装配。")
+        table(out, "交易 笔数 战备点变化", [(label, self.raid_orders[k]["n"], self.raid_orders[k]["delta"])
+              for k, label in RAID_ORDERS.items() if k in self.raid_orders])
+        net = total["earned"] + sum(v["delta"] for v in self.raid_orders.values())
+        out.append(f"行动奖励 {total['earned']} 战备点（含首撤 {total['bonus']}），"
+                   f"合并交易后净变化 {net:+} 战备点。兑换消耗的贡献值只在贡献值流水统计。")
 
     def project_report(self, out, stamp):
         if not (self.phases or self.project_quotes or self.redemptions):

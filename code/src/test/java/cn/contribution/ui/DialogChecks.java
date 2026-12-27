@@ -851,9 +851,6 @@ public final class DialogChecks {
             for (var c : Cosmetic.catalog().values()) {
                 if (!c.skin()) continue;
                 checkPreview(DialogSprites.cosmetic(c), index.get(c.key()).getAsString());
-                checkPreview(
-                        DialogSprites.legacy(c.family(), c.name()),
-                        index.get(c.key()).getAsString());
             }
             for (var toy : FunItems.catalog()) {
                 var offer =

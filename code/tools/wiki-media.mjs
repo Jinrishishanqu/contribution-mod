@@ -24,6 +24,9 @@ export async function loadMedia(root) {
   for (const {key} of cosmetics.filter(item => item.key.startsWith('skin/hat/'))) {
     catalog.icons[key] = {src:'assets/images/armor/'+key.split('/').at(-1)+'.png',kind:'model',width:16,height:16};
   }
+  for (const {key} of cosmetics.filter(item => item.key.startsWith('skin/elytra/'))) {
+    catalog.icons[key] = {src:'assets/images/wings/'+key.split('/').at(-1)+'.png',kind:'model',width:32,height:32};
+  }
   const variants = cosmetics
     .filter(item => item.key.includes('/atlas_')).map(item => item.key.slice(5).replace('/atlas_', '/'));
   for (const id of [...variants,'fun/sugar_die','fun/sun_coin','fun/star_prism','fun/wind_chime']) {

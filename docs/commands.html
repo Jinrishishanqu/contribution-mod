@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="输入命令片段、用途或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载[命令工作簿](file:commands.xlsx)。"><title>命令速查 · 贡献值维基 0.12.1</title>
+<meta name="description" content="输入命令片段、用途或权限查找，例如“持仓”“/shop equip”“管理员”。也可以下载[命令工作簿](file:commands.xlsx)。"><title>命令速查 · 贡献值维基 1.0.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="commands"><a class="skip-link" href="#commands">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="#commands" data-members="commands commands-contribution commands-checkin commands-task commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,13 +19,14 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+<a href="raid.html#raid" data-page="raid">搜打撤</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -50,6 +51,7 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -72,6 +74,7 @@
 <a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
 <a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
 <a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
 <a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
 <a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
 <a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
@@ -103,7 +106,7 @@
           <details class="small-toc"><summary>本页目录</summary><a href="#commands-all">全部命令路径</a><a href="#commands-modules">按用途查阅</a><a href="#commands-入门">从哪里开始</a><a href="#commands-语法">怎样读懂参数</a><a href="#commands-参见">权限不足或执行失败</a></details>
 
           <section class="wiki-section" id="commands-all"><h2>全部命令路径</h2>
-<nav class="families" aria-label="分组命令"><a href="commands-contribution.html#commands-contribution">贡献值命令</a><a href="commands-account.html#commands-account">账户管理命令</a><a href="commands-checkin.html#commands-checkin">签到命令</a><a href="commands-stock.html#commands-stock">股票命令</a><a href="commands-shop.html#commands-shop">商店命令</a><a href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a><a href="commands-task.html#commands-task">任务命令</a><a href="commands-market.html#commands-market">拍卖与抽奖命令</a><a href="commands-honor.html#commands-honor">称号命令</a><a href="commands-community.html#commands-community">社区命令</a></nav><div class="toolbar"><label for="search">筛选命令</label><select id="command-role" aria-label="命令用途"><option value="">全部命令</option><option value="0">玩家常用</option><option value="1">管理操作</option><option value="2">兼容写法</option><option value="3">界面与回执</option></select><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>
+<nav class="families" aria-label="分组命令"><a href="commands-contribution.html#commands-contribution">贡献值命令</a><a href="commands-account.html#commands-account">账户管理命令</a><a href="commands-checkin.html#commands-checkin">签到命令</a><a href="commands-stock.html#commands-stock">股票命令</a><a href="commands-shop.html#commands-shop">商店命令</a><a href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a><a href="commands-task.html#commands-task">任务命令</a><a href="commands-market.html#commands-market">拍卖与抽奖命令</a><a href="commands-honor.html#commands-honor">称号命令</a><a href="commands-community.html#commands-community">社区命令</a><a href="commands-raid.html#commands-raid">搜打撤命令</a></nav><div class="toolbar"><label for="search">筛选命令</label><select id="command-role" aria-label="命令用途"><option value="">全部命令</option><option value="0">玩家常用</option><option value="1">管理操作</option><option value="2">兼容写法</option><option value="3">界面与回执</option></select><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>
 <h3 class="cmd-group">服务器大事记<span class="cmd-group-count">21 条</span></h3>
 <div class="cmd-list">
 <article class="cmd" id="cmd-chronicle" data-role="0" data-search="服务器大事记 /chronicle 玩家常用 · 打开服务器大事记。 玩家 /chronicle 按发生日期倒序浏览，显示北京时间。 ">
@@ -1950,13 +1953,13 @@
 </div>
 <h3 class="cmd-group">称号<span class="cmd-group-count">11 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-honor" data-role="0" data-search="称号 /honor 玩家常用 · 查看自己的称号和佩戴状态。 玩家 /honor 称号只在名片和展柜展示，可随时摘下。 ">
+<article class="cmd" id="cmd-honor" data-role="0" data-search="称号 /honor 玩家常用 · 查看自己的称号和佩戴状态。 玩家 /honor 称号显示在头顶名牌、名片和展柜，可随时摘下。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/honor</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 查看自己的称号和佩戴状态。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/honor</code></dd>
-<dt>使用说明</dt><dd>称号只在名片和展柜展示，可随时摘下。</dd>
+<dt>使用说明</dt><dd>称号显示在头顶名牌、名片和展柜，可随时摘下。</dd>
 </dl>
 
 </article>
@@ -2000,13 +2003,13 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>key: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" id="cmd-honor-equip-key" data-role="0" data-search="称号 /honor equip &lt;key&gt; 玩家常用 · 佩戴自己已解锁的称号。 玩家 /honor equip spark 与商店称号共用一个展示位，失去排行资格后暂停展示。 key: 单词（不能含空格）;">
+<article class="cmd" id="cmd-honor-equip-key" data-role="0" data-search="称号 /honor equip &lt;key&gt; 玩家常用 · 佩戴自己已解锁的称号。 玩家 /honor equip spark 与商店称号共用一个展示位。称号和玩家名整体居中，失去排行资格后暂停展示。未装模组时优先显示原版队伍名牌。 key: 单词（不能含空格）;">
 <h3 class="cmd-head"><code class="cmd-syntax">/honor equip &lt;key&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 佩戴自己已解锁的称号。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/honor equip spark</code></dd>
-<dt>使用说明</dt><dd>与商店称号共用一个展示位，失去排行资格后暂停展示。</dd>
+<dt>使用说明</dt><dd>与商店称号共用一个展示位。称号和玩家名整体居中，失去排行资格后暂停展示。未装模组时优先显示原版队伍名牌。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>key: 单词（不能含空格）;</code></details>
 </article>
@@ -2726,15 +2729,38 @@
 <details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">商店<span class="cmd-group-count">22 条</span></h3>
+<h3 class="cmd-group">搜打撤<span class="cmd-group-count">2 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-shop" data-role="0" data-search="商店 /shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /shop 启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、ctrl+f 搜索、排序和付款前核对。 ">
+<article class="cmd" id="cmd-raid" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅行动终端。局内查看携行袋、撤离要求和剩余时间。 玩家 /raid 仅在标记为搜打撤的单维度虚空世界可用。未安装模组的客户端使用箱子菜单。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/raid</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开集结大厅行动终端。局内查看携行袋、撤离要求和剩余时间。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/raid</code></dd>
+<dt>使用说明</dt><dd>仅在标记为搜打撤的单维度虚空世界可用。未安装模组的客户端使用箱子菜单。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-raid-vanilla" data-role="0" data-search="搜打撤 /raid vanilla 玩家常用 · 强制使用箱子版行动终端。 玩家 /raid vanilla 可用于检查原版菜单。只用左键选择，不能拿走展示物。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/raid vanilla</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 强制使用箱子版行动终端。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/raid vanilla</code></dd>
+<dt>使用说明</dt><dd>可用于检查原版菜单。只用左键选择，不能拿走展示物。</dd>
+</dl>
+
+</article>
+</div>
+<h3 class="cmd-group">商店<span class="cmd-group-count">25 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-shop" data-role="0" data-search="商店 /shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /shop 启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、鞘翅、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、ctrl+f 搜索、排序和付款前核对。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/shop</code></dd>
-<dt>使用说明</dt><dd>启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、Ctrl+F 搜索、排序和付款前核对。</dd>
+<dt>使用说明</dt><dd>启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、鞘翅、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、Ctrl+F 搜索、排序和付款前核对。</dd>
 </dl>
 
 </article>
@@ -2758,13 +2784,13 @@
 </dl>
 
 </article>
-<article class="cmd" id="cmd-shop-equip-id" data-role="0" data-search="商店 /shop equip &lt;id&gt; 玩家常用 · 装备已购外观或展示小物。 玩家 /shop equip 1 先停止使用主手物品，再手持一件对应的原版装备。盔甲套装按套解锁，逐件拿在主手应用，支持海龟壳和普通添翼胸甲。先换装再添翼也会保留套装外观。独立头饰只适用于普通头盔或海龟壳。弓、弩、钓鱼竿和重锤分别匹配，弓和弩不能混用。趣味实物直接手持右键使用。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-equip-id" data-role="0" data-search="商店 /shop equip &lt;id&gt; 玩家常用 · 装备已购外观或展示小物。 玩家 /shop equip 1 穿好盔甲后一次更换所有兼容部位，支持普通添翼胸甲和海龟壳。独立头饰只换头部，鞘翅款式只换当前穿戴的翼面。武器和工具请停止使用并拿在主手。保持目标装备不变直到收到结果。已购款式可重复使用。转送装备不会转移解锁。每 6000 游戏刻检查双手和穿戴栏，未解锁的外观会被还原。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop equip &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 装备已购外观或展示小物。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/shop equip 1</code></dd>
-<dt>使用说明</dt><dd>先停止使用主手物品，再手持一件对应的原版装备。盔甲套装按套解锁，逐件拿在主手应用，支持海龟壳和普通添翼胸甲。先换装再添翼也会保留套装外观。独立头饰只适用于普通头盔或海龟壳。弓、弩、钓鱼竿和重锤分别匹配，弓和弩不能混用。趣味实物直接手持右键使用。</dd>
+<dt>使用说明</dt><dd>穿好盔甲后一次更换所有兼容部位，支持普通添翼胸甲和海龟壳。独立头饰只换头部，鞘翅款式只换当前穿戴的翼面。武器和工具请停止使用并拿在主手。保持目标装备不变直到收到结果。已购款式可重复使用。转送装备不会转移解锁。每 6000 游戏刻检查双手和穿戴栏，未解锁的外观会被还原。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
@@ -2798,23 +2824,53 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>orderId: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" id="cmd-shop-preview-id" data-role="0" data-search="商店 /shop preview &lt;id&gt; 玩家常用 · 预览外观或实物，查看商品说明和价格。 玩家 /shop preview 1 按当前服务器的商品编号选择。动态皮肤预览使用对应款式模型，盔甲预览展示整套外观，独立头饰只试戴头部，原版客户端请加载同版资源包。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-preview-id" data-role="0" data-search="商店 /shop preview &lt;id&gt; 玩家常用 · 预览外观或实物，查看商品说明和价格。 玩家 /shop preview 1 按当前服务器的商品编号选择。动态皮肤预览使用对应款式模型，盔甲预览展示整套外观，独立头饰只试戴头部。专用商店中按住商品图拖动可旋转试穿人偶，鞘翅可切换展翅和收翅。原版客户端请加载同版资源包。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop preview &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 预览外观或实物，查看商品说明和价格。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/shop preview 1</code></dd>
-<dt>使用说明</dt><dd>按当前服务器的商品编号选择。动态皮肤预览使用对应款式模型，盔甲预览展示整套外观，独立头饰只试戴头部，原版客户端请加载同版资源包。</dd>
+<dt>使用说明</dt><dd>按当前服务器的商品编号选择。动态皮肤预览使用对应款式模型，盔甲预览展示整套外观，独立头饰只试戴头部。专用商店中按住商品图拖动可旋转试穿人偶，鞘翅可切换展翅和收翅。原版客户端请加载同版资源包。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
-<article class="cmd" id="cmd-shop-restore" data-role="0" data-search="商店 /shop restore 玩家常用 · 还原当前主手物品的外观。 玩家 /shop restore 先停止使用主手物品。还原主手一件，保留已购权益、名称、耐久、附魔、盔甲纹饰、染色和弩中已装填的弹药。 ">
+<article class="cmd" id="cmd-shop-restore" data-role="0" data-search="商店 /shop restore 玩家常用 · 还原当前主手物品的外观。 玩家 /shop restore 先停止使用主手物品。只还原主手一件，保留已购权益、名称、耐久、附魔和弩中已装填的弹药。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop restore</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 还原当前主手物品的外观。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/shop restore</code></dd>
-<dt>使用说明</dt><dd>先停止使用主手物品。还原主手一件，保留已购权益、名称、耐久、附魔、盔甲纹饰、染色和弩中已装填的弹药。</dd>
+<dt>使用说明</dt><dd>先停止使用主手物品。只还原主手一件，保留已购权益、名称、耐久、附魔和弩中已装填的弹药。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-shop-restore-head" data-role="0" data-search="商店 /shop restore head 玩家常用 · 只还原当前头部的商店皮肤。 玩家 /shop restore head 恢复所戴头盔或海龟壳的原有外观，其他装备不变。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop restore head</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 只还原当前头部的商店皮肤。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop restore head</code></dd>
+<dt>使用说明</dt><dd>恢复所戴头盔或海龟壳的原有外观，其他装备不变。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-shop-restore-wings" data-role="0" data-search="商店 /shop restore wings 玩家常用 · 只还原当前穿戴的鞘翅外观。 玩家 /shop restore wings 适用于鞘翅和普通添翼胸甲。保留胸甲的商店套装、耐久、附魔和滑翔能力。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop restore wings</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 只还原当前穿戴的鞘翅外观。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop restore wings</code></dd>
+<dt>使用说明</dt><dd>适用于鞘翅和普通添翼胸甲。保留胸甲的商店套装、耐久、附魔和滑翔能力。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-shop-restore-worn" data-role="0" data-search="商店 /shop restore worn 玩家常用 · 还原所有正在穿戴的商店皮肤，包括头饰和鞘翅。 玩家 /shop restore worn 跳过空位和没有商店皮肤的装备。保留染色、纹饰、附魔和添翼能力，主手不变。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/shop restore worn</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 还原所有正在穿戴的商店皮肤，包括头饰和鞘翅。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/shop restore worn</code></dd>
+<dt>使用说明</dt><dd>跳过空位和没有商店皮肤的装备。保留染色、纹饰、附魔和添翼能力，主手不变。</dd>
 </dl>
 
 </article>
@@ -2858,13 +2914,13 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>player: 玩家选择器;</code></details>
 </article>
-<article class="cmd" id="cmd-shop-try-id" data-role="0" data-search="商店 /shop try &lt;id&gt; 玩家常用 · 用私人旋转人偶试穿装备皮肤。 玩家 /shop try 12 用商店中的皮肤编号。无需持有装备或解锁，免扣费。人偶在前方约 3 格出现，正常服速下约 12 秒后消失。原版客户端请加载同版外观资源包。 id: longarg(1);">
+<article class="cmd" id="cmd-shop-try-id" data-role="0" data-search="商店 /shop try &lt;id&gt; 玩家常用 · 用私人旋转人偶试穿装备皮肤。 玩家 /shop try 12 用商店中的皮肤编号。无需持有装备或解锁，免扣费。人偶在前方约 3 格出现，正常服速下约 12 秒后消失。试穿鞘翅从背面开始。原版客户端请加载同版外观资源包。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop try &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 用私人旋转人偶试穿装备皮肤。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/shop try 12</code></dd>
-<dt>使用说明</dt><dd>用商店中的皮肤编号。无需持有装备或解锁，免扣费。人偶在前方约 3 格出现，正常服速下约 12 秒后消失。原版客户端请加载同版外观资源包。</dd>
+<dt>使用说明</dt><dd>用商店中的皮肤编号。无需持有装备或解锁，免扣费。人偶在前方约 3 格出现，正常服速下约 12 秒后消失。试穿鞘翅从背面开始。原版客户端请加载同版外观资源包。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
@@ -3987,39 +4043,6 @@
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">武器皮肤<span class="cmd-group-count">3 条</span></h3>
-<div class="cmd-list">
-<article class="cmd" id="cmd-weapon_skin-page-token-index" data-role="3" data-search="武器皮肤 /weapon_skin page &lt;token&gt; &lt;index&gt; 界面与回执 · 旧原初物品的原版选款列表内部翻页。 玩家，需先右键旧原初物品打开界面 /weapon_skin page &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为零起始页号或当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin page &lt;token&gt; &lt;index&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 旧原初物品的原版选款列表内部翻页。</dd>
-<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
-<dt>模板</dt><dd><code class="example">/weapon_skin page &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
-<dt>使用说明</dt><dd>token 由服务端发放，index 为零起始页号或当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
-</article>
-<article class="cmd" id="cmd-weapon_skin-preview-token-index" data-role="3" data-search="武器皮肤 /weapon_skin preview &lt;token&gt; &lt;index&gt; 界面与回执 · 原版对话界面内部显示真实成品图标预览，不消耗原初物品。 玩家，需先右键旧原初物品打开界面 /weapon_skin preview &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为当前类别外观序号。校验完整主手组件。预览 `esc` 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。 token: 单词（不能含空格）; index: integer(0);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin preview &lt;token&gt; &lt;index&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 原版对话界面内部显示真实成品图标预览，不消耗原初物品。</dd>
-<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
-<dt>模板</dt><dd><code class="example">/weapon_skin preview &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
-<dt>使用说明</dt><dd>token 由服务端发放，index 为当前类别外观序号。校验完整主手组件。预览 <code>Esc</code> 返回该皮肤所在列表页，关闭直接退出。外观需要资源包。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
-</article>
-<article class="cmd" id="cmd-weapon_skin-select-token-index" data-role="3" data-search="武器皮肤 /weapon_skin select &lt;token&gt; &lt;index&gt; 界面与回执 · 确认旧原初物品的一次性外观选择，原版和专用界面均使用此入口。 玩家，需先右键旧原初物品打开界面 /weapon_skin select &lt;会话令牌&gt; &lt;序号&gt; token 由服务端发放，index 为当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。 token: 单词（不能含空格）; index: integer(0);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weapon_skin select &lt;token&gt; &lt;index&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 确认旧原初物品的一次性外观选择，原版和专用界面均使用此入口。</dd>
-<dt>权限</dt><dd>玩家，需先右键旧原初物品打开界面</dd>
-<dt>模板</dt><dd><code class="example">/weapon_skin select &lt;会话令牌&gt; &lt;序号&gt;</code></dd>
-<dt>使用说明</dt><dd>token 由服务端发放，index 为当前类别外观序号。校验完整主手组件，定型后不能再改。不是生成或任意改名命令。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; index: integer(0);</code></details>
-</article>
-</div>
 <h3 class="cmd-group">服务器周报<span class="cmd-group-count">6 条</span></h3>
 <div class="cmd-list">
 <article class="cmd" id="cmd-weekly" data-role="0" data-search="服务器周报 /weekly 玩家常用 · 阅读最新一期周报。 玩家 /weekly 首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。 ">
@@ -4089,6 +4112,7 @@
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-account.html#commands-account">账户管理命令</a></div><p>从 <code>/contribution admin</code> 进入账户或调账分组，给指定玩家补发或扣回贡献值，并用原请求编号核对结果。</p></div></div>
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-checkin.html#commands-checkin">签到命令</a></div><p><code>/contribution help</code> 可查看签到入口。每天累计在线达标后自动签到，活动奖励需要在指定日期内手动领取。</p></div></div>
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-task.html#commands-task">任务命令</a></div><p>用 <code>/task</code> 打开大厅，<code>/task help</code> 查命令。先看目标和截止时间，再接取、发布或撤回委托。</p></div></div>
+<div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-raid.html#commands-raid">搜打撤命令</a></div><p>在搜打撤世界打开行动终端。大厅可查看配装和出击，局内可切换导航、整理携行袋和确认放弃。</p></div></div>
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-community.html#commands-community">社区命令</a></div><p>从贡献值首页进入「服务器社区」。本页用 Steve 和示例编号演示，使用时请换成实际名称或编号。</p></div></div>
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-stock.html#commands-stock">股票命令</a></div><p>用 <code>/stock</code> 查行情，<code>/stock help</code> 查看常用操作。帮助中点青色文字直接查看，点金色文字只填入命令。交易命令发出后会直接尝试成交。</p></div></div>
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop.html#commands-shop">商店命令</a></div><p>用 <code>/shop</code> 打开商店，<code>/shop help</code> 查看常用命令。帮助里的青色文字可直接查看，金色文字只填入聊天栏，核对后再发送。</p></div></div>
@@ -4097,7 +4121,7 @@
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a></div><p>管理员用 <code>/shop admin</code> 管理商品。<code>/shop help</code> 列出你有权限使用的常用操作。新建前先决定用表单逐项核对，还是直接从主手样品上架。</p></div></div>
 </div></section>
 <section class="wiki-section" id="commands-入门"><h2>从哪里开始</h2>
-<ul><li>进游戏后用 <code>/contribution help</code>、<code>/task help</code>、<code>/stock help</code>、<code>/shop help</code>。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。</li><li>查自己的购买记录，输入 <code>/contribution history type=SHOP_BUY</code>。管理员查全服购买记录，在条件前加 <code>*</code> 和一个空格。</li><li>管理员输入 <code>/contribution admin</code> 选账户、调账、活动或运维。商品管理用 <code>/shop admin</code>。控制台省略开头的斜杠。旧 <code>bot_check</code> 只会显示数量，<a class="wikilink" href="permissions.html#permissions">清理步骤</a>已调整。</li><li>兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。</li><li>核对<a class="wikilink" href="commands-market.html#commands-market">拍卖与抽奖</a>用的金额和领取方式。查看<a class="wikilink" href="commands-honor.html#commands-honor">称号命令</a>，输入 <code>/honor help</code> 查看佩戴方法。</li><li>拜访玩家、查找设施、报告故障、回顾服务器历史，见<a class="wikilink" href="commands-community.html#commands-community">社区命令</a>。每周目标用 <code>/task challenge</code> 查看，市场资讯从 <code>/stock news</code> 进入。</li></ul></section>
+<ul><li>进游戏后用 <code>/contribution help</code>、<code>/task help</code>、<code>/stock help</code>、<code>/shop help</code>。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。</li><li>查自己的购买记录，输入 <code>/contribution history type=SHOP_BUY</code>。管理员查全服购买记录，在条件前加 <code>*</code> 和一个空格。</li><li>管理员输入 <code>/contribution admin</code> 选账户、调账、活动或运维。商品管理用 <code>/shop admin</code>。控制台省略开头的斜杠。旧 <code>bot_check</code> 只会显示数量，<a class="wikilink" href="permissions.html#permissions">清理步骤</a>已调整。</li><li>兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。</li><li>核对<a class="wikilink" href="commands-market.html#commands-market">拍卖与抽奖</a>用的金额和领取方式。查看<a class="wikilink" href="commands-honor.html#commands-honor">称号命令</a>，输入 <code>/honor help</code> 查看佩戴方法。</li><li>拜访玩家、查找设施、报告故障、回顾服务器历史，见<a class="wikilink" href="commands-community.html#commands-community">社区命令</a>。每周目标用 <code>/task challenge</code> 查看，市场资讯从 <code>/stock news</code> 进入。</li><li>在搜打撤世界输入 <code>/raid</code> 打开行动终端，<code>/raid vanilla</code> 可切到箱子菜单。详见<a class="wikilink" href="commands-raid.html#commands-raid">搜打撤命令</a>。</li></ul></section>
 <section class="wiki-section" id="commands-语法"><h2>怎样读懂参数</h2>
 <p>把 <code>/stock check &lt;symbol&gt; &lt;range&gt;</code> 中的 <code>&lt;symbol&gt;</code> 换成市场上显示的编号，把 <code>&lt;range&gt;</code> 换成 <code>month</code>。假设编号是 54，输入下面这条就能查询近 30 日走势。</p>
 <pre class="code" data-language="mcfunction"><code>/stock check 54 month</code></pre>

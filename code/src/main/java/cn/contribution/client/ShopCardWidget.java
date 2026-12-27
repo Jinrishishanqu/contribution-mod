@@ -49,6 +49,7 @@ final class ShopCardWidget extends AbstractWidget {
                         : !next.listed() ? "已下架" : next.price() + " 点";
         color = next.owned() ? UiKit.JADE : next.listed() ? UiKit.GOLD : UiKit.RED;
         boolean armor = next.cosmetic() != null && next.cosmetic().armor();
+        boolean wings = next.cosmetic() != null && next.cosmetic().wings();
         boolean hat = next.cosmetic() != null && next.cosmetic().hat();
         setMessage(
                 Component.literal(
@@ -57,11 +58,14 @@ final class ShopCardWidget extends AbstractWidget {
                                 + status
                                 + "  #"
                                 + next.id()
-                                + (hat
-                                        ? "\n独立头饰 · 主手持头盔或海龟壳"
-                                        : armor ? "\n整套解锁四部位 · 主手逐件换装" : "")));
+                                + (wings
+                                        ? "\n鞘翅或普通添翼胸甲 · 只换翅膀"
+                                        : hat
+                                                ? "\n独立头饰 · 戴上头盔或海龟壳"
+                                                : armor ? "\n整套解锁四部位 · 穿戴栏一键换装" : "")));
         setTooltip(
-                hat
+                wings
+                                || hat
                                 || armor
                                 || font.width(next.name()) > width - 8
                                 || font.width(status) > width - 8
@@ -99,7 +103,7 @@ final class ShopCardWidget extends AbstractWidget {
         int side = Math.min(height - 34, width - 12);
         if (!item.isEmpty()) {
             int ix = getX() + (width - side) / 2;
-            WeaponSkinScreen.largeItem(g, item, ix, getY() + (height - 26 - side) / 2, side);
+            UiKit.largeItem(g, item, ix, getY() + (height - 26 - side) / 2, side);
         }
         center(g, offer.name(), getBottom() - 25, selected ? UiKit.GOLD : UiKit.TEXT);
         center(g, status, getBottom() - 13, color);

@@ -21,17 +21,9 @@ public final class ContributionClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientUiMonitor.initialize();
+        RaidScreen.register();
         StockAnalysisScreen.register();
         HubKeys.register();
-        ClientPlayNetworking.registerGlobalReceiver(
-                cn.contribution.items.WeaponSkinPayload.TYPE,
-                (payload, context) ->
-                        context.client()
-                                .execute(
-                                        () ->
-                                                ClientUiMonitor.apply(
-                                                        UiPage.SKINS,
-                                                        () -> WeaponSkinScreen.receive(payload))));
         cn.contribution.ContributionMod.LOGGER.info(
                 "CONTRIBUTION_CLIENT_READY version={}",
                 cn.contribution.network.VersionCompatibility.local().modVersion());
@@ -62,12 +54,16 @@ public final class ContributionClient implements ClientModInitializer {
                                                             false);
                                     });
                 });
+        ClientPlayNetworking.registerGlobalReceiver(
+                cn.contribution.title.TitleLabelPayload.TYPE,
+                (payload, context) -> ClientTitleLabels.receive(payload));
         ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> {
                     ClientUiMonitor.disconnected();
                     StockScreen.clear();
                     ClientDiagnostics.disconnected();
                     ShopScreen.clearPreviews();
+                    ClientTitleLabels.clear();
                 });
         ClientPlayNetworking.registerGlobalReceiver(
                 StockSnapshotPayload.TYPE,

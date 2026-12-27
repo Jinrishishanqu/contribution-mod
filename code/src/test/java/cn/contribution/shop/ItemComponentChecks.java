@@ -60,6 +60,7 @@ public final class ItemComponentChecks {
             if (database.start().join() != DatabaseState.AVAILABLE)
                 throw new AssertionError("V18 migration");
             RewardConfigGuard.initialize(database, config).join();
+            SkinAuditChecks.verify(database, stack);
             var service = new ShopService(database, config);
             var created =
                     service.create(
@@ -90,6 +91,13 @@ public final class ItemComponentChecks {
                                     "test",
                                     ""))
                     .join();
+            var raidConfig = new ServerConfig();
+            raidConfig.raidWorld = true;
+            var raidShop = new ShopService(database, raidConfig);
+            if (!raidShop.buy(player, String.valueOf(created.id()), 1, UUID.randomUUID())
+                    .join()
+                    .contains("生电服"))
+                throw new AssertionError("Physical product purchased on raid backend");
             if (!service.buy(player, String.valueOf(created.id()), 2, order)
                     .join()
                     .startsWith("购买成功")) throw new AssertionError("Purchase rejected");
@@ -106,6 +114,11 @@ public final class ItemComponentChecks {
                                     "minecraft:diamond_sword"),
                             null)
                     .join();
+            if (!new cn.contribution.reward.DeliveryService(database, false)
+                    .pending(player)
+                    .join()
+                    .contains("生电服"))
+                throw new AssertionError("Physical deliveries leaked into raid backend");
             String pending =
                     database.transaction(
                                     connection -> {

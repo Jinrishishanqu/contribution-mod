@@ -18,7 +18,6 @@ import java.util.Map;
 /** Text-object sprites for vanilla dialogs. No client registries or image loading on the server. */
 public final class DialogSprites {
     private static final Map<String, AtlasSprite> SPRITES = load();
-    private static final Map<String, Cosmetic> LEGACY = legacySkins();
 
     private DialogSprites() {}
 
@@ -44,18 +43,6 @@ public final class DialogSprites {
             throw new IllegalStateException("Cannot load dialog sprites", e);
         }
         return Map.copyOf(sprites);
-    }
-
-    private static Map<String, Cosmetic> legacySkins() {
-        var skins = new HashMap<String, Cosmetic>();
-        for (var cosmetic : Cosmetic.catalog().values()) {
-            if (cosmetic.skin()) skins.put(cosmetic.family() + "/" + cosmetic.name(), cosmetic);
-        }
-        return Map.copyOf(skins);
-    }
-
-    public static Component legacy(String family, String name) {
-        return cosmetic(LEGACY.get(family + "/" + name));
     }
 
     static Component item(String id, String fallback) {

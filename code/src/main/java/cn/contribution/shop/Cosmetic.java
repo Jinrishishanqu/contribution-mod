@@ -14,7 +14,7 @@ public record Cosmetic(
         String key, String name, String category, int price, String description, String icon) {
     private static final Pattern KEY =
             Pattern.compile(
-                    "(skin/(sword|axe|pickaxe|hoe|shovel|spear|bow|crossbow|fishing_rod|mace|armor|hat)|vanity)/[a-z0-9_]+");
+                    "(skin/(sword|axe|pickaxe|hoe|shovel|spear|bow|crossbow|fishing_rod|mace|armor|hat|elytra)|vanity)/[a-z0-9_]+");
     private static final Map<String, Cosmetic> CATALOG = load();
 
     public static Map<String, Cosmetic> catalog() {
@@ -23,6 +23,14 @@ public record Cosmetic(
 
     public boolean skin() {
         return key.startsWith("skin/");
+    }
+
+    public boolean wings() {
+        return key.startsWith("skin/elytra/");
+    }
+
+    public boolean wearable() {
+        return armor() || hat() || wings();
     }
 
     public boolean armor() {

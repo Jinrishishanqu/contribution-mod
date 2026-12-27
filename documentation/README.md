@@ -52,3 +52,9 @@ node code/tools/audit-wiki-site.mjs --desktop
 1. 保持页面名、章节锚点和历史链接稳定。修改正文或代码后运行上面的命令。生成的 HTML、搜索索引、工作簿和清单请从源文件更新。
 2. 检查 `git status`，同一次提交包含源文件、`documentation/manifest.json`、两份兼容产物和完整 `docs/`。只把公开阅读需要的文件放在 `docs/`。删除页面时清理对应旧文件，校验会报告多余文件。
 3. 推送到 `main` 后查看 [Pages 部署记录](https://github.com/Jinrishishanqu/contribution-mod/deployments)。在[线上首页](https://jinrishishanqu.github.io/contribution-mod/)核对版本，搜索 `/shop`，打开 [资源包说明](https://jinrishishanqu.github.io/contribution-mod/resourcepack.html) 和 [工作簿](https://jinrishishanqu.github.io/contribution-mod/commands.xlsx)。若首页仍是旧版，先对照部署的提交编号，再排查浏览器缓存。
+
+## 搜打撤内容维护
+
+`source/site/pages/raid.json` 记录首局流程，`commands-raid.json` 解释两套操作，`raid-items.json` 只维护图鉴导语。`code/tools/raid-catalog.mjs` 同时生成网页表格和物品设计表的数据。价格和掉落要先改服务端，再用旧表作为 `--prior` 向**新文件**迁移意见，原有表格不覆盖。普通文档刷新不会写玩家设计表。
+
+新截图放在 `docs/assets/images/game/`，在 `source/site/atlas/captures.json` 记录版本、说明、模式和原图 SHA-256，同时添加到总览和相应文章。`raid-vanilla` 来自原版 Java 26.3 直接加入本地群组服，其余搜打撤截图来自匹配模组客户端。图片分辨率与既有图集一致。`node code/tools/audit-wiki-site.mjs --desktop` 在临时副本验证桌面端。

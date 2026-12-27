@@ -2,9 +2,11 @@
 
 Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设计](infrastructure/wiki-site.md)。
 
-> 当前实现基线为 0.12.1。完整指令与权限见[离线 Wiki](../docs/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
+> 当前实现基线为 1.0.0。完整指令与权限见[离线 Wiki](../docs/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
 
 ## 项目概述
+
+0.12.1 之后的首个版本为 1.0.0。模组、配套外观包、维基和命令表统一采用 [Gradle 中的模组版本号](../code/gradle.properties)。数据库迁移序号独立延续。商店支持从预览图拖动进入[试衣间](extensions/skin-preview.md)，已佩戴的[称号](extensions/titles.md)与玩家名在头顶整行居中。
 
 0.12.1 [原版界面](basic/graphical-interface.md)按款式展示商品贴图。在线与离线维基共用 [docs](../docs/) 和[维护流程](../documentation/README.md)。
 
@@ -77,15 +79,17 @@ Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设�
 
 ### 拓展功能
 
+- [搜打撤](extensions/raid.md)按存档启用。生电与行动服共享贡献账户，战备与战利品独立。
+
 - [任务大厅](extensions/tasks.md)通过 `/task` 开放，系统和玩家只能从固定模板中选择。两端共用原版对话框。玩家委托允许基于已验收行为转移托管奖励，手续费由系统收取。
 
-- [装备皮肤](extensions/weapon-skins.md)支持 151 款直接解锁、装备和还原。14 个展柜小物仅供展示。旧原初物品仍能一次性定型。
+- [装备皮肤](extensions/weapon-skins.md)支持 161 款直接解锁、装备和还原。每 6000 游戏刻[检查双手与穿戴栏](extensions/weapon-skins.md#转送与定期检查)，还原当前账号未解锁的外观。14 个展柜小物仅供展示。武器与工具作用于主手，套装、头饰和鞘翅直接作用于穿戴栏。10 款鞘翅可以独立搭配普通添翼胸甲。
 - [趣味实物](extensions/fun-items.md)共十二种，提供测量、音乐、粒子和小游戏等效果。所有小物共用 30 游戏刻冷却，结果和特效只发给使用者。
 
 - [股票系统](extensions/stock.md)：已实现个人有效分驱动的公司业绩、行业扶持、逐股交易与周分红；可选客户端提供真正的像素曲线，原版对话框提供行情按钮、悬停详情与点阵曲线。
 - [离线 Wiki](../docs/index.html)与[指令 XLSX](../documentation/commands.xlsx)：从实际命令树导出贡献、签到、股票、商店的全部玩家及管理员用法。
 - [每日与活动签到](extensions/check-in.md)：现实日在线时长、周期奖励和活动领取。
-- [系统商城](extensions/marketplace.md)为 177 款内置商品和 256 个自定义商品预留位置。商店内可进入拍卖、抽奖和称号。
+- [系统商城](extensions/marketplace.md)为 187 款内置商品和 256 个自定义商品预留位置。商店内可进入拍卖、抽奖和称号。
 
 ### 公共技术设计
 

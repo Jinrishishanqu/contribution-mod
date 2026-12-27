@@ -305,7 +305,7 @@ final class ShopAdminScreen extends Screen {
                     l.preview() - 16,
                     UiKit.MUTED);
         } else {
-            WeaponSkinScreen.largeItem(g, preview, l.left() + 6, l.top() + 6, l.preview() - 12);
+            UiKit.largeItem(g, preview, l.left() + 6, l.top() + 6, l.preview() - 12);
             if (x >= l.left()
                     && x < l.left() + l.preview()
                     && y >= l.top()

@@ -3,7 +3,7 @@
   "brand": {
     "title": "贡献值模组维基",
     "shortTitle": "贡献值维基",
-    "description": "查收信件、参加服务器活动、翻阅周报。查找设施与玩家，了解贡献值、任务、拍卖、股票和装备。"
+    "description": "查找贡献值、任务、搜打撤、商店、股票和装备规则，了解服务器社区、设施和跨服部署。"
   },
   "nav": [
     {
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "title": "贡献值与任务",
+      "title": "贡献值、任务与行动",
       "items": [
         {
           "page": "account"
@@ -43,6 +43,9 @@
         },
         {
           "page": "tasks"
+        },
+        {
+          "page": "raid"
         }
       ]
     },
@@ -105,6 +108,9 @@
           "page": "items"
         },
         {
+          "page": "raid-items"
+        },
+        {
           "page": "special-items"
         },
         {
@@ -161,6 +167,9 @@
         },
         {
           "page": "commands-task"
+        },
+        {
+          "page": "commands-raid"
         },
         {
           "page": "commands-community"
@@ -228,6 +237,7 @@
     "rewards",
     "checkin",
     "tasks",
+    "raid",
     "mail",
     "events",
     "weekly",
@@ -243,6 +253,7 @@
     "stock-mechanics",
     "swan",
     "items",
+    "raid-items",
     "advancements",
     "resourcepack",
     "interface",
@@ -256,6 +267,7 @@
     "commands-account",
     "commands-checkin",
     "commands-task",
+    "commands-raid",
     "commands-community",
     "commands-stock",
     "commands-shop",

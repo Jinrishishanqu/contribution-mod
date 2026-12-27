@@ -6,6 +6,7 @@ import static cn.contribution.account.AccountService.uuidBytes;
 import cn.contribution.account.EconomyLedger;
 import cn.contribution.auction.AuctionCatalog.Entry;
 import cn.contribution.shop.Cosmetic;
+import cn.contribution.shop.CosmeticGrants;
 import cn.contribution.telemetry.Telemetry;
 
 import java.nio.charset.StandardCharsets;
@@ -210,7 +211,8 @@ final class AuctionEscrow {
         return "已领取拍卖退款 " + paid + " 点，剩余待领 " + pending(c, player) + " 点";
     }
 
-    static void close(Connection c, Entry lot, String server) throws SQLException {
+    static void close(Connection c, Entry lot, String server, CosmeticGrants grants)
+            throws SQLException {
         String phase;
         if (lot.leader() == null) {
             phase = "UNSOLD";
@@ -219,16 +221,7 @@ final class AuctionEscrow {
             refund(c, lot, server, "duplicate");
             phase = "REFUNDED";
         } else {
-            try (var q =
-                    c.prepareStatement(
-                            "INSERT INTO"
-                                + " player_cosmetic(player_uuid,cosmetic_key,receipt_id,unlocked_at)"
-                                + " VALUES(?,?,?,CURRENT_TIMESTAMP(6))")) {
-                q.setBytes(1, uuidBytes(lot.leader()));
-                q.setString(2, lot.key());
-                q.setBytes(3, uuidBytes(token(lot.request(), "unlock")));
-                q.executeUpdate();
-            }
+            grants.insert(c, lot.leader(), lot.key(), token(lot.request(), "unlock"));
             cn.contribution.mail.PostOffice.send(
                     c,
                     lot.leader(),

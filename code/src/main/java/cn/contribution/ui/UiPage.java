@@ -36,8 +36,6 @@ public enum UiPage {
     PREVIEW("shop", "preview"),
     NOTICE("shop", "notice"),
     SHOWCASE("shop", "showcase"),
-    SKINS("skin", "catalog"),
-    SKIN_PREVIEW("skin", "preview"),
     HUB("contribution", "hub"),
     ECONOMY("contribution", "economy"),
     COMMUNITY("community", "directory"),

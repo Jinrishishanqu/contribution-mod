@@ -154,7 +154,14 @@ public final class TitleCommands {
                                                                                             key,
                                                                                             grant),
                                                                     result -> {
-                                                                        if (result.success())
+                                                                        if (result.success()) {
+                                                                            if (!grant)
+                                                                                ContributionRuntime
+                                                                                        .refreshTitle(
+                                                                                                source.getServer()
+                                                                                                        .getPlayerList()
+                                                                                                        .getPlayerByName(
+                                                                                                                name));
                                                                             source.sendSuccess(
                                                                                     () ->
                                                                                             Component
@@ -162,7 +169,7 @@ public final class TitleCommands {
                                                                                                             result
                                                                                                                     .message()),
                                                                                     true);
-                                                                        else
+                                                                        } else
                                                                             fail(
                                                                                     source,
                                                                                     result
@@ -202,7 +209,13 @@ public final class TitleCommands {
                         (key == null
                                         ? ContributionRuntime.titles().clear(p.getUUID())
                                         : ContributionRuntime.titles().equip(p.getUUID(), key))
-                                .thenApply(result -> () -> TitleDialogs.receipt(result)));
+                                .thenApply(
+                                        result ->
+                                                () -> {
+                                                    if (result.success())
+                                                        ContributionRuntime.refreshTitle(p);
+                                                    return TitleDialogs.receipt(result);
+                                                }));
     }
 
     private static int dialog(

@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 public final class BuildIdentity {
     private BuildIdentity() {}
 
-    public static final int SCHEMA = 53;
+    public static final int SCHEMA = 54;
     public static final String ID = readStamp();
 
     private static String readStamp() {

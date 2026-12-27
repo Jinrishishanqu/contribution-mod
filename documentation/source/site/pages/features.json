@@ -54,12 +54,18 @@
               "target": "server",
               "key": "minecraft:shield",
               "text": "部署与维护"
+            },
+            {
+              "target": "raid",
+              "key": "minecraft:iron_sword",
+              "text": "搜打撤",
+              "branch": 1
             }
           ]
         },
         {
           "type": "p",
-          "text": "输入 `/contribution` 打开首页。普通玩家有 11 个入口，管理员多一个管理入口。商店和股票可直接打开，邮局、活动、周报和设施在「服务器社区」里。"
+          "text": "输入 `/contribution` 打开首页。普通玩家有 11 个入口，管理员多一个管理入口。商店和股票可直接打开，邮局、活动、周报和设施在「服务器社区」里。 进入搜打撤世界后，输入 `/raid` 或右键大厅柜台。"
         },
         {
           "type": "captures",
@@ -70,7 +76,7 @@
         },
         {
           "type": "p",
-          "text": "以下实拍来自 Minecraft 26.3 隔离测试存档与本地专服，均在窗口最大化时截取完整游戏画面。示例资金、进度和活动仅用于演示。原版控件组只加载 Fabric 测试组件，没有安装贡献值模组或外观包。"
+          "text": "以下实拍来自 Minecraft 26.3 隔离测试存档与本地专服，均在窗口最大化时截取完整游戏画面。示例资金、进度和活动仅用于演示。搜打撤箱子菜单由纯原版客户端连接本地群组服实拍。其余原版控件画面只加载 Fabric 测试组件，没有安装贡献值模组或外观包。"
         }
       ]
     },
@@ -256,6 +262,99 @@
       ]
     },
     {
+      "id": "raid",
+      "title": "搜打撤、配装与撤离",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "在独立的虚空世界里参加行动。先用免费装备走一趟，再决定要不要用贡献值补充战备。商店外观和搜打撤战备分开管理。"
+        },
+        {
+          "type": "routes",
+          "rows": [
+            {
+              "label": "第一次出击",
+              "nodes": [
+                {
+                  "key": "minecraft:map",
+                  "text": "选择地图",
+                  "page": "raid"
+                },
+                {
+                  "key": "minecraft:compass",
+                  "text": "外围巡检",
+                  "page": "raid"
+                },
+                {
+                  "key": "minecraft:emerald",
+                  "text": "南门撤离",
+                  "page": "raid"
+                }
+              ]
+            },
+            {
+              "label": "带回战利品",
+              "nodes": [
+                {
+                  "key": "minecraft:chest",
+                  "text": "查看仓库",
+                  "page": "raid-items"
+                },
+                {
+                  "key": "minecraft:gold_ingot",
+                  "text": "回收零件",
+                  "page": "raid-items"
+                },
+                {
+                  "key": "minecraft:iron_chestplate",
+                  "text": "配装再出发",
+                  "page": "raid-items"
+                }
+              ]
+            },
+            {
+              "label": "多人行动",
+              "nodes": [
+                {
+                  "key": "minecraft:paper",
+                  "text": "建立队伍",
+                  "page": "commands-raid"
+                },
+                {
+                  "key": "minecraft:iron_sword",
+                  "text": "队员确认",
+                  "page": "raid"
+                },
+                {
+                  "key": "minecraft:writable_book",
+                  "text": "个人战报",
+                  "page": "raid"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "modules",
+          "source": "economy",
+          "group": "raid"
+        },
+        {
+          "type": "captures",
+          "images": [
+            "raid-lobby",
+            "raid-terminal",
+            "raid-vanilla",
+            "raid-routes",
+            "raid-maps",
+            "raid-forge",
+            "raid-patrol",
+            "raid-exit"
+          ]
+        }
+      ]
+    },
+    {
       "id": "market",
       "title": "股票、项目与行业扶持",
       "blocks": [
@@ -352,7 +451,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "贡献值主要用于系统消费。默认目录的 177 件商品分为 151 款装备外观、14 件展柜藏品和 12 种随身实物。先看商品类型，再决定是解锁、竞拍还是领取实物。"
+          "text": "贡献值主要用于系统消费。默认目录的 187 件商品分为 161 款装备外观、14 件展柜藏品和 12 种随身实物。先看商品类型，再决定是解锁、竞拍还是领取实物。"
         },
         {
           "type": "routes",

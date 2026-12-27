@@ -188,8 +188,13 @@ final class CommandGuide {
                 rows.add(
                         List.of(
                                 fill("穿戴", "/shop equip", "<编号>"),
-                                fill("隐藏", "/shop hide", "<编号>"),
-                                fill("恢复", "/shop restore", "")));
+                                fill("隐藏", "/shop hide", "<编号>")));
+                rows.add(
+                        List.of(
+                                fill("还原主手", "/shop restore", ""),
+                                fill("还原头部", "/shop restore head", ""),
+                                fill("还原鞘翅", "/shop restore wings", ""),
+                                fill("还原穿戴", "/shop restore worn", "")));
                 if (admin) {
                     rows.add(
                             List.of(

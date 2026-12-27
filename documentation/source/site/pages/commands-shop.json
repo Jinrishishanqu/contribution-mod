@@ -15,9 +15,9 @@
           "type": "list",
           "items": [
             "想先看上身效果，找一块开阔地输入 `/shop try <编号>`。人偶只对你可见，正常服速下约 12 秒后自动收起。用 `/shop try stop` 提前结束，或点聊天里的「返回商品」。试穿不扣费。",
-            "买过的皮肤可反复应用。把匹配的工具拿在主手，再使用 `/shop equip <编号>`。用 `/shop restore` 还原。",
+            "买过的皮肤可反复应用。把匹配的工具拿在主手，再使用 `/shop equip <编号>`。用 `/shop restore` 还原。转送装备不会转移解锁。每 6000 游戏刻检查双手和穿戴栏，只还原未解锁的外观。",
             "购买实物前先看每份数量和背包空位。已付款但尚未收到时，先查流水，再用 `/shop claim` 领取待发物品。背包放不下的部分继续待领。",
-            "使用旧原初物品时，从它自己的选择页面预览并确认。下方的 `/weapon_skin` 命令由旧界面填写。"
+            "盔甲、头饰和鞘翅先穿好，再用 `/shop equip <编号>` 换装。`/shop restore worn` 还原穿戴栏，`/shop restore head` 只还原头部，`/shop restore wings` 只还原翅膀，保留胸甲套装。"
           ]
         },
         {
@@ -37,7 +37,7 @@
         },
         {
           "type": "p",
-          "text": "输入 `/shop showcase`，加一个空格后按 `Tab` 可选择在线玩家。自己已解锁的小物用 `/shop equip <编号>` 展示，`/shop hide <编号>` 隐藏。皮肤同样用 `equip`，例如已解锁编号 12 的镐皮肤，主手持镐后输入 `/shop equip 12`。款式和初始售价见[武器皮肤图鉴](page:weapon-skins)。"
+          "text": "输入 `/shop showcase`，加一个空格后按 `Tab` 可选择在线玩家。自己已解锁的小物用 `/shop equip <编号>` 展示，`/shop hide <编号>` 隐藏。皮肤同样用 `equip`，例如已解锁编号 12 的镐皮肤，主手持镐后输入 `/shop equip 12`。款式和初始售价见[装备皮肤图鉴](page:weapon-skins)。"
         },
         {
           "type": "details",

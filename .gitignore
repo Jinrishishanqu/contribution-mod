@@ -47,3 +47,7 @@ __pycache__/
 # Local feedback, pseudonym key and explicitly exported archives
 **/contribution/telemetry/server/
 **/contribution/telemetry/client/
+# Maintained expedition item review sheet
+!/outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/
+/outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/*
+!/outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx

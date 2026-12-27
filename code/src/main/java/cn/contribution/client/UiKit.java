@@ -42,6 +42,17 @@ final class UiKit {
                                                                 DialogStyle.inventoryItem(key)))));
     }
 
+    static void largeItem(GuiGraphicsExtractor g, ItemStack item, int x, int y, int side) {
+        if (item.isEmpty() || side <= 0) return;
+        g.enableScissor(x, y, x + side, y + side);
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(side / 16.0f);
+        g.item(item, 0, 0);
+        g.pose().popMatrix();
+        g.disableScissor();
+    }
+
     static void icon(GuiGraphicsExtractor g, String key, int x, int y) {
         g.item(Icons.STACKS.getOrDefault(key, Icons.STACKS.get("home")), x, y);
     }

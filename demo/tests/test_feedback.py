@@ -46,6 +46,26 @@ class FeedbackTests(unittest.TestCase):
         self.assertFalse((self.root / "unsafe.jsonl").exists())
         return result.stdout
 
+    def test_raid_report(self):
+        a = dict(kind="raid_result", theme="depot", guide="PATROL", outcome="EXTRACTED",
+                 party=2, contested=False, earned=125, first_bonus=120, equipped=True,
+                 kit_value=270, lost_value=0, carried=1, cargo_value=55, kills=1,
+                 stations=0, core=False, ticks=600, credits=125)
+        dead = dict(a, outcome="DEAD", player=SECOND, earned=0, first_bonus=0, lost_value=270)
+        stop = dict(dead, guide="UNKNOWN", outcome="INTERRUPTED", lost_value=0, ticks=0)
+        order = dict(kind="raid_order", action="BUY", delta=-270, credits=0)
+        events = [a, dead, stop, order, dict(order, action="EXCHANGE", delta=200, credits=200),
+                  dict(order, action="LIQUIDATE", delta=55, credits=55),
+                  dict(a, guide="hidden_text"), dict(order, delta=10), dict(stop, lost_value=270)]
+        path = self.pack("raid", events)
+        text = self.summary(path, path)
+        self.assertIn("全部 | 2 | 1 | 1 | 0 | 0 | 1 | 50.0% | 100.0%", text)
+        self.assertIn("外围巡检 | 2 | 30.0 | 2 | 0 | 0 | 55", text)
+        self.assertIn("其中消耗或遗失标价 270", text)
+        self.assertIn("共带回 1 件，按回收报价估值 55", text)
+        self.assertIn("行动奖励 125 战备点（含首撤 120），合并交易后净变化 +110 战备点", text)
+        self.assertIn("跳过重复 6 条，格式错误 6 条", text)
+
     def test_economy_and_overlap(self):
         events = [dict(kind="wallet", type="CHECK_IN", delta=20),
                   dict(kind="wallet", type="SHOP_BUY", delta=-8),
