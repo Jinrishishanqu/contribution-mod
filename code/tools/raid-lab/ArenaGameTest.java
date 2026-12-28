@@ -42,9 +42,8 @@ public final class ArenaGameTest {
         final long[] complete = new long[4];
         int phase;
         Entity stale, bystander;
-        final Spot cache = new Spot(-44, 13);
-        final Spot core = new Spot(0, 0);
-        final Spot obstacle = new Spot(-41, 43);
+        Spot cache, core, obstacle;
+        final Spot edge=new Spot(171,171);
 
         Trial(GameTestHelper test) {
             this.test = test;
@@ -54,7 +53,7 @@ public final class ArenaGameTest {
             neighbour = submit(2, Theme.FROST, 5102);
             if (allSlots) {
                 third = submit(3, Theme.FORGE, 5103);
-                fourth = submit(4, Theme.DEPOT, 5104);
+                fourth = submit(4, Theme.GROVE, 5104);
             }
         }
 
@@ -87,9 +86,9 @@ public final class ArenaGameTest {
             fourth.close();
             java.util.Arrays.fill(firstWrite, 0);
             java.util.Arrays.fill(complete, 0);
-            neighbour = submit(2, Theme.FORGE, 5202);
-            third = submit(3, Theme.DEPOT, 5203);
-            fourth = submit(4, Theme.FROST, 5204);
+            neighbour = submit(2, Theme.REEF, 5202);
+            third = submit(3, Theme.DUNE, 5203);
+            fourth = submit(4, Theme.BLOOM, 5204);
         }
 
         private Entity marker(boolean managed) {
@@ -104,14 +103,14 @@ public final class ArenaGameTest {
             try {
                 int before = total();
                 var begin = System.nanoTime();
-                long deadline = begin + RaidConstruction.BUDGET_NS;
+                long deadline = begin + RaidConstruction.budget(level.getServer().getAverageTickTimeNanos());
                 hub.advance(deadline);
                 construction.advance(deadline);
                 long elapsed = System.nanoTime() - begin;
                 boolean writes = total() != before;
                 if (writes) {
                     samples.add(elapsed);
-                    if (elapsed >= 4_000_000L)
+                    if (elapsed >= 9_000_000L)
                         System.out.println("ARENA_OUTLIER ns=" + elapsed + " epochEndMs="
                                 + System.currentTimeMillis() + " gameTick=" + test.getTick()
                                 + " changes=" + (total() - before));
@@ -151,17 +150,17 @@ public final class ArenaGameTest {
                         hub.replace(new Spot(0, 4), 0, "emerald_block");
                     }
                     if (phase == 0 || allSlots && phase == 1) {
-                        if (!level.getBlockState(neighbour.pos(core, 1)).is(Blocks.CRYING_OBSIDIAN))
+                        if (!level.getBlockState(neighbour.pos(neighbour.layout().centre(), 1)).is(Blocks.CRYING_OBSIDIAN))
                             test.fail("Second arena didn't reset");
                         neighbour.open();
-                        neighbour.replace(core, 1, "diamond_block");
+                        neighbour.replace(neighbour.layout().centre(), 1, "diamond_block");
                         if (allSlots) {
                             for (var other : List.of(third, fourth)) {
-                                if (!level.getBlockState(other.pos(core, 1))
+                                if (!level.getBlockState(other.pos(other.layout().centre(), 1))
                                         .is(Blocks.CRYING_OBSIDIAN))
                                     test.fail("Additional arena didn't reset");
                                 other.open();
-                                other.replace(core, 1, "gold_block");
+                                other.replace(other.layout().centre(), 1, "gold_block");
                             }
                         }
                     }
@@ -181,6 +180,10 @@ public final class ArenaGameTest {
                         test.succeed();
                         return;
                     }
+                    if(phase==1){
+                        area.replace(edge,1,"barrel");
+                        area.replace(edge,18,"diamond_block");
+                    }
                     area.replace(obstacle, 2, "iron_block");
                     area.replace(cache, 1, "stripped_spruce_log");
                     area.replace(core, 1, "verdant_froglight");
@@ -190,7 +193,7 @@ public final class ArenaGameTest {
                     stale = marker(true);
                     phase++;
                     if (allSlots && phase == 1) concurrentRestart();
-                    area = submit(1, phase == 1 ? Theme.FORGE : Theme.FROST, 5102 + phase);
+                    area = submit(1, phase == 1 ? Theme.DUNE : Theme.ARCHIVE, 5102 + phase);
                 }
                 // The GameTestServer advances thousands of ticks per second. Allow its chunk
                 // workers real CPU time while waiting for ticket futures.
@@ -204,17 +207,42 @@ public final class ArenaGameTest {
         }
 
         void verify() {
+            core=area.layout().centre();
+            cache=area.layout().sites().values().stream().filter(RaidLayout.Site::patrolCache).findFirst().orElseThrow().at();
+            obstacle=area.layout().entries(false).getFirst();
+            if (phase == 2 && !level.getBlockState(area.pos(edge, -1)).is(Blocks.BARRIER))
+                test.fail("Expected invisible subfloor under retiring column");
+            if(phase==2&&(!level.getBlockState(area.pos(edge,0)).isAir()
+                    || !level.getBlockState(area.pos(edge,1)).isAir()
+                    || level.getBlockEntity(area.pos(edge,1))!=null
+                    || !level.getBlockState(area.pos(edge,18)).isAir()))
+                test.fail("Old field outside the smaller footprint wasn't fully cleared");
+            for(var site:area.layout().sites().values()){
+                var at=site.at();
+                var actual=level.getBlockState(area.pos(at,site.height()));
+                var expected=RaidGround.resolve(area.layout().material(at.x(),site.height(),at.z()));
+                if(actual!=expected)test.fail("Mismatched site "+site+" "+actual+" "+expected);
+            }
+            var map=area.layout();
+            for(int x=-map.radiusX();x<=map.radiusX();x+=8)for(int z=-map.radiusZ();z<=map.radiusZ();z+=8){
+                for(int y=0;y<RaidLayout.HEIGHT;y++){
+                    var id=map.material(x,y,z);
+                    var actual=level.getBlockState(area.pos(new Spot(x,z),y));
+                    if(id==null?!actual.isAir():RaidGround.resolve(id)!=actual)
+                        test.fail("Terrain mismatch "+map.theme()+" "+x+" "+y+" "+z+" "+actual+" expected "+id);
+                }
+            }
             if (!level.getBlockState(area.pos(cache, 1)).is(Blocks.BARREL)
                     || level.getBlockEntity(area.pos(cache, 1)) == null
                     || !level.getBlockState(area.pos(core, 1)).is(Blocks.CRYING_OBSIDIAN)
                     || !level.getBlockState(area.pos(obstacle, 2)).isAir())
                 test.fail(Component.literal("Arena state was not restored"));
-            if (!level.getBlockState(neighbour.pos(core, 1)).is(Blocks.DIAMOND_BLOCK)
+            if (!level.getBlockState(neighbour.pos(neighbour.layout().centre(), 1)).is(Blocks.DIAMOND_BLOCK)
                     || !level.getBlockState(hub.pos(new Spot(0, 4), 0)).is(Blocks.EMERALD_BLOCK))
                 test.fail("Recycled the wrong slot");
             if (allSlots
-                    && (!level.getBlockState(third.pos(core, 1)).is(Blocks.GOLD_BLOCK)
-                            || !level.getBlockState(fourth.pos(core, 1)).is(Blocks.GOLD_BLOCK)))
+                    && (!level.getBlockState(third.pos(third.layout().centre(), 1)).is(Blocks.GOLD_BLOCK)
+                            || !level.getBlockState(fourth.pos(fourth.layout().centre(), 1)).is(Blocks.GOLD_BLOCK)))
                 test.fail("Overwrote an additional arena");
             if (phase > 0 && (!stale.isRemoved() || bystander.isRemoved()))
                 test.fail("Stale entity filtering failed");

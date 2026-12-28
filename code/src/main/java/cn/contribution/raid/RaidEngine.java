@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
@@ -229,7 +230,14 @@ public final class RaidEngine implements AutoCloseable {
 
     public void tick() {
         tick++;
-        long deadline = System.nanoTime() + RaidConstruction.BUDGET_NS;
+        // Only the dedicated raid backend or a marked integrated save installs this engine.
+        for (var p : server.getPlayerList().getPlayers())
+            if (p.gameMode() != GameType.ADVENTURE) p.setGameMode(GameType.ADVENTURE);
+        long deadline =
+                System.nanoTime()
+                        + (construction.pending()
+                                ? RaidConstruction.budget(server.getAverageTickTimeNanos())
+                                : RaidConstruction.BUDGET_NS);
         if (!ready) {
             hub.advance(deadline);
             if (!hub.ready()) {
@@ -288,7 +296,7 @@ public final class RaidEngine implements AutoCloseable {
         var session = active(p);
         if (session != null) {
             if (!session.block(p, pos)) session.item(p, InteractionHand.MAIN_HAND);
-            // No vanilla workstations, barrel inventories or block placement on a managed field.
+            // Only the session's verified barrel menu may open in a managed field.
             return true;
         }
         if (!ready || p.level() != level || !p.isWithinBlockInteractionRange(pos, 0)) return true;
@@ -426,74 +434,70 @@ public final class RaidEngine implements AutoCloseable {
             busy.add(p.getUUID());
             console.departing(p);
         }
-        store.launch(run, expected)
-                .whenComplete(
-                        (result, error) ->
-                                server.execute(
-                                        () -> {
-                                            if (current != this) return;
-                                            reserved.remove(slot);
-                                            for (var user : party) busy.remove(user.getUUID());
-                                            if (error != null) {
-                                                for (var user : party) {
-                                                    registered.remove(user.getUUID());
-                                                    failure(user, error);
-                                                }
-                                                return;
-                                            }
-                                            if (!result.ok()) {
-                                                for (var p : party)
-                                                    if (online(p)) tell(p, result.error());
-                                                return;
-                                            }
-                                            RaidGround field = null;
-                                            try {
-                                                if (party.stream()
-                                                        .anyMatch(
-                                                                p ->
-                                                                        !online(p)
-                                                                                || !RaidGear.empty(
-                                                                                        p)))
-                                                    throw new IllegalStateException(
-                                                            "Roster changed");
-                                                field =
-                                                        new RaidGround(
-                                                                level,
-                                                                slot,
-                                                                RaidLayout.create(
-                                                                        theme, run.seed()));
-                                                var session =
-                                                        new RaidSession(
-                                                                this,
-                                                                run,
-                                                                field,
-                                                                party,
-                                                                result.members());
-                                                construction.submit(
-                                                        field, session::constructionFailed);
-                                                arenas[slot] = session;
-                                                for (var p : party)
-                                                    active.put(p.getUUID(), session);
-                                                ContributionMod.LOGGER.info(
-                                                        "Raid preparing theme={} slot={}"
-                                                                + " members={}",
-                                                        run.theme(),
-                                                        slot,
-                                                        party.size());
-                                            } catch (RuntimeException ex) {
-                                                ContributionMod.LOGGER.warn(
-                                                        "Raid deployment interrupted", ex);
-                                                if (field != null) field.close();
-                                                for (var member : party)
-                                                    settle(
-                                                            member.getUUID(),
-                                                            run.id(),
-                                                            Report.lost(
-                                                                    Outcome.INTERRUPTED,
-                                                                    "未能出发，已退回配装"),
-                                                            RaidObservation.UNAVAILABLE);
-                                            }
-                                        }));
+        var revisions = Map.copyOf(expected);
+        // Only pure seeded planning runs on a worker. Four reserved slots bound the live plans.
+        // Recheck the engine before charging equipment. No world or registry access off-thread.
+        CompletableFuture.supplyAsync(() -> RaidLayout.create(theme, run.seed()))
+                .thenComposeAsync(
+                        layout -> {
+                            if (current != this)
+                                return CompletableFuture.<Deployment>failedFuture(
+                                        new IllegalStateException("Raid world closed"));
+                            return store.launch(run, revisions)
+                                    .thenApply(departure -> new Deployment(layout, departure));
+                        },
+                        server)
+                .whenCompleteAsync(
+                        (result, error) -> deploy(slot, party, run, result, error), server);
+    }
+
+    private record Deployment(RaidLayout layout, RaidStore.Departure departure) {}
+
+    private void deploy(
+            int slot,
+            List<ServerPlayer> party,
+            RaidRun run,
+            Deployment deployment,
+            Throwable error) {
+        if (current != this) return;
+        reserved.remove(slot);
+        for (var user : party) busy.remove(user.getUUID());
+        if (error != null) {
+            for (var user : party) {
+                registered.remove(user.getUUID());
+                failure(user, error);
+            }
+            return;
+        }
+        var result = deployment.departure();
+        if (!result.ok()) {
+            for (var p : party) if (online(p)) tell(p, result.error());
+            return;
+        }
+        RaidGround field = null;
+        try {
+            if (party.stream().anyMatch(p -> !online(p) || !RaidGear.empty(p)))
+                throw new IllegalStateException("Roster changed");
+            field = new RaidGround(level, slot, deployment.layout());
+            var session = new RaidSession(this, run, field, party, result.members());
+            construction.submit(field, session::constructionFailed);
+            arenas[slot] = session;
+            for (var p : party) active.put(p.getUUID(), session);
+            ContributionMod.LOGGER.info(
+                    "Raid preparing theme={} slot={}" + " members={}",
+                    run.theme(),
+                    slot,
+                    party.size());
+        } catch (RuntimeException ex) {
+            ContributionMod.LOGGER.warn("Raid deployment interrupted", ex);
+            if (field != null) field.close();
+            for (var member : party)
+                settle(
+                        member.getUUID(),
+                        run.id(),
+                        Report.lost(Outcome.INTERRUPTED, "未能出发，已退回配装"),
+                        RaidObservation.UNAVAILABLE);
+        }
     }
 
     void finish(RaidSession s, ServerPlayer p, Report report, RaidObservation observation) {

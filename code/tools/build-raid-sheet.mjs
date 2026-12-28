@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
-import { catalog } from "./raid-catalog.mjs";
+import { catalog } from "./raid/raid-catalog.mjs";
 
 const { values: args } = parseArgs({ options:{
     out:{type:"string"}, prior:{type:"string"}, proof:{type:"string"}, test:{type:"boolean"}
@@ -12,9 +12,9 @@ const { values: args } = parseArgs({ options:{
 if (!args.out || !args.out.endsWith(".xlsx")) throw Error("Supply --out FILE.xlsx");
 const target=path.resolve(args.out);
 if (await fs.stat(target).catch(()=>null)) throw Error("Output exists. Choose a new destination and use --prior for the working copy.");
-const {entries,cost,value,first}=catalog(process.cwd());
+const {entries,maps,combatants,cost,value,first}=catalog(process.cwd());
 const rules=[
-    ["mode","服务器","世界模式","生电保留原版生存。搜打撤只在虚空主世界运行，大厅和四个行动区互相独立。","RaidWorld"],
+    ["mode","服务器","世界模式","生电保留原版生存。搜打撤采用冒险模式，单一虚空主世界有大厅和四个可复用的行动区。","RaidWorld"],
     ["transfer","服务器","跨服限制","共用贡献账户，不同步玩家背包和末影箱。行动装备和战利品留在搜打撤。","RaidGear"],
     ["exchange","经济","单向兑换",`每周一更新。每个账号每周可用 ${cost} 贡献换 ${value} 战备点一次，不能反向兑换。`,"RaidStore"],
     ["first","经济","首撤奖励",`首次成功撤离额外获得 ${first} 战备点，同一账号只能领一次。`,"RaidStore"],
@@ -25,44 +25,60 @@ const rules=[
     ["equipment","配装","出击限制","最多选择 1 件武器、1 件防具和 2 种不同道具。空仓也可以免费领取巡检包出击。","RaidAccount"],
     ["proc","战斗","武器触发","主武器特效在有效伤害后触发，间隔至少 12 游戏刻。远程效果看箭，近战效果核对手持物。磁轨弩另有原版穿透附魔。","RaidCombat"],
     ["effect","战斗","效果单位","按每秒 20 游戏刻换算。2 点生命为 1 颗心。伤害数值为结算护甲和抗性前的基础值。","RaidCombat"],
-    ["tools","配装","战术道具","每件限用一次。可见敌人需在范围内并且有视线。合作时范围攻击不会命中队友。","RaidCombat"],
-    ["bag","搜索","携行袋","一般 10 件，勘探装 14 件。装满后先在携行袋丢弃，再搜索。仓库和行动物品分开。","RaidMission"],
-    ["party","集结","多人队伍","2 至 6 人。合作同侧入场，争夺分散入场。准备有效 2 分钟，成员变动需重新确认。","RaidParties"],
-    ["solo","集结","单人行动","大厅选图后可直接出发。单局上限 12 分钟，队伍共享供电和机关，物资归首位搜索者。","RaidSession"],
-    ["refresh","地图","场地重置","每次出发确定随机种子，重排房间和货柜，复位守卫、闸门、物资与机关。随机模式从三张地图抽取一张。","RaidLayout"],
-    ["depot","地图","分拣中心","启动对应侧的输送带，在带上获得速度增益。停机核心固定产出首任仓管胸牌。","RaidSession"],
-    ["frost","地图","霜港冷库","启动对应侧的供暖站，解除冻区迟缓。停机核心固定产出永北罗盘。","RaidSession"],
-    ["forge","地图","熔芯铸造厂","启动对应侧的冷却泵，把高温地面换为玄武岩。停机核心固定产出停机前的最后一刻。","RaidSession"],
-    ["exit","撤离","三处出口","南门始终开放。西电开启北门，东电开启东门。在已开放的绿垫上站稳 5 秒，中途离开会重新计时。","RaidMission"],
-    ["loot","搜索","物资箱","每桶每局只取一次。普通箱含外圈和室内低档箱，设备箱包含高架和配电室的物资箱。详见搜获概率。","RaidMission"],
-    ["control","搜索","主控区","接通东西两座配电室后可搜主控柜并操作停机核心。供电、主控柜和停机核心会引来增援。","RaidGuards"],
+    ["tools","配装","临用与消耗","道具占第 4、5 格。行动终端可把搜到的道具移到第 6 格临用。成功使用时扣除一次性用品，复用异能则按冷却限制使用。","RaidToolbelt"],
+    ["bag","搜索","携行袋","一般 10 件，勘探装 14 件。Shift 快取或点选交换。满袋可放回、交换或丢弃。关闭容器会撤销未完成的拿取。","RaidLootMenu"],
+    ["party","集结","多人队伍","2 至 6 人。合作共同入场，争夺分散入场。准备有效 2 分钟，成员变动需重新确认。","RaidParties"],
+    ["solo","集结","单人行动","当局上限 30 分钟，免费出击。服务器按本局地图和种子布置物资。物资按格共享，拿走后他人不能再取同一件。","RaidSession"],
+    ["refresh","地图","场地重置","八张地图可选或随机。六处入场点、十二处外围聚落和三处出口。每局重置建筑、容器和单位。","FieldPlan"],
+    ...maps.map(m=>[m.id,"地图",m.name+"（"+m.size+" 区块）",
+        m.advice+"核心条件为"+m.rule+"，固定收获"+m.reward+"。常开出口为"+m.gates[0].replace(" · ","的")+"。","FieldPlan、RaidObjective"]),
+    ["exit","撤离","三处出口","绿环常开，站稳 15 秒。西电开启蓝色单柱，东电开启金色双柱，均需站稳 10 秒。离开后重新计时。","RaidMission"],
+    ["loot","搜索","物资桶","主格立即揭示，后续格每隔 13 刻揭示一个。普通桶 2～3 件，中级桶 3 件，主控柜 3～4 件。重复开启不会重抽。","RaidCache"],
+    ["control","搜索","主控区","按本图条件解锁主控柜和停机核心。取出原件才算完成，左右挪格不能推进。通电、主控柜和核心会引来增援。","RaidMission"],
     ["service","人物","调度站","图书管理员管仓库，制图师管出击，盔甲匠管补给。右键人物或柜台均可使用。","RaidGround"],
-    ["guards","敌人","巡检员和哨兵","巡检员 14 点生命，近战追击。高压哨兵 12 点生命，持弓，霜港改用流浪者。敌人上限为 10 加入场人数的 2 倍。","RaidGuards"],
-    ["boss","敌人","总控监工","单人 34 点生命，每多一人增加 6 点。蓄力 2.5 秒，半径 4 格，基础伤害 5 点，冷却 8 秒。离开圆环或利用遮挡可躲避。","RaidOverseer"],
-    ["pulse","敌人","监工技能","分拣中心带击退，霜港冷库施加迟缓 III 持续 2.75 秒，熔芯铸造厂点燃 3 秒。可用强磁线圈或诱饵打断。","RaidOverseer"]
+    ["guards","敌人","巡检员和哨兵","巡检员 14 点生命，近战追击。高压哨兵 12 点生命，持弓。场内敌人上限为 10 加上初始人数的两倍。","RaidGuards"],
+    ["boss","敌人","首领与精英","每图有一名首领和两名精英。西台随首领倒下开启，东台需击败两名精英。每台一份遗物，需自己取走和撤离。","RaidThreat"],
+    ["pulse","敌人","蓄力与打断","常规蓄力中，单人需对首领造成 9 点伤害、对精英造成 6 点伤害来打断。每多一人，要求分别增加 2 点和 1 点。","RaidOverseer"],
+    ["guide","路线","五种个人指引","最近出口、外围巡检、接通一侧、停机取证、聚落寻珍。队友可分别选择。满袋或时间不足时优先指向出口。","RaidRoute"],
+    ["survey","路线","聚落寻珍","取走两处聚落藏匣的原件后转向撤离。副格和重复取放不计进度，不单独发钱。","RaidMission"],
+    ["blocks","工事","限点交互","第 8 格短斧只能拆指定封板。每图有 12 处深层铜矿和 20 个铜座，铜座上有其他单位时不能放置。","RaidFieldworks"],
+    ["mining","工事","矿藏","每处消耗一把探层镐，生成矿藏和一个副格。矿藏揭开后仍需取出。","RaidCache"],
+    ["odds","搜索","概率读法","搜获概率表前 3 列概率只看主格。后 4 列是把无人先取的整桶搜完后，该物品至少出现一次的概率。同一桶可以有多件不同物品。","RaidCache"],
+    ["rolls","搜索","副格来源","普通桶、中级桶、主控柜和矿藏的首个副格都有机会出现道具，概率依次为 12%、30%、48% 和 25%。主控柜另有六分之一概率出武器或防具。","RaidCache"],
+    ["pack","显示","资源包","纯原版客户端使用同版资源包，按原版箱子操作。安装模组的客户端使用模组面板。两边共用模型、物资、战斗和结算。","RaidArt"]
 ];
 const tabs=[
     {
         name:"物品设计",table:"ExpeditionItems",key:"物品编号",edits:["拟改购入","拟改回收","修改意见","处理状态"],
-        headers:["名称","类别","实际作用与数值","获取方式","买入战备点","回收战备点","携带位置","结算规则","物品编号","原版物品 ID","拟改购入","拟改回收","修改意见","处理状态","报价检查"],
-        widths:[165,109,360,215,112,112,141,179,129,198,105,105,338,116,166],
-        rows:entries.map(t=>[t.name,t.type,t.effect,t.obtain,t.price,t.sale,t.carry,t.returnRule,t.id,t.icon,null,null,null,null,null]),
-        fixed:2,editsAt:10,nums:[4,5,10,11],status:"N",notes:[0,2,3,7,9,12]
+        headers:["名称","类别","实际作用与数值","获取方式","买入战备点","回收战备点","携带位置","结算规则","物品编号","原版物品 ID","拟改购入","拟改回收","修改意见","处理状态","报价检查","物品外观"],
+        widths:[165,109,384,287,120,120,200,186,139,216,110,110,338,119,166,116],
+        rows:entries.map(t=>[t.name,t.type,t.effect,t.obtain,t.price,t.sale,t.carry,t.returnRule,t.id,t.icon,null,null,null,null,null,t.art]),
+        fixed:2,editsAt:10,nums:[4,5,10,11],status:"N",notes:[0,2,3,6,7,9,12]
     },{
         name:"搜获概率",table:"ExpeditionLoot",key:"物品编号",edits:["修改意见","处理状态"],
-        headers:["名称","类别","普通箱","设备箱","主控柜","停机核心固定产出","条件与口径","物品编号","修改意见","处理状态"],
-        widths:[168,105,110,110,110,166,302,119,312,119],
-        rows:entries.filter(t=>t.chances.some(Boolean)).map(t=>[t.name,t.type,...t.chances,t.core || "无",
-            t.id==="blueprint"?"主控柜含直接抽取 12% 和纪念品池 3.75%。":
-            t.core?"该地图核心每局 1 件。主控柜另按单柜概率抽取。":
-            t.type==="战术道具"?"设备箱有 6% 概率直接给一件急救绷带。":"每个箱子只抽一件。主控柜需双路供电。",t.id,null,null]),
-        fixed:2,editsAt:8,nums:[2,3,4],status:"J",notes:[0,5,6,8]
+        headers:["名称","类别","普通主格","中级主格","主控主格","固定来源","条件与口径","物品编号","修改意见","处理状态","普通全桶","中级全桶","主控全桶","矿藏全桶"],
+        widths:[175,112,109,109,109,231,352,139,304,119,112,112,112,112],
+        rows:entries.filter(t=>t.sale!==null).map(t=>[t.name,t.type,...t.chances.slice(0,3),t.core || "无",
+            t.id==="blueprint"?"主控柜含直接抽取 12% 和纪念品池抽取 3.75%。":
+            t.core?"每场该容器固定 1 份，主格概率另计。":
+            t.id==="bandage"?"中级桶主格有 6% 概率，首个副格去重。":
+            t.type==="战术道具"?"首个副格按道具池抽取，与首件去重。":
+            t.type==="纪念品"?"探层镐凿开后从四种矿藏中抽取 1 件。":
+            t.type==="零件"?"全桶概率含副格，同一桶物品不重复。":"主控柜有六分之一概率抽出一件武器或防具。",
+            t.id,null,null,...t.whole]),
+        fixed:2,editsAt:8,nums:[2,3,4,10,11,12,13],status:"J",notes:[0,5,6,8]
     },{
         name:"行动与场地",table:"ExpeditionRules",key:"规则编号",edits:["修改意见","处理状态"],
         headers:["主题","条目","当前规则","实现依据","规则编号","修改意见","处理状态"],
-        widths:[104,161,485,165,139,328,116],
+        widths:[104,200,507,190,139,328,116],
         rows:rules.map(([id,type,title,content,source])=>[type,title,content,source,id,null,null]),
         fixed:2,editsAt:5,nums:[],status:"G",notes:[1,2,3,5]
+    },{
+        name:"首领与精英",table:"ExpeditionGuards",key:"敌人编号",edits:["修改意见","处理状态"],
+        headers:["场地","名称","类型","单人生命","每多一人","首个技能","后续技能","应对方法","固定遗物","敌人编号","修改意见","处理状态"],
+        widths:[139,165,100,113,116,252,250,310,155,150,305,115],
+        rows:combatants.map(t=>[t.map,t.title,t.boss?"首领":"精英",t.hp,t.more,t.first,t.second,t.mechanic,t.reward,t.id,null,null]),
+        fixed:2,editsAt:10,nums:[3,4],status:"L",notes:[0,1,5,6,7,8,10]
     }
 ];
 
@@ -72,15 +88,20 @@ if(args.prior) {
     const old=await SpreadsheetFile.importXlsx(await FileBlob.load(path.resolve(args.prior)));
     const summary=await old.inspect({kind:"sheet",include:"id,name",maxChars:1200});
     console.log(summary.ndjson);
-    assert.equal(old.worksheets.items.length,tabs.length,"额外工作表需人工合并，旧文件未修改");
+    const previous=new Set(old.worksheets.items.map(s=>s.name));
+    assert([...previous].every(name=>tabs.some(spec=>spec.name===name)),"额外工作表需人工合并，旧文件未修改");
     for(const spec of tabs) {
+        if(spec.table==="ExpeditionGuards"&&!previous.has(spec.name)) continue;
         const src=old.worksheets.getItem(spec.name).getUsedRange(true);
         const [head,...body]=src.values;
         const ids=new Set(spec.rows.map(row=>row[spec.headers.indexOf(spec.key)]));
         const key=head.indexOf(spec.key);
+        const seen=new Set();
         assert(key>=0 && spec.edits.every(name=>head.includes(name)),"旧表缺少编号或意见字段");
         for(const row of body) {
             const marker=spec.name+"/"+row[key];
+            assert(!seen.has(marker),"旧表存在重复编号 "+marker+"，旧文件未修改");
+            seen.add(marker);
             const feedback=spec.edits.map(name=>row[head.indexOf(name)]??null);
             if(!feedback.some(x=>x!==null && x!==""))continue;
             assert(ids.has(row[key])&&!prior.has(marker),"反馈不能匹配唯一编号 "+marker+"，旧文件未修改");
@@ -96,6 +117,10 @@ const formula = n=>`=IF(COUNTA(K${n}:L${n})=0,"",IF(COUNT(K${n}:L${n})<>COUNTA(K
 const length=s=>Array.from(String(s??"")).reduce((w,c)=>w+(c.charCodeAt(0)<128?7.6:14.6),0);
 function populate(spec) {
     const {name,headers,rows,widths,edits,editsAt:keyStart}=spec;
+    const keys=rows.map(r=>r[headers.indexOf(spec.key)]);
+    assert.equal(new Set(keys).size,keys.length,name+" 存在重复编号");
+    assert.equal(widths.length,headers.length);
+    assert(rows.every(row=>row.length===headers.length));
     const sheet=workbook.worksheets.add(name);
     sheet.showGridLines=true;
     const end=rows.length+1,last=col(headers.length-1);
@@ -184,7 +209,7 @@ for (const [index,spec] of tabs.entries()){
     console.log(sheet.name,end-1,check.ndjson.slice(0,130));
     if(args.proof) {
         await fs.mkdir(args.proof,{recursive:true});
-        const ranges=index===0?["A1:H10","I1:O8","A60:H71"]:index===1?["A1:J8","A30:J36"]:["A1:G9","A21:G27"];
+        const ranges=index===0?["A1:H9","I1:P8","A58:H66","A125:H133"]:index===1?["A1:N7","A96:N101"]:index===2?["A1:G9","A16:G25"]:["A1:L6","A13:L17"];
         for(const [j,range] of ranges.entries()) {
             const blob=await saved.render({sheetName:sheet.name,range,scale:1,format:"png"});
             await fs.writeFile(path.join(args.proof,`sheet-${index}-${j}.png`),new Uint8Array(await blob.arrayBuffer()));
@@ -193,7 +218,7 @@ for (const [index,spec] of tabs.entries()){
 }
 const firstSheet=saved.worksheets.getItemAt(0);
 if(args.test){
-    for(const [cell,pair,want] of [[2,[100,150],"回收不低于购入"],[2,[450,0],"可评审"],[2,[null,null],""],[2,[0,null],"回收不低于购入"],[71,[null,12],"核对交易方式"]]){
+    for(const [cell,pair,want] of [[2,[100,150],"回收不低于购入"],[2,[450,0],"可评审"],[2,[null,null],""],[2,[0,null],"回收不低于购入"],[entries.length+1,[null,12],"核对交易方式"]]){
         firstSheet.getRange(`K${cell}:L${cell}`).values=[pair];
         saved.recalculate();
         assert.equal(firstSheet.getRange("O"+cell).values[0][0]??"",want);
@@ -205,6 +230,7 @@ if(args.test){
         initial.values=entries.reverse();
         saved.worksheets.getItemAt(1).getRange("I5:J5").values=[["核对概率","暂缓"]];
         saved.worksheets.getItemAt(2).getRange("F5:G5").values=[["核对首撤","拟采用"]];
+        saved.worksheets.getItemAt(3).getRange("K5:L5").values=[["核对蓄力","待讨论"]];
         saved.recalculate();
         const fixture=await SpreadsheetFile.exportXlsx(saved);
         await fixture.save(path.join(args.proof,"feedback-test.xlsx"));

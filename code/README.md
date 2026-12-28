@@ -1,10 +1,10 @@
-# CSU-YSU Contribution System 1.0.0
+# CSU-YSU Contribution System 1.1.0
 
 ## 搜打撤开发入口
 
 [开发工具](tools/raid-lab/README.md)复用已有的 `ui-smoke`。用 `live.py --watch` 在保存后保持客户端和服务端同时热替换，新增方法可用独立 JBR 25 实验环境验证。场地并发回归用 `gametest.py`。群组服、真实客户进程、无本模组箱子界面和本地配对世界仍需独立测试。发布模组不依赖这些调试组件。
 
-[世界模式和接入要求](../design/extensions/raid.md)由每份存档独立控制。新增 V54，先由主服升级并校验共享库，副服不迁移。搜打撤不接收普通实物，服务器之间不能共享玩家 NBT。未标记的存档维持原模式。
+[世界模式和接入要求](../design/extensions/raid.md)由每份存档独立控制。本版沿用 V54，先由主服升级并校验共享库，副服不迁移。搜打撤不接收普通实物，服务器之间不能共享玩家 NBT。未标记的存档维持原模式。
 
 
 Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25。
@@ -13,12 +13,12 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 ## 安装与使用
 
-将 `build/libs/CSU-YSU-contribution-system-1.0.0.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock`、`/shop`、`/task` 或 `/honor` 打开对应界面。两套界面共用服务端数据和权限校验。
+将 `build/libs/CSU-YSU-contribution-system-1.1.0.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock`、`/shop`、`/task` 或 `/honor` 打开对应界面。两套界面共用服务端数据和权限校验。
 
-- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。搜打撤另用箱子菜单，输入 `/raid` 打开。导航入口始终使用原版物品图标。加载 1.0.0 外观包后可见盔甲套装、动态皮肤和趣味实物贴图。
+- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。搜打撤另用箱子菜单，输入 `/raid` 打开。导航入口始终使用原版物品图标。加载 1.1.0 外观包后可见盔甲套装、动态皮肤和趣味实物贴图，也可见搜打撤柜员、敌方装备、技能范围和部分物资的专属模型。
 - **可选客户端模组**与服务端使用同一份 JAR 和匹配的 Fabric API，专用界面的导航直接显示原版物品和立体方块模型。贡献值首页用两列或三列入口卡片展示功能，账户、流水、签到和排行沿用统一样式。专用股票页提供行情图、筛选和交易预估，商店与管理员目录按窗口宽度调整商品列数。武器工具只换主手，套装、头饰和鞘翅按穿戴栏换装。`node code/tools/create-wings.mjs` 生成十款鞘翅的翼面、物品模型和 Wiki 图标，更新后重建对话框精灵索引。Gradle 的 `generateWingLayers` 在打包时生成翼面与胸甲组合，`verifyWeaponSkins` 验证锻造和还原。
 
-服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-1.0.0.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-1.0.0-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
+服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-1.1.0.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-1.1.0-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
 
 合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。导航图标无需额外文件。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
 

@@ -50,6 +50,7 @@ final class RaidChest extends ChestMenu {
         var inv = new SimpleContainer(54);
         for (var c : frame.cells()) {
             ItemStack item = RaidGear.icon(c.icon());
+            RaidArt.style(item, c.name());
             ChatFormatting color =
                     switch (c.tone()) {
                         case GOLD -> ChatFormatting.GOLD;

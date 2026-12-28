@@ -31,6 +31,25 @@ public final class UiSmokeProbe implements ClientModInitializer {
     private double goalX, goalZ;
     private int walking;
     private boolean done;
+    private BlockPos dig;
+    private Direction face;
+    private int mineTicks;
+    private net.minecraft.world.level.block.state.BlockState miningState;
+    private double highest;
+    private boolean watchCasts;
+    private final java.util.Set<String> observedCasts = new java.util.LinkedHashSet<>();
+
+    // A 35-tick combo can fit entirely between two file polls during screenshot encoding.
+    // Observe the actual replicated names once per client tick, only during the lab's fight.
+    private void observeCasts(Minecraft client) {
+        if (!watchCasts || client.player == null || client.level == null) return;
+        for (var e : client.level.getEntities(client.player,
+                client.player.getBoundingBox().inflate(20),
+                candidate -> candidate instanceof net.minecraft.world.entity.Mob && candidate.hasCustomName())) {
+            String label = e.getCustomName().getString();
+            if (label.contains(" · 蓄力")) observedCasts.add(label);
+        }
+    }
 
     @Override
     public void onInitializeClient() {
@@ -41,6 +60,7 @@ public final class UiSmokeProbe implements ClientModInitializer {
                 client -> {
                     if (done) return;
                     try {
+                        observeCasts(client);
                         if (!Boolean.getBoolean("smoke.interactive")
                                 && System.nanoTime() - start > 960_000_000_000L)
                             throw new IllegalStateException("Probe idle");
@@ -60,6 +80,13 @@ public final class UiSmokeProbe implements ClientModInitializer {
                                 client.player.setXRot(0);
                                 client.options.keyUp.setDown(true);
                             }
+                        }
+                        if(client.player!=null)highest=Math.max(highest,client.player.getY());
+                        if(dig!=null && client.player!=null && client.gameMode!=null){
+                            if(client.level.getBlockState(dig)!=miningState || --mineTicks<=0){
+                                client.gameMode.stopDestroyBlock();
+                                dig=null;
+                            }else client.gameMode.continueDestroyBlock(dig,face);
                         }
                         Path file = Path.of("request-" + num);
                         if (!Files.isRegularFile(file)) return;
@@ -106,6 +133,12 @@ public final class UiSmokeProbe implements ClientModInitializer {
                 mc.stop();
             }
             case "status" -> {}
+            case "watch-casts" -> {
+                observedCasts.clear();
+                watchCasts = true;
+            }
+            case "casts" -> { return String.join("\n", observedCasts); }
+            case "stop-casts" -> watchCasts = false;
             case "maximize" -> SDLVideo.SDL_MaximizeWindow(mc.getWindow().handle());
             case "window" -> {
                 var w = mc.getWindow();
@@ -166,7 +199,7 @@ public final class UiSmokeProbe implements ClientModInitializer {
                             case "testCredit" ->
                                     "contribution admin balance add RailFox 12 lab true";
                             case "testInventory" -> "give RailFox minecraft:iron_ingot 3";
-                            case "testExit" -> "tp RailFox 520.5 81 57.5";
+                            case "testExit" -> "tp RailFox 551.5 81 -109.5";
                             default -> throw new IllegalStateException();
                         };
                 server.execute(
@@ -206,6 +239,50 @@ public final class UiSmokeProbe implements ClientModInitializer {
                 p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
                 p.setXRot((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
             }
+            case "mode" -> {return mc.gameMode.getPlayerMode().getName();}
+            case "height" -> {double old=highest;highest=p.getY();return ""+old;}
+            case "stats" -> {
+                var s=new StringBuilder();
+                for(var attribute:java.util.List.of(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT,
+                       net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE,
+                       net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE,
+                       net.minecraft.world.entity.ai.attributes.Attributes.SNEAKING_SPEED,
+                       net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,
+                       net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED))
+                    s.append(p.getAttributeValue(attribute)).append(" ");
+                return s.toString();
+            }
+            case "sneak" -> mc.options.keyShift.setDown(a[1].equals("yes"));
+            case "cooling" -> {
+                return String.valueOf(p.getCooldowns().isOnCooldown(p.getMainHandItem()));
+            }
+            case "dig" -> {
+                var hit=p.pick(p.blockInteractionRange(),1F,false);
+                if(!(hit instanceof BlockHitResult target)||hit.getType()!=net.minecraft.world.phys.HitResult.Type.BLOCK)return "miss";
+                var pos=target.getBlockPos();
+                face=target.getDirection();
+                boolean ok=mc.gameMode.startDestroyBlock(pos,face);
+                if (ok) {
+                    miningState=mc.level.getBlockState(pos);
+                    dig=pos;
+                    mineTicks=85;
+                }
+                return ok+" "+pos.getX()+" "+pos.getY()+" "+pos.getZ();
+            }
+            case "near"->{
+                var block=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(a[1])).orElseThrow();
+                int h=Integer.parseInt(a[2]);
+                var spots=new java.util.ArrayList<BlockPos>();
+                var at=new BlockPos.MutableBlockPos();
+                int cx=p.getBlockX(),cz=p.getBlockZ();
+                for(int x=cx-60;x<=cx+60;x++)
+                    for(int z=cz-60;z<=cz+60;z++)
+                        if(mc.level.getBlockState(at.set(x,h,z)).is(block))spots.add(at.immutable());
+                spots.sort(java.util.Comparator.comparingDouble(k->p.distanceToSqr(Vec3.atCenterOf(k))));
+                var out=new StringBuilder();
+                for(var k:spots)out.append(k.getX()).append(" ").append(k.getZ()).append("\n");
+                return out.toString();
+            }
             case "interact" -> {
                 var target = p.pick(p.blockInteractionRange(), 1F, false);
                 if (!(target instanceof BlockHitResult hit)
@@ -227,11 +304,27 @@ public final class UiSmokeProbe implements ClientModInitializer {
                 var pos = point.target().get().pos();
                 return pos.getX() + " " + pos.getZ();
             }
+            case "scene" -> {
+                var rows = new StringBuilder();
+                for(var e : mc.level.getEntities(p,p.getBoundingBox().inflate(24),
+                    e0 -> e0 instanceof net.minecraft.world.entity.Display.ItemDisplay)){
+                    var prop=(net.minecraft.world.entity.Display.ItemDisplay)e;
+                    var appearance=prop.getItemStack().get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+                    if (appearance!=null) rows.append(appearance.strings()).append(" ")
+                        .append(e.isPassenger()).append(" ").append(e.getYRot()).append("\n");
+                }
+                return rows.length()==0?"-":rows.toString();
+            }
+            case "art" -> {
+                var items=mc.level.getEntities(p,p.getBoundingBox().inflate(24),
+                    e->e instanceof net.minecraft.world.entity.Display.ItemDisplay);
+                return items.size()+" "+items.stream().filter(e->e.isPassenger()).count();
+            }
             case "mobs", "talk", "strike" -> {
                 var mobs =
                         mc.level.getEntities(
                                 p,
-                                p.getBoundingBox().inflate(56),
+                                p.getBoundingBox().inflate(a[0].equals("mobs")?112:56),
                                 e -> e instanceof net.minecraft.world.entity.Mob && e.isAlive());
                 mobs.sort(java.util.Comparator.comparingDouble(entity -> entity.distanceToSqr(p)));
                 var rows = new StringBuilder();
@@ -295,6 +388,9 @@ public final class UiSmokeProbe implements ClientModInitializer {
                                                     .ServerboundPlayerActionPacket.Action.DROP_ITEM,
                                             BlockPos.ZERO,
                                             Direction.DOWN));
+            case "hud" -> {
+                if(mc.gui.hud.isHidden()!=a[1].equals("off"))mc.gui.hud.toggle();
+            }
             case "select" -> p.getInventory().setSelectedSlot(Integer.parseInt(a[1]));
             case "use" -> mc.gameMode.useItem(p, InteractionHand.MAIN_HAND);
             case "block" -> {
@@ -308,6 +404,24 @@ public final class UiSmokeProbe implements ClientModInitializer {
                         InteractionHand.MAIN_HAND,
                         new BlockHitResult(
                                 Vec3.atCenterOf(pos).add(0, .5, 0), Direction.UP, pos, false));
+            }
+            case "floorPatch" -> {
+                // Lab movement oracle: inspect only blocks already in the client's view.
+                int radius = 43;
+                int cx = p.getBlockX(), cz = p.getBlockZ();
+                var out = new StringBuilder(cx + " " + cz + "\n");
+                var at = new BlockPos.MutableBlockPos();
+                for (int z = cz - radius; z <= cz + radius; z++) {
+                    for (int x = cx - radius; x <= cx + radius; x++) {
+                        boolean clear =
+                                !mc.level.getBlockState(at.set(x,80,z)).isAir()
+                                && mc.level.getBlockState(at.set(x,81,z)).isAir()
+                                && mc.level.getBlockState(at.set(x,82,z)).isAir();
+                        out.append(clear ? '.' : '#');
+                    }
+                    out.append('\n');
+                }
+                return out.toString();
             }
             case "peek" -> {
                 var pos =
@@ -324,6 +438,10 @@ public final class UiSmokeProbe implements ClientModInitializer {
                 if (lore != null)
                     for (var line : lore.lines()) lines.append(line.getString()).append('\n');
                 return lines.toString();
+            }
+            case "cursor" -> {
+                var held=p.containerMenu.getCarried();
+                return held.isEmpty() ? "-" : held.getHoverName().getString();
             }
             case "read" -> {
                 var items = new StringBuilder();

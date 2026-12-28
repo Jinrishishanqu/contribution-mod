@@ -1,10 +1,10 @@
 // Original armor for the wardrobe. Run with Node 22+ from any directory.
 // Pixel charts are in viewing order, one character per Minecraft model unit.
 // 0-9 shell, A-G trim, a-e gems and visor, . transparent. No filtering.
-import { canvas } from './pixel-canvas.mjs';
-import { head } from './crest-geometry.mjs';
-import { mesh } from './crest-mesh.mjs';
-import { suits, hats } from './crest-patterns.mjs';
+import { canvas } from './art/pixel-canvas.mjs';
+import { head } from './art/crest-geometry.mjs';
+import { mesh } from './art/crest-mesh.mjs';
+import { suits, hats } from './art/crest-patterns.mjs';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';

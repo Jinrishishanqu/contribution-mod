@@ -15,7 +15,10 @@ enum RaidRoute {
     EXIT("最近出口", "emerald_block", "直达可用绿垫", "默认 · 自由探索，随时撤离"),
     PATROL("外围巡检", "barrel", "搜一件物资后撤离", "优先找外围箱，合作时尽量分开指引"),
     POWER("接通一侧", "lodestone", "配电一次后撤离", "新开出口可用，注意增援"),
-    CORE("停机取证", "crying_obsidian", "双路供电后取核心", "风险高 · 进入中央控制室");
+    CORE("停机取证", "crying_obsidian", "按本图条件解锁核心", "按指引完成机关或战斗后取证"),
+    SURVEY("聚落寻珍", "spyglass", "从两处聚落各取藏匣主格", "拿走标注「聚落原件」的物品。周边有矿藏和铜座");
+
+    static final int SURVEY_GOAL = 2;
     final String title, icon, objective, hint;
 
     RaidRoute(String title, String icon, String objective, String hint) {
@@ -30,6 +33,7 @@ enum RaidRoute {
             List<Site> patrol,
             List<Site> outdoor,
             List<Site> ordinary,
+            List<Site> survey,
             List<Site> power,
             List<Site> core) {
         Targets(RaidLayout map) {
@@ -40,6 +44,7 @@ enum RaidRoute {
                     map.sites().values().stream()
                             .filter(s -> s.kind() == Kind.CACHE && s.value() == 0)
                             .toList(),
+                    map.sites().values().stream().filter(Site::surveyCache).toList(),
                     map.sites().values().stream().filter(s -> s.kind() == Kind.POWER).toList(),
                     map.sites().values().stream().filter(s -> s.kind() == Kind.CORE).toList());
         }
@@ -52,12 +57,14 @@ enum RaidRoute {
             int elapsed,
             double x,
             double z) {
-        if (this != EXIT && !pack.full() && RaidMission.LIMIT - elapsed > 1200) {
+        if (this != EXIT && !pack.full() && !mission.retreat(elapsed, x, z)) {
             var candidates =
                     switch (this) {
                         case PATROL -> pack.size() == 0 ? targets.patrol : List.<Site>of();
+                        case SURVEY ->
+                                pack.surveyed() < SURVEY_GOAL ? targets.survey : List.<Site>of();
                         case POWER -> mission.power() == 0 ? targets.power : List.<Site>of();
-                        case CORE -> mission.power() != 3 ? targets.power : targets.core;
+                        case CORE -> mission.coreReady() ? targets.core : mission.leads();
                         case EXIT -> List.<Site>of();
                     };
             Site next = closest(candidates, mission, x, z);
@@ -93,14 +100,24 @@ enum RaidRoute {
                 double x,
                 double z) {
             if (assigned != null) {
-                if (route == PATROL && pack.size() == 0 && RaidMission.LIMIT - elapsed > 1200) {
+                boolean scouting = route == SURVEY && pack.surveyed() < SURVEY_GOAL && !pack.full();
+                if ((route == PATROL && pack.size() == 0 || scouting)
+                        && !mission.retreat(elapsed, x, z)) {
                     Site previous = assigned.get(pack);
-                    if (previous != null && !mission.opened(previous.at())) return previous;
+                    if (previous != null
+                            && previous.surveyCache() == scouting
+                            && !mission.opened(previous.at())) return previous;
                     release(pack);
+                    // Each landing has a pair of nearby bins. Rank the remaining ordinary
+                    // caches together so the third player can take a local outpost instead of
+                    // crossing the map to somebody else's landing.
                     Site site =
-                            assigned.isEmpty() ? closest(targets.patrol(), mission, x, z) : null;
-                    if (site == null) site = closest(targets.outdoor(), mission, x, z, assigned);
-                    if (site == null) site = closest(targets.ordinary(), mission, x, z, assigned);
+                            closest(
+                                    scouting ? targets.survey() : targets.ordinary(),
+                                    mission,
+                                    x,
+                                    z,
+                                    assigned);
                     if (site != null) {
                         assigned.put(pack, site);
                         return site;
@@ -130,7 +147,8 @@ enum RaidRoute {
                 continue;
             if (assigned != null && assigned.containsValue(site)) continue;
             double dx = x - site.at().x(), dz = z - site.at().z();
-            double distance = dx * dx + dz * dz;
+            double distance =
+                    site.kind() == Kind.EXIT ? mission.walking(site, x, z) : dx * dx + dz * dz;
             if (distance < best) {
                 best = distance;
                 selected = site;

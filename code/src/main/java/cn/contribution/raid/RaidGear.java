@@ -29,6 +29,7 @@ final class RaidGear {
 
     static ItemStack make(UUID run, String key, String icon, String label, String help) {
         ItemStack stack = icon(icon);
+        RaidArt.style(stack, label);
         stack.set(
                 DataComponents.CUSTOM_NAME,
                 Component.literal(label).withStyle(ChatFormatting.GOLD));
@@ -62,13 +63,21 @@ final class RaidGear {
     }
 
     static ItemStack supply(UUID run, Goods g) {
-        return make(run, g.key(), g.icon, g.title, g.use);
+        var stack = make(run, g.key(), g.icon, g.title, g.use);
+        RaidEquipment.prepare(stack, g);
+        if (g == Goods.REST || g == Goods.PARASOL || g == Goods.SCOUT) {
+            int color = g == Goods.REST ? 0x458553 : g == Goods.PARASOL ? 0xB8517A : 0x32898E;
+            stack.set(
+                    DataComponents.DYED_COLOR,
+                    new net.minecraft.world.item.component.DyedItemColor(color));
+        }
+        return stack;
     }
 
     static void give(ServerPlayer player, UUID run, RaidAccount.Kit kit) {
         var inventory = player.getInventory();
         var weapon = kit.weapon();
-        boolean ranged = weapon == Goods.ECHO || weapon == Goods.BLOOM || weapon == Goods.RAIL;
+        boolean ranged = weapon != null && weapon.ranged();
         inventory.setItem(
                 0,
                 weapon != null && !ranged
@@ -90,6 +99,7 @@ final class RaidGear {
         int index = 3;
         for (var g : kit.items())
             if (g.type == Goods.Type.TOOL) inventory.setItem(index++, supply(run, g));
+        inventory.setItem(7, RaidEquipment.axe(run));
         inventory.setItem(8, make(run, "guide", "compass", "行动终端", "右键查看携行袋和撤离路线"));
         player.setItemSlot(
                 EquipmentSlot.CHEST,
@@ -111,6 +121,7 @@ final class RaidGear {
 
     static void clean(ServerPlayer player) {
         player.stopUsingItem();
+        if (player.containerMenu instanceof RaidLootMenu) player.closeContainer();
         if (issued(player.containerMenu.getCarried()))
             player.containerMenu.setCarried(ItemStack.EMPTY);
         if (player.containerMenu != player.inventoryMenu) player.closeContainer();

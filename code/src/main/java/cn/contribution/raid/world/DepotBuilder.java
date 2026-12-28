@@ -169,7 +169,7 @@ final class DepotBuilder {
                 at(x + k, 0, 0, (k & 1) == 0 ? "yellow_concrete" : STRIPE);
             cache(x + 4, 4, 1, "备件柜");
             cache(x - 4, -4, 1, "配电箱");
-            l.post(x + 2, -3);
+            l.sentry(x + 2, -3);
             // Overhead copper bus to the main hall.
             for (int u = 12; u <= 33; u++)
                 for (int z : new int[] {-2, 2}) at(u * side, 6, z, u % 6 == 0 ? LIGHT : PIPE);
@@ -182,14 +182,7 @@ final class DepotBuilder {
         for (int z : new int[] {-30, 30}) {
             for (int x : new int[] {-31, 0, 31}) {
                 int room = rooms.removeFirst();
-                int dz =
-                        z
-                                + switch (theme) {
-                                    case DEPOT -> 0;
-                                    case FROST ->
-                                            x == 0 ? -2 * Integer.signum(z) : 2 * Integer.signum(z);
-                                    case FORGE -> Integer.signum(x) * 2;
-                                };
+                int dz = z;
                 module(x, dz, room, rng.nextBoolean());
                 l.post(x + 2, dz + 2);
             }
@@ -220,9 +213,6 @@ final class DepotBuilder {
             }
         }
         new MapFeatures(l, rng).build();
-        exit(0, 49, 0, "南门 · 排水口");
-        exit(0, -49, 1, "北门 · 货运列车");
-        exit(49, 0, 2, "东门 · 升降机");
     }
 
     private void yard(Random rng) {
@@ -233,8 +223,7 @@ final class DepotBuilder {
                 int rim = Math.max(a, b);
                 boolean street = a <= 3 || b <= 3 || a >= 43 || b >= 41 || a == 18 || b == 15;
                 String surface = street ? STEEL : theme.ground;
-                if (!street && rng.nextInt(21) == 0)
-                    surface = theme == RaidLayout.Theme.FROST ? "packed_ice" : wall;
+                if (!street && rng.nextInt(21) == 0) surface = wall;
                 if ((a == 3 && b % 5 < 3) || (b == 3 && a % 5 < 3)) surface = YELLOW;
                 if (a == 2 && z < 0) surface = GRILLE;
                 at(x, 0, z, surface);
@@ -333,11 +322,7 @@ final class DepotBuilder {
                     }
                     case 5 -> {
                         fill(dx - 1, 1, dz - 1, dx + 1, 3, dz + 1, GLASS);
-                        pillar(
-                                dx,
-                                dz,
-                                4,
-                                theme == RaidLayout.Theme.FORGE ? "shroomlight" : "packed_ice");
+                        pillar(dx, dz, 4, "packed_ice");
                         at(dx, 4, dz, GRILLE);
                     }
                     default -> throw new IllegalArgumentException();
@@ -368,10 +353,7 @@ final class DepotBuilder {
     }
 
     private void tree(int x, int z) {
-        String leaves =
-                theme == RaidLayout.Theme.FROST
-                        ? "snow_block"
-                        : theme == RaidLayout.Theme.FORGE ? "nether_wart_block" : "azalea_leaves";
+        String leaves = "azalea_leaves";
         fill(x - 2, 4, z - 1, x + 2, 5, z + 1, leaves);
         fill(x - 1, 4, z - 2, x + 1, 5, z + 2, leaves);
         fill(x - 1, 6, z - 1, x + 1, 6, z + 1, leaves);
@@ -381,22 +363,17 @@ final class DepotBuilder {
     private void cache(int x, int z, int value, String name) {
         at(x, 1, z, "barrel");
         at(x, 0, z, value == 2 ? "gold_block" : value == 1 ? YELLOW : "white_concrete");
-        l.site(x, z, CACHE, name, value);
-    }
-
-    private void exit(int x, int z, int value, String name) {
-        for (int a = -2; a <= 2; a++)
-            for (int b = -2; b <= 2; b++) {
-                boolean rim = Math.abs(a) == 2 || Math.abs(b) == 2;
-                at(
-                        x + a,
-                        0,
-                        z + b,
-                        rim ? (value == 0 ? "lime_concrete" : accent) : "emerald_block");
-                if (Math.abs(a) == 2 && Math.abs(b) == 2) lamp(x + a, z + b, 5);
-            }
-        fill(x - 2, 6, z - 2, x + 2, 6, z + 2, GLASS);
-        fill(x - 1, 6, z - 1, x + 1, 6, z + 1, "verdant_froglight");
-        l.site(x, z, EXIT, name, value);
+        l.site(
+                new RaidLayout.Site(
+                        new RaidLayout.Spot(x, z),
+                        CACHE,
+                        name,
+                        value,
+                        1,
+                        value == 0 && Math.abs(x) == 44
+                                ? RaidLayout.CacheRole.PATROL
+                                : value == 0 && Math.abs(x) == 15 && Math.abs(z) == 34
+                                        ? RaidLayout.CacheRole.TRANSPORT
+                                        : RaidLayout.CacheRole.STANDARD));
     }
 }

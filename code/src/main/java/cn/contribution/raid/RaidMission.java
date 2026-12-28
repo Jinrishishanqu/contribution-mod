@@ -8,11 +8,13 @@ import cn.contribution.raid.world.RaidLayout.Kind;
 import cn.contribution.raid.world.RaidLayout.Site;
 import cn.contribution.raid.world.RaidLayout.Spot;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SplittableRandom;
 
@@ -20,18 +22,88 @@ import java.util.SplittableRandom;
  * Session rules independent of input devices and the MC tick scheduler. Never accepts client loot.
  */
 public final class RaidMission {
-    public static final int LIMIT = 12 * 60 * 20;
-    public static final int EVAC_TICKS = 100;
+    public static final int LIMIT = 30 * 60 * 20;
+    public static final int EVAC_TICKS = 15 * 20;
+
+    static int holdTicks(Site gate) {
+        return gate.value() == 0 ? EVAC_TICKS : 10 * 20;
+    }
+
+    static String hold(Site gate) {
+        return "站定 " + holdTicks(gate) / 20 + " 秒";
+    }
+
+    static final String EXIT_HINT = "绿环 15 秒 · 通电出口 10 秒";
     private static final List<Goods> SALVAGE =
             Arrays.stream(Goods.values()).filter(g -> g.type == Goods.Type.SALVAGE).toList();
+
+    static Goods distinctPart(int tier, Goods first, Goods second) {
+        int start = tier == 0 ? 0 : 8;
+        for (int i = start; i < start + 3; i++) {
+            var g = SALVAGE.get(i);
+            if (g != first && g != second) return g;
+        }
+        throw new IllegalStateException("Expected three distinct parts");
+    }
+
     private static final List<Goods> TROPHIES =
             List.of(Goods.BADGE, Goods.COMPASS, Goods.RECORD, Goods.BLUEPRINT);
     private final Set<Spot> opened = new HashSet<>();
+    private final Set<Spot> excavated = new HashSet<>();
+
+    boolean dig(Site site) {
+        return site != null
+                && site.kind() == Kind.SEAM
+                && map.sites().get(site.at()) == site
+                && excavated.add(site.at());
+    }
+
+    boolean buried(Site site) {
+        return site.kind() == Kind.SEAM && !excavated.contains(site.at());
+    }
+
+    private static Goods mineral(long seed, Spot p) {
+        int roll =
+                new SplittableRandom(seed + ((long) p.x() << 32) + p.z() + 0xDC8F465CL)
+                        .nextInt(100);
+        return roll < 40
+                ? Goods.HELIX
+                : roll < 72 ? Goods.AMBER : roll < 92 ? Goods.GEODE : Goods.CYAN;
+    }
+
+    private final Map<Spot, RaidCache> searched = new HashMap<>();
     private final RaidLayout map;
+    private final RaidObjective objective;
     private int power;
     private boolean offline;
     private int alarms;
     private int controls;
+    private boolean bossDown;
+    private int elitesDown;
+
+    boolean defeated(RaidThreat enemy) {
+        if (enemy.theme != map.theme()) throw new IllegalArgumentException("Foreign guardian");
+        if (enemy.boss()) {
+            if (bossDown) return false;
+            bossDown = true;
+            objective.update(this);
+            return true;
+        }
+        if (elitesDown >= 2) return false;
+        return ++elitesDown == 2;
+    }
+
+    boolean unlocked(Site site) {
+        return site.kind() == Kind.TROPHY && (site.value() == 1 ? bossDown : elitesDown == 2);
+    }
+
+    int elitesDown() {
+        return elitesDown;
+    }
+
+    boolean bossDown() {
+        return bossDown;
+    }
 
     public boolean controlled(int direction) {
         return (controls & (direction < 0 ? 1 : 2)) != 0;
@@ -39,6 +111,20 @@ public final class RaidMission {
 
     public RaidMission(RaidLayout map) {
         this.map = map;
+        objective = new RaidObjective(map);
+        objective.update(this);
+    }
+
+    boolean coreReady() {
+        return objective.ready();
+    }
+
+    List<Site> leads() {
+        return objective.next();
+    }
+
+    String step() {
+        return offline ? "已停机" : objective.step();
     }
 
     public int power() {
@@ -57,6 +143,25 @@ public final class RaidMission {
         return opened.contains(at);
     }
 
+    int walking(Site exit, double x, double z) {
+        return map.egress().distance(exit.value(), x, z);
+    }
+
+    // Three steps a second, the full hold, and twenty seconds for terrain and a short fight.
+    int returnTicks(double x, double z) {
+        int best = Integer.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            var gate = map.exit(i);
+            if (enabled(gate))
+                best = Math.min(best, holdTicks(gate) + (walking(gate, x, z) + 2) / 3 * 20);
+        }
+        return Math.max(90 * 20, 20 * 20 + best);
+    }
+
+    boolean retreat(int elapsed, double x, double z) {
+        return LIMIT - elapsed <= returnTicks(x, z);
+    }
+
     public boolean enabled(Site gate) {
         return gate.kind() == Kind.EXIT && (gate.value() == 0 || (gate.value() & power) != 0);
     }
@@ -70,20 +175,44 @@ public final class RaidMission {
     }
 
     public String grid() {
+        if (offline) return "已停机";
         return switch (power) {
             case 1 -> "西通电";
             case 2 -> "东通电";
-            case 3 -> offline ? "已停机" : "双路供电";
+            case 3 -> "双路供电";
             default -> "未供电";
         };
     }
 
     public static final class Pack {
         private final Kit kit;
-        private final List<Goods> cargo = new ArrayList<>();
+        // Slots 10..35 of the vanilla inventory. Capacity limits the item count independently
+        // of which free cells a player uses for manual placement.
+        static final int SLOTS = 26;
+        private final Goods[] cargo = new Goods[SLOTS];
+        private int count;
+
+        Goods item(int slot) {
+            return cargo[slot];
+        }
+
+        void set(int slot, Goods value) {
+            if (cargo[slot] != null) count--;
+            cargo[slot] = value;
+            if (value != null) count++;
+        }
+
+        int physicalSlot(int index) {
+            if (index >= 0)
+                for (int i = 0; i < cargo.length; i++)
+                    if (cargo[i] != null && index-- == 0) return i;
+            return -1;
+        }
+
         private final Set<Goods> used = EnumSet.noneOf(Goods.class);
         private int kills;
         private int stations;
+        private int surveyed;
         private int evacuation;
         private Site gate;
         private boolean core;
@@ -97,19 +226,23 @@ public final class RaidMission {
         }
 
         public List<Goods> cargo() {
-            return List.copyOf(cargo);
+            return Arrays.stream(cargo).filter(Objects::nonNull).toList();
         }
 
         public boolean full() {
-            return cargo.size() >= kit.capacity();
+            return count >= kit.capacity();
         }
 
         public int size() {
-            return cargo.size();
+            return count;
         }
 
         public int kills() {
             return kills;
+        }
+
+        int surveyed() {
+            return surveyed;
         }
 
         int stations() {
@@ -121,7 +254,7 @@ public final class RaidMission {
         }
 
         public int value() {
-            return cargo.stream().mapToInt(g -> g.sale).sum();
+            return cargo().stream().mapToInt(g -> g.sale).sum();
         }
 
         public void killed() {
@@ -133,8 +266,9 @@ public final class RaidMission {
         }
 
         public boolean discard(int index) {
-            if (index < 0 || index >= cargo.size()) return false;
-            cargo.remove(index);
+            int slot = physicalSlot(index);
+            if (slot < 0) return false;
+            set(slot, null);
             return true;
         }
 
@@ -148,19 +282,19 @@ public final class RaidMission {
         }
 
         public Report extract() {
-            if (evacuation < EVAC_TICKS || gate == null)
+            if (gate == null || evacuation < holdTicks(gate))
                 throw new IllegalStateException("Evacuation incomplete");
             int bonus = Math.min(100, kills * 5) + stations * 25 + (core ? 70 : 0);
             return new Report(
                     Outcome.EXTRACTED,
-                    cargo,
+                    cargo(),
                     used,
                     bonus,
                     gate.name()
                             + "撤离 · "
                             + kills
                             + " 击倒 · 带回 "
-                            + cargo.size()
+                            + count
                             + " 件（可售 "
                             + value()
                             + "）"
@@ -176,7 +310,7 @@ public final class RaidMission {
         }
         if (pack.gate != site) pack.cancel();
         pack.gate = site;
-        return ++pack.evacuation >= EVAC_TICKS;
+        return ++pack.evacuation >= holdTicks(site);
     }
 
     public record Find(boolean changed, String text) {
@@ -191,52 +325,26 @@ public final class RaidMission {
         switch (site.kind()) {
             case POWER -> {
                 power |= site.value();
+                objective.update(this);
                 pack.stations++;
                 alarms++;
                 opened.add(site.at());
                 return new Find(
                         true,
-                        site.name() + "已通电 · " + (site.value() == 1 ? "北门" : "东门") + "可撤离 · 增援接近");
+                        site.name() + "已通电 · " + map.exit(site.value()).name() + "可撤离 · 增援接近");
             }
             case CONTROL -> {
                 controls |= site.value() < 0 ? 1 : 2;
+                objective.update(this);
                 opened.add(site.at());
                 return new Find(true, site.name() + "已启动 · " + map.theme().effect());
             }
-            case CORE, CACHE, LOFT -> {
-                if (site.value() == 2 && power != 3) return Find.hint("需要先接通东西两座配电室");
-                if (pack.full()) return Find.hint("携行袋已满，/raid 整理物资，或前往撤离");
-                Goods item;
-                if (site.kind() == Kind.CORE) {
-                    offline = true;
-                    pack.core = true;
-                    alarms++;
-                    item =
-                            switch (map.theme()) {
-                                case DEPOT -> Goods.BADGE;
-                                case FORGE -> Goods.RECORD;
-                                case FROST -> Goods.COMPASS;
-                            };
-                } else {
-                    item = loot(map.seed(), site.at(), site.value());
-                    if (site.value() == 2) alarms++;
-                }
-                pack.cargo.add(item);
-                opened.add(site.at());
-                return new Find(
-                        true,
-                        (site.kind() == Kind.CORE ? "主控停机 · " : "")
-                                + item.title
-                                + " · 可售 "
-                                + item.sale
-                                + " · 携行 "
-                                + pack.size()
-                                + "/"
-                                + pack.kit.capacity()
-                                + "（撤离入库）");
+            case TROPHY, CORE, CACHE, LOFT, SEAM -> {
+                return Find.hint("打开容器后取出想带走的物资");
             }
             case EXIT -> {
-                return Find.hint(enabled(site) ? "留在绿垫上 5 秒撤离" : "需要接通" + need(site.value()));
+                return Find.hint(
+                        enabled(site) ? "在绿垫上" + hold(site) + "撤离" : "需要接通" + need(site.value()));
             }
             case SHUTTER -> {
                 opened.add(site.at());
@@ -246,6 +354,106 @@ public final class RaidMission {
                 return Find.hint("前往调度台出发");
             }
         }
+    }
+
+    String lockReason(Site site) {
+        if (site == null || map.sites().get(site.at()) != site || !RaidCache.searchable(site))
+            return "无效容器";
+        if (buried(site)) return "需要探层镐 · 对准深层铜矿长按左键";
+        if (site.kind() == Kind.TROPHY && !unlocked(site))
+            return site.value() == 1 ? "先击败本场首领" : "精英已击败 " + elitesDown + "/2 · 在东西电源附近寻找";
+        if ((site.kind() == Kind.CORE || site.kind() != Kind.TROPHY && site.value() == 2)
+                && !coreReady()) return "尚未解锁 · " + step();
+        return "";
+    }
+
+    RaidCache search(Site site, int tick) {
+        if (!lockReason(site).isEmpty()) return null;
+        return searched.computeIfAbsent(
+                site.at(),
+                unused -> {
+                    Goods prize =
+                            switch (site.kind()) {
+                                case TROPHY ->
+                                        (site.value() == 1
+                                                        ? RaidThreat.boss(map.theme())
+                                                        : RaidThreat.elite(map.theme()))
+                                                .relic;
+                                case SEAM -> mineral(map.seed(), site.at());
+                                case CORE -> coreRelic(map.theme());
+                                case LOFT, CACHE -> loot(map.seed(), site.at(), site.value());
+                                default -> throw new IllegalArgumentException("Not a cache");
+                            };
+                    return new RaidCache(site, prize, map.seed(), tick);
+                });
+    }
+
+    /**
+     * One atomic server action. Neither opening the screen nor hovering an item grants anything.
+     * Original objective items keep their identity even if moved within the barrel.
+     */
+    Find transfer(Pack bag, RaidCache cache, int source, int target) {
+        if (cache == null
+                || searched.get(cache.site.at()) != cache
+                || !cache.valid(source)
+                || !cache.valid(target)) return Find.hint("位置不可用");
+        boolean crosses = (source < RaidCache.SLOTS) != (target < RaidCache.SLOTS);
+        int chest = source < RaidCache.SLOTS ? source : target;
+        Goods incoming = crosses ? cache.item(bag, chest) : null;
+        boolean claim = incoming != null && chest == cache.primary();
+        if (!cache.exchange(bag, source, target))
+            return Find.hint(bag.full() ? "携行袋已满，可以交换或放回物品" : "该格已变化");
+        if (claim) {
+            Site site = cache.site;
+            opened.add(site.at());
+            if (site.surveyCache()) bag.surveyed++;
+            if (site.kind() == Kind.CORE) {
+                offline = true;
+                bag.core = true;
+                alarms++;
+            } else if (site.kind() == Kind.CACHE && site.value() == 2) alarms++;
+            if (objective.relevant(site)) objective.update(this);
+        }
+        String action = !crosses ? "已整理" : incoming == null ? "已放回" : "取出 " + incoming.title;
+        return new Find(
+                true, action + " · 携行 " + bag.size() + "/" + bag.kit().capacity() + " · 撤离后入库");
+    }
+
+    static Goods coreRelic(RaidLayout.Theme theme) {
+        return switch (theme) {
+            case DEPOT -> Goods.BADGE;
+            case FORGE -> Goods.RECORD;
+            case FROST -> Goods.COMPASS;
+            case GROVE -> Goods.SEED;
+            case DUNE -> Goods.SUN;
+            case REEF -> Goods.PEARL;
+            case BLOOM -> Goods.LETTER;
+            case ARCHIVE -> Goods.ATLAS;
+        };
+    }
+
+    static String source(Goods g) {
+        if (g.price > 0)
+            return "战备补给 · "
+                    + g.price
+                    + " 战备点"
+                    + (g.type == Goods.Type.TOOL ? "，各类物资桶和矿藏也有机会" : "，主控柜也有机会");
+        for (var enemy : RaidThreat.values()) {
+            if (enemy.relic == g)
+                return enemy.theme.title + (enemy.boss() ? " · 击败首领后取西台" : " · 击败两名精英后取东台");
+        }
+        if (g.mineral()) return "聚落矿藏 · 用探层镐凿开深层铜矿";
+        if (g == Goods.BLUEPRINT) return "任意场地主控柜";
+        for (var theme : RaidLayout.Theme.values())
+            if (coreRelic(theme) == g)
+                return theme.title + " · 停机核心" + (TROPHIES.contains(g) ? "，各图主控柜也有机会" : "");
+        int i = SALVAGE.indexOf(g);
+        if (i < 0) throw new IllegalArgumentException("Missing source " + g);
+        if (i < 8) return "普通桶 · 中级桶、主控柜与矿藏副格";
+        if (i < 11) return "普通或中级桶 · 主控柜与矿藏副格";
+        if (i < 20) return "中级桶或高架桶 · 主控柜副格";
+        if (i < 22) return "中级物资桶、高架桶或主控柜";
+        return "主控柜";
     }
 
     /**

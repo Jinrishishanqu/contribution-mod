@@ -22,6 +22,15 @@ final class RaidLootChecks {
     }
 
     static void verify() {
+        for (var g : Goods.values()) {
+            String source = RaidMission.source(g);
+            boolean wasCommon =
+                    g.ordinal() >= Goods.CABLE.ordinal() && g.ordinal() <= Goods.CLAMP.ordinal();
+            boolean fromSeam = g.type == Goods.Type.TOOL || g.mineral() || wasCommon;
+            if (source.contains("矿藏") != fromSeam
+                    || (g.type == Goods.Type.SALVAGE && !source.contains("主控柜")))
+                throw new AssertionError(g + " source: " + source);
+        }
         var seeds = new Random(772314);
         for (var theme : RaidLayout.Theme.values()) {
             for (int i = 0; i < 20; i++) {
@@ -77,10 +86,10 @@ final class RaidLootChecks {
         var run = new RaidMission(layout);
         var me = new RaidMission.Pack(RaidAccount.Kit.FREE);
         var other = new RaidMission.Pack(RaidAccount.Kit.FREE);
-        if (!run.interact(me, a).changed()
-                || run.interact(other, a).changed()
-                || !run.interact(other, b).changed()
-                || run.interact(me, b).changed()
+        if (!RaidTestLoot.pick(run, me, a).changed()
+                || RaidTestLoot.pick(run, other, a).changed()
+                || !RaidTestLoot.pick(run, other, b).changed()
+                || RaidTestLoot.pick(run, me, b).changed()
                 || me.cargo().getFirst() != RaidMission.loot(layout.seed(), a.at(), a.value())
                 || other.cargo().getFirst() != RaidMission.loot(layout.seed(), b.at(), b.value()))
             throw new AssertionError("Player or opening order changed a cache");

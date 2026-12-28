@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+from landings import arrival, landing_cache
 from lab import (
     BUILD,
     ENC,
@@ -331,8 +332,9 @@ class Session:
         c.press("分拣中心", "集结大厅")
         c.press("准备出发", "确认出击")
         c.press("确认出击")
-        start = c.at(479.5, 81, 51.5, timeout=165)
-        c.until(lambda v: v == "476 21", "compass", 16)
+        start = arrival(c, "depot", compass=False)
+        x, z = landing_cache(start)
+        c.until(lambda v: v == f"{x} {z}", "compass", 16)
 
         def read_bag(title):
             c.input("command raid")
@@ -385,13 +387,13 @@ class Session:
         read_bag("行动携行袋")
         c.picture("restored")
         c.input("close")
-        assert c.input("compass") == "476 21"
+        assert c.input("compass") == f"{x} {z}"
         assert c.input("status").split()[1] == start.split()[1] == uuid
         print("LIVE SWAP PASS", flush=True)
         if walk:
             from patrol import walk_out
 
-            walk_out(c)
+            walk_out(c, start)
         else:
             c.input("command raid")
             c.visible("行动携行袋", 15)
@@ -484,5 +486,5 @@ if __name__ == "__main__":
             rows = check_receipts(session.sd, ["EXTRACTED" if opt.walk else "ABANDONED"])
             assert rows[0]["guide"] == "PATROL" and rows[0]["theme"] == "depot"
             if opt.walk:
-                assert rows[0]["carried"] == 1 and rows[0]["first_bonus"] == 120
+                assert rows[0]["carried"] == 1 and rows[0]["first_bonus"] == 160
                 assert rows[0]["credits"] == rows[0]["earned"]

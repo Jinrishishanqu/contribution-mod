@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from zipfile import ZipFile
 
+from landings import arrival
 from lab import (
     BUILD,
     ENC,
@@ -387,11 +388,16 @@ def exercise(db, cd, primary, secondary, modded):
         assert not c.input("read")
         c.input("command raid vanilla")
         c.visible("集结大厅", 16)
+        c.input("slot 7 PICKUP")
+        c.visible("地图选择", 12)
+        c.input("slot 12 PICKUP")
+        c.visible("集结大厅", 12)
+        c.until(lambda t: "分拣中心" in t, "read", 15)
         c.input("slot 49 PICKUP")
         c.visible("确认出击", 12)
         time.sleep(0.6)
         c.input("slot 49 PICKUP")
-        c.at(479.5, 81, 51.5, timeout=130)
+        arrival(c, "depot", compass=False)
         c.until(lambda t: "巡检短剑" in t and "行动终端" in t, "read", 15)
         assert db.query("SELECT count(*) FROM raid_profile WHERE active_run IS NOT NULL") == "1"
         c.input("command server survival")

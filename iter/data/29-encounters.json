@@ -1,0 +1,90 @@
+[
+  {
+    "theme": "dune",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 1,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 370,
+    "earned": 255,
+    "first_bonus": 120
+  },
+  {
+    "theme": "forge",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 0,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 365,
+    "earned": 110,
+    "first_bonus": 0
+  },
+  {
+    "theme": "frost",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 1,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 345,
+    "earned": 135,
+    "first_bonus": 0
+  },
+  {
+    "theme": "bloom",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 0,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 335,
+    "earned": 110,
+    "first_bonus": 0
+  },
+  {
+    "theme": "depot",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 2,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 325,
+    "earned": 160,
+    "first_bonus": 0
+  },
+  {
+    "theme": "grove",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 2,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 350,
+    "earned": 160,
+    "first_bonus": 0
+  },
+  {
+    "theme": "reef",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 1,
+    "core": true,
+    "carried": 3,
+    "cargo_value": 350,
+    "earned": 135,
+    "first_bonus": 0
+  },
+  {
+    "theme": "archive",
+    "outcome": "EXTRACTED",
+    "kills": 8,
+    "stations": 0,
+    "core": true,
+    "carried": 4,
+    "cargo_value": 420,
+    "earned": 110,
+    "first_bonus": 0
+  }
+]

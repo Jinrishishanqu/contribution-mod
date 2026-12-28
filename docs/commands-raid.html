@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="在搜打撤世界打开行动终端。大厅可查看配装和出击，局内可切换导航、整理携行袋和确认放弃。"><title>搜打撤命令 · 贡献值维基 1.0.0</title>
+<meta name="description" content="在搜打撤世界打开行动终端。大厅可查看配装和出击，局内可切换导航、整理携行袋和确认放弃。"><title>搜打撤命令 · 贡献值维基 1.1.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="commands-raid"><a class="skip-link" href="#commands-raid">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -120,6 +120,7 @@
 <section class="wiki-section" id="commands-raid-controls">
 <h2>选择和确认</h2>
 <p>箱子菜单上排是分类，中间是卡片，底排放返回、翻页和确认。悬停读说明，用鼠标左键点选。快捷移动、丢弃键、数字键换栏和拖拽不会取出展示物。要舍弃搜获物，先在携行袋点选物品，再确认丢弃。</p>
+<p>局内搜索木桶时可以用 Shift 加左键取放，也可以点两格交换。两种客户端使用同一套木桶操作。装模组后，宽度足够时另显示携行量和可售估值。</p>
 <p>行动面板按退格键返回，<code>Page Up</code> 和 <code>Page Down</code> 翻页，<code>Esc</code> 关闭。长期未操作或配装发生变化时，重新打开核对。买卖、兑换、出击和主动放弃都要确认。</p>
 </section>
 <section class="wiki-section" id="commands-raid-check">
@@ -130,32 +131,32 @@
 <h2>游戏实拍</h2>
 <div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     <figure class="game-frame"><a href="assets/images/game/raid-terminal.png" target="_blank" rel="noopener" title="查看完整游戏截图">
-      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先看地图、配装和个人路线，核对后再点底部的准备出发。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>安装模组 · 2560 × 1351</small></div>先看地图、配装和个人路线，核对后再点底部的准备出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
-      <img src="assets/images/game/raid-vanilla.png" alt="纯原版箱子菜单，原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>纯原版箱子菜单</strong><small>原版控件 · 2560 × 1351</small></div>原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。</figcaption></figure>
+      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先看地图、配装和个人路线，再点底部的准备出发。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>安装模组 · 2560 × 1351</small></div>先看地图、配装和个人路线，再点底部的准备出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-vanilla.png" alt="原版箱子选图，纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。" width="2560" height="1351" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版箱子选图</strong><small>原版控件 · 2560 × 1351</small></div>纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。</figcaption></figure>
     </div>
 </section>
 <section class="wiki-section" id="commands-raid-命令路径"><h2>命令一览</h2>
 <p>共 2 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅行动终端。局内查看携行袋、撤离要求和剩余时间。 玩家 /raid 仅在标记为搜打撤的单维度虚空世界可用。未安装模组的客户端使用箱子菜单。 ">
+<article class="cmd" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅，选择地图、个人路线、配装和场地简报。行动中可查看携行袋、临时装备道具和切换导航。 玩家 /raid 仅在标记为搜打撤的单维度虚空世界可用。原版客户端启用同版资源包，使用箱子菜单。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/raid</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 打开集结大厅行动终端。局内查看携行袋、撤离要求和剩余时间。</dd>
+<dt>功能</dt><dd>玩家常用 · 打开集结大厅，选择地图、个人路线、配装和场地简报。行动中可查看携行袋、临时装备道具和切换导航。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/raid</code></dd>
-<dt>使用说明</dt><dd>仅在标记为搜打撤的单维度虚空世界可用。未安装模组的客户端使用箱子菜单。</dd>
+<dt>使用说明</dt><dd>仅在标记为搜打撤的单维度虚空世界可用。原版客户端启用同版资源包，使用箱子菜单。</dd>
 </dl>
 
 </article>
-<article class="cmd" data-role="0" data-search="搜打撤 /raid vanilla 玩家常用 · 强制使用箱子版行动终端。 玩家 /raid vanilla 可用于检查原版菜单。只用左键选择，不能拿走展示物。 ">
+<article class="cmd" data-role="0" data-search="搜打撤 /raid vanilla 玩家常用 · 强制使用箱子版行动终端。 玩家 /raid vanilla 终端卡片只能左键选择。行动木桶可以取放和交换，shift 加左键快速移动。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/raid vanilla</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 强制使用箱子版行动终端。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/raid vanilla</code></dd>
-<dt>使用说明</dt><dd>可用于检查原版菜单。只用左键选择，不能拿走展示物。</dd>
+<dt>使用说明</dt><dd>终端卡片只能左键选择。行动木桶可以取放和交换，Shift 加左键快速移动。</dd>
 </dl>
 
 </article>

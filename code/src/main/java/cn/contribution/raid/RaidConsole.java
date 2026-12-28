@@ -160,6 +160,7 @@ final class RaidConsole {
     void open(ServerPlayer p, boolean vanilla) {
         var session = engine.active(p);
         if (session != null) {
+            if (p.containerMenu instanceof RaidLootMenu) p.closeContainer();
             if (!session.live) {
                 RaidEngine.tell(p, "地图装配中 · " + session.ground.progress() + "%");
                 return;

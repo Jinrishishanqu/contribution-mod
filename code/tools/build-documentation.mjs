@@ -3,13 +3,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
-import { gameContent } from './wiki-game-content.mjs';
-import { appendRaidTables } from './raid-catalog.mjs';
-import { layout } from './wiki-layout.mjs';
-import { loadAtlas, atlasRenderer } from './wiki-atlas.mjs';
-import { writeSite, searchIndex } from './wiki-site.mjs';
-import { loadMedia, mediaRenderer } from './wiki-media.mjs';
-import { loadEditorial, verifyEditorial } from './wiki-editorial.mjs';
+import { gameContent } from './wiki/wiki-game-content.mjs';
+import { appendRaidFields, appendRaidTables } from './raid/raid-catalog.mjs';
+import { layout } from './wiki/wiki-layout.mjs';
+import { loadAtlas, atlasRenderer } from './wiki/wiki-atlas.mjs';
+import { writeSite, searchIndex } from './wiki/wiki-site.mjs';
+import { loadMedia, mediaRenderer } from './wiki/wiki-media.mjs';
+import { loadEditorial, verifyEditorial } from './wiki/wiki-editorial.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const output = path.join(root, 'documentation');
@@ -23,6 +23,7 @@ const art = mediaRenderer(media);
 const game = await gameContent(root);
 wiki.pages.push(...game.pages);
 appendRaidTables(root, wiki.pages.find(page => page.id === 'raid-items'));
+appendRaidFields(root, wiki.pages.find(page => page.id === 'raid'));
 const overview = await loadAtlas(root, wiki, exported.commands);
 editorial.facts.features = [
   ['使用入口', '`/contribution`'],

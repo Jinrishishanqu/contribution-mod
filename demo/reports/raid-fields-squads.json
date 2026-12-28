@@ -1,0 +1,164 @@
+{
+  "seeds": 16,
+  "first_seed": 20341,
+  "players": 84,
+  "days": 728,
+  "notes": "Controlled successful runs. Patrol and core represent alternative objectives. No kills, first-exit bonuses, purchases, pathfinding or death. Distances model direct approaches to the first cache, not measured play time.",
+  "sizes": [
+    {
+      "size": 1,
+      "samples": 768,
+      "initial_targets": 1,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 14.2,
+      "patrol_sale": 23.90234,
+      "private_core": 534.96875,
+      "shared_core": 534.96875,
+      "share": 1.0
+    },
+    {
+      "size": 2,
+      "samples": 768,
+      "initial_targets": 2,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 18.10911,
+      "patrol_sale": 23.79232,
+      "private_core": 534.96875,
+      "shared_core": 396.58008,
+      "share": 0.74131
+    },
+    {
+      "size": 3,
+      "samples": 768,
+      "initial_targets": 3,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 31.44362,
+      "patrol_sale": 23.68273,
+      "private_core": 534.96875,
+      "shared_core": 289.1658,
+      "share": 0.54053
+    },
+    {
+      "size": 4,
+      "samples": 768,
+      "initial_targets": 4,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 42.29613,
+      "patrol_sale": 23.67383,
+      "private_core": 534.96875,
+      "shared_core": 235.30469,
+      "share": 0.43985
+    },
+    {
+      "size": 5,
+      "samples": 768,
+      "initial_targets": 5,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 52.36427,
+      "patrol_sale": 23.64375,
+      "private_core": 534.96875,
+      "shared_core": 203.06823,
+      "share": 0.37959
+    },
+    {
+      "size": 6,
+      "samples": 768,
+      "initial_targets": 6,
+      "one_item": 1.0,
+      "retargets": 0.0,
+      "approach_blocks": 61.10914,
+      "patrol_sale": 23.69119,
+      "private_core": 534.96875,
+      "shared_core": 181.5599,
+      "share": 0.33938
+    }
+  ],
+  "attendance": [
+    {
+      "band": "low",
+      "overlap": 0.25,
+      "runs": 22255,
+      "grouped": 0.08479,
+      "share": 0.97524,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "low",
+      "overlap": 0.6,
+      "runs": 22255,
+      "grouped": 0.38778,
+      "share": 0.87069,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "low",
+      "overlap": 0.95,
+      "runs": 22255,
+      "grouped": 0.79537,
+      "share": 0.69377,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "mid",
+      "overlap": 0.25,
+      "runs": 28591,
+      "grouped": 0.10524,
+      "share": 0.96851,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "mid",
+      "overlap": 0.6,
+      "runs": 28591,
+      "grouped": 0.44619,
+      "share": 0.83698,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "mid",
+      "overlap": 0.95,
+      "runs": 28591,
+      "grouped": 0.86674,
+      "share": 0.62289,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "high",
+      "overlap": 0.25,
+      "runs": 33144,
+      "grouped": 0.12023,
+      "share": 0.96304,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "high",
+      "overlap": 0.6,
+      "runs": 33144,
+      "grouped": 0.48645,
+      "share": 0.81029,
+      "redirects": 0.0,
+      "unserved": 0.0
+    },
+    {
+      "band": "high",
+      "overlap": 0.95,
+      "runs": 33144,
+      "grouped": 0.89862,
+      "share": 0.57697,
+      "redirects": 0.0,
+      "unserved": 0.0
+    }
+  ]
+}

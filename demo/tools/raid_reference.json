@@ -1,0 +1,40 @@
+{
+  "comment": "迭代 31 的调价前实验组，使用相同地图与掉落。普通零件按 1.0.0，探层镐沿用迭代 28 的初版定价。",
+  "first": 120,
+  "prices": {
+    "borer": 95
+  },
+  "sale": {
+    "cable": 25,
+    "bolt": 25,
+    "belt": 30,
+    "rust": 30,
+    "fuse": 30,
+    "seal": 35,
+    "ticket": 25,
+    "spool": 40,
+    "gauge": 40,
+    "valve": 40,
+    "clamp": 45,
+    "shard": 45,
+    "gear": 50,
+    "rotor": 50,
+    "die": 55,
+    "relay": 55,
+    "radio": 55,
+    "pump": 55,
+    "lens": 60,
+    "solenoid": 60,
+    "cell": 65,
+    "motor": 65,
+    "pcb": 70,
+    "watch": 75,
+    "chip": 85,
+    "drive": 90,
+    "crystal": 95,
+    "gyro": 100,
+    "core": 115,
+    "cache": 135,
+    "borer": 30
+  }
+}

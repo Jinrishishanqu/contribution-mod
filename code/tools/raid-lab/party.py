@@ -4,6 +4,8 @@ import argparse
 import time
 from pathlib import Path
 
+from search import close, opened, settle, slots
+from landings import arrival as landing, landing_cache
 from lab import (
     ENC,
     check_receipts,
@@ -27,6 +29,44 @@ def card(driver, name, title=None):
     driver.input(f"slot {slot} PICKUP")
     if title:
         driver.visible(title, 18)
+
+
+def share(back, host, other, start):
+    x, z = landing_cache(start)
+    # The two viewers use different network/UI paths. A stack held by one is
+    # reserved until moved or returned, even if the other sends a click meanwhile.
+    for c, name, side in [(host, "RailFox", 2), (other, "DockCat", -2)]:
+        command(back, f"tp {name} {x+.5} 81 {z+.5+side}")
+        c.at(x + 0.5, 81, z + 0.5 + side)
+        c.until(lambda t: "barrel" in t, f"peek {x} 81 {z}", 10)
+        c.input(f"block {x} 81 {z}")
+        opened(c)
+    first = slots(host)[10]
+    other.until(lambda v: any(s.startswith("12 1 ") for s in v.splitlines()), "read", 14)
+    spare = slots(other)[12]
+    assert slots(other)[10] == first
+    host.picture("sharing")
+    other.picture("sharing-plain")
+    assert 10 not in settle(host, 10) and host.input("cursor") == first[1]
+    assert 10 not in settle(other, 10, "QUICK_MOVE") and 28 not in slots(other)
+    close(host)
+    other.until(lambda v: "10 1 " + first[1] in v, "read", 12)
+    host.input(f"block {x} 81 {z}")
+    opened(host)
+    assert settle(other, 10, "QUICK_MOVE")[28] == first
+    assert 10 not in settle(host, 10, "QUICK_MOVE") and 28 not in slots(host)
+    assert settle(host, 12, "QUICK_MOVE")[28] == spare
+    assert 12 not in slots(other)
+    for c, taken in [(other, first), (host, spare)]:
+        close(c)
+        assert slots(c).get(10) == taken
+        assert 11 not in slots(c)
+    print("SHARED BARREL PASS", first, spare, flush=True)
+    x, y, z = map(float, start.split()[2:5])
+    command(back, f"tp RailFox {x} {y} {z}")
+    command(back, f"tp DockCat {x-2} {y} {z}")
+    host.at(x, y, z)
+    other.at(x - 2, y, z)
 
 
 def test(eula):
@@ -110,16 +150,23 @@ def test(eula):
                     follower.input("close")
                     print("Team interrupted before deployment, two rollback records", flush=True)
                     break
-                print("Leader spawn", host.at(479.5, 81, 51.5, timeout=95), flush=True)
-                coords = (477.5, 81, 51.5) if mode == "合作" else (561.5, 81, -34.5)
-                arrival = follower.at(*coords, timeout=42)
-                print("Member spawn", arrival, flush=True)
-                assert arrival.startswith("- ")
+                host_at = landing(host, "frost", compass=False)
+                print("Leader spawn", host_at, flush=True)
+                if mode == "合作":
+                    x, y, z = map(float, host_at.split()[2:5])
+                    member = follower.at(x - 2, y, z, timeout=150)
+                else:
+                    member = landing(follower, "frost", compass=False)
+                print("Member spawn", member, flush=True)
+                assert host_at.split()[2:5] != member.split()[2:5]
+                assert member.startswith("- ")
                 assert "theme=frost" in log(sd / "console.log")
                 if mode == "合作":
-                    host.until(lambda v: v == "476 21", "compass", 15)
-                    follower.until(lambda v: v == "505 42", "compass", 15)
+                    for c, transport in [(host, False), (follower, True)]:
+                        cx, cz = landing_cache(host_at, transport)
+                        c.until(lambda v: v == f"{cx} {cz}", "compass", 15)
                     print("COOP GUIDES PASS", flush=True)
+                    share(back, host, follower, host_at)
                 time.sleep(2)
                 command(back, "damage DockCat 6 minecraft:player_attack by RailFox")
                 time.sleep(0.75)
@@ -130,17 +177,17 @@ def test(eula):
                     command(back, "damage DockCat 100 minecraft:player_attack by RailFox")
                     follower.visible("阵亡", 18)
                 else:
-                    command(back, "tp DockCat 520.5 81 57.5")
-                    follower.visible("已撤离", 24)
+                    command(back, "tp DockCat 551.5 81 -109.5")
+                    follower.visible("已撤离", 40)
                 follower.at(8.5, 81, 12.5)
                 if mode == "合作":
                     card(follower, "单人再战", "确认出击")
                     follower.until(lambda s: "免费配装" in s, "lore 14", 15)
                     assert "队友 DockCat 已撤离" in log(cd / "console.log")
                 follower.input("close")
-                assert host.at(479.5, 81, 51.5, timeout=10)
-                command(back, "tp RailFox 520.5 81 57.5")
-                host.visible("已撤离", 24)
+                assert host.at(*map(float, host_at.split()[2:5]), timeout=10)
+                command(back, "tp RailFox 551.5 81 -109.5")
+                host.visible("已撤离", 40)
                 if mode == "合作":
                     host.press("单人再战", "确认出击")
                     host.until(lambda s: "霜港冷库" in s, "buttons", 12)
@@ -158,10 +205,12 @@ def test(eula):
 def check_party(sd):
     rows = check_receipts(sd, ["EXTRACTED"] * 3 + ["DEAD"] + ["INTERRUPTED"] * 2)
     assert len({e["player"] for e in rows}) == 2 and all(e["party"] == 2 for e in rows)
-    assert sum(e["first_bonus"] for e in rows) == 240
+    assert sorted(e["carried"] for e in rows if e["outcome"] == "EXTRACTED") == [0, 1, 1]
+    assert sum(e["first_bonus"] for e in rows) == 320
     assert sum(e["contested"] for e in rows) == 2
-    assert all(e["guide"] == ("UNKNOWN" if e["outcome"] == "INTERRUPTED" else "PATROL")
-               for e in rows)
+    assert all(
+        e["guide"] == ("UNKNOWN" if e["outcome"] == "INTERRUPTED" else "PATROL") for e in rows
+    )
 
 
 if __name__ == "__main__":

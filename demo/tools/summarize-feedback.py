@@ -36,8 +36,9 @@ WALLET = dict(CHECK_IN="日常签到", EVENT_CHECK_IN="活动签到", DEVELOP="�
               AUCTION_BID="拍卖托管", AUCTION_REFUND="拍卖退款", LOTTERY_DRAW="商店抽奖",
               ADMIN="管理调整", SPEND="消费", BONUS="奖励", EXTERNAL="扩展", TAX="税费")
 AUCTION_ACTIONS = dict(bid="出价", outbid="被超越", duplicate="未发放转退", claimed="领取退款", won="中标")
-RAID_THEMES = dict(depot="分拣中心", frost="霜港冷库", forge="熔芯铸造厂", other="其他场地")
-RAID_GUIDES = dict(EXIT="最近出口", PATROL="外围巡检", POWER="接通一侧", CORE="停机取证", UNKNOWN="无引导记录")
+RAID_THEMES = dict(depot="分拣中心", frost="霜港冷库", forge="熔芯铸造厂", grove="雨冠遗庭",
+                   dune="余晖王陵", reef="镜潮环宫", bloom="绯灯古镇", archive="星轨书库", other="其他场地")
+RAID_GUIDES = dict(EXIT="最近出口", PATROL="外围巡检", POWER="接通一侧", CORE="停机取证", SURVEY="聚落寻珍", UNKNOWN="无引导记录")
 RAID_ORDERS = dict(BUY="购买战备", SELL="单件回收", LIQUIDATE="批量回收", EXCHANGE="兑换到账")
 RAID_RESULTS = {"EXTRACTED", "DEAD", "ABANDONED", "TIMEOUT", "INTERRUPTED"}
 TASK_ACTIONS = dict(posted="发布", accepted="接取", abandoned="放弃", cancelled="撤回",

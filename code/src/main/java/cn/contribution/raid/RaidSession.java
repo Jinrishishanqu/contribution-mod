@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,6 +34,11 @@ final class RaidSession implements AutoCloseable {
         Site waypoint, compass;
         RaidRoute route, initialRoute;
         int nextProc, hiddenUntil;
+        int fieldSlot = -1, nextSpring, parryUntil, silencedUntil;
+        final java.util.EnumMap<Goods, Integer> cooldown = new java.util.EnumMap<>(Goods.class);
+        final RaidOutfit outfit = new RaidOutfit();
+        int wardUntil, deflectUntil, nextWeapon;
+        net.minecraft.world.phys.Vec3 anchor;
         int lastUse = -20;
         int messageUntil;
 
@@ -47,6 +53,10 @@ final class RaidSession implements AutoCloseable {
     final RaidRun run;
     final RaidGround ground;
     final RaidMission mission;
+    final RaidPowers powers = new RaidPowers(this);
+    final RaidToolbelt belt = new RaidToolbelt(this);
+    final RaidFieldworks fieldworks = new RaidFieldworks(this);
+    final RaidContainers containers = new RaidContainers(this);
     final Map<UUID, Runner> runners = new LinkedHashMap<>();
     final RaidGuards guards;
     final RaidCombat combat = new RaidCombat(this);
@@ -56,6 +66,7 @@ final class RaidSession implements AutoCloseable {
     final ServerBossEvent timer;
     private List<Runner> roster = List.of();
     int elapsed, preparing;
+    private int lastProgress = -1, lastAdvance;
     boolean live, closed;
 
     RaidSession(
@@ -79,9 +90,7 @@ final class RaidSession implements AutoCloseable {
         guidance = new RaidRoute.Guidance(!run.contested() && party.size() > 1);
         mode = run.contested() ? "争夺" : party.size() > 1 ? "合作" : "单人";
         for (var player : party) {
-            Spot entry =
-                    (run.contested() ? RaidLayout.ENTRIES : RaidLayout.COOPERATIVE)
-                            .get(runners.size());
+            Spot entry = ground.layout().entries(run.contested()).get(runners.size());
             runners.put(player.getUUID(), new Runner(player, kits.get(player.getUUID()), entry));
         }
     }
@@ -93,11 +102,17 @@ final class RaidSession implements AutoCloseable {
 
     void tick() {
         if (!live) {
-            if (++preparing > 20 * 120) {
-                abort("地图准备超时");
-                return;
-            }
+            preparing++;
             if (!ground.ready()) {
+                int progress = ground.progress();
+                if (progress != lastProgress) {
+                    lastAdvance = preparing;
+                    lastProgress = progress;
+                }
+                if (preparing - lastAdvance > 20 * 120 || preparing > 20 * 300) {
+                    abort("地图准备超时");
+                    return;
+                }
                 if (preparing % 10 == 1)
                     for (var m : runners.values())
                         RaidEngine.overlay(
@@ -118,6 +133,8 @@ final class RaidSession implements AutoCloseable {
                 end(id, Report.lost(Outcome.TIMEOUT, "超时 · 携行物资与带入配装遗失"));
             return;
         }
+        fieldworks.tick();
+        powers.tick();
         if (elapsed % 20 == 0) refresh();
         for (var m : roster) tickPlayer(m);
         if (!closed) guards.tick();
@@ -130,24 +147,26 @@ final class RaidSession implements AutoCloseable {
             return;
         }
         ContributionMod.LOGGER.info(
-                "Raid ready theme={} ticks={} writes={} players={}",
+                "Raid ready theme={} ticks={} writes={} players={} {}",
                 run.theme(),
                 preparing,
                 ground.changes(),
-                runners.size());
+                runners.size(),
+                ground.constructionStats());
         ground.open();
+        updateCoreSign();
         roster = List.copyOf(runners.values());
         live = true;
         for (var m : runners.values()) {
             ServerPlayer p = m.player;
             RaidGear.restore(p);
             RaidGear.give(p, run.id(), m.bag.kit());
-            combat.wear(m);
+            m.outfit.wear(m);
             teleport(m);
             timer.addPlayer(p);
             m.initialRoute = engine.console.route(p);
             follow(m, m.initialRoute);
-            message(m, run.contested() ? "争夺已开启 · 可以互相攻击" : "右键搜桶 · 指南针选目标 · 绿垫站定 5 秒");
+            message(m, run.contested() ? "争夺已开启 · 可以互相攻击" : "右键搜桶 · 指南针选目标 · 绿环 15 秒，通电 10 秒");
         }
         guards.start();
         refresh();
@@ -157,6 +176,37 @@ final class RaidSession implements AutoCloseable {
         var at = ground.pos(m.entry, 1);
         float yaw = (float) Math.toDegrees(Math.atan2(m.entry.x(), -m.entry.z()));
         RaidEngine.move(m.player, engine, at, yaw);
+    }
+
+    void updateCoreSign() {
+        if (mission.coreReady() && !mission.offline()) {
+            var pos = ground.pos(ground.layout().centre(), 1);
+            if (!engine.level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BARREL))
+                ground.replace(ground.layout().centre(), 1, "barrel");
+        }
+        ground.relabel(
+                ground.layout().centre(),
+                "停机核心 · " + mission.step(),
+                mission.coreReady()
+                        ? net.minecraft.ChatFormatting.GREEN
+                        : net.minecraft.ChatFormatting.LIGHT_PURPLE);
+    }
+
+    void updateTrophySign(boolean boss) {
+        var at = ground.layout().altar(boss);
+        boolean claimed = mission.opened(at);
+        var guard =
+                boss
+                        ? RaidThreat.boss(ground.layout().theme())
+                        : RaidThreat.elite(ground.layout().theme());
+        ground.relabel(
+                at,
+                claimed
+                        ? "已领取 · " + guard.relic.title
+                        : !boss && mission.elitesDown() < 2
+                                ? "精英遗物 · " + mission.elitesDown() + "/2"
+                                : "可领取 · " + guard.relic.title,
+                claimed ? net.minecraft.ChatFormatting.GRAY : net.minecraft.ChatFormatting.GOLD);
     }
 
     private void refresh() {
@@ -174,7 +224,8 @@ final class RaidSession implements AutoCloseable {
                         + mode;
         timer.setName(Component.literal(name));
         timer.setProgress(left / (float) (RaidMission.LIMIT / 20));
-        if (left <= 60) timer.setColor(BossEvent.BossBarColor.RED);
+        if (left <= 90) timer.setColor(BossEvent.BossBarColor.RED);
+        else if (left <= 300) timer.setColor(BossEvent.BossBarColor.YELLOW);
     }
 
     private void tickPlayer(Runner m) {
@@ -185,27 +236,31 @@ final class RaidSession implements AutoCloseable {
         }
         double x = p.getX() - ground.x() - .5, z = p.getZ() - ground.z() - .5;
         Site gate = null;
-        if (Math.abs(x) > 46 || Math.abs(z) > 46)
-            for (var e : targets.exits())
-                if (Math.abs(e.at().x() - x) <= 1.5
-                        && Math.abs(e.at().z() - z) <= 1.5
-                        && p.getY() <= RaidGround.FLOOR + 1.1
-                        && p.onGround()) gate = e;
+        for (var e : targets.exits())
+            if (Math.abs(e.at().x() - x) <= 1.5
+                    && Math.abs(e.at().z() - z) <= 1.5
+                    && p.getY() <= RaidGround.FLOOR + 1.1
+                    && p.onGround()) gate = e;
         int before = m.bag.evacuation();
         if (mission.evacuate(m.bag, gate, gate != null)) {
+            containers.reconcile(m);
             end(p.getUUID(), m.bag.extract());
             return;
         }
         if (before > 0 && m.bag.evacuation() == 0) message(m, "已离开绿垫 · 撤离中断");
+        if (elapsed % 10 == 0) {
+            environment(p);
+            m.outfit.tick(m, elapsed);
+        }
         if (elapsed % 10 == 0 && p.onGround() && p.getY() < RaidGround.FLOOR + 1.2) {
             var spot = p.blockPosition();
-            int dx = spot.getX() - ground.x(), dz = spot.getZ() - ground.z();
+            var anchor = ground.layout().theme().field().landmark();
+            int dx = spot.getX() - ground.x() - anchor.x(),
+                    dz = spot.getZ() - ground.z() - anchor.z();
             if (Math.abs(dz) <= 20 && Math.abs(dx) >= 17 && Math.abs(dx) <= 22) {
                 boolean on = mission.controlled(dx);
                 if (ground.layout().theme() == RaidLayout.Theme.DEPOT && on && Math.abs(dx) <= 19)
                     RaidCombat.effect(p, net.minecraft.world.effect.MobEffects.SPEED, 22, 2);
-                if (ground.layout().theme() == RaidLayout.Theme.FROST && !on)
-                    RaidCombat.effect(p, net.minecraft.world.effect.MobEffects.SLOWNESS, 14, 0);
             }
         }
         if (elapsed % 5 != 0) return;
@@ -214,30 +269,91 @@ final class RaidSession implements AutoCloseable {
                     p,
                     mission.enabled(gate)
                             ? "撤离读秒  "
-                                    + ((RaidMission.EVAC_TICKS - m.bag.evacuation() + 19) / 20)
+                                    + ((RaidMission.holdTicks(gate) - m.bag.evacuation() + 19) / 20)
                                     + " 秒 · 留在绿垫上"
-                            : "尚未供电 · 前往" + RaidMission.need(gate.value()) + "或南门");
+                            : "尚未供电 · 前往"
+                                    + RaidMission.need(gate.value())
+                                    + "或"
+                                    + ground.layout().exit(0).name());
         } else if (elapsed >= m.messageUntil && elapsed % 10 == 0) {
             var dest = point(m, x, z);
+            boolean escape = dest.kind() == Kind.EXIT;
+            var next = escape ? ground.layout().egress().turn(dest.value(), x, z) : dest.at();
+            boolean urgent = mission.retreat(elapsed, x, z);
+            var distance =
+                    escape
+                            ? "约" + mission.walking(dest, x, z) + " 格"
+                            : (int) Math.ceil(dest.at().distance(x, z)) + " 米";
             RaidEngine.overlay(
                     p,
-                    ground.layout().region(x, z)
+                    (urgent ? "尽快撤离" : ground.layout().region(x, z))
                             + "  ·  "
                             + m.bag.size()
                             + "/"
                             + m.bag.kit().capacity()
                             + "  ·  "
-                            + (dest.kind() == Kind.EXIT ? dest.name().substring(0, 2) : dest.name())
+                            + (m.route == RaidRoute.SURVEY && !escape
+                                    ? "寻珍 "
+                                            + Math.min(RaidRoute.SURVEY_GOAL, m.bag.surveyed())
+                                            + "/"
+                                            + RaidRoute.SURVEY_GOAL
+                                            + " "
+                                    : "")
+                            + (dest.kind() == Kind.TROPHY
+                                            && !mission.bossDown()
+                                            && dest.value() == 1
+                                    ? "击败" + RaidThreat.boss(ground.layout().theme()).title
+                                    : dest.name())
                             + " "
-                            + bearing(dest.at().x() - x, dest.at().z() - z, p.getYRot())
+                            + bearing(next.x() - x, next.z() - z, p.getYRot())
                             + " "
-                            + (int) Math.ceil(dest.at().distance(x, z))
-                            + " 米");
+                            + distance);
+        }
+    }
+
+    private void environment(ServerPlayer p) {
+        int x = p.blockPosition().getX() - ground.x(), z = p.blockPosition().getZ() - ground.z();
+        if (x == 0) return;
+        boolean enabled = mission.controlled(x);
+        switch (ground.layout().theme()) {
+            case FROST -> {
+                if (!enabled
+                        && p.onGround()
+                        && p.getY() < RaidGround.FLOOR + 1.2
+                        && "blue_ice".equals(ground.layout().material(x, 0, z)))
+                    RaidCombat.effect(p, MobEffects.SLOWNESS, 18, 0);
+            }
+            case GROVE -> {
+                if (enabled) {
+                    RaidCombat.effect(p, MobEffects.JUMP_BOOST, 25, 1);
+                    RaidCombat.effect(p, MobEffects.SLOW_FALLING, 50, 0);
+                }
+            }
+            case BLOOM -> {
+                if (enabled && elapsed % 80 == 0)
+                    for (var mob : guards.units())
+                        if (mob.isAlive()
+                                && mob.distanceToSqr(p) <= 14 * 14
+                                && (mob.getX() - ground.x() - .5) * x > 0)
+                            RaidCombat.effect(mob, MobEffects.GLOWING, 35, 0);
+            }
+            case REEF -> {
+                if (p.onGround()
+                        && p.getY() < RaidGround.FLOOR + 1.2
+                        && "cyan_stained_glass".equals(ground.layout().material(x, 0, z)))
+                    RaidCombat.effect(
+                            p,
+                            enabled ? MobEffects.SPEED : MobEffects.SLOWNESS,
+                            18,
+                            enabled ? 2 : 0);
+            }
+            default -> {}
         }
     }
 
     void follow(Runner m, RaidRoute route) {
         if (runners.get(m.player.getUUID()) != m) return;
+        guidance.release(m.bag);
         m.route = route;
         track(m, null);
     }
@@ -257,6 +373,13 @@ final class RaidSession implements AutoCloseable {
 
     private Site point(Runner m, double x, double z) {
         Site destination = m.waypoint;
+        if (mission.retreat(elapsed, x, z)) {
+            // Latch the return trip to prevent an oscillation as distance falls on the way home.
+            if (destination != null && !mission.enabled(destination))
+                destination = m.waypoint = null;
+            m.route = RaidRoute.EXIT;
+            guidance.release(m.bag);
+        }
         if (destination != null && mission.opened(destination.at())) {
             m.waypoint = null;
             destination = null;
@@ -272,7 +395,8 @@ final class RaidSession implements AutoCloseable {
                         || !RaidGear.key(stack, run.id()).equals("guide")) continue;
                 var pos =
                         net.minecraft.core.GlobalPos.of(
-                                engine.level.dimension(), ground.pos(destination.at(), 1));
+                                engine.level.dimension(),
+                                ground.pos(destination.at(), Math.max(1, destination.height())));
                 stack.set(
                         net.minecraft.core.component.DataComponents.LODESTONE_TRACKER,
                         new net.minecraft.world.item.component.LodestoneTracker(
@@ -306,86 +430,139 @@ final class RaidSession implements AutoCloseable {
         var site = ground.layout().sites().get(at);
         if (site == null) return false;
         int y = pos.getY() - RaidGround.FLOOR;
-        if (y != (site.kind() == Kind.EXIT ? 0 : site.kind() == Kind.LOFT ? 6 : 1)
+        boolean indexLamp =
+                site.kind() == Kind.CACHE
+                        && ground.layout().theme() == RaidLayout.Theme.ARCHIVE
+                        && mission.controlled(at.x());
+        if (!(indexLamp && y == 2)
+                && y != site.height()
                 && !(site.kind() == Kind.SHUTTER && y == 2)) return false;
         if (elapsed - m.lastUse < 4) return true;
         m.lastUse = elapsed;
+        if (site.kind() == Kind.SHUTTER) {
+            if (belt.held(m) == Goods.CUTTER)
+                combat.use(m, InteractionHand.MAIN_HAND, Goods.CUTTER);
+            else message(m, "红树木封板 · 手持第 8 格拆障短斧，长按左键");
+            return true;
+        }
+        if (RaidCache.searchable(site)) {
+            containers.open(m, site);
+            return true;
+        }
         var result = mission.interact(m.bag, site);
         message(m, result.text());
         if (result.changed()) {
             switch (site.kind()) {
-                case CACHE, LOFT -> ground.replace(at, y, "stripped_spruce_log");
                 case CONTROL -> {
                     ground.replace(at, 1, "verdant_froglight");
-                    if (ground.layout().theme() == RaidLayout.Theme.FORGE) {
-                        for (int b : new int[] {-1, 1}) {
-                            for (int x = 17; x <= 21; x++)
-                                for (int z = 6; z <= 7; z++)
-                                    ground.replace(
-                                            new Spot(site.value() * x, z * b),
-                                            0,
-                                            "polished_basalt");
-                            for (int z = 12; z <= 20; z++)
+                    ground.relabel(at, site.name() + " · 已启动", net.minecraft.ChatFormatting.GREEN);
+                    if (ground.layout().theme() == RaidLayout.Theme.ARCHIVE) {
+                        for (var bin : ground.layout().sites().values())
+                            if (bin.kind() == Kind.CACHE
+                                    && bin.at().x() * site.value() > 0
+                                    && !mission.opened(bin.at()))
+                                ground.replace(bin.at(), 2, "lantern");
+                    }
+                    if (ground.layout().theme() == RaidLayout.Theme.DUNE) {
+                        for (int dz = -1; dz <= 1; dz++)
+                            for (int dy = 1; dy <= 3; dy++)
                                 ground.replace(
-                                        new Spot(6 * site.value(), z * b), 0, "polished_basalt");
-                        }
+                                        ground.layout().local(20 * site.value(), dz), dy, null);
+                    }
+                    if (ground.layout().theme() == RaidLayout.Theme.FORGE) {
+                        for (int i = -3; i <= 3; i++)
+                            for (int k = -1; k <= 1; k++)
+                                ground.replace(
+                                        ground.layout()
+                                                .local(
+                                                        16 * site.value() + i,
+                                                        -6 * site.value() + k),
+                                        0,
+                                        "polished_basalt");
                     }
                     for (var member : runners.values())
                         if (member != m) message(member, result.text());
                 }
-                case SHUTTER -> {
-                    ground.replace(at, 1, null);
-                    ground.replace(at, 2, null);
-                }
-                case POWER, CORE -> {
-                    ground.replace(at, 1, "verdant_froglight");
+                case POWER -> {
+                    ground.replace(at, site.height(), "verdant_froglight");
+                    var gate = ground.layout().exit(site.value());
+                    ground.relabel(at, site.name() + " · 已接通", net.minecraft.ChatFormatting.GREEN);
+                    ground.relabel(
+                            gate.at(), gate.name() + " · 可撤离", net.minecraft.ChatFormatting.GREEN);
                     for (var member : runners.values())
                         if (member != m) message(member, result.text());
                     refresh();
                 }
                 default -> {}
             }
-            // Update even while the overlay still shows a find or a power message. A teammate
-            // may have just opened a suggested (never reserved) chest.
-            if (site.kind() != Kind.SHUTTER && site.kind() != Kind.CONTROL) {
-                if (m.bag.size() > 0) guidance.release(m.bag);
-                for (var member : roster) {
-                    var p = member.player;
-                    point(member, p.getX() - ground.x() - .5, p.getZ() - ground.z() - .5);
-                }
-            }
-            guards.alert(m, site);
+            progress(m, site);
         }
         return true;
     }
 
+    void looted(Runner member, Site site, boolean claimed, RaidMission.Find result) {
+        message(member, result.text());
+        if (claimed) {
+            switch (site.kind()) {
+                case TROPHY -> updateTrophySign(site.value() == 1);
+                case CORE -> {
+                    ground.replace(site.at(), 0, "verdant_froglight");
+                    for (var other : roster) if (other != member) message(other, "停机核心已被取走");
+                    refresh();
+                }
+                case CACHE -> {
+                    if (ground.layout().theme() == RaidLayout.Theme.ARCHIVE
+                            && mission.controlled(site.at().x()))
+                        ground.replace(site.at(), 2, null);
+                }
+                default -> {}
+            }
+            progress(member, site);
+        } else refreshGuides(member);
+    }
+
+    private void progress(Runner member, Site site) {
+        if (site.kind() != Kind.SHUTTER) refreshGuides(member);
+        if (site.kind() == Kind.CORE
+                || site.kind() == Kind.POWER
+                || site.kind() == Kind.CONTROL
+                || site.role() == RaidLayout.CacheRole.COLLECTION) updateCoreSign();
+        guards.alert(member, site);
+    }
+
+    private void refreshGuides(Runner member) {
+        if (member.route != RaidRoute.SURVEY && member.bag.size() > 0) guidance.release(member.bag);
+        for (var other : roster) {
+            var p = other.player;
+            point(other, p.getX() - ground.x() - .5, p.getZ() - ground.z() - .5);
+        }
+    }
+
     boolean item(ServerPlayer player, InteractionHand hand) {
-        if (!live) return true;
+        if (!live
+                || hand != InteractionHand.MAIN_HAND
+                || player.containerMenu != player.inventoryMenu) return true;
         var m = runners.get(player.getUUID());
         var stack = player.getItemInHand(hand);
         String key = RaidGear.key(stack, run.id());
-        if (key.equals("bow")
-                || key.equals(Goods.ECHO.key())
-                || key.equals(Goods.BLOOM.key())
-                || key.equals(Goods.RAIL.key())) return false;
+        var weapon = m.bag.kit().weapon();
+        if (key.equals("bow") || (weapon != null && weapon.ranged() && key.equals(weapon.key())))
+            return false;
         if (elapsed - m.lastUse < 4) return true;
         m.lastUse = elapsed;
         if (key.equals("guide")) engine.show(player, false);
         else if (key.equals("first_aid") && !m.aid) {
-            if (player.getHealth() >= player.getMaxHealth()) {
+            if (!RaidOutfit.canAid(this, m)) {
                 message(m, "生命已满");
                 return true;
             }
             m.aid = true;
-            player.heal(6);
+            RaidOutfit.aid(this, m);
             player.setItemInHand(hand, ItemStack.EMPTY);
             message(m, "已使用应急药包");
         } else {
-            for (var supply : m.bag.kit().items())
-                if (supply.type == Goods.Type.TOOL && supply.key().equals(key)) {
-                    combat.use(m, hand, supply);
-                    break;
-                }
+            var supply = belt.held(m);
+            if (supply != null) combat.use(m, hand, supply);
         }
         return true;
     }
@@ -408,6 +585,8 @@ final class RaidSession implements AutoCloseable {
         if (member == null) return;
         roster = List.copyOf(runners.values());
         timer.removePlayer(member.player);
+        guards.removeViewer(member.player);
+        powers.leave(member);
         guidance.release(member.bag);
         if (!run.contested()
                 && !runners.isEmpty()
@@ -449,6 +628,8 @@ final class RaidSession implements AutoCloseable {
         closed = true;
         timer.removeAllPlayers();
         guards.close();
+        fieldworks.close();
+        containers.close();
         ground.close();
     }
 }

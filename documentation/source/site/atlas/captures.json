@@ -307,59 +307,59 @@
     },
     "raid-lobby": {
       "title": "集结大厅",
-      "caption": "正前方是出击调度。左侧办理入仓与回收，右侧购买战备。",
-      "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "17fffa1b5b1eb19ab07be9d3b5ab0a70a8eace69ffb077016936fbe61d7287ec"
+      "caption": "原版 26.3 加载同版资源包，经 Velocity 进入大厅。看柜员的帽子和柜台模型就能辨认服务。",
+      "mode": "native",
+      "version": "1.1.0",
+      "sha256": "b87dbbb68268188ba3bfec5a16cf6e7909a56449bbce19c9c7b3e6ad68270eb3"
     },
     "raid-terminal": {
       "title": "行动面板",
-      "caption": "先看地图、配装和个人路线，核对后再点底部的准备出发。",
+      "caption": "先看地图、配装和个人路线，再点底部的准备出发。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "1669e494ef19518bae1ddd5c9598fd9972f980f9ef42b9404c0368e4393fddbe"
+      "version": "1.1.0",
+      "sha256": "f15739d3a4eb1b367d841576418622aecdfe7f4e92f0016c13d1335b7abcb1cd"
     },
     "raid-vanilla": {
-      "title": "纯原版箱子菜单",
-      "caption": "原版 26.3 经 Velocity 连接。左上方的蓝冰表示已选霜港冷库。底排绿色方块用于核对出发。",
+      "title": "原版箱子选图",
+      "caption": "纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。",
       "mode": "native",
-      "version": "1.0.0",
-      "sha256": "1b4c33e1c27273c597bc2c28ac512423053fd7d9c74a96635989ad8d1746928e"
+      "version": "1.1.0",
+      "sha256": "96b304bae7e5900cef316f06aeccffdff317e7a6b5a1e1c8cf8b444fc255588a"
     },
     "raid-routes": {
       "title": "个人路线",
-      "caption": "初次出击可以选外围巡检。多人行动时，每个人都能单独切换指引。",
+      "caption": "初次出击可以选外围巡检。想多带一点东西回来，可以试试聚落寻珍。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "a582a6ce3ac30aeac4a659f0836a393cd60cf4618f7dff17f1a982a8631698d4"
+      "version": "1.1.0",
+      "sha256": "cd925cf727b5352da84927e87fc8cec4618e5bf2477d12bd1984aaba6809a2f7"
     },
     "raid-maps": {
       "title": "选择地图",
-      "caption": "选定一种场地风格或交给随机。下一局还会重新布置房间、货柜和通路。",
+      "caption": "八张场地的建筑、路线和核心条件各异。可进入场地简报进一步比较。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "aa4adf85ac4c668940d110090f2155e986ff0c4c788c4670f9b7a612f0e3c0aa"
+      "version": "1.1.0",
+      "sha256": "9473db95daad66632d2f71ec521a0d011e9b872e8f32648384987732dd271c74"
     },
     "raid-forge": {
-      "title": "铸造厂的高架通道",
-      "caption": "沿高架通道搜索木桶。这只桶已搜过，刚拿到了散热叶轮。注意楼下的高温通道。",
+      "title": "熔芯铸造厂的首领",
+      "caption": "赤砧正面蓄力喷焰。退到攻击范围外，或绕到背后。半血后再留一次走位。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "edeb432edf07f2d0945f1a733460f07c41678e06d5c812c4df9a0d6939e77e5a"
+      "version": "1.1.0",
+      "sha256": "887330dc8128a440288be21ac839d1544d020bf0d5343102cc1e0ad5d647df5e"
     },
     "raid-patrol": {
-      "title": "外圈巡检",
-      "caption": "搜过的木桶会变成木头。这次搜到一只压力计，指针已转向南门。",
+      "title": "前哨巡检箱",
+      "caption": "木桶可以放回物资。这里已经取走一张旧站台票，屏幕侧边显示本局携行量和可售估值。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "03e009b10c113416e2178fb43987412f8fa4f7ebf9c56c326f970a09c5a744fd"
+      "version": "1.1.0",
+      "sha256": "8e95682903b15222a01f72317a1a8aa37b7712036d8a08bda02e3be7e2e3688c"
     },
     "raid-exit": {
-      "title": "单人撤离回执",
-      "caption": "首撤的 120 战备点已经到账。压力计估值 40，回收后才会进余额。点“单人再战”可核对下一局配装。",
+      "title": "撤离回执",
+      "caption": "首次撤离的 160 战备点已到账。旧站台票已经入库，决定出售后才会增加战备点。",
       "mode": "mod",
-      "version": "1.0.0",
-      "sha256": "323dcdf5aa7a3a7b51c83022bb038735e741463cf21e615e26e69e148f12455d"
+      "version": "1.1.0",
+      "sha256": "37d91182da993176cca2a3394d57ac06d5b7f2edb97e6b0637291280f115f614"
     }
   },
   "articles": {

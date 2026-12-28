@@ -2,8 +2,8 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
-import { canvas } from './pixel-canvas.mjs';
-import { wings } from './wing-patterns.mjs';
+import { canvas } from './art/pixel-canvas.mjs';
+import { wings } from './art/wing-patterns.mjs';
 
 const root = fileURLToPath(new URL('../src/main/resources/assets/contribution/', import.meta.url));
 const catalog = fileURLToPath(new URL('../src/main/resources/contribution/cosmetics.json', import.meta.url));

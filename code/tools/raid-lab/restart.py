@@ -6,6 +6,7 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 
+from landings import arrival
 from lab import client, command, log, prepare, server, server_port, stage, wait
 
 
@@ -33,11 +34,13 @@ def test(eula):
                 ("前往配装", "物资详情"),
                 ("带入下局", "配装"),
                 ("出击", "集结大厅"),
+                ("地图", "地图选择"),
+                ("分拣中心", "集结大厅"),
                 ("准备出发", "确认出击"),
                 ("确认出击", None),
             ]:
                 c.press(button, title)
-            c.at(479.5, 81, 51.5, timeout=150)
+            arrival(c, "depot", compass=False)
             assert "气动镐" in c.input("read")
             print("Started with equipped pick", flush=True)
         c.until(lambda x: "DisconnectedScreen" in x or "TitleScreen" in x, timeout=95)

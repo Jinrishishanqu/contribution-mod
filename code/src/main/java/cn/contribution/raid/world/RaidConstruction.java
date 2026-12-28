@@ -7,6 +7,18 @@ import java.util.function.Consumer;
 public final class RaidConstruction {
     public static final long BUDGET_NS = 2_000_000L;
 
+    /** Main-thread scheduling target, shared by all active jobs. No work in the survival world. */
+    public static long budget(long averageTickNanos) {
+        if (averageTickNanos >= 40_000_000L) return 1_000_000L;
+        if (averageTickNanos >= 32_000_000L) return BUDGET_NS;
+        if (averageTickNanos >= 24_000_000L) return 4_000_000L;
+        return 6_000_000L;
+    }
+
+    public boolean pending() {
+        return !pending.isEmpty();
+    }
+
     private record Job(RaidGround ground, Consumer<RuntimeException> failed) {}
 
     private final ArrayDeque<Job> pending = new ArrayDeque<>(RaidGround.MAX_ARENAS);

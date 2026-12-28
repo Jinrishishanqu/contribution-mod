@@ -4,6 +4,8 @@ import argparse
 import time
 from pathlib import Path
 
+from search import quick
+from landings import FREE_GATE, arrival, landing_cache
 from lab import check_receipts, client, command, log, prepare, server, stage
 
 
@@ -20,6 +22,8 @@ def test(eula):
             pos = f"{x} {y} {z}"
             c.until(lambda t: old in t, "peek " + pos, 12)
             c.input("block " + pos)
+            if old == "barrel":
+                print("TOOK", quick(c), flush=True)
             c.until(lambda t: new in t, "peek " + pos, 12)
 
         c.at(8.5, 81, 12.5, timeout=270)
@@ -37,39 +41,50 @@ def test(eula):
             c.press(title, "集结大厅")
             c.press("准备出发", "确认出击")
             c.press("确认出击")
-            c.at(479.5, 81, 51.5, timeout=95)
+            start = arrival(c, key)
             assert "theme=" + key in log(sd / "console.log")
-            c.until(lambda v: v == "520 57", "compass", 12)
             if key == "depot":
                 c.input("command raid")
                 c.visible("行动携行袋", 15)
                 c.press("西电")
-                c.until(lambda v: v == "487 8", "compass", 12)
+                c.until(lambda v: v == "432 24", "compass", 12)
                 c.input("command raid")
                 c.visible("行动携行袋", 15)
                 c.press("最近出口")
-                c.until(lambda v: v == "520 57", "compass", 12)
-                c.input("walkNorth 21.75")
-                print("WALK", c.at(479.5, 81, 21.5, timeout=35), flush=True)
-                c.input("look 90 22")
-                changed(476, 81, 21, "barrel", "spruce_log")
+                c.until(lambda v: v == "550 127", "compass", 12)
+                x, z = landing_cache(start)
+                target = z + (3 if z < float(start.split()[4]) else -3) + 0.5
+                c.input(f"walk {x + .5} {target}")
+                c.until(lambda v: v == "stopped", "movement", 20)
+                print("WALK", c.at(x + 0.5, 81, target, tolerance=0.9, timeout=8), flush=True)
+                c.input(f"aim {x} 81 {z}")
+                time.sleep(0.65)
+                assert c.input("interact") == f"{x} 81 {z}"
+                print("TOOK", quick(c), flush=True)
                 c.picture("trail")
             else:
-                tp(479, 81, 21, 90)
-                changed(476, 81, 21, "barrel", "spruce_log")
+                x, z = landing_cache(start)
+                tp(x, 81, z + (2 if z < float(start.split()[4]) else -2))
+                changed(x, 81, z, "barrel", "barrel")
             if key == "forge":
-                c.until(lambda x: "magma" in x, "peek 502 80 14", 12)
-            tp(501, 81, 20, 180, 30)
-            changed(501, 81, 18, "target", "froglight")
+                tp(502, 81, -48)
+                c.until(lambda x: "magma" in x, "peek 502 80 -50", 12)
+            x, z = dict(depot=(501, -14), frost=(392, -46), forge=(441, 6))[key]
+            tp(x, 81, z + 2, 180, 30)
+            changed(x, 81, z, "target", "froglight")
             if key == "forge":
-                c.until(lambda x: "basalt" in x, "peek 502 80 14", 12)
-            tp(506, 86, 4, 180, 20)
-            changed(506, 86, 2, "barrel", "spruce_log")
+                tp(502, 81, -48)
+                c.until(lambda x: "basalt" in x, "peek 502 80 -50", 12)
+            x, z = dict(depot=(506, -30), frost=(498, -11), forge=(513, -70))[key]
+            if key == "depot":
+                tp(x, 86, z + 2, 180, 20)
+            else:
+                tp(x + 2, 86, z, 90, 20)
+            changed(x, 86, z, "barrel", "barrel")
             c.picture("loft-" + key)
-            tp(506, 86, 19, 180, 15)
-            c.picture(key)
-            tp(520, 81, 57, 180, 30)
-            c.at(8.5, 81, 12.5, timeout=25)
+            x, z = FREE_GATE[key]
+            tp(520 + x, 81, 8 + z, 180, 30)
+            c.at(8.5, 81, 12.5, timeout=40)
             c.visible("已撤离", 18)
             c.press("关闭")
             time.sleep(0.75)
@@ -83,7 +98,7 @@ def check_maps(sd):
     rows = check_receipts(sd, ["EXTRACTED"] * 3)
     assert {e["theme"] for e in rows} == {"depot", "frost", "forge"}
     assert all(e["carried"] == 2 and e["party"] == 1 for e in rows)
-    assert sum(e["first_bonus"] for e in rows) == 120
+    assert sum(e["first_bonus"] for e in rows) == 160
 
 
 if __name__ == "__main__":

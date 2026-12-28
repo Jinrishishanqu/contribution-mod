@@ -43,7 +43,7 @@
         },
         {
           "type": "p",
-          "text": "安装主文件 `CSU-YSU-contribution-system-1.0.0.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。外观资源包是单独的压缩文件。"
+          "text": "安装主文件 `CSU-YSU-contribution-system-1.1.0.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。原版客户端启用 `CSU-YSU-items-1.1.0-resource-pack.zip`。"
         }
       ],
       "id": "运行环境要求"
@@ -159,7 +159,7 @@
         },
         {
           "type": "p",
-          "text": "群组服升级到 1.0.0 时，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
+          "text": "群组服升级到 1.1.0 时，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
         }
       ],
       "id": "单服与群组服"

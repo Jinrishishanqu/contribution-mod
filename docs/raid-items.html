@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从免费巡检包到各地停机核心。这里的标价、回收和单箱概率与战备商人使用同一份物品清单。所有金额的单位都是战备点。"><title>搜打撤物品图鉴 · 贡献值维基 1.0.0</title>
+<meta name="description" content="从巡检短剑到各地的首领遗物。查物资来源、装备效果和整桶搜获概率。所有金额均以战备点计。"><title>搜打撤物品图鉴 · 贡献值维基 1.1.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="raid-items"><a class="skip-link" href="#raid-items">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -101,37 +101,38 @@
         <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>物品与进度</div>
         <h1>搜打撤物品图鉴</h1>
         <div class="prose">
-          <p class="lead">从免费巡检包到各地停机核心。这里的标价、回收和单箱概率与战备商人使用同一份物品清单。所有金额的单位都是战备点。</p>
+          <p class="lead">从巡检短剑到各地的首领遗物。查物资来源、装备效果和整桶搜获概率。所有金额均以战备点计。</p>
           <dl class="facts"><div><dt>购买与配装</dt><dd><code>/raid</code></dd></div><div><dt>普通携行袋</dt><dd>10 件</dd></div><div><dt>勘探装</dt><dd>14 件</dd></div><div><dt>回收单位</dt><dd>战备点</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 10 种</a><a href="#raid-items-armor">防具 · 4 种</a><a href="#raid-items-tools">战术道具 · 15 种</a><a href="#raid-items-trophies">纪念品</a><a href="#raid-items-salvage">零件与补给品的搜获概率</a></details>
+          <details class="small-toc"><summary>本页目录</summary><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a></details>
 
           <section class="wiki-section" id="raid-items-rules">
 <h2>先看这件物资能不能带回家</h2>
-<p>进入<a class="wikilink" href="raid.html#raid">搜打撤大厅</a>，从“补给”购买，回到“配装”选择下次带入的物品。出发时扣下配装。成功撤离后返还装备和未使用的自选道具。局内搜到的物资先放进携行袋，撤离后才进入仓库。</p>
-<p>战备物品留在搜打撤仓库。图鉴显示 63 种可发现物，另外 7 件免费巡检用品只在行动中使用。发现记录在售出后保留。回收零件不会自动出售装备、战术道具和纪念品。</p>
-<p>下表为打开一个对应物资箱得到该物品的概率，按百分数显示并四舍五入。停机核心是单独的目标。初代仓库蓝图只能从主控柜中搜到，其他三件纪念品还有各自的固定获取地点。</p>
+<p>在<a class="wikilink" href="raid.html#raid">集结大厅</a>的补给页买东西，再到配装页选好下局装备。出发时仓库会暂扣配装。成功撤离后，装备、未消耗的道具和捡到的物资一起入库。死亡、超时或主动离线会失去本局携带物。</p>
+<p>图鉴记录 124 种物资的发现情况。售出后发现记录仍在。另有 8 种巡检用品仅限当局使用。仓库的「出售全部零件」会保留纪念品、武器、防具和道具。</p>
+<p>物资只能留在搜打撤。装模组可直接看物资图标，原版 26.3 客户端启用同版资源包后，在箱子菜单里能看到同样的专属贴图。</p>
 </section>
 <section class="wiki-section" id="raid-items-kit">
 <h2>免费巡检包</h2>
-<p>每次都可免费出击。首次成功撤离额外获得 120 战备点。每周可单向兑换一次，用 2 贡献值换 200 战备点。</p>
+<p>每次都可免费出击。首次成功撤离额外获得 160 战备点。每周可单向兑换一次，用 2 贡献值换 200 战备点。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">巡检用品</th><th scope="col">发放位置</th><th scope="col">使用方法</th></tr></thead>
 <tbody>
 <tr><td>巡检短剑</td><td>快捷栏 1</td><td>没有自选近战武器时发放的石剑。</td></tr>
 <tr><td>巡检短弓</td><td>快捷栏 2</td><td>没有自选远程武器时发放的弓。</td></tr>
 <tr><td>巡检箭</td><td>背包</td><td>普通配装发 18 支。自选远程武器发 36 支。射出的箭不能捡回。</td></tr>
-<tr><td>应急药包</td><td>快捷栏 3</td><td>每局 1 次，右键回复 6 点生命。满血时不会消耗。</td></tr>
-<tr><td>行动终端</td><td>快捷栏 9</td><td>右键打开携行袋，切换最近开放出口、东西配电室或核心导航。</td></tr>
+<tr><td>应急药包</td><td>快捷栏 3</td><td>每局 1 次，右键回 6 点生命。灯医褂可扩大治疗范围，有人需要治疗时才能使用。</td></tr>
+<tr><td>行动终端</td><td>快捷栏 9</td><td>右键打开携行袋，切换个人路线，或单独标记电源、核心和出口。</td></tr>
 <tr><td>巡检背心</td><td>胸甲栏</td><td>没有自选防具时发放的皮革胸甲。</td></tr>
 <tr><td>绝缘靴</td><td>靴子栏</td><td>提供皮革靴的基础防护，不附带额外抗性。</td></tr>
+<tr><td>拆障短斧</td><td>快捷栏 8</td><td>长按左键拆红树木封板。仅限场地内的指定封板，不掉方块。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-weapons">
-<h2>武器 · 10 种</h2>
+<h2>武器 · 18 种</h2>
 <p>每局最多选一把。自选近战武器替换短剑，自选远程武器替换短弓。另一栏仍提供免费武器。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">携带位置</th><th scope="col">作用</th></tr></thead>
+<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
 <tr><td>脉冲锤</td><td>360</td><td>120</td><td>快捷栏 1</td><td>击退命中目标。目标周围 4 格内有视线的其他敌人也会被震退。</td></tr>
 <tr><td>电弧剑</td><td>270</td><td>90</td><td>快捷栏 1</td><td>向目标 5 格内另一名可见敌人放电，额外造成 4 点伤害。</td></tr>
@@ -143,102 +144,174 @@
 <tr><td>回声弓</td><td>280</td><td>90</td><td>快捷栏 2</td><td>箭命中后使目标发光 8 秒。</td></tr>
 <tr><td>磁轨弩</td><td>410</td><td>135</td><td>快捷栏 2</td><td>自带原版穿透 III，一箭可穿过多个目标。</td></tr>
 <tr><td>灼日弓</td><td>350</td><td>115</td><td>快捷栏 2</td><td>箭命中后点燃目标 5 秒。</td></tr>
+<tr><td>风痕刃</td><td>255</td><td>85</td><td>快捷栏 1</td><td>命中获得速度 II 持续 3 秒，缓降 I 持续 4 秒。</td></tr>
+<tr><td>断奏凿</td><td>330</td><td>110</td><td>快捷栏 1</td><td>命中正在蓄力的首领或精英可打断施法，成功后冷却 9 秒。</td></tr>
+<tr><td>萤火剑</td><td>315</td><td>105</td><td>快捷栏 1</td><td>命中守卫后，给自己和 8 格内合作队员中血量最低的人回 3 点生命，冷却 3 秒。</td></tr>
+<tr><td>碎灯斧</td><td>380</td><td>125</td><td>快捷栏 1</td><td>命中首领或精英获得 2 颗吸收心，持续 6 秒，冷却 12 秒。</td></tr>
+<tr><td>牵潮弓</td><td>295</td><td>95</td><td>快捷栏 2</td><td>牵引中箭目标，附加迟缓 II 持续 1.5 秒。</td></tr>
+<tr><td>静弦弩</td><td>365</td><td>120</td><td>快捷栏 2</td><td>命中施加虚弱 I 持续 3 秒。对守卫另有 1.8 秒缴械和打断。</td></tr>
+<tr><td>雨鸣弓</td><td>260</td><td>85</td><td>快捷栏 2</td><td>命中者和周围 7 格内敌人发光 6 秒，可穿墙标记。</td></tr>
+<tr><td>蜂巢弩</td><td>340</td><td>110</td><td>快捷栏 2</td><td>命中后施加中毒 I 和虚弱 I，持续 3 秒。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-armor">
-<h2>防具 · 4 种</h2>
+<h2>防具 · 13 种</h2>
 <p>防具占一个配装位置。换装时先看移动速度、携行量和场地效果。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">携带位置</th><th scope="col">作用</th></tr></thead>
+<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
 <tr><td>勘探装</td><td>160</td><td>50</td><td>胸甲栏</td><td>携行上限从 10 件增至 14 件。全局夜视。</td></tr>
 <tr><td>重装甲</td><td>420</td><td>140</td><td>胸甲栏</td><td>钻石胸甲防护，持续迟缓 I。净化剂无法消除重装负担。</td></tr>
 <tr><td>信使装</td><td>240</td><td>80</td><td>胸甲栏</td><td>锁链胸甲防护，持续速度 I。</td></tr>
 <tr><td>防火装</td><td>290</td><td>95</td><td>胸甲栏</td><td>铁胸甲防护，持续防火。</td></tr>
+<tr><td>树眠衣</td><td>260</td><td>85</td><td>胸甲栏</td><td>原地站稳 5 秒后回 1 点生命，之后每 2 秒回 1 点。移动或受伤重新计时。</td></tr>
+<tr><td>踏沙甲</td><td>285</td><td>95</td><td>胸甲栏</td><td>每半秒清除迟缓与中毒。</td></tr>
+<tr><td>登阁衣</td><td>220</td><td>70</td><td>胸甲栏</td><td>获得跳跃提升 II 与缓降 I，适合屋顶与高架。</td></tr>
+<tr><td>荆刺甲</td><td>355</td><td>115</td><td>胸甲栏</td><td>受 4 格内的攻击者伤害时，把对方震开。冷却 5 秒。</td></tr>
+<tr><td>深潜甲</td><td>395</td><td>130</td><td>胸甲栏</td><td>本局首次受伤至半血或以下且仍存活时，获得 12 秒吸收 II 和 5 秒抗性 I。</td></tr>
+<tr><td>灯医褂</td><td>305</td><td>100</td><td>胸甲栏</td><td>免费急救包为自己回 10 点生命，同时为 8 格内合作队员各回 5 点。</td></tr>
+<tr><td>越岭服</td><td>230</td><td>75</td><td>胸甲栏</td><td>自动跨上一格高台，安全落差增加 4 格。</td></tr>
+<tr><td>压舱甲</td><td>340</td><td>110</td><td>胸甲栏</td><td>击退抗性增加 60%，移动速度降低 10%。</td></tr>
+<tr><td>织影衣</td><td>285</td><td>90</td><td>胸甲栏</td><td>方块交互距离增加 1.5 格，潜行速度增加 20 个百分点。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-tools">
-<h2>战术道具 · 15 种</h2>
-<p>每局最多选两种。同一件使用后消耗，撤离时只退回未使用的道具。</p>
+<h2>战术道具 · 34 种</h2>
+<p>每局最多带两种。大多数道具使用后消耗，有冷却的五种异能可反复使用。搜到道具后在行动终端选择临用，放到第 6 格。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">携带位置</th><th scope="col">作用</th></tr></thead>
+<thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
-<tr><td>急救绷带</td><td>50</td><td>15</td><td>快捷栏 4 或 5</td><td>立即回复 8 点生命。满血时不会消耗。</td></tr>
-<tr><td>充能护盾</td><td>85</td><td>25</td><td>快捷栏 4 或 5</td><td>获得伤害吸收 II，持续 35 秒。</td></tr>
-<tr><td>震撼弹</td><td>65</td><td>20</td><td>快捷栏 4 或 5</td><td>对 8 格内可见敌人施加迟缓 III 和虚弱 II，持续 3.5 秒。</td></tr>
-<tr><td>标记信标</td><td>45</td><td>15</td><td>快捷栏 4 或 5</td><td>使 24 格内敌人发光 9 秒，允许隔墙标记。</td></tr>
-<tr><td>动力活塞</td><td>55</td><td>18</td><td>快捷栏 4 或 5</td><td>获得速度 III，持续 14 秒。</td></tr>
-<tr><td>震荡核心</td><td>120</td><td>40</td><td>快捷栏 4 或 5</td><td>对 6 格内可见敌人造成 8 点伤害并击退。</td></tr>
-<tr><td>诱饵音叉</td><td>65</td><td>20</td><td>快捷栏 4 或 5</td><td>在使用位置留下 8 秒声源，吸引 16 格内守卫。新声源替换旧声源。</td></tr>
-<tr><td>修复泡沫</td><td>65</td><td>20</td><td>快捷栏 4 或 5</td><td>自己和 8 格内合作队友获得生命恢复 II，持续 8 秒。争夺局只治疗自己。</td></tr>
-<tr><td>强磁线圈</td><td>80</td><td>25</td><td>快捷栏 4 或 5</td><td>令 8 格内可见敌人失去攻击力并获得虚弱 V，持续 3.5 秒。可打断监工蓄力。</td></tr>
-<tr><td>隐身烟雾</td><td>90</td><td>30</td><td>快捷栏 4 或 5</td><td>隐身 8 秒，使守卫放弃当前追击。装备仍可能被其他玩家看见。</td></tr>
-<tr><td>安全绳</td><td>120</td><td>40</td><td>快捷栏 4 或 5</td><td>回到自己的入场点并取消撤离计时，行动仍在继续。</td></tr>
-<tr><td>夜视灯</td><td>40</td><td>12</td><td>快捷栏 4 或 5</td><td>获得夜视，持续 3 分钟。</td></tr>
-<tr><td>跳跃弹簧</td><td>45</td><td>15</td><td>快捷栏 4 或 5</td><td>获得跳跃提升 II 和缓降 I，持续 18 秒。</td></tr>
-<tr><td>净化剂</td><td>40</td><td>12</td><td>快捷栏 4 或 5</td><td>移除中毒、迟缓、虚弱和强磁干扰。重装甲的迟缓 I 会恢复。</td></tr>
-<tr><td>行军口粮</td><td>35</td><td>10</td><td>快捷栏 4 或 5</td><td>饥饿值补至 20，饱和度设为 6，回复 4 点生命。</td></tr>
+<tr><td>急救绷带</td><td>50</td><td>15</td><td>第 4、5 格</td><td>立即回复 8 点生命。满血时不会消耗。</td></tr>
+<tr><td>充能护盾</td><td>85</td><td>25</td><td>第 4、5 格</td><td>获得伤害吸收 II，持续 35 秒。</td></tr>
+<tr><td>震撼弹</td><td>65</td><td>20</td><td>第 4、5 格</td><td>对 8 格内可见敌人施加迟缓 III 和虚弱 II，持续 3.5 秒。</td></tr>
+<tr><td>标记信标</td><td>45</td><td>15</td><td>第 4、5 格</td><td>使 24 格内敌人发光 9 秒，允许隔墙标记。</td></tr>
+<tr><td>动力活塞</td><td>55</td><td>18</td><td>第 4、5 格</td><td>获得速度 III，持续 14 秒。</td></tr>
+<tr><td>震荡核心</td><td>120</td><td>40</td><td>第 4、5 格</td><td>对 6 格内可见敌人造成 8 点伤害并击退。</td></tr>
+<tr><td>诱饵音叉</td><td>65</td><td>20</td><td>第 4、5 格</td><td>在使用位置留下 8 秒声源，吸引 16 格内守卫。新声源替换旧声源。</td></tr>
+<tr><td>修复泡沫</td><td>65</td><td>20</td><td>第 4、5 格</td><td>自己和 8 格内合作队友获得生命恢复 II，持续 8 秒。争夺局只治疗自己。</td></tr>
+<tr><td>强磁线圈</td><td>80</td><td>25</td><td>第 4、5 格</td><td>令 8 格内可见敌人失去攻击力并获得虚弱 V，持续 3.5 秒。可打断具名敌人蓄力。</td></tr>
+<tr><td>隐身烟雾</td><td>90</td><td>30</td><td>第 4、5 格</td><td>隐身 8 秒，使守卫放弃当前追击。装备仍可能被其他玩家看见。</td></tr>
+<tr><td>安全绳</td><td>120</td><td>40</td><td>第 4、5 格</td><td>回到自己的入场点并取消撤离计时，行动仍在继续。</td></tr>
+<tr><td>夜视灯</td><td>40</td><td>12</td><td>第 4、5 格</td><td>获得夜视，持续 3 分钟。</td></tr>
+<tr><td>跳跃弹簧</td><td>45</td><td>15</td><td>第 4、5 格</td><td>获得跳跃提升 II 和缓降 I，持续 18 秒。</td></tr>
+<tr><td>净化剂</td><td>40</td><td>12</td><td>第 4、5 格</td><td>移除中毒、迟缓、虚弱和强磁干扰。重装甲的迟缓 I 会恢复。</td></tr>
+<tr><td>行军口粮</td><td>35</td><td>10</td><td>第 4、5 格</td><td>饥饿值补至 20，饱和度设为 6，回复 4 点生命。</td></tr>
+<tr><td>闪金探针</td><td>45</td><td>15</td><td>第 4、5 格</td><td>把指针切到最近未搜的设备柜或高架箱。</td></tr>
+<tr><td>护身纸符</td><td>70</td><td>22</td><td>第 4、5 格</td><td>30 秒内抵消一次具名敌人的蓄力技。</td></tr>
+<tr><td>折叠箭袋</td><td>35</td><td>10</td><td>第 4、5 格</td><td>向本局箭槽补充 18 支箭。</td></tr>
+<tr><td>拆板钳</td><td>40</td><td>13</td><td>第 4、5 格</td><td>一次拆除附近一扇门的三块临时封板。</td></tr>
+<tr><td>往返镜</td><td>115</td><td>38</td><td>第 4、5 格</td><td>站稳标记位置，再用消耗并返回标记点。</td></tr>
+<tr><td>引力螺</td><td>75</td><td>25</td><td>第 4、5 格</td><td>把 8 格内可见敌人拉近并施加虚弱 I，持续 3.5 秒。</td></tr>
+<tr><td>余烬香炉</td><td>85</td><td>28</td><td>第 4、5 格</td><td>点燃 6 格内可见敌人 4 秒，自身防火 8 秒。</td></tr>
+<tr><td>挡箭鳞</td><td>65</td><td>20</td><td>第 4、5 格</td><td>10 秒内免疫箭矢伤害。</td></tr>
+<tr><td>醒潮盐</td><td>55</td><td>18</td><td>第 4、5 格</td><td>为自己和 10 格内合作队员灭火、移除迟缓与虚弱。重装甲的迟缓会恢复。</td></tr>
+<tr><td>归途号</td><td>90</td><td>30</td><td>第 4、5 格</td><td>自己和 10 格内合作队员获速度 II，持续 12 秒。携带纪念品者另有 6 秒抗性 I。</td></tr>
+<tr><td>探层镐</td><td>70</td><td>25</td><td>第 4、5 格</td><td>长按左键凿开一块聚落深层铜矿，取出其中的矿藏。</td></tr>
+<tr><td>折光屏</td><td>45</td><td>15</td><td>第 4、5 格</td><td>右键錾制铜座顶面，立起两格高的挡箭屏，持续 24 秒。</td></tr>
+<tr><td>风井</td><td>65</td><td>20</td><td>第 4、5 格</td><td>右键錾制铜座顶面，踏上可弹射并缓降的跳台，持续 30 秒。</td></tr>
+<tr><td>歇脚灯</td><td>85</td><td>28</td><td>第 4、5 格</td><td>右键錾制铜座顶面，6 格内可见的友方每两秒回复半颗心，持续 20 秒。</td></tr>
+<tr><td>折风羽</td><td>220</td><td>70</td><td>第 4、5 格</td><td>向前跃出并获得短暂缓降，须站稳，冷却 14 秒。</td></tr>
+<tr><td>移形花</td><td>310</td><td>100</td><td>第 4、5 格</td><td>与视线内 12 格的普通守卫换位，自身显形 4 秒，冷却 35 秒。</td></tr>
+<tr><td>听岩螺</td><td>180</td><td>60</td><td>第 4、5 格</td><td>追踪最近未凿矿藏，潜行改查未搜中级桶，冷却 12 秒。</td></tr>
+<tr><td>凝时沙漏</td><td>290</td><td>95</td><td>第 4、5 格</td><td>定住 8 格内可见普通守卫 4 秒，自己也暂时不能攻击，冷却 30 秒。</td></tr>
+<tr><td>回响玉</td><td>265</td><td>85</td><td>第 4、5 格</td><td>1.5 秒内格挡一次敌袭。成功后自己和 8 格内可见队友获得 2 颗吸收心，持续 6 秒。冷却 22 秒。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-trophies">
-<h2>纪念品</h2>
-<p>两侧供电后可进入中央控制室搜索。下表的固定来源指停机核心，主控柜是另外的搜索点。</p>
+<h2>纪念品与矿藏</h2>
+<p>停机核心、西台和东台每局各有一份固定遗物。击败首领开启西台，两名精英均倒下后开启东台。到对应位置开桶取物，全队不会自动分到一份。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">名称</th><th scope="col">回收</th><th scope="col">固定来源</th><th scope="col">主控柜概率</th><th scope="col">来历</th></tr></thead>
+<thead><tr><th scope="col">名称</th><th scope="col">回收</th><th scope="col">获取地点</th><th scope="col">主控柜</th><th scope="col">矿藏</th><th scope="col">来历</th></tr></thead>
 <tbody>
-<tr><td>首任仓管胸牌</td><td>140</td><td>分拣中心</td><td>3.75%</td><td>分拣中心的旧编号</td></tr>
-<tr><td>永北罗盘</td><td>150</td><td>霜港冷库</td><td>3.75%</td><td>遗失在铁路尽头</td></tr>
-<tr><td>停机前的最后一刻</td><td>160</td><td>熔芯铸造厂</td><td>3.75%</td><td>控制器的最后一条记录</td></tr>
-<tr><td>初代仓库蓝图</td><td>180</td><td>无</td><td>15.75%</td><td>泛黄的布线图</td></tr>
+<tr><td>首任仓管胸牌</td><td>140</td><td>分拣中心停机核心、主控柜</td><td>3.75%</td><td>—</td><td>分拣中心的旧编号</td></tr>
+<tr><td>永北罗盘</td><td>150</td><td>霜港冷库停机核心、主控柜</td><td>3.75%</td><td>—</td><td>遗失在铁路尽头</td></tr>
+<tr><td>停机前的最后一刻</td><td>160</td><td>熔芯铸造厂停机核心、主控柜</td><td>3.75%</td><td>—</td><td>控制器的最后一条记录</td></tr>
+<tr><td>初代仓库蓝图</td><td>180</td><td>主控柜</td><td>15.75%</td><td>—</td><td>泛黄的布线图</td></tr>
+<tr><td>悬林母种</td><td>155</td><td>雨冠遗庭停机核心</td><td>—</td><td>—</td><td>雨冠遗庭最初的种子，壳上刻着树屋门牌</td></tr>
+<tr><td>双面日晷</td><td>165</td><td>余晖王陵停机核心</td><td>—</td><td>—</td><td>王陵东侧指午，西侧指向另一座太阳</td></tr>
+<tr><td>停潮珠</td><td>155</td><td>镜潮环宫停机核心</td><td>—</td><td>—</td><td>环宫封闭前凝固在玻璃里的最后一滴海水</td></tr>
+<tr><td>未寄的灯笺</td><td>150</td><td>绯灯古镇停机核心</td><td>—</td><td>—</td><td>绘着灯市重开的日期，背后没有落款</td></tr>
+<tr><td>封仓铜哨</td><td>110</td><td>分拣中心首领西台</td><td>—</td><td>—</td><td>最后一班列车驶离后，没人再听见它响</td></tr>
+<tr><td>封冻的潮汐</td><td>115</td><td>霜港冷库首领西台</td><td>—</td><td>—</td><td>冰层中还困着一朵没有落下的浪花</td></tr>
+<tr><td>第零号炉心</td><td>120</td><td>熔芯铸造厂首领西台</td><td>—</td><td>—</td><td>壳上的温标在熔炉点火之前就已熔化</td></tr>
+<tr><td>千年树轮</td><td>115</td><td>雨冠遗庭首领西台</td><td>—</td><td>—</td><td>每一圈年轮都埋着一小段绳桥</td></tr>
+<tr><td>落日金面</td><td>120</td><td>余晖王陵首领西台</td><td>—</td><td>—</td><td>面具内侧的铭文只有日落时才能读到</td></tr>
+<tr><td>无声海螺</td><td>115</td><td>镜潮环宫首领西台</td><td>—</td><td>—</td><td>贴到耳边能听见宫墙另一侧的风</td></tr>
+<tr><td>归人灯</td><td>110</td><td>绯灯古镇首领西台</td><td>—</td><td>—</td><td>没有提手的旧灯，跟着最后一位游客回家</td></tr>
+<tr><td>合班印</td><td>75</td><td>分拣中心双精英东台</td><td>—</td><td>—</td><td>两枚缺口严丝合缝，终于凑齐了交接班的印章</td></tr>
+<tr><td>冰舟尾舵</td><td>80</td><td>霜港冷库双精英东台</td><td>—</td><td>—</td><td>左右舷两段残木拼成的船舵</td></tr>
+<tr><td>合铸火钳</td><td>85</td><td>熔芯铸造厂双精英东台</td><td>—</td><td>—</td><td>握柄上刻着两名铸工的名字</td></tr>
+<tr><td>双生花环</td><td>80</td><td>雨冠遗庭双精英东台</td><td>—</td><td>—</td><td>东西两棵树上的花在此结为一环</td></tr>
+<tr><td>对翼圣甲虫</td><td>85</td><td>余晖王陵双精英东台</td><td>—</td><td>—</td><td>两片金翼重新拼出了王印</td></tr>
+<tr><td>双音风铃</td><td>80</td><td>镜潮环宫双精英东台</td><td>—</td><td>—</td><td>两枚螺片相撞时才能听见海声</td></tr>
+<tr><td>并蒂花帖</td><td>75</td><td>绯灯古镇双精英东台</td><td>—</td><td>—</td><td>两张写着同一个约定的花灯请帖</td></tr>
+<tr><td>反向星图</td><td>160</td><td>星轨书库停机核心</td><td>—</td><td>—</td><td>记录一座已经消失的观测台，南天倒映在纸背</td></tr>
+<tr><td>第零页</td><td>115</td><td>星轨书库首领西台</td><td>—</td><td>—</td><td>一张反复改写书库布局的扉页</td></tr>
+<tr><td>双筒目镜</td><td>80</td><td>星轨书库双精英东台</td><td>—</td><td>—</td><td>两枚目镜合起来刚好能看见天球仪背面</td></tr>
+<tr><td>螺纹菊石</td><td>75</td><td>矿藏</td><td>—</td><td>40%</td><td>螺纹中嵌着潮水退去时留下的白砂</td></tr>
+<tr><td>琥珀萤火</td><td>80</td><td>矿藏</td><td>—</td><td>32%</td><td>封住萤火虫展翅飞起的那一瞬间</td></tr>
+<tr><td>虹阶晶簇</td><td>105</td><td>矿藏</td><td>—</td><td>20%</td><td>铜矿深处，一座拇指高的彩虹阶梯</td></tr>
+<tr><td>岁轮玉髓</td><td>140</td><td>矿藏</td><td>—</td><td>8%</td><td>最中心的年轮仍在生长</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-salvage">
-<h2>零件与补给品的搜获概率</h2>
-<p>每个箱子产生一件物资。“—”代表该物品不会从这种箱子里出现。主控柜还有机会搜到上表的纪念品。下表的战术道具不会被批量回收。</p>
+<h2>零件出现率</h2>
+<p>下表按完整搜完一次、无人先取计算，包含主格和副格。一个桶能同时出现几种物品，所以整列之和会超过 100%。数字四舍五入到小数点后两位，横线表示不会出现。</p>
 <div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">名称</th><th scope="col">类型</th><th scope="col">回收</th><th scope="col">普通箱</th><th scope="col">设备箱</th><th scope="col">主控柜</th></tr></thead>
+<thead><tr><th scope="col">名称</th><th scope="col">回收</th><th scope="col">普通桶</th><th scope="col">中级桶</th><th scope="col">主控柜</th><th scope="col">矿藏</th></tr></thead>
 <tbody>
-<tr><td>断裂线缆</td><td>零件</td><td>25</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>镀锌螺栓</td><td>零件</td><td>25</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>传动皮带</td><td>零件</td><td>30</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>生锈轴承</td><td>零件</td><td>30</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>玻璃保险丝</td><td>零件</td><td>30</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>防水密封圈</td><td>零件</td><td>35</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>旧站台票</td><td>零件</td><td>25</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>漆包线</td><td>零件</td><td>40</td><td>9.09%</td><td>—</td><td>—</td></tr>
-<tr><td>压力计</td><td>零件</td><td>40</td><td>9.09%</td><td>6.71%</td><td>—</td></tr>
-<tr><td>回流阀</td><td>零件</td><td>40</td><td>9.09%</td><td>6.71%</td><td>—</td></tr>
-<tr><td>轨道夹钳</td><td>零件</td><td>45</td><td>9.09%</td><td>6.71%</td><td>—</td></tr>
-<tr><td>偏光玻璃</td><td>零件</td><td>45</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>传动齿轮</td><td>零件</td><td>50</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>散热叶轮</td><td>零件</td><td>50</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>冲压模具</td><td>零件</td><td>55</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>旧式继电器</td><td>零件</td><td>55</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>应急电台</td><td>零件</td><td>55</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>微型泵</td><td>零件</td><td>55</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>观测镜片</td><td>零件</td><td>60</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>电磁组件</td><td>零件</td><td>60</td><td>—</td><td>6.71%</td><td>—</td></tr>
-<tr><td>高密度电池</td><td>零件</td><td>65</td><td>—</td><td>6.71%</td><td>7.3%</td></tr>
-<tr><td>伺服电机</td><td>零件</td><td>65</td><td>—</td><td>6.71%</td><td>7.3%</td></tr>
-<tr><td>分拣主板</td><td>零件</td><td>70</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>调度怀表</td><td>零件</td><td>75</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>逻辑芯片</td><td>零件</td><td>85</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>只读记录盘</td><td>零件</td><td>90</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>谐振晶体</td><td>零件</td><td>95</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>精密陀螺仪</td><td>零件</td><td>100</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>计数核心</td><td>零件</td><td>115</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>封装货单</td><td>零件</td><td>135</td><td>—</td><td>—</td><td>7.3%</td></tr>
-<tr><td>急救绷带</td><td>战术道具</td><td>15</td><td>—</td><td>6%</td><td>—</td></tr>
+<tr><td>断裂线缆</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>镀锌螺栓</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>传动皮带</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>生锈轴承</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>玻璃保险丝</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>防水密封圈</td><td>25</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>旧站台票</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>漆包线</td><td>28</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td>压力计</td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td>回流阀</td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td>轨道夹钳</td><td>32</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td>偏光玻璃</td><td>32</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>传动齿轮</td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>散热叶轮</td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>冲压模具</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>旧式继电器</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>应急电台</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>微型泵</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>观测镜片</td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>电磁组件</td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td>高密度电池</td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
+<tr><td>伺服电机</td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
+<tr><td>分拣主板</td><td>52</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>调度怀表</td><td>55</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>逻辑芯片</td><td>60</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>只读记录盘</td><td>65</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>谐振晶体</td><td>70</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>精密陀螺仪</td><td>75</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>计数核心</td><td>85</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td>封装货单</td><td>100</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="raid-items-extra">
+<h2>副格会出现什么</h2>
+<p>普通桶、中级桶、主控柜的第一个副格分别有 12%、30%、48% 的机会出道具。矿藏为 25%。主控柜另有 1/6 的机会出现武器或防具，均匀抽取。急救绷带还能出现在中级桶主格和主控柜的其他副格。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">可搜物资</th><th scope="col">普通桶</th><th scope="col">中级桶</th><th scope="col">主控柜</th><th scope="col">矿藏</th></tr></thead>
+<tbody>
+<tr><td>急救绷带</td><td>0.35%</td><td>6.83%</td><td>7.45%</td><td>0.74%</td></tr>
+<tr><td>其余每种道具</td><td>0.35%</td><td>0.88%</td><td>1.41%</td><td>0.74%</td></tr>
+<tr><td>每种武器或防具</td><td>—</td><td>—</td><td>0.54%</td><td>—</td></tr>
 </tbody>
 </table></div>
 </section>
         </div><!-- end prose -->
         <footer class="pager"><a href="items.html#items"><small>上一篇</small>物品与装备</a><a href="special-items.html#special-items"><small>下一篇</small>特殊道具</a></footer>
       </article>
-      <nav class="toc" id="toc-raid-items" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 10 种</a><a href="#raid-items-armor">防具 · 4 种</a><a href="#raid-items-tools">战术道具 · 15 种</a><a href="#raid-items-trophies">纪念品</a><a href="#raid-items-salvage">零件与补给品的搜获概率</a><a class="to-top" href="#raid-items">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-raid-items" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a><a class="to-top" href="#raid-items">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

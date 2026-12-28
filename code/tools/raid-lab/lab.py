@@ -13,6 +13,7 @@ import tempfile
 import time
 import types
 import uuid
+import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -57,13 +58,13 @@ def check_receipts(sd, results=(), trades=(), *, world="world"):
     return outcomes
 
 
-def wait(fn, timeout=190, name="operation"):
+def wait(fn, timeout=190, name="operation", interval=0.25):
     start = time.monotonic()
     while time.monotonic() - start < timeout:
         result = fn()
         if result:
             return result
-        time.sleep(0.25)
+        time.sleep(interval)
     raise TimeoutError(name)
 
 
@@ -142,6 +143,43 @@ def prepare(prefix="test-"):
     return work, runtime, probe
 
 
+CLIENT_PACK = "expedition.zip"
+
+
+def install_art(client_dir, archive):
+    """Use the exact standalone pack bundled into the server, with no client mod."""
+    target = client_dir / "resourcepacks" / CLIENT_PACK
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive) as mod:
+        target.write_bytes(mod.read("contribution-packs/items-resource-pack.zip"))
+    with zipfile.ZipFile(target) as pack:
+        assert pack.testzip() is None
+        assert "assets/contribution/raid-art.json" in pack.namelist()
+    with (client_dir / "options.txt").open("a", encoding="utf-8") as opts:
+        opts.write('resourcePacks:["vanilla","file/' + CLIENT_PACK + '"]\n')
+
+
+def verify_art(directory):
+    events = log(directory / "console.log").splitlines()
+    reloads = [line for line in events if "Reloading ResourceManager" in line]
+    if (directory / "resourcepacks" / CLIENT_PACK).is_file():
+        assert reloads and CLIENT_PACK in reloads[-1], reloads
+    missing = [
+        line
+        for line in events
+        if ("WARN" in line or "ERROR" in line)
+        and (
+            "contribution:item/raid" in line
+            or "contribution:raid" in line
+            or "Failed to load resource packs" in line
+            or "Failed to reload resources" in line
+            or "Failed to load model" in line
+            or "Missing textures in model" in line
+        )
+    ]
+    assert not missing, missing[:5]
+
+
 def stage(
     directory,
     runtime,
@@ -152,6 +190,7 @@ def stage(
     raid=True,
     window="1280x800@3",
     admin=False,
+    pack=True,
 ):
     s.stage(
         directory,
@@ -164,6 +203,8 @@ def stage(
     )
     sd = directory / "server"
     cd = directory / "client"
+    if not modded and pack:
+        install_art(cd, runtime["archive"])
     assert "eula=true" in log(eula).splitlines(), "Pass a pre-existing test EULA"
     shutil.copyfile(eula, sd / "eula.txt")
     old = json.loads(log(sd / "whitelist.json"))[0]
@@ -242,6 +283,7 @@ class Driver:
     def __init__(self, cd, java=JAVA):
         self.cd = cd
         self.seq = 0
+        self.interval = 0.25
         self.proc = run(cd, java=java)
 
     def input(self, text, timeout=60):
@@ -258,7 +300,7 @@ class Driver:
             check(self.proc, self.cd)
             return dest.is_file()
 
-        wait(received, timeout, text)
+        wait(received, timeout, text, self.interval)
         return log(dest)
 
     def until(self, fn, text="status", timeout=110):
@@ -270,7 +312,7 @@ class Driver:
             return state if fn(state) else None
 
         try:
-            return wait(next_frame, timeout, text)
+            return wait(next_frame, timeout, text, self.interval)
         except TimeoutError:
             print("Last reply", state[:660], flush=True)
             raise
@@ -333,3 +375,4 @@ def client(cd, java=JAVA):
         raise
     else:
         c.stop()
+        verify_art(cd)

@@ -84,8 +84,8 @@ public final class RaidStoreChecks {
         check(
                 orders == 4
                         && results == 5
-                        && delta == 575
-                        && first == 120
+                        && delta == 555
+                        && first == 160
                         && lost == Goods.SPARK.price
                         && interruptions == 1
                         && paired == 2,
@@ -100,7 +100,7 @@ public final class RaidStoreChecks {
                         + " lost="
                         + lost);
         System.out.println(
-                "RAID_OBSERVATION_PASS: 4 orders, 5 personal results, +575, no duplicate, rejection"
+                "RAID_OBSERVATION_PASS: 4 orders, 5 personal results, +555, no duplicate, rejection"
                         + " or rollback");
     }
 
@@ -200,23 +200,23 @@ public final class RaidStoreChecks {
         var second = next.settle(a, run.id(), report, RaidObservation.UNAVAILABLE);
         check(first.join().result().ok() != second.join().result().ok(), "exclusive settlement");
         for (var claim : List.of(first.join(), second.join())) {
-            check(claim.earned() == (claim.result().ok() ? 200 : 0), "committed receipt only");
+            check(claim.earned() == (claim.result().ok() ? 240 : 0), "committed receipt only");
         }
         account = next.open(a).join();
         check(
-                account.credits() == 330
+                account.credits() == 370
                         && account.count(Goods.CORE) == 2
                         && account.count(Goods.SPARK) == 1
                         && account.escapes() == 1,
                 "returned once");
         check(
                 account.collected().contains(Goods.BADGE)
-                        && account.history().getFirst().report().equals("铁路撤离 · 首撤 +120")
-                        && account.history().getFirst().credits() == 200,
+                        && account.history().getFirst().report().equals("铁路撤离 · 首撤 +160")
+                        && account.history().getFirst().credits() == 240,
                 "history");
         var sold = next.order(a, 6, Action.LIQUIDATE, null, UUID.randomUUID()).join().account();
         check(
-                sold.credits() == 560
+                sold.credits() == 540
                         && sold.count(Goods.CORE) == 0
                         && sold.count(Goods.BADGE) == 1
                         && sold.collected().contains(Goods.CORE),

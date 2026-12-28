@@ -49,7 +49,8 @@ record RaidObservation(
                 player,
                 "theme",
                 switch (theme) {
-                    case "depot", "forge", "frost" -> theme;
+                    case "depot", "forge", "frost", "grove", "dune", "reef", "bloom", "archive" ->
+                            theme;
                     default -> "other";
                 },
                 "party",

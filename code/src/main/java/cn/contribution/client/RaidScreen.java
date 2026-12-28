@@ -33,6 +33,7 @@ final class RaidScreen extends Screen {
     private int lifetime;
 
     static void register() {
+        RaidLootOverlay.register();
         ClientPlayNetworking.registerGlobalReceiver(
                 RaidNetwork.Board.TYPE,
                 (payload, ctx) -> {
@@ -159,6 +160,7 @@ final class RaidScreen extends Screen {
                             id == null
                                     ? Items.PAPER
                                     : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
+            cn.contribution.raid.RaidArt.style(art, cell.name());
             String text = cell.name() + (cell.caption().isBlank() ? "" : "\n" + cell.caption());
             for (var line : cell.lines()) text += "\n" + line;
             // Do not obscure fully readable cards with an identical tooltip.

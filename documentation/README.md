@@ -18,11 +18,11 @@
 | --- | --- |
 | 首页入口、常见问题、正文与章节 | `source/site/pages/*.json` |
 | 导航与页序、主题摘要 | `source/site/site.json`、`source/site/editorial.json` |
-| 译名和术语 | `source/site/names.json`、`source/site/translation-source.json`、`../code/tools/wiki-editorial.mjs` |
+| 译名和术语 | `source/site/names.json`、`source/site/translation-source.json`、`../code/tools/wiki/wiki-editorial.mjs` |
 | 物品示意、图片来源、外观清单 | `source/site/visuals.json`、`source/site/media.json` |
-| 配方、进度、皮肤数据的呈现 | `../code/tools/wiki-game-content.mjs`、`../code/tools/wiki-media.mjs` |
+| 配方、进度、皮肤数据的呈现 | `../code/tools/wiki/wiki-game-content.mjs`、`../code/tools/wiki/wiki-media.mjs` |
 | 命令权限、用途、示例、说明 | `source/catalog.json` |
-| 共享页面结构、离线链接和索引 | `../code/tools/wiki-layout.mjs`、`../code/tools/wiki-site.mjs` |
+| 共享页面结构、离线链接和索引 | `../code/tools/wiki/wiki-layout.mjs`、`../code/tools/wiki/wiki-site.mjs` |
 | 显示和交互 | `../docs/assets/wiki.css`、`../docs/assets/site.js` |
 
 ## 更新贴图
@@ -55,6 +55,6 @@ node code/tools/audit-wiki-site.mjs --desktop
 
 ## 搜打撤内容维护
 
-`source/site/pages/raid.json` 记录首局流程，`commands-raid.json` 解释两套操作，`raid-items.json` 只维护图鉴导语。`code/tools/raid-catalog.mjs` 同时生成网页表格和物品设计表的数据。价格和掉落要先改服务端，再用旧表作为 `--prior` 向**新文件**迁移意见，原有表格不覆盖。普通文档刷新不会写玩家设计表。
+`source/site/pages/raid.json` 记录首局流程，`commands-raid.json` 解释两套操作，`raid-items.json` 只维护图鉴导语。`code/tools/raid/raid-catalog.mjs` 同时生成网页表格和物品设计表的数据。地图和敌人表格分别追加在 `fields` 和 `encounters` 章节，`raid-probabilities.mjs` 区分主格与整桶出现率。价格和掉落要先改服务端，再用旧表作为 `--prior` 向**新文件**迁移意见，原有表格不覆盖。普通文档刷新不会写玩家设计表。
 
-新截图放在 `docs/assets/images/game/`，在 `source/site/atlas/captures.json` 记录版本、说明、模式和原图 SHA-256，同时添加到总览和相应文章。`raid-vanilla` 来自原版 Java 26.3 直接加入本地群组服，其余搜打撤截图来自匹配模组客户端。图片分辨率与既有图集一致。`node code/tools/audit-wiki-site.mjs --desktop` 在临时副本验证桌面端。
+新截图放在 `docs/assets/images/game/`，在 `source/site/atlas/captures.json` 记录版本、说明、模式和原图 SHA-256，同时添加到总览和相应文章。`raid-lobby` 和 `raid-vanilla` 来自纯原版 Java 26.3 启用资源包后经 Velocity 进入本地群组服，其余搜打撤截图来自匹配模组客户端。图片分辨率与既有图集一致。`node code/tools/audit-wiki-site.mjs --desktop` 在临时副本验证桌面端。

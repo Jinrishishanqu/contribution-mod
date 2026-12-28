@@ -1,0 +1,15 @@
+game_tick,changes,write_ms,gc_id,gc_ms,pause
+30174,387,38.0995,51,35.879,Young (Normal) (G1 Evacuation Pause)
+30339,1516,41.7958,52,36.008,Young (Prepare Mixed) (G1 Evacuation Pause)
+30481,130,51.3913,53,49.293,Young (Mixed) (G1 Evacuation Pause)
+30517,18,16.613,54,16.055,Young (Concurrent Start) (G1 Humongous Allocation)
+30787,40,25.5568,56,24.032,Young (Normal) (G1 Evacuation Pause)
+31013,1122,30.5367,57,26.158,Young (Prepare Mixed) (G1 Evacuation Pause)
+31245,89,59.0556,58,57.819,Young (Mixed) (G1 Evacuation Pause)
+31290,104,26.1698,,0,
+31355,124,12.3868,,0,
+31469,205,9.0562,,0,
+31499,318,14.818,,0,
+31540,365,10.5746,,0,
+31554,33,10.0999,60,9.316,Remark
+31585,770,32.567,61,27.296,Young (Normal) (G1 Evacuation Pause)

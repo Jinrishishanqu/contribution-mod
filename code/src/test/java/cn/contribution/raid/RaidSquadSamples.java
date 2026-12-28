@@ -22,13 +22,13 @@ import java.util.Random;
 public final class RaidSquadSamples {
     private final RaidLayout map;
     private final RaidRoute.Targets targets;
-    private final Site south;
+    private final Site gate;
     private final List<Site> powers, vault, equipment, core;
 
     private RaidSquadSamples(RaidLayout map) {
         this.map = map;
         targets = new RaidRoute.Targets(map);
-        south = targets.exits().stream().filter(s -> s.value() == 0).findFirst().orElseThrow();
+        gate = targets.exits().stream().filter(s -> s.value() == 0).findFirst().orElseThrow();
         var sites = new ArrayList<>(map.sites().values());
         Collections.shuffle(sites, new Random(map.seed() + 17012L));
         powers = sites.stream().filter(s -> s.kind() == Kind.POWER).toList();
@@ -44,11 +44,11 @@ public final class RaidSquadSamples {
     }
 
     private static void touch(RaidMission mission, Pack pack, Site site) {
-        if (!mission.interact(pack, site).changed()) throw new AssertionError(site);
+        if (!RaidTestLoot.pick(mission, pack, site).changed()) throw new AssertionError(site);
     }
 
     private int cash(RaidMission mission, Pack pack) {
-        for (int t = 0; t < RaidMission.EVAC_TICKS; t++) mission.evacuate(pack, south, true);
+        for (int t = 0; t < RaidMission.EVAC_TICKS; t++) mission.evacuate(pack, gate, true);
         var receipt = pack.extract();
         return receipt.value() + receipt.reward();
     }
@@ -60,9 +60,16 @@ public final class RaidSquadSamples {
         for (int i = 0; i < members; i++) packs.add(new Pack(RaidAccount.Kit.FREE));
         int turn = 0;
         for (var site : powers) touch(mission, packs.get(turn++ % members), site);
+        RaidGoalChecks.unlock(map, mission, packs.get(turn % members));
+        int needed = 2 * members - packs.stream().mapToInt(Pack::size).sum();
         touch(mission, packs.get(turn++ % members), core.getFirst());
-        for (int i = 0; i < 2 * members; i++)
-            touch(mission, packs.get(turn++ % members), equipment.get(i));
+        for (var s : equipment) {
+            if (needed == 0) break;
+            if (!mission.opened(s.at())) {
+                touch(mission, packs.get(turn++ % members), s);
+                needed--;
+            }
+        }
         for (int i = 0; i < Math.min(2 * members, vault.size()); i++)
             touch(mission, packs.get(turn++ % members), vault.get(i));
         int proceeds = 0, count = 0, controls = 0, relics = 0;
@@ -86,7 +93,7 @@ public final class RaidSquadSamples {
         var guidance = new RaidRoute.Guidance(members > 1);
         var packs = new ArrayList<Pack>();
         for (int i = 0; i < members; i++) {
-            Spot entry = RaidLayout.COOPERATIVE.get(i);
+            Spot entry = map.entries(false).get(i);
             var pack = new Pack(RaidAccount.Kit.FREE);
             packs.add(pack);
             initial.add(
@@ -99,7 +106,7 @@ public final class RaidSquadSamples {
         int served = 0, proceeds = 0, redirected = 0;
         double distance = 0;
         for (int index : order) {
-            var entry = RaidLayout.COOPERATIVE.get(index);
+            var entry = map.entries(false).get(index);
             var pack = packs.get(index);
             Site site = initial.get(index);
             if (guidance.next(RaidRoute.PATROL, targets, mission, pack, 30, entry.x(), entry.z())
@@ -166,6 +173,6 @@ public final class RaidSquadSamples {
                     }
                 }
         }
-        System.out.println("Raid squads: 288 maps x 6 team sizes, paired patrol and core complete");
+        System.out.println("Raid squads: 768 maps x 6 team sizes, paired patrol and core complete");
     }
 }

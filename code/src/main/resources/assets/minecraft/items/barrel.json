@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:custom_model_data","index":0,"cases":[{"when":"contribution:raid/booth_0","model":{"type":"minecraft:model","model":"contribution:item/raid/booth_0"}}],"fallback":{"type":"minecraft:model","model":"minecraft:block/barrel"}}}

@@ -4,6 +4,8 @@ import argparse
 import time
 from pathlib import Path
 
+from search import quick
+from landings import arrival
 from lab import client, command, log, prepare, server, stage
 
 
@@ -49,7 +51,7 @@ def test(eula):
             if label:
                 assert label in c.input("read")
             pick("确认出击")
-            c.at(479.5, 81, 51.5, timeout=105)
+            arrival(c, "depot", compass=False)
 
         def equip(item, tab):
             pick("补给", "补给")
@@ -66,12 +68,13 @@ def test(eula):
         c.until(lambda x: x.startswith("- ") and len(x.split()) >= 6)
         time.sleep(1)
         issue(None)
-        use(487, 8, "lodestone", "froglight")
-        use(553, 8, "lodestone", "froglight")
-        use(520, 8, "crying_obsidian", "froglight")
+        use(432, 24, "lodestone", "froglight")
+        use(608, -56, "lodestone", "froglight")
+        use(520, -24, "barrel", "barrel")
+        assert quick(c) == "首任仓管胸牌"
         c.picture("core")
-        tp(520, 81, 57)
-        c.at(8.5, 81, 12.5, timeout=20)
+        tp(550, 81, 127)
+        c.at(8.5, 81, 12.5, timeout=35)
         c.visible("已撤离", 18)
         pick("查看仓库", "仓库")
         pick("首任仓管胸牌", "物资详情")
@@ -81,10 +84,11 @@ def test(eula):
         assert "380" in c.input("status")
         c.input("close")
         issue(None)
-        use(487, 8, "lodestone", "froglight")
-        use(553, 8, "lodestone", "froglight")
-        use(520, 8, "crying_obsidian", "froglight")
-        tp(520, 81, 57)
+        use(432, 24, "lodestone", "froglight")
+        use(608, -56, "lodestone", "froglight")
+        use(520, -24, "barrel", "barrel")
+        assert quick(c) == "首任仓管胸牌"
+        tp(550, 81, 127)
         c.at(8.5, 81, 12.5, timeout=25)
         c.visible("已撤离", 18)
         pick("查看仓库", "仓库")
@@ -119,8 +123,8 @@ def test(eula):
         c.input("use")
         c.until(lambda t: "动力活塞" not in t and "信使装" in t, "read", 10)
         c.picture("active")
-        tp(520, 81, 57)
-        c.at(8.5, 81, 12.5, timeout=20)
+        tp(550, 81, 127)
+        c.at(8.5, 81, 12.5, timeout=35)
         c.visible("已撤离", 12)
         pick("配装", "配装")
         kept = c.input("read")

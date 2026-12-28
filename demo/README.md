@@ -14,12 +14,19 @@
 
 ## 搜打撤实服规则实验
 
-从仓库根目录执行 `code/run-gradle.ps1 exportRaidEconomy exportRaidSquads --offline`，再运行以下两个标准库脚本。样本由当前 Java 地图、掉落、仓库价目和撤离判定直接计算，和本目录的股票网页演示相互独立。
+从仓库根目录生成样本。经济和合作实验从 Java 读取本轮场地、物品价目、主副格、容量和结算规则。历史报告单独留存。
 
-- `python -B demo/tools/raid_economy.py --seeds 16 --out demo/reports/raid-remix.json` 用出勤表、不同配装和成功率假设估算长期资产。详见[报价对照](../iter/13-战备经济与设计表.md)和[高架桶复验](../iter/21-高架桶和战利品分布.md)。
-- `python -B demo/tools/raid_squads.py` 对同一地图的单人和 2 至 6 人合作进行配对试验。详见[多人供给边界](../iter/23-多人共享物资上限.md)。这组试验假设全部成功撤离，不提供组队胜率预测。
-- `python -B demo/tools/summarize-feedback.py raid-server.zip --out report.md` 汇总已经授权导出的搜打撤节点本地记录，区分实际成交、物资估值与停机退装。
+```powershell
+code/run-gradle.ps1 exportRaidEconomy exportRaidSquads exportRaidWalks --offline
+python -B -X utf8 demo/tools/raid_economy.py --compare iter/data/31-price-delta.json
+python -B -X utf8 demo/tools/raid_economy.py --starters --out iter/data/31-starter.json
+python -B -X utf8 demo/tools/raid_squads.py
+python -B -X utf8 -m unittest discover -s demo/tests
+```
 
+- [调价前后](../iter/31-双聚落路线和战备回放.md)覆盖 84 名玩家、728 天、16 个随机种子。区分现金、可售余额和实际留存的纪念品。到访与胜率是假设，不能当作真实玩家表现。
+- [长期个人回放](reports/raid-fields-economy.json)与[同场共享物资回放](reports/raid-fields-squads.json)分开看。后者假设全员成功撤离，研究多人取物上限。
+- `python -B -X utf8 demo/tools/summarize-feedback.py raid-server.zip --out report.md` 汇总已授权导出的本地观测，分开显示成交、物资估值和停机退装。
 
 ## 方块交易所 · 玩家盘（小服 PvP Demo）
 

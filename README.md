@@ -4,11 +4,11 @@
 
 面向 Minecraft Java Edition 26.3 的 Fabric 服务端模组，为生存服提供**贡献值经济**、**行业建设度统计**和**股票市场**。
 
-**原版客户端可直接进服。** 贡献值、股票和商店共用服务端数据与权限。原版客户端使用 Minecraft 自带的对话框，选装同版模组后可使用专用界面。
+**原版客户端可直接进服。** 贡献值、股票和商店共用服务端数据与权限。生电服使用原版对话框，搜打撤使用箱子菜单和同版资源包，选装同版模组后可使用专用界面。
 
 | 项目 | 值 |
 | --- | --- |
-| 源码版本 | `1.0.0`（见 [code/gradle.properties](code/gradle.properties)） |
+| 源码版本 | `1.1.0`（见 [code/gradle.properties](code/gradle.properties)） |
 | 运行环境 | Minecraft 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25 |
 | 模组 ID | `contribution` |
 | 设计入口 | [design/README.md](design/README.md) |
@@ -19,6 +19,7 @@
 
 ### 已实现
 
+- **[搜打撤](docs/raid.html)** 在独立虚空世界运行，八张场地每边 17 至 23 区块。可从共享木桶取物、用冒险工具开路、挑战首领，撤离后在个人仓库决定是否出售。见[战备图鉴](docs/raid-items.html)与[设计表](outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx)。
 - **服务器社区**包含[个人主页与收藏图鉴](design/extensions/profiles.md)、留言与表态、[设施管理系统](design/extensions/landmarks.md)和[大事记](design/extensions/chronicle.md)。
 - **全服挑战**整合在[任务大厅](design/extensions/tasks.md)。[市场资讯](design/extensions/market-news.md)提供自选提醒、公司季报、个人投资档案、股东纪念册和每周模拟赛。
 - **贡献值账户**：整数余额与历史总收入、行锁事务、全局唯一幂等 ID、退款、离线名称/UUID 操作、公共 Java API。
@@ -54,6 +55,10 @@
 | [design/items/](design/items/) | 内置物品功能及旧原型分析，本轮按要求保持不动 |
 | [stock-simulation/](stock-simulation/) | 独立的 Python 股票算法可视化程序及其输出 |
 | [demo/](demo/) | 当前公司市场、贡献值模拟、历史方案和本地反馈分析 |
+| [iter/](iter/README.md) | 搜打撤调研、设计取舍、实测与定期复盘 |
+| [documentation/](documentation/README.md) | 维基维护源、早期版本记录和离线工作簿 |
+| [docs/](docs/index.html) | 生成的 GitHub Pages 站点及本地贴图 |
+| [code/tools/](code/tools/README.md) | 美术、数据、生成器和独立测试工具 |
 | [pack/](pack/) | 保留的原始数据包及资源包文件 |
 | [TODO.md](TODO.md) | 下一轮开发清单、验收重点和待定玩法 |
 
@@ -81,65 +86,15 @@
 - 安装模组的玩家关闭相关页面后，用 `/contributionexport` 导出自己的界面记录。原版客户端无需配置。
 - 默认最多保留 30 天、128 MiB 原始日志。压缩包由你决定是否分享。请只分享检查过的 ZIP，保管好服务端的 `private.key`。
 
-### 1.0.0 可选搜打撤世界
+### 1.1.0 搜打撤阶段版
 
-单人配对世界中，“生电”保持原有流程，“搜打撤”从单维度虚空大厅开始。使用 `/raid` 或右键出击调度，选择地图、个人路线和免费巡检包。普通客户端使用箱子，装本模组的客户端可用专门面板。进入未标记的旧存档不会触发搜打撤。配对账本在游戏实例的 `contribution-pairs/<UUID>`，备份时请连同两个新世界一起保存。
+原版客户端请启用 `CSU-YSU-items-1.1.0-resource-pack.zip`。本版沿用 1.0.0 的 V54。首局推荐先走外围巡检，Shift 加左键取一件物资，按箭头找常开出口，站稳 15 秒。通电出口只需 10 秒。局内共 30 分钟，出击中途退出会丢失配装和携行物。
 
-专用服使用独立的生电、搜打撤后端。先停服备份共享 MySQL，再由主服迁移至 V54 并启动同构建的副服。不要共享玩家背包，不要给已有地图添加搜打撤标记。见[新手路线与战备](docs/raid.html)、[物品表](docs/raid-items.html)、[部署与结算细节](design/extensions/raid.md)、[开发工具及热重载](code/tools/raid-lab/README.md)、[搜打撤调研与五组迭代](iter/README.md)。
+单人配对世界中，“生电”保持原有流程，“搜打撤”从单维度虚空大厅开始。使用 `/raid` 或右键出击调度，选择地图、个人路线和免费巡检包。原版客户端启用同版资源包，使用箱子菜单。装本模组的客户端可用专门面板。进入未标记的旧存档不会触发搜打撤。配对账本在游戏实例的 `contribution-pairs/<UUID>`，备份时请连同两个新世界一起保存。
 
-### 0.12.1 原版外观预览与在线维基
+专用服使用独立的生电、搜打撤后端。先停服备份共享 MySQL，再由主服迁移至 V54 并启动同构建的副服。不要共享玩家背包，不要给已有地图添加搜打撤标记。见[新手路线与战备](docs/raid.html)、[物品表](docs/raid-items.html)、[部署与结算细节](design/extensions/raid.md)、[开发工具及热重载](code/tools/raid-lab/README.md)、[搜打撤调研与实测](iter/README.md)。
 
-商店与拍卖的按钮支持直接预览款式。对照[启用资源包](docs/assets/images/dialogs/shop-pack.png)和[纯原版](docs/assets/images/dialogs/shop-vanilla.png)的实机截图。股票列表和任务模板也会显示对应物品。本次数据库仍为 V53，请同步更新外观包。站点由 GitHub Pages 从主分支的 [docs](docs/) 发布，见[维护说明](documentation/README.md)。
-
-### 0.12.0 装备外观
-
-重画潮汐、熔日、蔷薇、星轨 40 款武器与工具。新增[十套盔甲和六顶头饰](design/extensions/weapon-skins.md#盔甲套装)。头部模型带局部像素动画，胸甲、护腿和靴子保留原版装备层。用 `/shop` 进入商店，选中商品后可免费试穿。单独购买头饰后，戴上普通头盔或海龟壳即可换装。
-
-从 0.11.1 更新时数据库仍为 V53，所有节点使用同版模组。主服启动补齐缺少的商品。原版客户端需启用同版资源包，装有模组的客户端更新 JAR。
-
-### 0.11.1 物资与每日任务
-
-主手或完整 ID 精确查找物资，文字检索优先显示完整词条。设施改坐标后，请到使用手册的「位置」核对取货点并保存。每日六项同页，每人完成一份得 5 点。见[模拟与分析](demo/docs/long-economy.md)。
-
-共享 MySQL 的所有节点停服并备份后统一更新，先启动主服自动迁移到 V53，再启动其他节点。
-
-### 0.11.0 物资导航与拍卖
-
-通过首页或 `/facility held` 反查物资，维修人和申报人均可结束报修。新拍卖期采用类别和价位交错轮换。群组服停服备份后统一更新，主服先迁移至 V51。管理员使用 `/contribution admin server diagnose` 检查节点记录，用 `/shop admin pending` 查看超时交接。见[升级说明](design/infrastructure/data-consistency.md)和[长期经济模拟](demo/docs/long-economy.md)。
-
-### 0.10.1 界面更新
-
-`/contribution` 统一进入账户、任务、商店、股票和服务器社区。跨系统查阅时，可以通过底部返回按钮回到信件、周报或图鉴。新旧客户端共用服务端校验，建议选装客户端和资源包同步更新。见[界面说明](docs/interface.html)。
-
-### 升级到 0.10.0
-
-[服务器邮局](design/extensions/mail.md)支持离线文字信与系统通知。[活动中心](design/extensions/events.md)由管理员发布活动，支持玩家报名、现场签到和纪念票。[周报](design/extensions/weekly.md)于周一自动投递。在商店选装备皮肤可[试穿](design/extensions/skin-preview.md)。
-
-正常停服并备份同一时点的共享库、世界、配置与恢复日志。统一版本，保留原服务器标识。先启动主服执行至 V46，再启动副服。V44 至 V46 新增邮件、活动和周报，保留原签到奖励和设施记录。
-
-### 升级到 0.9.0
-
-[设施管理系统](design/extensions/landmarks.md)沿用原有编号。使用 `/facility` 查看手册、监控、记录与报修。停服备份数据库和各服世界，保留同一组 serverId。主服自动运行至 V43 后，再启动同版副服。监控默认关闭，设置时以设施所在服和维度为准。普通归档公开只读，删除须单独确认且无法还原。
-
-### 升级到 0.8.0
-
-停服备份世界及共享 MySQL。原节点身份和唯一主服保持不变。先让主服完成 V35 至 V40 的自动迁移，再启动相同版本的其他节点。原有账户、统计、任务、持仓及外观继续使用。新挑战从上线后符合条件的行为开始计入。里程碑标注首次观测，季度业绩从本次升级后开始留档。回退须恢复同一时点的备份。
-
-### 升级到 0.7.0
-
-升级前请停服并备份。各节点使用相同模组版本，主服先启动完成迁移，副服再连接。V31 至 V34 依次加入任务、拍卖、称号和抽奖表。升级后已发布的旧委托继续按原目标结算。新拍卖自动运行，抽奖需另行配置。参见[经济模拟](demo/docs/wallet-scenarios.md)。
-
-穿好鞘翅或普通添翼胸甲，选择[鞘翅皮肤](design/extensions/weapon-skins.md#鞘翅)，点击「鞘翅换装」。用 `/shop restore wings` 单独恢复原翼面。查看[展翅与收翅对照图](docs/assets/images/dialogs/elytra.png)。
-
-商店保留深潜者、赤鬼、白蔷薇、逐星者，现有[十四套盔甲](design/extensions/weapon-skins.md#盔甲套装)。每套默认 270 贡献值。穿好盔甲后，点「穿戴栏换装」或输入 `/shop equip <编号>`，一次更换所有兼容部位的外观。空位和不兼容的装备保持原样。想混搭时，先脱下需要保留外观的部位。用 `/shop restore worn` 还原全部穿戴部位，`/shop restore head` 只还原头部，`/shop restore` 还原主手。
-
-「中指」沿用整像素的立体手套，管理员用 `/loot give @s loot contribution:items/middle_finger` 取得。按住使用键举起，也可染色或戴在头上。
-
-正常关服后备份世界的 `contribution/`，群组服另备份共享数据库，并统一更新各节点。主服启动时自动补齐新商品，保留旧商品编号、管理员价格及上下架状态、已解锁外观与历史订单。新服默认 187 件商品。请向原版玩家提供 `CSU-YSU-items-1.0.0.zip`，选装客户端模组的玩家同步更新 JAR。
-
-从更早版本升级时，0.5.2 的连续签到、活动日期、待发物品和商店异步刷新修复仍然有效。该版也优化了高频位置去重、流水分页和股票更新。
-
-旧版 H2 世界请在原主机的 JVM 时区下首次启动。V30 记录旧日期的存储偏移，保留已领记录和余额。曾更换主机时区的存档请先在副本核对活动日期。MySQL 沿用 V29。详见[日期与交付兼容](design/infrastructure/data-consistency.md)。
+早期版本的界面改动、商品清单和升级说明见[版本沿革](documentation/版本沿革.md)。
 
 ### 命令导航
 

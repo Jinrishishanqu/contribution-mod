@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
 
 /** Lock order: contribution account, raid profile, stock, history. Never wait for a game thread. */
 public final class RaidStore {
-    public static final int FIRST_EXTRACT = 120;
+    public static final int FIRST_EXTRACT = 160;
     public static final int EXCHANGE_COST = 2;
     public static final int EXCHANGE_VALUE = 200;
 

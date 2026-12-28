@@ -7,6 +7,7 @@ import pathlib
 import shutil
 import time
 
+from landings import arrival
 from lab import BUILD, ENC, check_receipts, client, log, prepare, stage, wait
 
 
@@ -96,7 +97,7 @@ def test(eula, mods=None):
         c.press("霜港冷库", "集结大厅")
         c.press("准备出发", "确认出击")
         c.press("确认出击")
-        c.at(479.5, 81, 51.5, timeout=155)
+        arrival(c, "frost", compass=False)
         c.picture("solo")
         c.input("testExit")
         c.visible("已撤离", 25)
@@ -114,7 +115,7 @@ def test(eula, mods=None):
         c.input("command raid vanilla")
         after = c.visible("集结大厅", 19)
         print("Shared balance", after, flush=True)
-        assert "战备 320" in after
+        assert "战备 360" in after
         c.input("slot 3 PICKUP")
         c.visible("补给", 20)
         c.input("slot 49 PICKUP")
@@ -132,7 +133,7 @@ def test(eula, mods=None):
     assert "Exception in server tick" not in data and "Raid operation failed" not in data
     check_receipts(cd / "saves", world="生电")
     cases = check_receipts(cd / "saves", ["EXTRACTED"], [("EXCHANGE", 200)], world="搜打撤")
-    assert cases[0]["theme"] == "frost" and cases[0]["earned"] == 120 and cases[0]["credits"] == 320
+    assert cases[0]["theme"] == "frost" and cases[0]["earned"] == 160 and cases[0]["credits"] == 360
     print("INTEGRATED PASS", flush=True)
 
 

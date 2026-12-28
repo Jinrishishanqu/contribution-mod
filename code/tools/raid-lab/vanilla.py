@@ -8,7 +8,7 @@ import shutil
 import time
 from pathlib import Path
 
-from lab import ENC, identity, log, run, s
+from lab import ENC, identity, log, run, s, CLIENT_PACK, verify_art
 
 CLIENT_SHA1 = "e877b6a07acd633fb3bb475002175cec036e7b87"
 
@@ -57,6 +57,8 @@ def exercise(version, work, template, runtime, incoming, raid):
     root.mkdir()
     (root / "tmp").mkdir()
     shutil.copyfile(template / "options.txt", root / "options.txt")
+    assert (template / "resourcepacks" / CLIENT_PACK).is_file()
+    shutil.copytree(template / "resourcepacks", root / "resourcepacks")
     name = "RailFox"
     s.java_args(
         root / "run.args",
@@ -105,6 +107,7 @@ def exercise(version, work, template, runtime, incoming, raid):
         time.sleep(0.5)
     if proc.returncode != 0 or not joined:
         raise RuntimeError("Vanilla client did not complete the test. Inspect the isolated logs.")
+    verify_art(root)
     if not list((root / "screenshots").glob("*.png")):
         raise AssertionError("Expected an F2 capture of the actual vanilla menu.")
     print(

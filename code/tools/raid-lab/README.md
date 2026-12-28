@@ -38,14 +38,21 @@ python -B -X utf8 code/tools/raid-lab/live.py --enhanced --eula $env:TEST_SERVER
 |交易、匿名结算、托管、掉落、多人指引、布局、数据包|`code/run-gradle.ps1 verifyRaidWorld verifyRaidStore verifyRaidParty verifyRaidMission verifyRaidLayout verifyRaidFrame verifyRaidScreen --offline`|无需启动客户端|
 |并行场地与重置|`gametest.py`|[Fabric GameTest](https://docs.fabricmc.net/26.3/develop/automatic-testing) 无窗口真实区块和实体，输出 `arena.xml`，加 `--all-slots` 同时装配四场并验证轮转。`pauses.log` 可与慢批次时间戳对照|
 |原版箱子、专用界面|`chest.py`、`native.py`|普通客户端仍加载 Fabric API 与测试探针|
-|装备损耗、场地机关、监工|`gear.py`、`maps.py`、`guard.py`|部分环节由测试服定位或施伤|
+|装备损耗、场地机关、首领|`gear.py`、`maps.py`、`guard.py`|部分环节由测试服定位或施伤|
+|冒险工具和异能|`workshop.py`、`powers.py`、`toolbelt.py`|拆障、铜座、属性、挖矿、异能冷却和临时道具|
+|双聚落与返程|`survey.py`、`live.py --check --walk`|先取副格再取两个原件、实走一次返程|
+|八图精英和首领|`encounters.py`、`encounters.py --pack`、`duel.py`|前两项含调血与定位，后者用客户端按键躲避和打断。可加 `--maps forge` 单独测铸造厂|
 |组队、友伤、争夺、未入场断线|`party.py`|本机两名客户端，检查分开指路、单人再战核对、合作撤离通知和两份中断记录|
 |服端停机、重连和托管返还|`restart.py`|带入已购买的气动镐，正常停服后两次登录，再出售核账|
 |干净世界及配对|`worlds.py` 后运行 `integrated.py`|新世界暂存于 build 内，单人测试使用额外副本|
 |群组登录、实物隔离与账本|`cluster.py`，再加 `--modded` 跑另一种客户端|独立 MySQL、Velocity、两台后端和一次性离线身份|
 
-如需纯原版人工验收，在 `cluster.py` 参数里加入 `--vanilla <本机的26.3版本目录>`，不要同时加 `--modded`。只读本机游戏文件并核对客户端与官方依赖摘要，走 `net.minecraft.client.main.Main`，不加载 Fabric、贡献值模组或输入探针。独立临时身份经 Velocity 直达测试大厅。由玩家输入 `/raid`，在箱子菜单选地图，返回大厅核对地图图标，最大化后按 F2，再正常退出本次测试窗口。脚本只证明进服且存在截图，交互结果还要查看原图。测试后端、代理和临时库随客户端退出。
+如需纯原版人工验收，在 `cluster.py` 参数里加入 `--vanilla <本机的26.3版本目录>`，不要同时加 `--modded`。启用发布版资源包，只读本机游戏文件并核对客户端与官方依赖摘要，走 `net.minecraft.client.main.Main`，不加载 Fabric、贡献值模组或输入探针。独立临时身份经 Velocity 直达测试大厅。由玩家输入 `/raid`，在箱子菜单选地图，返回大厅核对地图图标，最大化后按 F2，再正常退出本次测试窗口。脚本只证明进服且存在截图，交互结果还要查看原图。测试后端、代理和临时库随客户端退出。
 
 以上 Python 脚本在 `code/tools/raid-lab/` 下。用法例如 `python -B -X utf8 code/tools/raid-lab/gametest.py --eula $env:TEST_SERVER_EULA`。`integrated.py --mods <目录>` 只复制所指定可信版本的其他模组 JAR。存档复制与正式安装分开。`cluster.py` 使用本地 `.test-tools/mysql-8.4.6-winx64`、`code/build/raid-lab/deps/velocity-4.4.1.jar` 与 `FabricProxy-Lite-2.12.0.jar`，运行前核对两份代理组件的文件摘要。允许通过 `--seed` 复用正常停服且零账号的实验库副本。严禁填写正式库。详见[跨服试验](../../../iter/14-Velocity真实换服.md)。
 
 `lab.py` 复用 [ui-smoke](../ui-smoke/README.md) 的启动和类路径工具。每次创建独立运行目录，保留屏幕、日志及测试世界。不要分发测试目录，尤其是测试服转发密钥、日志与本地路径。只有正常退出和断言完成后才认定通过。`party.py`、`maps.py`、`integrated.py`、`live.py --check` 与 `cluster.py` 的自动玩家场景还会在关服后独立检查本地反馈中结算和订单条数、金额或结果，避免界面显示成功却出现重复到账、漏记或记错后端。GameTest 的模拟刻会加速，耗时不要外推到线上。
+
+## 分开读装配与蓝图开销
+
+`gametest.py --all-slots` 检查四场地轮转、场地缩小和残留清理。`pauses.py` 关联记录与 JVM 暂停。要单独比较生成器的分配量，先执行 `code/run-gradle.ps1 classes --offline`，再以 Java 25 运行 `java -cp code/build/classes/java/main code/tools/raid-lab/BlueprintProbe.java 32`。它按地图统计当前线程，输出每组的中位分配量和材料、出口距离校验值，不启动游戏。

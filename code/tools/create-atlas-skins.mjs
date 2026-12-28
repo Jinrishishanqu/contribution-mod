@@ -1,6 +1,6 @@
 // Original 32 px pixel art. No source textures or external tools are needed.
 // Run from any directory with Node 22.15+ after editing the silhouettes below.
-import { drawWeapon } from './arsenal-art.mjs';
+import { drawWeapon } from './art/arsenal-art.mjs';
 import { crc32, deflateSync } from 'node:zlib';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

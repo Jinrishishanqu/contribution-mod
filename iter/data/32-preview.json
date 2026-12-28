@@ -1,0 +1,79 @@
+{
+  "build": "7695d427a0a7d3bd",
+  "pack_chest": [
+    {
+      "theme": "frost",
+      "party": 1,
+      "guide": "EXIT",
+      "outcome": "EXTRACTED",
+      "kills": 0,
+      "stations": 0,
+      "core": false,
+      "equipped": false,
+      "carried": 1,
+      "cargo_value": 18,
+      "earned": 160,
+      "first_bonus": 160,
+      "credits": 160,
+      "kind": "raid_result"
+    },
+    {
+      "action": "LIQUIDATE",
+      "delta": 18,
+      "credits": 178,
+      "kind": "raid_order"
+    },
+    {
+      "theme": "frost",
+      "party": 1,
+      "guide": "EXIT",
+      "outcome": "DEAD",
+      "kills": 0,
+      "stations": 0,
+      "core": false,
+      "equipped": false,
+      "carried": 1,
+      "cargo_value": 22,
+      "earned": 0,
+      "first_bonus": 0,
+      "credits": 178,
+      "kind": "raid_result"
+    }
+  ],
+  "modded_mission": [
+    {
+      "theme": "forge",
+      "party": 1,
+      "guide": "EXIT",
+      "outcome": "EXTRACTED",
+      "kills": 0,
+      "stations": 0,
+      "core": false,
+      "equipped": false,
+      "carried": 1,
+      "cargo_value": 18,
+      "earned": 160,
+      "first_bonus": 160,
+      "credits": 160,
+      "kind": "raid_result"
+    }
+  ],
+  "modded_boss": [
+    {
+      "theme": "forge",
+      "party": 1,
+      "guide": "EXIT",
+      "outcome": "EXTRACTED",
+      "kills": 8,
+      "stations": 0,
+      "core": true,
+      "equipped": false,
+      "carried": 3,
+      "cargo_value": 365,
+      "earned": 270,
+      "first_bonus": 160,
+      "credits": 270,
+      "kind": "raid_result"
+    }
+  ]
+}

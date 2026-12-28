@@ -75,7 +75,7 @@ def wingLayers = tasks.register('generateWingLayers') {
 def itemPack = tasks.register('itemResourcePack', Zip) {
     archiveFileName = "CSU-YSU-items-${project.mod_version}-resource-pack.zip"
     destinationDirectory = layout.buildDirectory.dir('libs')
-    from('src/main/resources') { include 'assets/contribution/**', 'assets/minecraft/textures/trims/entity/wings/**', 'assets/minecraft/items/middle_finger_left.json', 'assets/minecraft/items/middle_finger_right.json' }
+    from('src/main/resources') { include 'assets/contribution/**', 'assets/minecraft/textures/trims/entity/wings/**', 'assets/minecraft/items/*.json' }
     from(wingLayers)
     from('src/itemResourcePack') { include 'pack.mcmeta' }
     preserveFileTimestamps = false
@@ -133,6 +133,9 @@ java {
 def formatterJar = file('../.test-tools/google-java-format-1.37.0-all-deps.jar')
 ['formatJava': ['--replace'], 'verifyJavaStyle': ['--dry-run', '--set-exit-if-changed']].each { taskName, flags ->
     tasks.register(taskName, JavaExec) {
+        // Avoid a multi-gigabyte ergonomic heap when a local test client is running.
+        maxHeapSize = '768m'
+        jvmArgs '-XX:ActiveProcessorCount=4'
         classpath = files(formatterJar)
         mainClass = 'com.google.googlejavaformat.java.Main'
         ['api', 'file', 'parser', 'tree', 'util', 'code'].each { packageName ->
@@ -178,8 +181,11 @@ def testProgram = { String taskName, String entry, List parameters = [] ->
 
 // Register and require each self-contained check in one place.
 [
+    verifyRaidArt:               'raid.RaidArtChecks',
     verifyRaidFrame:             'raid.RaidFrameChecks',
     verifyRaidLayout:            'raid.RaidLayoutChecks',
+    verifyRaidTerrain:           'raid.RaidTerrainChecks',
+    verifyRaidSupports:          'raid.RaidSupportChecks',
     verifyRaidMission:           'raid.RaidMissionChecks',
     verifyRaidParty:             'raid.RaidPartyChecks',
     verifyRaidScreen:            'client.RaidScreenChecks',
@@ -244,6 +250,16 @@ testProgram('verifyMySqlCreation', 'account.MySqlCreationChecks')
 testProgram('verifyMySqlRewards', 'reward.RewardIntegrationChecks', ['mysql'])
 testProgram('verifyMySqlStocks', 'stock.StockIntegrationChecks', ['mysql'])
 testProgram('verifyStatisticsIntegration', 'industry.StatisticsIntegrationChecks')
+
+tasks.register('exportRaidWalks', JavaExec) {
+    group = 'verification'
+    description = 'Trace the five solo itineraries and export floor plans from the actual blocks.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidWalkSamples'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.dir('reports/raid').get().asFile.absolutePath
+}
 
 tasks.register('exportRaidEconomy', JavaExec) {
     group = 'verification'
