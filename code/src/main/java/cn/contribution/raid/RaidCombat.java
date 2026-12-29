@@ -36,7 +36,7 @@ final class RaidCombat {
         target.addEffect(new MobEffectInstance(type, duration, level, false, false, true));
     }
 
-    private List<LivingEntity> nearby(
+    List<LivingEntity> nearby(
             ServerPlayer user, LivingEntity origin, int range, boolean throughWalls) {
         var targets = new ArrayList<LivingEntity>();
         for (var unit : session.guards.units()) if (unit.isAlive()) targets.add(unit);
@@ -65,7 +65,7 @@ final class RaidCombat {
         target.syncVelocity = true;
     }
 
-    private void strike(ServerPlayer player, LivingEntity enemy, float damage) {
+    void strike(ServerPlayer player, LivingEntity enemy, float damage) {
         if (resolving) return;
         resolving = true;
         try {
@@ -87,107 +87,23 @@ final class RaidCombat {
         if (m == null || m.player != player || session.elapsed < m.nextProc) return;
         Goods weapon = m.bag.kit().weapon();
         if (weapon == null) return;
-        boolean arrow = cause.getDirectEntity() instanceof AbstractArrow;
-        boolean ranged = weapon.ranged();
-        if (ranged != arrow
-                || !arrow
-                        && (cause.getDirectEntity() != player
-                                || !weapon.key()
-                                        .equals(
-                                                RaidGear.key(
-                                                        player.getMainHandItem(),
-                                                        session.run.id())))) return;
+        var source = cause.getDirectEntity();
+        if (weapon.ranged()) {
+            if (!(source instanceof AbstractArrow arrow)) return;
+            var bow = arrow.getWeaponItem();
+            if (bow == null || !weapon.key().equals(RaidGear.key(bow, session.run.id()))) return;
+        } else if (source != player
+                || !weapon.key().equals(RaidGear.key(player.getMainHandItem(), session.run.id())))
+            return;
         if (victim instanceof ServerPlayer other) {
             if (!session.run.contested() || !session.runners.containsKey(other.getUUID())) return;
         } else if (!victim.entityTags().contains(RaidGuards.TAG)) return;
         m.nextProc = session.elapsed + 12;
-        switch (weapon) {
-            case PULSE -> {
-                move(victim, player, 1.15);
-                for (var target : nearby(player, victim, 4, false)) move(target, victim, .92);
-            }
-            case SPARK -> {
-                var targets = nearby(player, victim, 5, false);
-                if (!targets.isEmpty()) {
-                    var next = targets.getFirst();
-                    strike(player, next, 4);
-                    sparks(next);
-                }
-            }
-            case FORGE -> victim.igniteForSeconds(3);
-            case FROST -> effect(victim, MobEffects.SLOWNESS, 35, 3);
-            case SIPHON -> {
-                if (!(victim instanceof ServerPlayer)) player.heal(2);
-            }
-            case REPEL -> {
-                move(victim, player, .95);
-                effect(victim, MobEffects.SLOWNESS, 50, 1);
-            }
-            case ANCHOR -> {
-                move(victim, player, -1.05);
-                victim.stopUsingItem();
-            }
-            case ECHO -> effect(victim, MobEffects.GLOWING, 160, 0);
-            case RAIL -> {
-                /* Vanilla Piercing III lives on the crossbow. */
-            }
-            case BLOOM -> victim.igniteForSeconds(5);
-            case GALE -> {
-                effect(player, MobEffects.SPEED, 60, 1);
-                effect(player, MobEffects.SLOW_FALLING, 80, 0);
-            }
-            case CHISEL -> {
-                if (m.nextWeapon <= session.elapsed && session.guards.interrupt(victim)) {
-                    m.nextWeapon = session.elapsed + 180;
-                    session.message(m, "断奏凿 · 已打断蓄力");
-                }
-            }
-            case FIREFLY -> {
-                if (m.nextWeapon <= session.elapsed && !(victim instanceof ServerPlayer)) {
-                    ServerPlayer patient = player;
-                    for (var other : session.runners.values()) {
-                        if (!session.run.contested()
-                                && other.player.distanceToSqr(player) <= 64
-                                && other.player.getHealth() < patient.getHealth())
-                            patient = other.player;
-                    }
-                    if (patient.getHealth() < patient.getMaxHealth()) {
-                        patient.heal(3);
-                        m.nextWeapon = session.elapsed + 60;
-                    }
-                }
-            }
-            case VIGIL -> {
-                if (m.nextWeapon <= session.elapsed && session.guards.named(victim)) {
-                    m.nextWeapon = session.elapsed + 240;
-                    effect(player, MobEffects.ABSORPTION, 120, 0);
-                }
-            }
-            case TOW -> {
-                move(victim, player, -.86);
-                effect(victim, MobEffects.SLOWNESS, 30, 1);
-            }
-            case SILENCE -> {
-                effect(victim, MobEffects.WEAKNESS, 60, 0);
-                if (!(victim instanceof ServerPlayer)) {
-                    disarmed.put(victim.getUUID(), session.elapsed + 36);
-                    session.guards.interrupt(victim);
-                }
-            }
-            case RAIN -> {
-                effect(victim, MobEffects.GLOWING, 120, 0);
-                for (var t : nearby(player, victim, 7, true)) effect(t, MobEffects.GLOWING, 120, 0);
-            }
-            case WASP -> {
-                effect(victim, MobEffects.POISON, 60, 0);
-                effect(victim, MobEffects.WEAKNESS, 60, 0);
-            }
-            default -> throw new IllegalStateException();
-        }
+        session.weapons.hit(m, victim, weapon);
         sparks(victim);
     }
 
-    private void sparks(LivingEntity entity) {
+    void sparks(LivingEntity entity) {
         session.engine.level.sendParticles(
                 ParticleTypes.ELECTRIC_SPARK,
                 entity.getX(),
@@ -198,6 +114,10 @@ final class RaidCombat {
                 .36,
                 .32,
                 .08);
+    }
+
+    void disarm(LivingEntity target, int ticks) {
+        disarmed.merge(target.getUUID(), session.elapsed + ticks, Math::max);
     }
 
     boolean muted(UUID id) {

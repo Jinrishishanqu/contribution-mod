@@ -1,0 +1,159 @@
+{
+  "client": "26.3 + pack + input probe",
+  "sequence": [
+    "grove",
+    "grove",
+    "grove",
+    "dune",
+    "frost",
+    "bloom",
+    "reef",
+    "archive",
+    "depot",
+    "forge"
+  ],
+  "unit": "ms",
+  "measurement": "wall time, inclusive, processPacketsAndTick",
+  "server_tick": {
+    "ticks": 7002,
+    "p50": 1.2705,
+    "p95": 7.5769,
+    "p99": 14.2187,
+    "maximum": 1680.954,
+    "over_50ms": 7,
+    "over_100ms": 5
+  },
+  "autosave": {
+    "ticks": 1,
+    "p50": 1679.3509,
+    "p95": 1679.3509,
+    "p99": 1679.3509,
+    "maximum": 1679.3509,
+    "over_50ms": 1,
+    "over_100ms": 1
+  },
+  "active_non_save": {
+    "ticks": 4154,
+    "p50": 1.2521,
+    "p95": 2.8778,
+    "p99": 12.3665,
+    "maximum": 465.976,
+    "over_50ms": 2,
+    "over_100ms": 1
+  },
+  "during_build": {
+    "ticks": 1233,
+    "p50": 6.0011,
+    "p95": 6.016,
+    "p99": 8.3668,
+    "maximum": 33.2865,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "active_tick": {
+    "ticks": 4155,
+    "p50": 1.2523,
+    "p95": 2.8809,
+    "p99": 12.4972,
+    "maximum": 1680.954,
+    "over_50ms": 3,
+    "over_100ms": 2
+  },
+  "active_engine": {
+    "ticks": 4155,
+    "p50": 0.0086,
+    "p95": 0.0853,
+    "p99": 0.2212,
+    "maximum": 14.241,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "active_guards": {
+    "ticks": 4155,
+    "p50": 0.0014,
+    "p95": 0.0288,
+    "p99": 0.1365,
+    "maximum": 13.8124,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "casting_guards": {
+    "ticks": 19,
+    "p50": 0.5546,
+    "p95": 13.8124,
+    "p99": 13.8124,
+    "maximum": 13.8124,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "active_tick_spacing": {
+    "ticks": 4155,
+    "p50": 46.945,
+    "p95": 62.581,
+    "p99": 63.3717,
+    "maximum": 1680.9736,
+    "over_50ms": 898,
+    "over_100ms": 2
+  },
+  "casts": 11,
+  "releases": 10,
+  "gc": {
+    "ticks": 173,
+    "p50": 6.536,
+    "p95": 28.211,
+    "p99": 36.753,
+    "maximum": 37.268,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "worst_tick": {
+    "interval": 45.6331,
+    "tick": 1680.954,
+    "engine": 0.0227,
+    "print": 0.0,
+    "guards": 0.0108,
+    "autosave": 1679.3509,
+    "tick_index": 6000,
+    "max_overlapping_gc": 14.099
+  },
+  "worst_guards": {
+    "interval": 48.0845,
+    "tick": 29.2274,
+    "engine": 14.241,
+    "print": 0.0,
+    "guards": 13.8124,
+    "autosave": 0.0,
+    "tick_index": 921,
+    "max_overlapping_gc": 0
+  },
+  "worst_interval": {
+    "interval": 1680.9736,
+    "tick": 2.6599,
+    "engine": 0.0055,
+    "print": 0.0,
+    "guards": 0.001,
+    "autosave": 0.0,
+    "tick_index": 6001,
+    "max_overlapping_gc": 14.099
+  },
+  "worst_engine": {
+    "interval": 47.2759,
+    "tick": 202.1435,
+    "engine": 201.5791,
+    "print": 1.5187,
+    "guards": 0.0,
+    "autosave": 0.0,
+    "tick_index": 32,
+    "max_overlapping_gc": 0
+  },
+  "worst_print": {
+    "interval": 48.377,
+    "tick": 34.7059,
+    "engine": 33.2974,
+    "print": 33.2865,
+    "guards": 0.0,
+    "autosave": 0.0,
+    "tick_index": 21,
+    "max_overlapping_gc": 13.463
+  }
+}

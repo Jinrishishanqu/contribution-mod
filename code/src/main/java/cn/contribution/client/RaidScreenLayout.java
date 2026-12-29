@@ -18,12 +18,19 @@ record RaidScreenLayout(int x, int y, int w, int h, Map<Integer, Box> boxes) {
         int x = (width - w) / 2, y = (height - h) / 2;
         int gap = 4, left = x + 10, right = x + w - 10, inner = right - left;
         var boxes = new LinkedHashMap<Integer, Box>();
-        int n = 0;
-        for (var c : cells) if (c.slot() >= 9 && c.slot() < 45) n++;
+        int n = 0, detailed = 0;
+        for (var c : cells) {
+            if (c.slot() < 9 || c.slot() >= 45) continue;
+            n++;
+            if (c.lines().size() >= 4) detailed++;
+        }
         int cols = n <= 3 ? Math.max(n, 1) : n == 4 ? 2 : n <= 9 && w >= 400 ? 3 : 4;
         int rows = Math.max(1, (n + cols - 1) / cols);
         int top = y + 74, room = h - 112;
-        int rowHeight = Math.min(82, (room - gap * (rows - 1)) / rows);
+        // A single row of dossiers needs room for move counters and distances.
+        // No change to navigation, action buttons, dense grids or simple prompts.
+        boolean expanded = n == 3 && detailed == n && w >= 404 && room >= 125;
+        int rowHeight = Math.min(expanded ? 230 : 82, (room - gap * (rows - 1)) / rows);
         int footer = y + h - 32;
         int primary = w < 405 ? 82 : 102, secondary = w < 405 ? 70 : 90;
         int k = 0;

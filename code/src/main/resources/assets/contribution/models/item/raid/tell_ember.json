@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"skin":"contribution:item/raid/tell_ember","particle":"contribution:item/raid/tell_ember"},"elements":[{"from":[0,8,0],"to":[16,8,16],"shade":false,"faces":{"up":{"uv":[0,0,16,16],"texture":"#skin"}}}]}

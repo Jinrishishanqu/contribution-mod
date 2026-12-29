@@ -273,6 +273,14 @@ public final class RaidGround implements AutoCloseable {
                 default -> {}
             }
         }
+        layout.folds()
+                .forEach(
+                        (p, q) ->
+                                sign(
+                                        p,
+                                        2.9,
+                                        "紫砖上潜行右键 → " + layout.region(q.x(), q.z()),
+                                        ChatFormatting.LIGHT_PURPLE));
         if (layout.isHub())
             sign(new RaidLayout.Spot(0, -11), 4.65, "云台  /  集结大厅", ChatFormatting.AQUA);
     }

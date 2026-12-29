@@ -1,0 +1,186 @@
+{
+  "server_tick": {
+    "ticks": 6482,
+    "p50": 1.7233,
+    "p95": 10.2546,
+    "p99": 49.0503,
+    "maximum": 8833.0088,
+    "over_50ms": 63,
+    "over_100ms": 25
+  },
+  "autosave": {
+    "ticks": 1,
+    "p50": 8825.783,
+    "p95": 8825.783,
+    "p99": 8825.783,
+    "maximum": 8825.783,
+    "over_50ms": 1,
+    "over_100ms": 1
+  },
+  "active_non_save": {
+    "ticks": 3475,
+    "p50": 1.5565,
+    "p95": 11.1263,
+    "p99": 70.0364,
+    "maximum": 553.8056,
+    "over_50ms": 53,
+    "over_100ms": 19
+  },
+  "during_build": {
+    "ticks": 1525,
+    "p50": 6.0027,
+    "p95": 7.5538,
+    "p99": 18.4135,
+    "maximum": 454.9813,
+    "over_50ms": 2,
+    "over_100ms": 1
+  },
+  "active_tick": {
+    "ticks": 3475,
+    "p50": 1.5565,
+    "p95": 11.1263,
+    "p99": 70.0364,
+    "maximum": 553.8056,
+    "over_50ms": 53,
+    "over_100ms": 19
+  },
+  "active_engine": {
+    "ticks": 3475,
+    "p50": 0.0114,
+    "p95": 0.2014,
+    "p99": 1.5869,
+    "maximum": 76.6489,
+    "over_50ms": 1,
+    "over_100ms": 0
+  },
+  "active_guards": {
+    "ticks": 3475,
+    "p50": 0.0021,
+    "p95": 0.1156,
+    "p99": 1.1545,
+    "maximum": 76.6338,
+    "over_50ms": 1,
+    "over_100ms": 0
+  },
+  "casting_guards": {
+    "ticks": 15,
+    "p50": 1.08,
+    "p95": 17.2977,
+    "p99": 17.2977,
+    "maximum": 17.2977,
+    "over_50ms": 0,
+    "over_100ms": 0
+  },
+  "active_tick_spacing": {
+    "ticks": 3475,
+    "p50": 49.7057,
+    "p95": 62.1382,
+    "p99": 101.9983,
+    "maximum": 622.2012,
+    "over_50ms": 1436,
+    "over_100ms": 37
+  },
+  "casts": 9,
+  "releases": 8,
+  "gc": {
+    "ticks": 148,
+    "p50": 9.805,
+    "p95": 32.495,
+    "p99": 55.989,
+    "maximum": 58.401,
+    "over_50ms": 3,
+    "over_100ms": 0
+  },
+  "worst_tick": {
+    "interval": 46.6756,
+    "tick": 8833.0088,
+    "engine": 1.0192,
+    "print": 0.9995,
+    "guards": 0.0,
+    "autosave": 8825.783,
+    "players": 3216.8683,
+    "chunks": 45.0036,
+    "entities": 11.9984,
+    "metadata": 3.9106,
+    "leveldat": 5538.2035,
+    "tick_index": 6000,
+    "max_overlapping_gc": 28.197
+  },
+  "worst_guards": {
+    "interval": 112.8703,
+    "tick": 239.922,
+    "engine": 76.6489,
+    "print": 0.0,
+    "guards": 76.6338,
+    "autosave": 0.0,
+    "players": 0.0,
+    "chunks": 0.0,
+    "entities": 0.0,
+    "metadata": 0.0,
+    "leveldat": 0.0,
+    "tick_index": 4678,
+    "max_overlapping_gc": 0
+  },
+  "worst_interval": {
+    "interval": 8836.4603,
+    "tick": 5.3161,
+    "engine": 1.0241,
+    "print": 1.0208,
+    "guards": 0.0,
+    "autosave": 0.0,
+    "players": 0.0,
+    "chunks": 0.0,
+    "entities": 0.0,
+    "metadata": 0.0,
+    "leveldat": 0.0,
+    "tick_index": 6001,
+    "max_overlapping_gc": 28.197
+  },
+  "worst_engine": {
+    "interval": 50.4072,
+    "tick": 457.7907,
+    "engine": 454.9964,
+    "print": 454.9813,
+    "guards": 0.0,
+    "autosave": 0.0,
+    "players": 0.0,
+    "chunks": 0.0,
+    "entities": 0.0,
+    "metadata": 0.0,
+    "leveldat": 0.0,
+    "tick_index": 796,
+    "max_overlapping_gc": 44.426
+  },
+  "worst_print": {
+    "interval": 50.4072,
+    "tick": 457.7907,
+    "engine": 454.9964,
+    "print": 454.9813,
+    "guards": 0.0,
+    "autosave": 0.0,
+    "players": 0.0,
+    "chunks": 0.0,
+    "entities": 0.0,
+    "metadata": 0.0,
+    "leveldat": 0.0,
+    "tick_index": 796,
+    "max_overlapping_gc": 44.426
+  },
+  "save_samples": [
+    {
+      "interval": 46.6756,
+      "tick": 8833.0088,
+      "cpu": 62.5,
+      "engine": 1.0192,
+      "print": 0.9995,
+      "guards": 0.0,
+      "autosave": 8825.783,
+      "players": 3216.8683,
+      "chunks": 45.0036,
+      "entities": 11.9984,
+      "metadata": 3.9106,
+      "leveldat": 5538.2035,
+      "tick_index": 6000
+    }
+  ]
+}

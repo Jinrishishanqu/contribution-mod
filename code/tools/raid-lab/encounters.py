@@ -4,13 +4,14 @@ Console commands move the test character and finish guards after the telegraph. 
 inventory injection, database write shortcut, or interaction with another Minecraft process.
 """
 
+import casting
 import argparse
 import time
 from pathlib import Path
 
 from search import quick
 from landings import CORE, CENTER, FREE_GATE, arrival
-from lab import client, command, log, prepare, server, stage, check_receipts
+from lab import verify_raid_server, client, command, log, prepare, server, stage, check_receipts
 
 # map / display / first cast / elite / total value / overview x z yaw pitch
 SITES = {
@@ -24,6 +25,10 @@ SITES = {
     "forge": ("熔芯铸造厂", "炉口喷焰", "铜甲铸工", 205, (-9, 35, -144, 18)),
 }
 # Player and target coordinates in the first local arena.
+SECOND_ELITE = dict(depot="拨货螳",frost="雪柜獭",forge="走火铜勺",grove="翠枝螳",dune="碎陶秃鹫",
+                    reef="潮晕水母",bloom="绢尾纸鸢",archive="子午天牛")
+FIRST_BOSS = dict(depot="foreman",frost="admiral",forge="smith",grove="warden",dune="pharaoh",
+                  reef="regent",bloom="watchman",archive="archivist")
 SWITCHES = {
     "grove": (-20, -10, "jump_boost"),
     "dune": (-116, -48, None),
@@ -36,6 +41,7 @@ SWITCHES = {
 def test(eula, keys, pack):
     work, runtime, probe = prepare("encounters-")
     sd, cd = stage(work, runtime, probe, eula, modded=not pack, window="1440x900@3")
+    casting.install(sd, runtime)
     # Only this temporary instance gets extended sight for skyline verification.
     for path, old, new in (
         (sd / "server.properties", "view-distance=4", "view-distance=8"),
@@ -109,8 +115,8 @@ def test(eula, keys, pack):
             c.input("hud off")
             time.sleep(5)
             if key not in {"depot", "grove"}:
-                actors = c.until(lambda s: s.count(elite) == 2, "mobs", 12)
-                assert actors.count(elite) == 2, actors
+                actors = c.until(lambda s: elite in s and SECOND_ELITE[key] in s, "mobs", 12)
+                assert actors.count(elite) == actors.count(SECOND_ELITE[key]) == 1, actors
             c.picture("landscape-" + key)
             if key in {"depot", "grove"}:
                 # The outlying stations are now more than 170 blocks apart. Visit both.
@@ -118,7 +124,8 @@ def test(eula, keys, pack):
                 for i, (x, z) in enumerate(stations[key]):
                     command(back, f"setblock {520+x} 96 {8+z+21} minecraft:barrier")
                     tp(x, z + 21, 180, 28, 97)
-                    actors = c.until(lambda s: s.count(elite) == 1, "mobs", 16)
+                    expected=elite if i==0 else SECOND_ELITE[key]
+                    actors = c.until(lambda s: s.count(expected) == 1, "mobs", 16)
                     if i == 0:
                         time.sleep(2.5)
                         c.picture("station-" + key)
@@ -148,8 +155,10 @@ def test(eula, keys, pack):
             )
             tp(bx, bz - 7, 0, 6)
             actors = c.until(lambda s: spell + " · 蓄力" in s, "mobs", 15)
-            scene = c.until(lambda s: s.count("true") == 2 and "tell_" in s, "scene", 8)
-            assert scene.count("contribution:raid/crest_" + key) == 2, scene
+            boss_prefix="contribution:raid/beast_"+FIRST_BOSS[key]+"_"
+            scene = c.until(lambda s: s.count(boss_prefix)>=4 and "tell_" in s, "scene", 8)
+            assert 4<=scene.count(boss_prefix)<=7,scene
+            assert all("true" in line for line in scene.splitlines() if boss_prefix in line),scene
             print("SCENE", scene[:220], flush=True)
             time.sleep(0.22)
             print("CAST", key, actors[:75], flush=True)
@@ -247,7 +256,7 @@ def test(eula, keys, pack):
             and e["cargo_value"] >= SITES[e["theme"]][3] + 140
         ), e
     assert sum(e["first_bonus"] for e in rows) == 160
-    assert "ERROR]" not in log(sd / "console.log")
+    verify_raid_server(sd)
     print("ENCOUNTERS PASS", keys, flush=True)
 
 

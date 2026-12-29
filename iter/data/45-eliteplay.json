@@ -1,0 +1,132 @@
+[
+  {
+    "species": "quartz",
+    "success": true,
+    "cast": [
+      "犁陵 · 蓄力",
+      "双角卡住 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "west",
+    "counters": 1,
+    "exposed": 0
+  },
+  {
+    "species": "quartz",
+    "success": false,
+    "cast": [
+      "犁陵 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 16.32,
+    "slot": "west",
+    "counters": 0,
+    "exposed": 1
+  },
+  {
+    "species": "sarcophagus",
+    "success": true,
+    "cast": [
+      "回魂 · 蓄力",
+      "箱盖压住 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "east",
+    "counters": 1,
+    "exposed": 0
+  },
+  {
+    "species": "sarcophagus",
+    "success": false,
+    "cast": [
+      "回魂 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "east",
+    "counters": 0,
+    "exposed": 0
+  },
+  {
+    "species": "skate",
+    "success": true,
+    "cast": [
+      "涌浪 · 蓄力",
+      "浪头落空 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "east",
+    "counters": 1,
+    "exposed": 0
+  },
+  {
+    "species": "skate",
+    "success": false,
+    "cast": [
+      "涌浪 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 17.3,
+    "slot": "east",
+    "counters": 0,
+    "exposed": 1
+  },
+  {
+    "species": "wax",
+    "success": true,
+    "cast": [
+      "烛风 · 蓄力",
+      "烛芯熄灭 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "west",
+    "counters": 1,
+    "exposed": 0
+  },
+  {
+    "species": "wax",
+    "success": false,
+    "cast": [
+      "烛风 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 17.3,
+    "slot": "west",
+    "counters": 0,
+    "exposed": 1
+  },
+  {
+    "species": "spindle",
+    "success": true,
+    "cast": [
+      "抽丝 · 蓄力",
+      "丝轴断裂 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "slot": "east",
+    "counters": 1,
+    "exposed": 0
+  },
+  {
+    "species": "spindle",
+    "success": false,
+    "cast": [
+      "抽丝 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 17.3,
+    "slot": "east",
+    "counters": 0,
+    "exposed": 1
+  }
+]

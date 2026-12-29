@@ -23,7 +23,7 @@ final class RaidStructureChecks {
                     fail(l, "Sentry " + guard + " of " + p);
             }
             if (site.kind() == Kind.CACHE || site.kind() == Kind.LOFT) {
-                int h = site.kind() == Kind.LOFT ? 6 : 1;
+                int h = site.height();
                 if (!"barrel".equals(l.material(p.x(), h, p.z())))
                     fail(l, "Cache overwritten " + p);
                 if (l.theme() == Theme.ARCHIVE && l.material(p.x(), h + 1, p.z()) != null)

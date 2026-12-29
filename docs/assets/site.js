@@ -12,14 +12,43 @@
   body.classList.add('interactive');
 
   function initGalleries() {
-    // Without scripts every frame remains a regular link to the original PNG.
+    // The full image or clip is also usable with scripts disabled.
     const viewer = document.createElement('dialog');
     viewer.className = 'frame-view';
-    viewer.setAttribute('aria-label', '查看游戏截图');
+    viewer.setAttribute('aria-label', '查看游戏画面');
     viewer.innerHTML = `<header><strong aria-live="polite"></strong>
       <button type="button" data-step="-1">← 上一张</button><button type="button" data-step="1">下一张 →</button>
       <a target="_blank" rel="noopener">打开原图 ↗</a><button type="button" data-close>关闭</button></header>`;
     body.append(viewer);
+    viewer.onclose = () => $('img', viewer)?.remove();
+    function display(url, label, index, count) {
+      const large = $('img',viewer) || viewer.appendChild(new Image());
+      large.src = url;
+      large.alt = label;
+      $('a',viewer).href = url;
+      $('strong',viewer).textContent = `${label}　${index + 1} / ${count}`;
+      for (const b of all('[data-step]',viewer)) b.disabled = count === 1;
+    }
+    for (const page of all('.wiki-page')) {
+      const clips = all('a.raid-clip',page);
+      clips.forEach((link,index) => {
+        const title = el => $('.raid-tile img', el.closest('tr'))?.alt || el.textContent;
+        const label = title(link) + ' · 首领实录';
+        link.setAttribute('aria-label', label);
+        link.onclick = event => {
+          if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || !viewer.showModal) return;
+          event.preventDefault();
+          let current = index;
+          move = step => {
+            current = (current + step + clips.length) % clips.length;
+            const clip = clips[current];
+            display(clip.href, clip.getAttribute('aria-label'), current, clips.length);
+          };
+          move(0);
+          viewer.showModal();
+        };
+      });
+    }
     let move;
     $('[data-close]',viewer).onclick = () => viewer.close();
     for (const button of all('[data-step]',viewer)) button.onclick = () => move(+button.dataset.step);
@@ -47,12 +76,7 @@
         select(current + step);
         const frame = frames[current];
         const source = $('img',frame);
-        const large = $('img',viewer) || viewer.appendChild(new Image());
-        large.src = source.src;
-        large.alt = source.alt;
-        $('a',viewer).href = source.src;
-        $('strong',viewer).textContent = `${caption(frame)}　${current + 1} / ${frames.length}`;
-        for (const b of all('[data-step]',viewer)) b.disabled = frames.length === 1;
+        display(source.src, caption(frame), current, frames.length);
       }
       frames.forEach((frame,i) => {
         const tab = document.createElement('button');
@@ -72,7 +96,7 @@
       select(0);
     }
   }
-  if ($('.captures')) initGalleries();
+  if ($('.captures, .raid-clip')) initGalleries();
 
   function setTheme(dark) {
     body.classList.toggle('dark', dark);

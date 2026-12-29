@@ -43,7 +43,7 @@
         },
         {
           "type": "p",
-          "text": "安装主文件 `CSU-YSU-contribution-system-1.1.0.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。原版客户端启用 `CSU-YSU-items-1.1.0-resource-pack.zip`。"
+          "text": "安装主文件 `CSU-YSU-contribution-system-1.3.0.jar`。从源码构建时在 `code/build/libs/` 里找，排除带 `-sources` 的源码包。原版客户端启用 `CSU-YSU-items-1.3.0-resource-pack.zip`。"
         }
       ],
       "id": "运行环境要求"
@@ -159,7 +159,7 @@
         },
         {
           "type": "p",
-          "text": "群组服升级到 1.1.0 时，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
+          "text": "群组服升级到 1.3.0 时，请先核对[停服顺序和版本检查](page:operations)，同时备份共享数据库和各节点的本地恢复日志。"
         }
       ],
       "id": "单服与群组服"
@@ -168,6 +168,10 @@
       "id": "raid-world",
       "title": "增加一个搜打撤世界",
       "blocks": [
+        {
+          "type": "p",
+          "text": "准备架设独立搜打撤服，或给现有生电群组增加后端，请按[搜打撤开服指南](page:raid-server)操作。可[下载配置模板](file:raid-server-kit.zip)。"
+        },
         {
           "type": "p",
           "text": "已有世界按原玩法运行。搜打撤只在明确标记的全新虚空世界启用。不要把标记写进已有生存存档。改世界名称不会切换玩法。"

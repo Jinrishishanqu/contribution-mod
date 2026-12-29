@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从巡检短剑到各地的首领遗物。查物资来源、装备效果和整桶搜获概率。所有金额均以战备点计。"><title>搜打撤物品图鉴 · 贡献值维基 1.1.0</title>
+<meta name="description" content="从巡检短剑到各地的首领遗物。查物资来源、装备效果和整桶搜获概率。所有金额均以战备点计。"><title>搜打撤物品图鉴 · 贡献值维基 1.3.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="raid-items"><a class="skip-link" href="#raid-items">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,14 +19,21 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
-<a href="raid.html#raid" data-page="raid">搜打撤</a>
+    </details>
+<details class="nav-group" open>
+      <summary>搜打撤 · 失落工程<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="raid.html#raid" data-page="raid">搜打撤</a>
+<a href="#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -51,7 +58,6 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
-<a href="#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -98,18 +104,21 @@
     </details></nav></aside><main><div class="wiki-page" id="raid-items" data-page-title="搜打撤物品图鉴">
     <div class="reading">
       <article class="article">
-        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>物品与进度</div>
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>搜打撤 · 失落工程</div>
         <h1>搜打撤物品图鉴</h1>
         <div class="prose">
           <p class="lead">从巡检短剑到各地的首领遗物。查物资来源、装备效果和整桶搜获概率。所有金额均以战备点计。</p>
           <dl class="facts"><div><dt>购买与配装</dt><dd><code>/raid</code></dd></div><div><dt>普通携行袋</dt><dd>10 件</dd></div><div><dt>勘探装</dt><dd>14 件</dd></div><div><dt>回收单位</dt><dd>战备点</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a></details>
+          <details class="small-toc"><summary>本页目录</summary><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-workshop">现场改装</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a><a href="#raid-items-screens">游戏实拍</a></details>
 
           <section class="wiki-section" id="raid-items-rules">
 <h2>先看这件物资能不能带回家</h2>
+<p><a class="wikilink" href="raid-items.xlsx">下载物品设计表</a>，按编号查找物资和敌人。黄色栏可记调整建议。先看<a class="wikilink" href="raid.html#raid">首局操作</a>或<a class="wikilink" href="raid-records.html#raid-records">首领实录</a>。</p>
 <p>在<a class="wikilink" href="raid.html#raid">集结大厅</a>的补给页买东西，再到配装页选好下局装备。出发时仓库会暂扣配装。成功撤离后，装备、未消耗的道具和捡到的物资一起入库。死亡、超时或主动离线会失去本局携带物。</p>
-<p>图鉴记录 124 种物资的发现情况。售出后发现记录仍在。另有 8 种巡检用品仅限当局使用。仓库的「出售全部零件」会保留纪念品、武器、防具和道具。</p>
-<p>物资只能留在搜打撤。装模组可直接看物资图标，原版 26.3 客户端启用同版资源包后，在箱子菜单里能看到同样的专属贴图。</p>
+<p>零件有两种去处。留在携行袋里，撤离后可换战备点。急需箭支、开矿、摆脱守卫或保住撤离进度时，可以当场改装。下面列出每种用途对应的五种零件和地图前哨里的固定补给。</p>
+<p>图鉴记录 140 种物资的发现情况。售出后发现记录仍在。另有 8 种巡检用品仅限当局使用。仓库的「出售全部零件」会保留纪念品、武器、防具和道具。</p>
+<p>巡检装备和战利品按物品本名显示，默认使用正体。第九格的「行动终端」会随导航目标转动指针，改道后仍叫「行动终端」。如果物品另有铁砧改名，显示时优先使用改名。</p>
+<p>下表使用游戏内的物品图标，动画物品取第一帧。原版 26.3 客户端启用同版资源包后，在箱子菜单里能看到同样的外观。想找守卫对应的遗物，查<a class="wikilink" href="raid-foes.html#raid-foes">搜打撤敌人图鉴</a>。</p>
 </section>
 <section class="wiki-section" id="raid-items-kit">
 <h2>免费巡检包</h2>
@@ -117,14 +126,46 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">巡检用品</th><th scope="col">发放位置</th><th scope="col">使用方法</th></tr></thead>
 <tbody>
-<tr><td>巡检短剑</td><td>快捷栏 1</td><td>没有自选近战武器时发放的石剑。</td></tr>
-<tr><td>巡检短弓</td><td>快捷栏 2</td><td>没有自选远程武器时发放的弓。</td></tr>
-<tr><td>巡检箭</td><td>背包</td><td>普通配装发 18 支。自选远程武器发 36 支。射出的箭不能捡回。</td></tr>
-<tr><td>应急药包</td><td>快捷栏 3</td><td>每局 1 次，右键回 6 点生命。灯医褂可扩大治疗范围，有人需要治疗时才能使用。</td></tr>
-<tr><td>行动终端</td><td>快捷栏 9</td><td>右键打开携行袋，切换个人路线，或单独标记电源、核心和出口。</td></tr>
-<tr><td>巡检背心</td><td>胸甲栏</td><td>没有自选防具时发放的皮革胸甲。</td></tr>
-<tr><td>绝缘靴</td><td>靴子栏</td><td>提供皮革靴的基础防护，不附带额外抗性。</td></tr>
-<tr><td>拆障短斧</td><td>快捷栏 8</td><td>长按左键拆红树木封板。仅限场地内的指定封板，不掉方块。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="巡检短剑">
+            </span><span>巡检短剑</span></div></td><td>快捷栏 1</td><td>没有自选近战武器时发放的石剑。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="巡检短弓">
+            </span><span>巡检短弓</span></div></td><td>快捷栏 2</td><td>没有自选远程武器时发放的弓。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="巡检箭">
+            </span><span>巡检箭</span></div></td><td>背包</td><td>普通配装发 18 支。自选远程武器发 36 支。射出的箭不能捡回。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="应急药包">
+            </span><span>应急药包</span></div></td><td>快捷栏 3</td><td>每局 1 次，右键回 6 点生命。灯医褂可扩大治疗范围，有人需要治疗时才能使用。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="行动终端">
+            </span><span>行动终端</span></div></td><td>快捷栏 9</td><td>右键打开携行袋、切换路线。潜行右键可发动重装甲、信使装、防火装、灯医褂和登阁衣的能力。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="巡检背心">
+            </span><span>巡检背心</span></div></td><td>胸甲栏</td><td>没有自选防具时发放的皮革胸甲。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="绝缘靴">
+            </span><span>绝缘靴</span></div></td><td>靴子栏</td><td>提供皮革靴的基础防护，不附带额外抗性。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="拆障短斧">
+            </span><span>拆障短斧</span></div></td><td>快捷栏 8</td><td>长按左键拆红树木封板。仅限场地内的指定封板，不掉方块。</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -134,46 +175,170 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
-<tr><td>脉冲锤</td><td>360</td><td>120</td><td>快捷栏 1</td><td>击退命中目标。目标周围 4 格内有视线的其他敌人也会被震退。</td></tr>
-<tr><td>电弧剑</td><td>270</td><td>90</td><td>快捷栏 1</td><td>向目标 5 格内另一名可见敌人放电，额外造成 4 点伤害。</td></tr>
-<tr><td>炽铁斧</td><td>240</td><td>80</td><td>快捷栏 1</td><td>点燃目标 3 秒。</td></tr>
-<tr><td>霜切</td><td>300</td><td>100</td><td>快捷栏 1</td><td>施加迟缓 IV，持续 1.75 秒。</td></tr>
-<tr><td>汲能刃</td><td>340</td><td>110</td><td>快捷栏 1</td><td>击中守卫回复 2 点生命。攻击玩家不回血。</td></tr>
-<tr><td>气动镐</td><td>200</td><td>65</td><td>快捷栏 1</td><td>击退目标并施加迟缓 II，持续 2.5 秒。</td></tr>
-<tr><td>锚钩</td><td>320</td><td>105</td><td>快捷栏 1</td><td>把目标拉近并中断用物品。作为近战武器使用，不能投掷。</td></tr>
-<tr><td>回声弓</td><td>280</td><td>90</td><td>快捷栏 2</td><td>箭命中后使目标发光 8 秒。</td></tr>
-<tr><td>磁轨弩</td><td>410</td><td>135</td><td>快捷栏 2</td><td>自带原版穿透 III，一箭可穿过多个目标。</td></tr>
-<tr><td>灼日弓</td><td>350</td><td>115</td><td>快捷栏 2</td><td>箭命中后点燃目标 5 秒。</td></tr>
-<tr><td>风痕刃</td><td>255</td><td>85</td><td>快捷栏 1</td><td>命中获得速度 II 持续 3 秒，缓降 I 持续 4 秒。</td></tr>
-<tr><td>断奏凿</td><td>330</td><td>110</td><td>快捷栏 1</td><td>命中正在蓄力的首领或精英可打断施法，成功后冷却 9 秒。</td></tr>
-<tr><td>萤火剑</td><td>315</td><td>105</td><td>快捷栏 1</td><td>命中守卫后，给自己和 8 格内合作队员中血量最低的人回 3 点生命，冷却 3 秒。</td></tr>
-<tr><td>碎灯斧</td><td>380</td><td>125</td><td>快捷栏 1</td><td>命中首领或精英获得 2 颗吸收心，持续 6 秒，冷却 12 秒。</td></tr>
-<tr><td>牵潮弓</td><td>295</td><td>95</td><td>快捷栏 2</td><td>牵引中箭目标，附加迟缓 II 持续 1.5 秒。</td></tr>
-<tr><td>静弦弩</td><td>365</td><td>120</td><td>快捷栏 2</td><td>命中施加虚弱 I 持续 3 秒。对守卫另有 1.8 秒缴械和打断。</td></tr>
-<tr><td>雨鸣弓</td><td>260</td><td>85</td><td>快捷栏 2</td><td>命中者和周围 7 格内敌人发光 6 秒，可穿墙标记。</td></tr>
-<tr><td>蜂巢弩</td><td>340</td><td>110</td><td>快捷栏 2</td><td>命中后施加中毒 I 和虚弱 I，持续 3 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="脉冲锤">
+            </span><span>脉冲锤</span></div></td><td>360</td><td>120</td><td>快捷栏 1</td><td>击退命中目标。目标周围 4 格内有视线的其他敌人也会被震退。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="电弧剑">
+            </span><span>电弧剑</span></div></td><td>270</td><td>90</td><td>快捷栏 1</td><td>命中守卫显形 4 秒。期间换打另一名守卫，两者相隔不超过 6 格且互相可见时，向上一个目标回跳 5 点伤害。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="炽铁斧">
+            </span><span>炽铁斧</span></div></td><td>240</td><td>80</td><td>快捷栏 1</td><td>命中点燃 2 秒。6 秒内击中守卫两次蓄满，随后 6 秒内右键向前喷焰，伤害 5 点并点燃可见守卫 4 秒。射程 6 格，冷却 6 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="霜切">
+            </span><span>霜切</span></div></td><td>300</td><td>100</td><td>快捷栏 1</td><td>命中迟缓 IV 持续 1.75 秒。3 秒内再中同一普通守卫可将其冻住 2 秒，冷却 6 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="汲能刃">
+            </span><span>汲能刃</span></div></td><td>340</td><td>110</td><td>快捷栏 1</td><td>3 秒内两次命中同一守卫回 3 点生命。每两击结算一次，攻击玩家不回血。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="气动镐">
+            </span><span>气动镐</span></div></td><td>200</td><td>65</td><td>快捷栏 1</td><td>击退并迟缓 II 持续 2.5 秒。背后 1.65 格内有墙时，定住普通守卫 1.75 秒，遇到具名敌人则追加 4 点打断进度。冷却 5 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="锚钩">
+            </span><span>锚钩</span></div></td><td>320</td><td>105</td><td>快捷栏 1</td><td>近战牵引并中止目标使用物品。对准 10 格内可见普通守卫右键钩回并缴械 1 秒，冷却 7 秒，不能投掷。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="回声弓">
+            </span><span>回声弓</span></div></td><td>280</td><td>90</td><td>快捷栏 2</td><td>中箭显形 8 秒。期间再射中同一守卫，补回 1 支巡检箭。两次命中只结算一组。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="磁轨弩">
+            </span><span>磁轨弩</span></div></td><td>410</td><td>135</td><td>快捷栏 2</td><td>自带原版穿透 III，一箭可穿过多个目标。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="灼日弓">
+            </span><span>灼日弓</span></div></td><td>350</td><td>115</td><td>快捷栏 2</td><td>箭命中后点燃 4 秒。命中时相隔至少 12 格，还会引燃该守卫 4 格内可见的其他守卫。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="风痕刃">
+            </span><span>风痕刃</span></div></td><td>255</td><td>85</td><td>快捷栏 1</td><td>命中后 3 秒内站稳右键，朝后跃出并缓降 1.5 秒，冷却 5 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="断奏凿">
+            </span><span>断奏凿</span></div></td><td>330</td><td>110</td><td>快捷栏 1</td><td>命中正在蓄力的首领或精英可打断施法，成功后冷却 9 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="萤火剑">
+            </span><span>萤火剑</span></div></td><td>315</td><td>105</td><td>快捷栏 1</td><td>击中守卫时，为自己和 8 格内可见合作队友中生命最低者恢复 3 点生命。冷却 3 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="碎灯斧">
+            </span><span>碎灯斧</span></div></td><td>380</td><td>125</td><td>快捷栏 1</td><td>命中正在蓄力的首领或精英，获得 2 颗吸收心，持续 6 秒，冷却 12 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="牵潮弓">
+            </span><span>牵潮弓</span></div></td><td>295</td><td>95</td><td>快捷栏 2</td><td>把目标拉近，迟缓 II 持续 1.5 秒。箭命中时若站稳潜行，且守卫可见、相距至少 4 格，改为把自己拉向守卫。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="静弦弩">
+            </span><span>静弦弩</span></div></td><td>365</td><td>120</td><td>快捷栏 2</td><td>施加虚弱 I 持续 3 秒。普通守卫另缴械 1.8 秒。命中具名敌人可打断其蓄力，打断成功冷却 12 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="雨鸣弓">
+            </span><span>雨鸣弓</span></div></td><td>260</td><td>85</td><td>快捷栏 2</td><td>命中者和周围 7 格内敌人发光 6 秒，可穿墙标记。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="蜂巢弩">
+            </span><span>蜂巢弩</span></div></td><td>340</td><td>110</td><td>快捷栏 2</td><td>命中后施加中毒 I 和虚弱 I，持续 3 秒。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-armor">
 <h2>防具 · 13 种</h2>
-<p>防具占一个配装位置。换装时先看移动速度、携行量和场地效果。</p>
+<p>潜行右键第 9 格行动终端发动护甲能力，普通右键仍开携行袋。压舱甲等被动防具直接按说明使用。合作加成不施加给争夺对手。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
-<tr><td>勘探装</td><td>160</td><td>50</td><td>胸甲栏</td><td>携行上限从 10 件增至 14 件。全局夜视。</td></tr>
-<tr><td>重装甲</td><td>420</td><td>140</td><td>胸甲栏</td><td>钻石胸甲防护，持续迟缓 I。净化剂无法消除重装负担。</td></tr>
-<tr><td>信使装</td><td>240</td><td>80</td><td>胸甲栏</td><td>锁链胸甲防护，持续速度 I。</td></tr>
-<tr><td>防火装</td><td>290</td><td>95</td><td>胸甲栏</td><td>铁胸甲防护，持续防火。</td></tr>
-<tr><td>树眠衣</td><td>260</td><td>85</td><td>胸甲栏</td><td>原地站稳 5 秒后回 1 点生命，之后每 2 秒回 1 点。移动或受伤重新计时。</td></tr>
-<tr><td>踏沙甲</td><td>285</td><td>95</td><td>胸甲栏</td><td>每半秒清除迟缓与中毒。</td></tr>
-<tr><td>登阁衣</td><td>220</td><td>70</td><td>胸甲栏</td><td>获得跳跃提升 II 与缓降 I，适合屋顶与高架。</td></tr>
-<tr><td>荆刺甲</td><td>355</td><td>115</td><td>胸甲栏</td><td>受 4 格内的攻击者伤害时，把对方震开。冷却 5 秒。</td></tr>
-<tr><td>深潜甲</td><td>395</td><td>130</td><td>胸甲栏</td><td>本局首次受伤至半血或以下且仍存活时，获得 12 秒吸收 II 和 5 秒抗性 I。</td></tr>
-<tr><td>灯医褂</td><td>305</td><td>100</td><td>胸甲栏</td><td>免费急救包为自己回 10 点生命，同时为 8 格内合作队员各回 5 点。</td></tr>
-<tr><td>越岭服</td><td>230</td><td>75</td><td>胸甲栏</td><td>自动跨上一格高台，安全落差增加 4 格。</td></tr>
-<tr><td>压舱甲</td><td>340</td><td>110</td><td>胸甲栏</td><td>击退抗性增加 60%，移动速度降低 10%。</td></tr>
-<tr><td>织影衣</td><td>285</td><td>90</td><td>胸甲栏</td><td>方块交互距离增加 1.5 格，潜行速度增加 20 个百分点。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="勘探装">
+            </span><span>勘探装</span></div></td><td>160</td><td>50</td><td>胸甲栏</td><td>携行上限从 10 件增至 14 件。全局夜视。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="重装甲">
+            </span><span>重装甲</span></div></td><td>420</td><td>140</td><td>胸甲栏</td><td>钻石胸甲、迟缓 I。潜行右键终端，保持着地潜行可格挡正面 120° 的守卫攻击 4 秒，兼顾身后 3 格内一条窄带里的可见合作队友，冷却 20 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="信使装">
+            </span><span>信使装</span></div></td><td>240</td><td>80</td><td>胸甲栏</td><td>持续速度 I。地面行进积足 30 格后潜行右键终端，清除迟缓并获得 4 秒速度 III，结束后重新累计。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="防火装">
+            </span><span>防火装</span></div></td><td>290</td><td>95</td><td>胸甲栏</td><td>自身持续防火。潜行右键终端，为自己和 6 格内可见合作队友灭火、防火 6 秒，并各抵一次火系蓄力。冷却 22 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="树眠衣">
+            </span><span>树眠衣</span></div></td><td>260</td><td>85</td><td>胸甲栏</td><td>原地站稳 5 秒后回 1 点生命，随后每 2 秒回 1 点。潜行还会治疗 3 格内可见合作队友。移动或受伤重新计时。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="踏沙甲">
+            </span><span>踏沙甲</span></div></td><td>285</td><td>95</td><td>胸甲栏</td><td>每半秒清除迟缓与中毒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="登阁衣">
+            </span><span>登阁衣</span></div></td><td>220</td><td>70</td><td>胸甲栏</td><td>跳跃提升 II。潜行右键终端开关自带缓降，切换间隔 1.5 秒，收伞后仍可能受到其他缓降来源影响。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="荆刺甲">
+            </span><span>荆刺甲</span></div></td><td>355</td><td>115</td><td>胸甲栏</td><td>受 4 格内的攻击者伤害时，把对方震开。冷却 5 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="深潜甲">
+            </span><span>深潜甲</span></div></td><td>395</td><td>130</td><td>胸甲栏</td><td>本局首次受伤至半血或以下且仍存活时，获得 12 秒吸收 II 和 5 秒抗性 I。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="灯医褂">
+            </span><span>灯医褂</span></div></td><td>305</td><td>100</td><td>胸甲栏</td><td>免费急救包为自己回 10 点生命，同时为 8 格内合作队员各回 5 点。潜行右键终端可转给 6 格内可见的受伤合作队友至多 4 点生命，自留至少 6 点，冷却 8 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="越岭服">
+            </span><span>越岭服</span></div></td><td>230</td><td>75</td><td>胸甲栏</td><td>自动跨上一格高台，安全落差增加 4 格。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="压舱甲">
+            </span><span>压舱甲</span></div></td><td>340</td><td>110</td><td>胸甲栏</td><td>抗击退，减速 10%，站稳潜行免疫技能推拉。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="织影衣">
+            </span><span>织影衣</span></div></td><td>285</td><td>90</td><td>胸甲栏</td><td>交互 +1.5 格，潜行提速且开桶无搜索声。</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -183,117 +348,598 @@
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">名称</th><th scope="col">购入</th><th scope="col">回收</th><th scope="col">位置</th><th scope="col">作用</th></tr></thead>
 <tbody>
-<tr><td>急救绷带</td><td>50</td><td>15</td><td>第 4、5 格</td><td>立即回复 8 点生命。满血时不会消耗。</td></tr>
-<tr><td>充能护盾</td><td>85</td><td>25</td><td>第 4、5 格</td><td>获得伤害吸收 II，持续 35 秒。</td></tr>
-<tr><td>震撼弹</td><td>65</td><td>20</td><td>第 4、5 格</td><td>对 8 格内可见敌人施加迟缓 III 和虚弱 II，持续 3.5 秒。</td></tr>
-<tr><td>标记信标</td><td>45</td><td>15</td><td>第 4、5 格</td><td>使 24 格内敌人发光 9 秒，允许隔墙标记。</td></tr>
-<tr><td>动力活塞</td><td>55</td><td>18</td><td>第 4、5 格</td><td>获得速度 III，持续 14 秒。</td></tr>
-<tr><td>震荡核心</td><td>120</td><td>40</td><td>第 4、5 格</td><td>对 6 格内可见敌人造成 8 点伤害并击退。</td></tr>
-<tr><td>诱饵音叉</td><td>65</td><td>20</td><td>第 4、5 格</td><td>在使用位置留下 8 秒声源，吸引 16 格内守卫。新声源替换旧声源。</td></tr>
-<tr><td>修复泡沫</td><td>65</td><td>20</td><td>第 4、5 格</td><td>自己和 8 格内合作队友获得生命恢复 II，持续 8 秒。争夺局只治疗自己。</td></tr>
-<tr><td>强磁线圈</td><td>80</td><td>25</td><td>第 4、5 格</td><td>令 8 格内可见敌人失去攻击力并获得虚弱 V，持续 3.5 秒。可打断具名敌人蓄力。</td></tr>
-<tr><td>隐身烟雾</td><td>90</td><td>30</td><td>第 4、5 格</td><td>隐身 8 秒，使守卫放弃当前追击。装备仍可能被其他玩家看见。</td></tr>
-<tr><td>安全绳</td><td>120</td><td>40</td><td>第 4、5 格</td><td>回到自己的入场点并取消撤离计时，行动仍在继续。</td></tr>
-<tr><td>夜视灯</td><td>40</td><td>12</td><td>第 4、5 格</td><td>获得夜视，持续 3 分钟。</td></tr>
-<tr><td>跳跃弹簧</td><td>45</td><td>15</td><td>第 4、5 格</td><td>获得跳跃提升 II 和缓降 I，持续 18 秒。</td></tr>
-<tr><td>净化剂</td><td>40</td><td>12</td><td>第 4、5 格</td><td>移除中毒、迟缓、虚弱和强磁干扰。重装甲的迟缓 I 会恢复。</td></tr>
-<tr><td>行军口粮</td><td>35</td><td>10</td><td>第 4、5 格</td><td>饥饿值补至 20，饱和度设为 6，回复 4 点生命。</td></tr>
-<tr><td>闪金探针</td><td>45</td><td>15</td><td>第 4、5 格</td><td>把指针切到最近未搜的设备柜或高架箱。</td></tr>
-<tr><td>护身纸符</td><td>70</td><td>22</td><td>第 4、5 格</td><td>30 秒内抵消一次具名敌人的蓄力技。</td></tr>
-<tr><td>折叠箭袋</td><td>35</td><td>10</td><td>第 4、5 格</td><td>向本局箭槽补充 18 支箭。</td></tr>
-<tr><td>拆板钳</td><td>40</td><td>13</td><td>第 4、5 格</td><td>一次拆除附近一扇门的三块临时封板。</td></tr>
-<tr><td>往返镜</td><td>115</td><td>38</td><td>第 4、5 格</td><td>站稳标记位置，再用消耗并返回标记点。</td></tr>
-<tr><td>引力螺</td><td>75</td><td>25</td><td>第 4、5 格</td><td>把 8 格内可见敌人拉近并施加虚弱 I，持续 3.5 秒。</td></tr>
-<tr><td>余烬香炉</td><td>85</td><td>28</td><td>第 4、5 格</td><td>点燃 6 格内可见敌人 4 秒，自身防火 8 秒。</td></tr>
-<tr><td>挡箭鳞</td><td>65</td><td>20</td><td>第 4、5 格</td><td>10 秒内免疫箭矢伤害。</td></tr>
-<tr><td>醒潮盐</td><td>55</td><td>18</td><td>第 4、5 格</td><td>为自己和 10 格内合作队员灭火、移除迟缓与虚弱。重装甲的迟缓会恢复。</td></tr>
-<tr><td>归途号</td><td>90</td><td>30</td><td>第 4、5 格</td><td>自己和 10 格内合作队员获速度 II，持续 12 秒。携带纪念品者另有 6 秒抗性 I。</td></tr>
-<tr><td>探层镐</td><td>70</td><td>25</td><td>第 4、5 格</td><td>长按左键凿开一块聚落深层铜矿，取出其中的矿藏。</td></tr>
-<tr><td>折光屏</td><td>45</td><td>15</td><td>第 4、5 格</td><td>右键錾制铜座顶面，立起两格高的挡箭屏，持续 24 秒。</td></tr>
-<tr><td>风井</td><td>65</td><td>20</td><td>第 4、5 格</td><td>右键錾制铜座顶面，踏上可弹射并缓降的跳台，持续 30 秒。</td></tr>
-<tr><td>歇脚灯</td><td>85</td><td>28</td><td>第 4、5 格</td><td>右键錾制铜座顶面，6 格内可见的友方每两秒回复半颗心，持续 20 秒。</td></tr>
-<tr><td>折风羽</td><td>220</td><td>70</td><td>第 4、5 格</td><td>向前跃出并获得短暂缓降，须站稳，冷却 14 秒。</td></tr>
-<tr><td>移形花</td><td>310</td><td>100</td><td>第 4、5 格</td><td>与视线内 12 格的普通守卫换位，自身显形 4 秒，冷却 35 秒。</td></tr>
-<tr><td>听岩螺</td><td>180</td><td>60</td><td>第 4、5 格</td><td>追踪最近未凿矿藏，潜行改查未搜中级桶，冷却 12 秒。</td></tr>
-<tr><td>凝时沙漏</td><td>290</td><td>95</td><td>第 4、5 格</td><td>定住 8 格内可见普通守卫 4 秒，自己也暂时不能攻击，冷却 30 秒。</td></tr>
-<tr><td>回响玉</td><td>265</td><td>85</td><td>第 4、5 格</td><td>1.5 秒内格挡一次敌袭。成功后自己和 8 格内可见队友获得 2 颗吸收心，持续 6 秒。冷却 22 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="急救绷带">
+            </span><span>急救绷带</span></div></td><td>50</td><td>15</td><td>第 4、5 格</td><td>立即回复 8 点生命。满血时不会消耗。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="充能护盾">
+            </span><span>充能护盾</span></div></td><td>85</td><td>25</td><td>第 4、5 格</td><td>获得伤害吸收 II，持续 35 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="震撼弹">
+            </span><span>震撼弹</span></div></td><td>65</td><td>20</td><td>第 4、5 格</td><td>对 8 格内可见敌人施加迟缓 III 和虚弱 II，持续 3.5 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="标记信标">
+            </span><span>标记信标</span></div></td><td>45</td><td>15</td><td>第 4、5 格</td><td>使 24 格内敌人发光 9 秒，允许隔墙标记。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="动力活塞">
+            </span><span>动力活塞</span></div></td><td>55</td><td>18</td><td>第 4、5 格</td><td>获得速度 III，持续 14 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="震荡核心">
+            </span><span>震荡核心</span></div></td><td>120</td><td>40</td><td>第 4、5 格</td><td>对 6 格内可见敌人造成 8 点伤害并击退。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="诱饵音叉">
+            </span><span>诱饵音叉</span></div></td><td>65</td><td>20</td><td>第 4、5 格</td><td>在使用位置留下 8 秒声源，吸引 16 格内守卫。新声源替换旧声源。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="修复泡沫">
+            </span><span>修复泡沫</span></div></td><td>65</td><td>20</td><td>第 4、5 格</td><td>自己和 8 格内合作队友获得生命恢复 II，持续 8 秒。争夺局只治疗自己。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="强磁线圈">
+            </span><span>强磁线圈</span></div></td><td>80</td><td>25</td><td>第 4、5 格</td><td>令 8 格内可见敌人失去攻击力并获得虚弱 V，持续 3.5 秒。可打断具名敌人蓄力。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="隐身烟雾">
+            </span><span>隐身烟雾</span></div></td><td>90</td><td>30</td><td>第 4、5 格</td><td>隐身 8 秒，使守卫放弃当前追击。装备仍可能被其他玩家看见。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="安全绳">
+            </span><span>安全绳</span></div></td><td>120</td><td>40</td><td>第 4、5 格</td><td>回到自己的入场点并取消撤离计时，行动仍在继续。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="夜视灯">
+            </span><span>夜视灯</span></div></td><td>40</td><td>12</td><td>第 4、5 格</td><td>获得夜视，持续 3 分钟。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="跳跃弹簧">
+            </span><span>跳跃弹簧</span></div></td><td>45</td><td>15</td><td>第 4、5 格</td><td>获得跳跃提升 II 和缓降 I，持续 18 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="净化剂">
+            </span><span>净化剂</span></div></td><td>40</td><td>12</td><td>第 4、5 格</td><td>移除中毒、迟缓、虚弱和强磁干扰。重装甲的迟缓 I 会恢复。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="行军口粮">
+            </span><span>行军口粮</span></div></td><td>35</td><td>10</td><td>第 4、5 格</td><td>饥饿值补至 20，饱和度设为 6，回复 4 点生命。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="闪金探针">
+            </span><span>闪金探针</span></div></td><td>45</td><td>15</td><td>第 4、5 格</td><td>把指针切到最近未搜的设备柜或高架箱。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="护身纸符">
+            </span><span>护身纸符</span></div></td><td>70</td><td>22</td><td>第 4、5 格</td><td>30 秒内抵消一次具名敌人的蓄力技。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="折叠箭袋">
+            </span><span>折叠箭袋</span></div></td><td>35</td><td>10</td><td>第 4、5 格</td><td>向本局箭槽补充 18 支箭。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="拆板钳">
+            </span><span>拆板钳</span></div></td><td>40</td><td>13</td><td>第 4、5 格</td><td>一次拆除附近一扇门的三块临时封板。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="往返镜">
+            </span><span>往返镜</span></div></td><td>115</td><td>38</td><td>第 4、5 格</td><td>站稳标记位置，再用消耗并返回标记点。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="引力螺">
+            </span><span>引力螺</span></div></td><td>75</td><td>25</td><td>第 4、5 格</td><td>把 8 格内可见敌人拉近并施加虚弱 I，持续 3.5 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="余烬香炉">
+            </span><span>余烬香炉</span></div></td><td>85</td><td>28</td><td>第 4、5 格</td><td>点燃 6 格内可见敌人 4 秒，自身防火 8 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="挡箭鳞">
+            </span><span>挡箭鳞</span></div></td><td>65</td><td>20</td><td>第 4、5 格</td><td>10 秒内免疫箭矢伤害。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="醒潮盐">
+            </span><span>醒潮盐</span></div></td><td>55</td><td>18</td><td>第 4、5 格</td><td>为自己和 10 格内合作队员灭火、移除迟缓与虚弱。重装甲的迟缓会恢复。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="归途号">
+            </span><span>归途号</span></div></td><td>90</td><td>30</td><td>第 4、5 格</td><td>自己和 10 格内合作队员获速度 II，持续 12 秒。携带纪念品者另有 6 秒抗性 I。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="探层镐">
+            </span><span>探层镐</span></div></td><td>70</td><td>25</td><td>第 4、5 格</td><td>右键鉴定深层铜矿，长按左键精采，保留副格。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="折光屏">
+            </span><span>折光屏</span></div></td><td>45</td><td>15</td><td>第 4、5 格</td><td>右键錾制铜座顶面，立起两格高的挡箭屏，持续 24 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="风井">
+            </span><span>风井</span></div></td><td>65</td><td>20</td><td>第 4、5 格</td><td>右键錾制铜座顶面，踏上可弹射并缓降的跳台，持续 30 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="歇脚灯">
+            </span><span>歇脚灯</span></div></td><td>85</td><td>28</td><td>第 4、5 格</td><td>右键錾制铜座顶面，6 格内可见的友方每两秒回复半颗心，持续 20 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-288px"
+                src="assets/images/atlas/raid-items.png" alt="折风羽">
+            </span><span>折风羽</span></div></td><td>220</td><td>70</td><td>第 4、5 格</td><td>向前跃出并获得短暂缓降，须站稳，冷却 14 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="移形花">
+            </span><span>移形花</span></div></td><td>310</td><td>100</td><td>第 4、5 格</td><td>与视线内 12 格的普通守卫换位，自身显形 4 秒，冷却 35 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="听岩螺">
+            </span><span>听岩螺</span></div></td><td>180</td><td>60</td><td>第 4、5 格</td><td>追踪最近未凿矿藏，潜行改查未搜中级桶，冷却 12 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="凝时沙漏">
+            </span><span>凝时沙漏</span></div></td><td>290</td><td>95</td><td>第 4、5 格</td><td>定住 8 格内可见普通守卫 4 秒，自己也暂时不能攻击，冷却 30 秒。</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="回响玉">
+            </span><span>回响玉</span></div></td><td>265</td><td>85</td><td>第 4、5 格</td><td>1.5 秒内格挡一次敌袭。成功后自己和 8 格内可见队友获得 2 颗吸收心，持续 6 秒。冷却 22 秒。</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-trophies">
 <h2>纪念品与矿藏</h2>
-<p>停机核心、西台和东台每局各有一份固定遗物。击败首领开启西台，两名精英均倒下后开启东台。到对应位置开桶取物，全队不会自动分到一份。</p>
+<p>停机核心的纪念品固定。西台按本局首领出一件对应遗物，东台要击败本局两名不同的精英才开启。到对应位置开桶取物，全队不会自动分到一份。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">名称</th><th scope="col">回收</th><th scope="col">获取地点</th><th scope="col">主控柜</th><th scope="col">矿藏</th><th scope="col">来历</th></tr></thead>
 <tbody>
-<tr><td>首任仓管胸牌</td><td>140</td><td>分拣中心停机核心、主控柜</td><td>3.75%</td><td>—</td><td>分拣中心的旧编号</td></tr>
-<tr><td>永北罗盘</td><td>150</td><td>霜港冷库停机核心、主控柜</td><td>3.75%</td><td>—</td><td>遗失在铁路尽头</td></tr>
-<tr><td>停机前的最后一刻</td><td>160</td><td>熔芯铸造厂停机核心、主控柜</td><td>3.75%</td><td>—</td><td>控制器的最后一条记录</td></tr>
-<tr><td>初代仓库蓝图</td><td>180</td><td>主控柜</td><td>15.75%</td><td>—</td><td>泛黄的布线图</td></tr>
-<tr><td>悬林母种</td><td>155</td><td>雨冠遗庭停机核心</td><td>—</td><td>—</td><td>雨冠遗庭最初的种子，壳上刻着树屋门牌</td></tr>
-<tr><td>双面日晷</td><td>165</td><td>余晖王陵停机核心</td><td>—</td><td>—</td><td>王陵东侧指午，西侧指向另一座太阳</td></tr>
-<tr><td>停潮珠</td><td>155</td><td>镜潮环宫停机核心</td><td>—</td><td>—</td><td>环宫封闭前凝固在玻璃里的最后一滴海水</td></tr>
-<tr><td>未寄的灯笺</td><td>150</td><td>绯灯古镇停机核心</td><td>—</td><td>—</td><td>绘着灯市重开的日期，背后没有落款</td></tr>
-<tr><td>封仓铜哨</td><td>110</td><td>分拣中心首领西台</td><td>—</td><td>—</td><td>最后一班列车驶离后，没人再听见它响</td></tr>
-<tr><td>封冻的潮汐</td><td>115</td><td>霜港冷库首领西台</td><td>—</td><td>—</td><td>冰层中还困着一朵没有落下的浪花</td></tr>
-<tr><td>第零号炉心</td><td>120</td><td>熔芯铸造厂首领西台</td><td>—</td><td>—</td><td>壳上的温标在熔炉点火之前就已熔化</td></tr>
-<tr><td>千年树轮</td><td>115</td><td>雨冠遗庭首领西台</td><td>—</td><td>—</td><td>每一圈年轮都埋着一小段绳桥</td></tr>
-<tr><td>落日金面</td><td>120</td><td>余晖王陵首领西台</td><td>—</td><td>—</td><td>面具内侧的铭文只有日落时才能读到</td></tr>
-<tr><td>无声海螺</td><td>115</td><td>镜潮环宫首领西台</td><td>—</td><td>—</td><td>贴到耳边能听见宫墙另一侧的风</td></tr>
-<tr><td>归人灯</td><td>110</td><td>绯灯古镇首领西台</td><td>—</td><td>—</td><td>没有提手的旧灯，跟着最后一位游客回家</td></tr>
-<tr><td>合班印</td><td>75</td><td>分拣中心双精英东台</td><td>—</td><td>—</td><td>两枚缺口严丝合缝，终于凑齐了交接班的印章</td></tr>
-<tr><td>冰舟尾舵</td><td>80</td><td>霜港冷库双精英东台</td><td>—</td><td>—</td><td>左右舷两段残木拼成的船舵</td></tr>
-<tr><td>合铸火钳</td><td>85</td><td>熔芯铸造厂双精英东台</td><td>—</td><td>—</td><td>握柄上刻着两名铸工的名字</td></tr>
-<tr><td>双生花环</td><td>80</td><td>雨冠遗庭双精英东台</td><td>—</td><td>—</td><td>东西两棵树上的花在此结为一环</td></tr>
-<tr><td>对翼圣甲虫</td><td>85</td><td>余晖王陵双精英东台</td><td>—</td><td>—</td><td>两片金翼重新拼出了王印</td></tr>
-<tr><td>双音风铃</td><td>80</td><td>镜潮环宫双精英东台</td><td>—</td><td>—</td><td>两枚螺片相撞时才能听见海声</td></tr>
-<tr><td>并蒂花帖</td><td>75</td><td>绯灯古镇双精英东台</td><td>—</td><td>—</td><td>两张写着同一个约定的花灯请帖</td></tr>
-<tr><td>反向星图</td><td>160</td><td>星轨书库停机核心</td><td>—</td><td>—</td><td>记录一座已经消失的观测台，南天倒映在纸背</td></tr>
-<tr><td>第零页</td><td>115</td><td>星轨书库首领西台</td><td>—</td><td>—</td><td>一张反复改写书库布局的扉页</td></tr>
-<tr><td>双筒目镜</td><td>80</td><td>星轨书库双精英东台</td><td>—</td><td>—</td><td>两枚目镜合起来刚好能看见天球仪背面</td></tr>
-<tr><td>螺纹菊石</td><td>75</td><td>矿藏</td><td>—</td><td>40%</td><td>螺纹中嵌着潮水退去时留下的白砂</td></tr>
-<tr><td>琥珀萤火</td><td>80</td><td>矿藏</td><td>—</td><td>32%</td><td>封住萤火虫展翅飞起的那一瞬间</td></tr>
-<tr><td>虹阶晶簇</td><td>105</td><td>矿藏</td><td>—</td><td>20%</td><td>铜矿深处，一座拇指高的彩虹阶梯</td></tr>
-<tr><td>岁轮玉髓</td><td>140</td><td>矿藏</td><td>—</td><td>8%</td><td>最中心的年轮仍在生长</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="首任仓管胸牌">
+            </span><span>首任仓管胸牌</span></div></td><td>140</td><td>分拣中心停机核心、主控柜</td><td>3.75%</td><td>—</td><td>分拣中心的旧编号</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="永北罗盘">
+            </span><span>永北罗盘</span></div></td><td>150</td><td>霜港冷库停机核心、主控柜</td><td>3.75%</td><td>—</td><td>遗失在铁路尽头</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="停机前的最后一刻">
+            </span><span>停机前的最后一刻</span></div></td><td>160</td><td>熔芯铸造厂停机核心、主控柜</td><td>3.75%</td><td>—</td><td>控制器的最后一条记录</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="初代仓库蓝图">
+            </span><span>初代仓库蓝图</span></div></td><td>180</td><td>主控柜</td><td>15.75%</td><td>—</td><td>泛黄的布线图</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="悬林母种">
+            </span><span>悬林母种</span></div></td><td>155</td><td>雨冠遗庭停机核心</td><td>—</td><td>—</td><td>雨冠遗庭最初的种子，壳上刻着树屋门牌</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="双面日晷">
+            </span><span>双面日晷</span></div></td><td>165</td><td>余晖王陵停机核心</td><td>—</td><td>—</td><td>王陵东侧指午，西侧指向另一座太阳</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="停潮珠">
+            </span><span>停潮珠</span></div></td><td>155</td><td>镜潮环宫停机核心</td><td>—</td><td>—</td><td>环宫封闭前凝固在玻璃里的最后一滴海水</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="未寄的灯笺">
+            </span><span>未寄的灯笺</span></div></td><td>150</td><td>绯灯古镇停机核心</td><td>—</td><td>—</td><td>绘着灯市重开的日期，背后没有落款</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-288px"
+                src="assets/images/atlas/raid-items.png" alt="封仓铜哨">
+            </span><span>封仓铜哨</span></div></td><td>110</td><td>分拣中心西台（总控 · 监工）</td><td>—</td><td>—</td><td>最后一班列车驶离后，没人再听见它响</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="封冻的潮汐">
+            </span><span>封冻的潮汐</span></div></td><td>115</td><td>霜港冷库西台（霜港 · 末航船长）</td><td>—</td><td>—</td><td>冰层中还困着一朵没有落下的浪花</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="第零号炉心">
+            </span><span>第零号炉心</span></div></td><td>120</td><td>熔芯铸造厂西台（炉主 · 赤砧）</td><td>—</td><td>—</td><td>壳上的温标在熔炉点火之前就已熔化</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="千年树轮">
+            </span><span>千年树轮</span></div></td><td>115</td><td>雨冠遗庭西台（林祖 · 百结）</td><td>—</td><td>—</td><td>每一圈年轮都埋着一小段绳桥</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="落日金面">
+            </span><span>落日金面</span></div></td><td>120</td><td>余晖王陵西台（日蚀 · 陵王）</td><td>—</td><td>—</td><td>面具内侧的铭文只有日落时才能读到</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="无声海螺">
+            </span><span>无声海螺</span></div></td><td>115</td><td>镜潮环宫西台（潮汐 · 螺后）</td><td>—</td><td>—</td><td>贴到耳边能听见宫墙另一侧的风</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="归人灯">
+            </span><span>归人灯</span></div></td><td>110</td><td>绯灯古镇西台（末夜 · 灯判）</td><td>—</td><td>—</td><td>没有提手的旧灯，跟着最后一位游客回家</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="合班印">
+            </span><span>合班印</span></div></td><td>75</td><td>分拣中心双精英东台</td><td>—</td><td>—</td><td>两枚缺口严丝合缝，终于凑齐了交接班的印章</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="冰舟尾舵">
+            </span><span>冰舟尾舵</span></div></td><td>80</td><td>霜港冷库双精英东台</td><td>—</td><td>—</td><td>左右舷两段残木拼成的船舵</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="合铸火钳">
+            </span><span>合铸火钳</span></div></td><td>85</td><td>熔芯铸造厂双精英东台</td><td>—</td><td>—</td><td>握柄上刻着两名铸工的名字</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-288px"
+                src="assets/images/atlas/raid-items.png" alt="双生花环">
+            </span><span>双生花环</span></div></td><td>80</td><td>雨冠遗庭双精英东台</td><td>—</td><td>—</td><td>东西两棵树上的花在此结为一环</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="对翼圣甲虫">
+            </span><span>对翼圣甲虫</span></div></td><td>85</td><td>余晖王陵双精英东台</td><td>—</td><td>—</td><td>两片金翼重新拼出了王印</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="双音风铃">
+            </span><span>双音风铃</span></div></td><td>80</td><td>镜潮环宫双精英东台</td><td>—</td><td>—</td><td>两枚螺片相撞时才能听见海声</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="并蒂花帖">
+            </span><span>并蒂花帖</span></div></td><td>75</td><td>绯灯古镇双精英东台</td><td>—</td><td>—</td><td>两张写着同一个约定的花灯请帖</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="反向星图">
+            </span><span>反向星图</span></div></td><td>160</td><td>星轨书库停机核心</td><td>—</td><td>—</td><td>记录一座已经消失的观测台，南天倒映在纸背</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="第零页">
+            </span><span>第零页</span></div></td><td>115</td><td>星轨书库西台（万卷 · 司辰）</td><td>—</td><td>—</td><td>一张反复改写书库布局的扉页</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="双筒目镜">
+            </span><span>双筒目镜</span></div></td><td>80</td><td>星轨书库双精英东台</td><td>—</td><td>—</td><td>两枚目镜合起来刚好能看见天球仪背面</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="螺纹菊石">
+            </span><span>螺纹菊石</span></div></td><td>75</td><td>矿藏</td><td>—</td><td>40%</td><td>螺纹中嵌着潮水退去时留下的白砂</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="琥珀萤火">
+            </span><span>琥珀萤火</span></div></td><td>80</td><td>矿藏</td><td>—</td><td>32%</td><td>封住萤火虫展翅飞起的那一瞬间</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="虹阶晶簇">
+            </span><span>虹阶晶簇</span></div></td><td>105</td><td>矿藏</td><td>—</td><td>20%</td><td>铜矿深处，一座拇指高的彩虹阶梯</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="岁轮玉髓">
+            </span><span>岁轮玉髓</span></div></td><td>140</td><td>矿藏</td><td>—</td><td>8%</td><td>最中心的年轮仍在生长</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="反棘吊扣">
+            </span><span>反棘吊扣</span></div></td><td>110</td><td>分拣中心西台（悬吊蟹 · 千钧）</td><td>—</td><td>—</td><td>横梁断了，吊扣仍紧紧扣着一段空气</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="南北双极石">
+            </span><span>南北双极石</span></div></td><td>110</td><td>分拣中心西台（磁轨 · 双极）</td><td>—</td><td>—</td><td>两极相斥，中间夹着一张零点班次的车票</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-480px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="寒铁活铰">
+            </span><span>寒铁活铰</span></div></td><td>115</td><td>霜港冷库西台（冰峡 · 对开钳）</td><td>—</td><td>—</td><td>铰缝里夹着一截未融的蓝冰</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="极光龙骨">
+            </span><span>极光龙骨</span></div></td><td>115</td><td>霜港冷库西台（极光 · 风帆鳐）</td><td>—</td><td>—</td><td>把它放在窗边，光会朝港口折去</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="釉泪">
+            </span><span>釉泪</span></div></td><td>120</td><td>熔芯铸造厂西台（熔蜥 · 沸釉）</td><td>—</td><td>—</td><td>凝固的釉面映出一座正在熄火的窑</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="熔铜簧片">
+            </span><span>熔铜簧片</span></div></td><td>120</td><td>熔芯铸造厂西台（风箱 · 铸肺）</td><td>—</td><td>—</td><td>气流穿过裂隙，像炉膛在缓缓呼吸</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="眠粉翅瓣">
+            </span><span>眠粉翅瓣</span></div></td><td>115</td><td>雨冠遗庭西台（花粉 · 眠蛾）</td><td>—</td><td>—</td><td>花粉落在翅面上，排成一行小小的脚印</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-96px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="露心杯">
+            </span><span>露心杯</span></div></td><td>115</td><td>雨冠遗庭西台（藤口 · 覆杯）</td><td>—</td><td>—</td><td>杯口朝下，露水也没有洒出来</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="七节尾针">
+            </span><span>七节尾针</span></div></td><td>120</td><td>余晖王陵西台（赤砂 · 七节尾）</td><td>—</td><td>—</td><td>针根每一圈金饰都记着一次蜕壳</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="衔日轮">
+            </span><span>衔日轮</span></div></td><td>120</td><td>余晖王陵西台（衔日 · 滚轮甲）</td><td>—</td><td>—</td><td>缺口恰好能嵌进夕阳落下的山隘</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="深海提灯">
+            </span><span>深海提灯</span></div></td><td>115</td><td>镜潮环宫西台（深渊 · 提饵鱼）</td><td>—</td><td>—</td><td>饵囊里的小灯在没有水的地方也能亮起</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="掌上礁城">
+            </span><span>掌上礁城</span></div></td><td>115</td><td>镜潮环宫西台（珊瑚 · 负城龟）</td><td>—</td><td>—</td><td>微小的街巷间有一条比珊瑚还细的路</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-128px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="三尾纸扇">
+            </span><span>三尾纸扇</span></div></td><td>110</td><td>绯灯古镇西台（纸火 · 三尾狐）</td><td>—</td><td>—</td><td>三张扇面展开时，能拼成整条灯市</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="青雷鼓槌">
+            </span><span>青雷鼓槌</span></div></td><td>110</td><td>绯灯古镇西台（花鼓 · 雷蛙）</td><td>—</td><td>—</td><td>握紧时，掌心会感到雨点般的微震</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="不涸墨胆">
+            </span><span>不涸墨胆</span></div></td><td>115</td><td>星轨书库西台（残卷 · 墨螅）</td><td>—</td><td>—</td><td>最后一滴墨总会沿笔尖爬回瓶底</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="黄道鲸骨">
+            </span><span>黄道鲸骨</span></div></td><td>115</td><td>星轨书库西台（天枢 · 刻度鲸）</td><td>—</td><td>—</td><td>骨片中的细金线记录了一次漫长的回游</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="raid-items-workshop">
+<h2>现场改装</h2>
+<p>打开行动终端，点携行袋里的零件，确认消耗一件。成功后间隔 2 秒才能再次改装，失败保留原件。没用掉的零件撤离后入库，可以批量卖出。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">用途</th><th scope="col">效果</th><th scope="col">可用零件（任选一件）</th></tr></thead>
+<tbody>
+<tr><td>绊索</td><td>脚下设伏 45 秒，首个踩中的普通守卫定身 5 秒</td><td>断裂线缆、传动皮带、漆包线、传动齿轮、伺服电机</td></tr>
+<tr><td>改装箭头</td><td>给本局箭槽补 6 支箭，不生成可带出物资</td><td>镀锌螺栓、生锈轴承、轨道夹钳、冲压模具、精密陀螺仪</td></tr>
+<tr><td>旁路接线</td><td>下次亲自通电时不招增援，不会阻止其他人触发警报</td><td>玻璃保险丝、电磁组件、高密度电池、分拣主板、计数核心</td></tr>
+<tr><td>液压开矿</td><td>靠近可见铜矿破矿，损毁副格，发光 6 秒并惊动守卫</td><td>防水密封圈、压力计、回流阀、散热叶轮、微型泵</td></tr>
+<tr><td>撤离存根</td><td>同一绿垫累计可离开 5 秒，离垫暂停，换垫清零</td><td>旧站台票、调度怀表、逻辑芯片、只读记录盘、封装货单</td></tr>
+<tr><td>货单扫描</td><td>追踪 80 格内未开过的普通或中级桶中总卖价最高的一桶</td><td>偏光玻璃、旧式继电器、应急电台、观测镜片、谐振晶体</td></tr>
+</tbody>
+</table></div>
+<p>每张地图有六处前哨。前哨运输箱的主格固定放下表中的零件，副格照常抽取。主建筑里的同名运输箱仍按原有规则掉落。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">地图</th><th scope="col">前哨运输箱主格</th><th scope="col">用途</th></tr></thead>
+<tbody>
+<tr><td>分拣中心</td><td>玻璃保险丝</td><td>旁路接线</td></tr>
+<tr><td>霜港冷库</td><td>旧站台票</td><td>撤离存根</td></tr>
+<tr><td>熔芯铸造厂</td><td>压力计</td><td>液压开矿</td></tr>
+<tr><td>雨冠遗庭</td><td>断裂线缆</td><td>绊索</td></tr>
+<tr><td>余晖王陵</td><td>镀锌螺栓</td><td>改装箭头</td></tr>
+<tr><td>镜潮环宫</td><td>防水密封圈</td><td>液压开矿</td></tr>
+<tr><td>绯灯古镇</td><td>传动皮带</td><td>绊索</td></tr>
+<tr><td>星轨书库</td><td>偏光玻璃</td><td>货单扫描</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-items-salvage">
 <h2>零件出现率</h2>
-<p>下表按完整搜完一次、无人先取计算，包含主格和副格。一个桶能同时出现几种物品，所以整列之和会超过 100%。数字四舍五入到小数点后两位，横线表示不会出现。</p>
+<p>下表不含前哨运输箱。矿藏按探层镐精采计算，液压开矿只有矿物。按完整搜完一次、无人先取计算，包含主格和副格。一个桶能同时出现几种物品，所以整列之和会超过 100%。数字四舍五入到小数点后两位，横线表示不会出现。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">名称</th><th scope="col">回收</th><th scope="col">普通桶</th><th scope="col">中级桶</th><th scope="col">主控柜</th><th scope="col">矿藏</th></tr></thead>
 <tbody>
-<tr><td>断裂线缆</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>镀锌螺栓</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>传动皮带</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>生锈轴承</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>玻璃保险丝</td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>防水密封圈</td><td>25</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>旧站台票</td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>漆包线</td><td>28</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
-<tr><td>压力计</td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
-<tr><td>回流阀</td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
-<tr><td>轨道夹钳</td><td>32</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
-<tr><td>偏光玻璃</td><td>32</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>传动齿轮</td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>散热叶轮</td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>冲压模具</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>旧式继电器</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>应急电台</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>微型泵</td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>观测镜片</td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>电磁组件</td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
-<tr><td>高密度电池</td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
-<tr><td>伺服电机</td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
-<tr><td>分拣主板</td><td>52</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>调度怀表</td><td>55</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>逻辑芯片</td><td>60</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>只读记录盘</td><td>65</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>谐振晶体</td><td>70</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>精密陀螺仪</td><td>75</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>计数核心</td><td>85</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
-<tr><td>封装货单</td><td>100</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="断裂线缆">
+            </span><span>断裂线缆</span></div></td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="镀锌螺栓">
+            </span><span>镀锌螺栓</span></div></td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-0px"
+                src="assets/images/atlas/raid-items.png" alt="传动皮带">
+            </span><span>传动皮带</span></div></td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="生锈轴承">
+            </span><span>生锈轴承</span></div></td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="玻璃保险丝">
+            </span><span>玻璃保险丝</span></div></td><td>22</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="防水密封圈">
+            </span><span>防水密封圈</span></div></td><td>25</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="旧站台票">
+            </span><span>旧站台票</span></div></td><td>18</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="漆包线">
+            </span><span>漆包线</span></div></td><td>28</td><td>18.91%</td><td>15.77%</td><td>4.73%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="压力计">
+            </span><span>压力计</span></div></td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-256px"
+                src="assets/images/atlas/raid-items.png" alt="回流阀">
+            </span><span>回流阀</span></div></td><td>28</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="轨道夹钳">
+            </span><span>轨道夹钳</span></div></td><td>32</td><td>18.91%</td><td>21.34%</td><td>11.24%</td><td>6.82%</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="偏光玻璃">
+            </span><span>偏光玻璃</span></div></td><td>32</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="传动齿轮">
+            </span><span>传动齿轮</span></div></td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="散热叶轮">
+            </span><span>散热叶轮</span></div></td><td>36</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-192px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="冲压模具">
+            </span><span>冲压模具</span></div></td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-160px;top:-192px"
+                src="assets/images/atlas/raid-items.png" alt="旧式继电器">
+            </span><span>旧式继电器</span></div></td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-448px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="应急电台">
+            </span><span>应急电台</span></div></td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-384px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="微型泵">
+            </span><span>微型泵</span></div></td><td>40</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-288px;top:-128px"
+                src="assets/images/atlas/raid-items.png" alt="观测镜片">
+            </span><span>观测镜片</span></div></td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-320px;top:-224px"
+                src="assets/images/atlas/raid-items.png" alt="电磁组件">
+            </span><span>电磁组件</span></div></td><td>45</td><td>—</td><td>6.71%</td><td>6.86%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="高密度电池">
+            </span><span>高密度电池</span></div></td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="伺服电机">
+            </span><span>伺服电机</span></div></td><td>48</td><td>—</td><td>6.71%</td><td>13.63%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-160px"
+                src="assets/images/atlas/raid-items.png" alt="分拣主板">
+            </span><span>分拣主板</span></div></td><td>52</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-0px;top:-288px"
+                src="assets/images/atlas/raid-items.png" alt="调度怀表">
+            </span><span>调度怀表</span></div></td><td>55</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-352px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="逻辑芯片">
+            </span><span>逻辑芯片</span></div></td><td>60</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-256px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="只读记录盘">
+            </span><span>只读记录盘</span></div></td><td>65</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-64px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="谐振晶体">
+            </span><span>谐振晶体</span></div></td><td>70</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-416px;top:-96px"
+                src="assets/images/atlas/raid-items.png" alt="精密陀螺仪">
+            </span><span>精密陀螺仪</span></div></td><td>75</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-32px;top:-64px"
+                src="assets/images/atlas/raid-items.png" alt="计数核心">
+            </span><span>计数核心</span></div></td><td>85</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
+<tr><td class="raid-name"><div class="raid-label items">
+            <span class="raid-tile" style="width:32px;height:32px">
+              <img loading="lazy" decoding="async" width="512" height="320" style="left:-224px;top:-32px"
+                src="assets/images/atlas/raid-items.png" alt="封装货单">
+            </span><span>封装货单</span></div></td><td>100</td><td>—</td><td>—</td><td>7.3%</td><td>—</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -309,9 +955,23 @@
 </tbody>
 </table></div>
 </section>
+<section class="wiki-section" id="raid-items-screens">
+<h2>游戏实拍</h2>
+<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
+    <figure class="game-frame"><a href="assets/images/game/raid-armory.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-armory.png" alt="补给柜台，每件武器和服装都有对应的物品图标。点开查看效果、所需战备和现有库存。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>补给柜台</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>每件武器和服装都有对应的物品图标。点开查看效果、所需战备和现有库存。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-scout.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-scout.png" alt="勘探装的穿戴效果，在试穿测试场展示胸甲、巡检短剑和绝缘靴。服装保留原版身体关节，背包里的物品图标也会随款式变化。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>勘探装的穿戴效果</strong><small>v1.3.0 · 原版控件 · 1920 × 991</small></div>在试穿测试场展示胸甲、巡检短剑和绝缘靴。服装保留原版身体关节，背包里的物品图标也会随款式变化。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-rail.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-rail.png" alt="磁轨弩已上弦，射击测试场中，装填后的箭出现在弩臂之间。让多个目标排成直线再射击，可发挥穿透效果。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>磁轨弩已上弦</strong><small>v1.3.0 · 原版控件 · 1920 × 991</small></div>射击测试场中，装填后的箭出现在弩臂之间。让多个目标排成直线再射击，可发挥穿透效果。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-navigation.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-navigation.png" alt="追踪西配电室的行动终端，第九格显示行动终端的本名。指针和快捷栏上方的路线会随目标更新。右键可重新查看简报或更改追踪目标。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>追踪西配电室的行动终端</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>第九格显示行动终端的本名。指针和快捷栏上方的路线会随目标更新。右键可重新查看简报或更改追踪目标。</figcaption></figure>
+    </div>
+</section>
         </div><!-- end prose -->
-        <footer class="pager"><a href="items.html#items"><small>上一篇</small>物品与装备</a><a href="special-items.html#special-items"><small>下一篇</small>特殊道具</a></footer>
+        <footer class="pager"><a href="raid.html#raid"><small>上一篇</small>搜打撤</a><a href="raid-foes.html#raid-foes"><small>下一篇</small>搜打撤敌人图鉴</a></footer>
       </article>
-      <nav class="toc" id="toc-raid-items" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a><a class="to-top" href="#raid-items">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-raid-items" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-items-rules">先看这件物资能不能带回家</a><a href="#raid-items-kit">免费巡检包</a><a href="#raid-items-weapons">武器 · 18 种</a><a href="#raid-items-armor">防具 · 13 种</a><a href="#raid-items-tools">战术道具 · 34 种</a><a href="#raid-items-trophies">纪念品与矿藏</a><a href="#raid-items-workshop">现场改装</a><a href="#raid-items-salvage">零件出现率</a><a href="#raid-items-extra">副格会出现什么</a><a href="#raid-items-screens">游戏实拍</a><a class="to-top" href="#raid-items">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

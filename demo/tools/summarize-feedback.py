@@ -21,7 +21,7 @@ SERVER_KINDS = {"join", "leave", "online_time", "account_created", "daily_checki
                 "event_checkin", "activity_payout", "activity_score", "activity_support",
                 "wallet", "task", "auction", "shop_purchase", "shop_reject", "stock_trade", "stock_reject", "stock_dividend",
                 "ui_present", "company_hour", "company_dividend", "performance", "statistics_health",
-                "project_lifecycle", "project_hour", "project_redemption", "raid_order", "raid_result"}
+                "project_lifecycle", "project_hour", "project_redemption", "raid_order", "raid_result", "raid_encounter"}
 CLIENT_KINDS = {"client_ui_wait", "client_ui_visit", "client_ui_decode_error"}
 GROUPS = dict(interaction="交互", bulk="批量", engineering="工程", exploration="探索")
 INDUSTRIES = dict(construction_landscaping="土建园林", mining_metallurgy="采矿冶金",
@@ -41,6 +41,52 @@ RAID_THEMES = dict(depot="分拣中心", frost="霜港冷库", forge="熔芯铸�
 RAID_GUIDES = dict(EXIT="最近出口", PATROL="外围巡检", POWER="接通一侧", CORE="停机取证", SURVEY="聚落寻珍", UNKNOWN="无引导记录")
 RAID_ORDERS = dict(BUY="购买战备", SELL="单件回收", LIQUIDATE="批量回收", EXCHANGE="兑换到账")
 RAID_RESULTS = {"EXTRACTED", "DEAD", "ABANDONED", "TIMEOUT", "INTERRUPTED"}
+RAID_FIELD = ("parts", "parts_value", "resumes", "folds", "surveyed", "maneuvers", "counters")
+RAID_TICKS = 30 * 60 * 20
+# Only shipped encounter labels can reach reports. Keep this reader usable without a source checkout.
+# The parity test compares these stable keys and names with RaidThreat.java.
+RAID_ROSTER = {
+    "depot": (
+        {"foreman": "总控 · 监工", "gantry": "悬吊蟹 · 千钧", "dynamo": "磁轨 · 双极"},
+        {"loader": "装卸班长", "sorter": "拨货螳", "scanbug": "校码蜂",
+         "magpie": "衔钉鹊", "trolley": "退件斗车", "stamper": "连号压印机",
+         "insulator": "瓷环蛛", "siren": "夜班警铃"}),
+    "frost": (
+        {"admiral": "霜港 · 末航船长", "iceclaw": "冰峡 · 对开钳", "aurora": "极光 · 风帆鳐"},
+        {"harpoon": "冰舟猎手", "cub": "雪柜獭", "narrow": "海雾笛",
+         "auk": "铁翼海雀", "icicle": "霜塔螺", "sealion": "浮标鼬",
+         "sleigh": "破冰雪犁", "blizzard": "风雪眼"}),
+    "forge": (
+        {"smith": "炉主 · 赤砧", "crucible": "熔蜥 · 沸釉", "bellows": "风箱 · 铸肺"},
+        {"caster": "铜甲铸工", "ladle": "走火铜勺", "chiseler": "裂锭甲虫",
+         "flue": "烟囱鸮", "sparkbox": "电焊蝉", "coke": "煤壳蜗",
+         "hammerhead": "铜轨锤鲨", "rivet": "铆弹螳"}),
+    "grove": (
+        {"warden": "林祖 · 百结", "pollen": "花粉 · 眠蛾", "snap": "藤口 · 覆杯"},
+        {"herbalist": "棘叶祭司", "mantid": "翠枝螳", "apis": "琥珀蜂",
+         "cap": "孢子伞", "thicket": "寄树蟹", "sylph": "轻风叶雀",
+         "spider": "苔网蛛", "seedling": "森萤灯"}),
+    "dune": (
+        {"pharaoh": "日蚀 · 陵王", "stinger": "赤砂 · 七节尾", "solstice": "衔日 · 滚轮甲"},
+        {"sandman": "逐日侍卫", "vulture": "碎陶秃鹫", "cobra": "陪陵沙蛇",
+         "glass": "沙晶眼", "sundial": "晷针螳", "urns": "吞金罐",
+         "quartz": "陵道角兽", "sarcophagus": "砂岩匣"}),
+    "reef": (
+        {"regent": "潮汐 · 螺后", "angler": "深渊 · 提饵鱼", "turtle": "珊瑚 · 负城龟"},
+        {"cantor": "引潮歌者", "medusa": "潮晕水母", "prawn": "镜虾",
+         "sheller": "砂冠螺", "piranha": "噬珠鱼", "kelp": "海带篮",
+         "urchin": "涡刺海胆", "skate": "礁石小鳐"}),
+    "bloom": (
+        {"watchman": "末夜 · 灯判", "vixen": "纸火 · 三尾狐", "taiko": "花鼓 · 雷蛙"},
+        {"courier": "提灯行者", "paperkite": "绢尾纸鸢", "masker": "笑面狮",
+         "charm": "风铃猫", "wax": "烛芯貉", "dancer": "绯袖蝶",
+         "firework": "窜天筒", "gong": "古镇铜锣"}),
+    "archive": (
+        {"archivist": "万卷 · 司辰", "palimpsest": "残卷 · 墨螅", "astrolabe": "天枢 · 刻度鲸"},
+        {"scribe": "巡星录事", "compassbug": "子午天牛", "globe": "倒悬仪",
+         "owl": "卷宗鸮", "bookworm": "蚀页蠹", "spindle": "纺星蛛",
+         "libra": "夜读灯", "echobox": "封缄书匣"}),
+}
 TASK_ACTIONS = dict(posted="发布", accepted="接取", abandoned="放弃", cancelled="撤回",
                     paid="奖励到账", refunded="退款到账")
 TASK_GOALS = dict(carrots="收割成熟胡萝卜", end_stone="挖掘末地石", wheat="收割成熟小麦",
@@ -204,6 +250,7 @@ class Report:
         self.wallet, self.shop, self.popular = (defaultdict(Counter) for _ in range(3))
         self.tasks, self.activity_pages = defaultdict(Counter), Counter()
         self.task_money, self.auctions = Counter(), Counter()
+        self.enemies = defaultdict(Counter)
         self.raid_orders, self.raid_groups = defaultdict(Counter), defaultdict(Counter)
         self.scores, self.sectors, self.by_rule = (defaultdict(Counter) for _ in range(3))
         self.trades, self.rejects = defaultdict(Counter), defaultdict(Counter)
@@ -330,6 +377,8 @@ class Report:
             add(self.raid_orders[action], delta=delta)
         elif kind == "raid_result":
             self.raid_result(row)
+        elif kind == "raid_encounter":
+            self.raid_encounter(row)
         elif kind == "auction":
             action = token(row, "action")
             require(action in AUCTION_ACTIONS)
@@ -414,6 +463,27 @@ class Report:
                 self.activity_pages[mode] += 1
         self.players[kind].add(pid)
 
+    def raid_encounter(self, row):
+        theme = token(row, "theme")
+        outcome = token(row, "outcome")
+        require(theme in RAID_ROSTER and outcome in RAID_RESULTS and outcome != "INTERRUPTED")
+        party, contested = number(row, "party", 1, 6), flag(row, "contested")
+        require(party > 1 or not contested)
+        bosses, elites = RAID_ROSTER[theme]
+        require(token(row, "west") != token(row, "east"))
+        # Validate the entire event before counting even the first slot.
+        checked = []
+        for slot, pool in (("boss", bosses), ("west", elites), ("east", elites)):
+            key = token(row, slot)
+            require(key in pool)
+            near, down = flag(row, slot + "_near"), flag(row, slot + "_down")
+            targets, exposed, counters = (number(row, slot + "_" + k, 0, RAID_TICKS)
+                                          for k in ("targets", "exposed", "counters"))
+            checked.append((key, near, down, targets, exposed, counters))
+        for key, near, down, targets, exposed, counters in checked:
+            add(self.enemies[key], near=int(near), targets=targets, exposed=exposed,
+                counters=counters, down=int(down), wins=int(near and outcome == "EXTRACTED"))
+
     def raid_result(self, row):
         theme, guide, outcome = (token(row, k) for k in ("theme", "guide", "outcome"))
         require(theme in RAID_THEMES and guide in RAID_GUIDES and outcome in RAID_RESULTS)
@@ -423,7 +493,7 @@ class Report:
         earned, bonus = number(row, "earned"), number(row, "first_bonus")
         kit, loss = number(row, "kit_value"), number(row, "lost_value")
         cargo, value = number(row, "carried", 0, 14), number(row, "cargo_value")
-        ticks, kills = number(row, "ticks", 0, 14_400), number(row, "kills")
+        ticks, kills = number(row, "ticks", 0, RAID_TICKS), number(row, "kills")
         stations, core = number(row, "stations", 0, 2), flag(row, "core")
         equipped = flag(row, "equipped")
         number(row, "credits", 0, 2**31 - 1)
@@ -433,6 +503,12 @@ class Report:
         require(won or interrupted or loss == kit)
         require(not equipped or kit > 0)
         observed = guide != "UNKNOWN"
+        # Older receipts carry no field counts. Do not report them as players who chose zero.
+        extra = None
+        if all(k in row for k in RAID_FIELD):
+            extra = {k: number(row, k, 0, 2**31 - 1) for k in RAID_FIELD}
+            require((extra["parts"] == 0) == (extra["parts_value"] == 0))
+            require(extra["surveyed"] <= 12)
         # Only aggregate validated fixed labels. Do not use notes, player IDs or raw field values.
         for key in ["全部", mode, RAID_THEMES[theme], RAID_GUIDES[guide]]:
             group = self.raid_groups[key]
@@ -444,6 +520,11 @@ class Report:
             if observed:
                 group.update(observed=1, ticks=ticks, kills=kills, stations=stations, cores=int(core),
                              lost_cargo=value if not won else 0)
+                if extra is not None:
+                    group.update(extra)
+                    group.update(sample=1, worked=int(extra["parts"] > 0),
+                                 active_gear=int(extra["maneuvers"] > 0),
+                                 countered=int(extra["counters"] > 0))
 
     def client(self, kind, row):
         name = SURFACES.get(token(row, "surface"), "其他")
@@ -559,6 +640,7 @@ class Report:
                 out.append(f"按本批流水推算，委托本金托管净增 {delta} 点（含待领）。"
                            "仅在全服同窗、无漏记时成立。负数可来自以前的委托。")
         self.raid_report(out)
+        self.enemy_report(out)
         if self.auctions or "拍卖托管" in self.wallet or "拍卖退款" in self.wallet:
             out.extend(["", "### 拍卖", ""])
             if self.auctions:
@@ -662,7 +744,7 @@ class Report:
                     "按个人结算统计，同一场多人分别计数。中断退装单列，撤离率分母不含中断。"
                     "各行分别按模式、场地和出发时选择的引导切分，勿跨行加总。引导不代表实际路线。"])
         total = self.raid_groups.get("全部", Counter())
-        rows, field = [], []
+        rows, field, choices = [], [], []
         for label in ["全部", "单人", "合作", "争夺", *RAID_THEMES.values(), *RAID_GUIDES.values()]:
             group = self.raid_groups.get(label)
             if not group:
@@ -674,8 +756,18 @@ class Report:
             if seen:
                 field.append((label, seen, f"{group['ticks'] / seen / 20:.1f}", group["kills"],
                               group["stations"], group["cores"], group["lost_cargo"]))
+            sample = group["sample"]
+            if sample:
+                choices.append((label, sample, rate(group["worked"], sample), group["parts"],
+                                group["parts_value"], group["resumes"], group["folds"], group["surveyed"],
+                                rate(group["active_gear"], sample), group["maneuvers"],
+                                rate(group["countered"], sample), group["counters"]))
         table(out, "分组 出击 撤离 阵亡 放弃或掉线 超时 中断 撤离率 带武器或防具率", rows)
         table(out, "分组 有现场数据 人均游戏秒 击倒 接电 停机 遗失物资估值", field)
+        if choices:
+            out.append("以下只含有完整现场计数的非中断人次。比例为至少发生一次的人次占比，"
+                       "不代表遇敌后的成功率。改装估值按已耗零件的回收价合计，不计入现金流。")
+            table(out, "分组 样本人次 改装占比 耗件 改装估值 续读秒 折页 寻珍 主动装备占比 动作数 反制占比 反制数", choices)
         if rows:
             out.append(f"共带回 {total['brought']} 件，按回收报价估值 {total['recovered']}，"
                        f"带入配装标价 {total['kit']}，其中消耗或遗失标价 {total['loss']}。"
@@ -685,6 +777,26 @@ class Report:
         net = total["earned"] + sum(v["delta"] for v in self.raid_orders.values())
         out.append(f"行动奖励 {total['earned']} 战备点（含首撤 {total['bonus']}），"
                    f"合并交易后净变化 {net:+} 战备点。兑换消耗的贡献值只在贡献值流水统计。")
+
+    def enemy_report(self, out):
+        if not self.enemies:
+            return
+        out.extend(["", "## 搜打撤敌人与应对", "",
+                    "按玩家出击人次统计，每人对应本局一位首领和两名精英。旧记录和中断回收不进此表。"
+                    "靠近指曾进入 12 格范围，隔墙也算。倒下取个人离场时的全队解锁状态，不代表本人击杀。"
+                    "点名按每段蓄力的目标计，险情是蓄力结算后未避开、格挡或抵消的伤害尝试，"
+                    "包含波及其他目标的情况，不能据此推算实际扣血或命中率。"
+                    "靠近后撤离率只看曾靠近者，与装备、路线和队伍有关。"])
+        rows = []
+        for theme, (bosses, elites) in RAID_ROSTER.items():
+            for roles, label in ((bosses, "首领"), (elites, "精英")):
+                for key, title in roles.items():
+                    c = self.enemies.get(key)
+                    if c:
+                        rows.append((RAID_THEMES[theme], label, title, c["n"], c["near"],
+                                     c["targets"], c["exposed"], c["counters"], c["down"],
+                                     rate(c["wins"], c["near"])))
+        table(out, "地图 类别 敌人 在场人次 靠近人次 点名次数 险情次数 反制次数 已倒下人次 靠近后撤离率", rows)
 
     def project_report(self, out, stamp):
         if not (self.phases or self.project_quotes or self.redemptions):

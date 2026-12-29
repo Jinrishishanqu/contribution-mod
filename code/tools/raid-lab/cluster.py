@@ -244,7 +244,7 @@ def backend(work, key, runtime, probe, eula, secret, db, modded):
     return sd, cd, int(server_port(sd))
 
 
-def test(eula, modded, seed=None, schema_only=False, vanilla_version=None):
+def test(eula, modded, seed=None, schema_only=False, vanilla_version=None, recheck=None):
     assert (
         hashlib.sha512(FORWARDER.read_bytes()).hexdigest()
         == "b479c3ed1fe83929cad40e5c925ae2702da879b88a0271a24266cd21ecc037953f347cbe61ac7b7334e087544ee2ce5bf1f041fc3e64f50474404ad564c146f7"
@@ -258,6 +258,13 @@ def test(eula, modded, seed=None, schema_only=False, vanilla_version=None):
     secret = secrets.token_hex(32)
     survival, cd, sp1 = backend(work, "survival", runtime, probe, eula, secret, db, modded)
     raid, _, sp2 = backend(work, "raid", runtime, probe, eula, secret, db, modded)
+    if recheck is not None:
+        import casting
+        # Keep the transfer exercise's draw random. Only subsequent reaction
+        # trials have a specified opponent. No lab mod is sent to the proxy.
+        casting.install(raid, runtime, selection=-1)
+        casting.fixture(raid, runtime, "wardrobe", "Wardrobe")
+    extra = []
     incoming = port()
     proxy_config(
         work / "proxy",
@@ -292,17 +299,25 @@ def test(eula, modded, seed=None, schema_only=False, vanilla_version=None):
 
                 vanilla.exercise(vanilla_version, work, cd, runtime, incoming, raid)
             elif not schema_only:
-                exercise(db, cd, primary, secondary, modded)
+                extra = exercise(db, cd, primary, secondary, modded, raid, recheck)
         assert "ERROR]" not in log(raid / "console.log")
     assert "ERROR]" not in log(survival / "console.log")
     if not schema_only and not vanilla_version:
         check_receipts(survival)
-        rows = check_receipts(raid, ["ABANDONED"], [("EXCHANGE", 200)])
+        contacts = []
+        rows = check_receipts(
+            raid, ["ABANDONED"] + ["EXTRACTED"] * len(extra), [("EXCHANGE", 200)],
+            contacts=contacts,
+        )
+        assert rows[0]["outcome"] == "ABANDONED"
         assert rows[0]["earned"] == 0 and rows[0]["credits"] == 200
+        if extra:
+            from responses import verify_cases
+            verify_cases(raid.parent, extra, rows[1:], contacts[1:])
     print("SCHEMA PASS" if schema_only else "VELOCITY PASS", modded, flush=True)
 
 
-def exercise(db, cd, primary, secondary, modded):
+def exercise(db, cd, primary, secondary, modded, raid, recheck):
     with client(cd) as c:
         first = c.until(lambda text: text.startswith("- ") and len(text.split()) >= 7, timeout=320)
         print("Survival", first, flush=True)
@@ -400,6 +415,9 @@ def exercise(db, cd, primary, secondary, modded):
         arrival(c, "depot", compass=False)
         c.until(lambda t: "巡检短剑" in t and "行动终端" in t, "read", 15)
         assert db.query("SELECT count(*) FROM raid_profile WHERE active_run IS NOT NULL") == "1"
+        if recheck is not None:
+            import wardrobe
+            wardrobe.inspect(raid, c, pictures=False)
         c.input("command server survival")
         time.sleep(2)
         returned = c.until(
@@ -421,6 +439,11 @@ def exercise(db, cd, primary, secondary, modded):
         time.sleep(2)
         assert not c.input("read")
         assert db.query("SELECT phase FROM raid_run") == "ABANDONED"
+        print("TRANSFER PASS", flush=True)
+        if recheck:
+            from responses import run_cases
+            return run_cases(raid, secondary, c, recheck, modded)
+        return []
 
 
 if __name__ == "__main__":
@@ -432,7 +455,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--vanilla", type=Path, help="Manual test with a local PCL 26.3 version directory"
     )
+    from responses import CASES
+    parser.add_argument("--recheck", nargs="*", choices=CASES,
+                        help="Check all 148 names then replay selected reactions without reopening the game")
     opt = parser.parse_args()
+    if opt.recheck is not None and (opt.schema_only or opt.vanilla or len(set(opt.recheck)) != len(opt.recheck)):
+        parser.error("Choose one automated client and distinct opponents for --recheck")
     if opt.vanilla and (opt.modded or opt.schema_only):
         parser.error("Choose a single client type")
-    test(opt.eula, opt.modded, opt.seed, opt.schema_only, opt.vanilla)
+    test(opt.eula, opt.modded, opt.seed, opt.schema_only, opt.vanilla, opt.recheck)

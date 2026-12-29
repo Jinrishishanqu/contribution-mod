@@ -8,6 +8,7 @@
     "RaidVoidMixin",
     "RaidDropMixin",
     "RaidInventoryMixin",
+    "RaidPairingMixin",
     "FlightDurabilityMixin",
     "ExplorationMixin",
     "AmmoConsumptionMixin",

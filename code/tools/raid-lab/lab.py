@@ -5,10 +5,12 @@ import hashlib
 import importlib.util
 import json
 import locale
+import os
 import re
 import shutil
 import socket
 import subprocess as sp
+import sys
 import tempfile
 import time
 import types
@@ -32,11 +34,23 @@ def log(path):
     return path.read_text(encoding="utf8", errors="replace") if path.is_file() else ""
 
 
-def check_receipts(sd, results=(), trades=(), *, world="world"):
+def verify_raid_server(sd):
+    # Isolated offline realms cannot always contact the external signing-key endpoint.
+    # Report that exact discovery failure separately and retain every gameplay error.
+    failures = [line for line in log(sd / "console.log").splitlines() if "ERROR]" in line]
+    discovery = "[Minecraft Services Discovery/ERROR]: Failed to request Minecraft Services public key"
+    if any(discovery in line for line in failures):
+        print("OFFLINE: Minecraft Services key discovery unavailable", flush=True)
+    unexpected = [line for line in failures if discovery not in line]
+    assert not unexpected, unexpected[:4]
+
+
+def check_receipts(sd, results=(), trades=(), *, world="world", contacts=None):
     """After a clean shutdown, compare the independent event files to the scenario's actions."""
-    parts = list((sd / world / "contribution/telemetry/server/events").glob("*.jsonl"))
+    parts = sorted((sd / world / "contribution/telemetry/server/events").glob("*.jsonl"))
     assert parts, "No test-server observations"
     outcomes = []
+    encounters = []
     orders = []
     for part in parts:
         for line in part.read_text(encoding="utf8").splitlines():
@@ -48,14 +62,58 @@ def check_receipts(sd, results=(), trades=(), *, world="world"):
             assert not {"note", "seed", "run_id", "x", "y", "z", "name", "uuid"}.intersection(event)
             if event["kind"] == "raid_result":
                 outcomes.append(event)
+            elif event["kind"] == "raid_encounter":
+                positions = ("boss", "west", "east")
+                assert len({event[key] for key in positions}) == 3
+                for key in positions:
+                    assert re.fullmatch("[a-z][a-z0-9_]*",event[key])
+                    for suffix in ("_targets", "_exposed", "_counters"):
+                        value = event[key + suffix]
+                        assert type(value) is int and value >= 0
+                    for suffix in ("_near", "_down"):
+                        assert type(event[key + suffix]) is bool
+                encounters.append(event)
             elif event["kind"] == "raid_order":
                 orders.append((event["action"], event["delta"]))
             else:
                 raise AssertionError("Unknown raid observation")
     assert Counter(e["outcome"] for e in outcomes) == Counter(results)
     assert Counter(orders) == Counter(trades)
-    print("RECEIPTS PASS", len(outcomes), "settlements", len(orders), "transactions", flush=True)
+    def signature(row, counters):
+        return (row["player"], row["theme"], row["party"], row["outcome"], row["contested"], counters)
+
+    expected = Counter(signature(e, e["counters"]) for e in outcomes
+                       if e["outcome"] != "INTERRUPTED" and e["guide"] != "UNKNOWN" and e["theme"] != "other")
+    actual = Counter(signature(e, sum(e[pos + "_counters"] for pos in ("boss", "west", "east")))
+                     for e in encounters)
+    assert actual == expected, (actual - expected, expected - actual)
+    print("RECEIPTS PASS", len(outcomes), "settlements", len(orders), "transactions",
+          len(encounters), "encounters", flush=True)
+    if contacts is not None:
+        contacts.extend(encounters)
     return outcomes
+
+
+def check_feedback(sd, back, count, *, world="world"):
+    exports = sd / world / "contribution/telemetry/server/exports"
+    previous = set(exports.glob("*.zip"))
+    command(back, "contribution admin server telemetry export")
+    file = wait(lambda: next(iter(set(exports.glob("*.zip")) - previous), None), 45, "feedback export")
+    report = sd.parent / "feedback.md"
+    # Read the ZIP twice. The offline report must not count the same event twice.
+    sp.run([sys.executable, "-B", "-X", "utf8", ROOT/"demo/tools/summarize-feedback.py",
+            file, file, "--out", report], check=True, timeout=60)
+    text = report.read_text("utf8")
+    assert "搜打撤敌人与应对" in text and not re.search(r"p_[a-f0-9]{24}|RailFox|DockCat", text)
+    with zipfile.ZipFile(file) as data:
+        assert "manifest.json" in data.namelist() and not any(p.endswith(".key") for p in data.namelist())
+        events = [json.loads(line) for key in data.namelist() if key.endswith(".jsonl")
+                  for line in data.read(key).splitlines()]
+    assert sum(e["kind"] == "raid_encounter" for e in events) == count
+    rows = [line.strip("|").split("|") for line in text.splitlines() if line.startswith("|")]
+    recorded = sum(int(cols[3]) for cols in rows if len(cols) == 10 and cols[1].strip() in ("精英", "首领"))
+    assert recorded == count * 3, recorded
+    print("FEEDBACK PASS", count, "receipts, unique enemy rows", recorded, "across duplicate exports", flush=True)
 
 
 def wait(fn, timeout=190, name="operation", interval=0.25):
@@ -120,13 +178,27 @@ def identity(name):
 
 
 def environment(prefix):
-    BUILD.mkdir(parents=True, exist_ok=True)
-    work = Path(tempfile.mkdtemp(dir=BUILD, prefix=prefix))
+    # Only disposable test worlds and captured frames move to scratch storage. Keep dependencies,
+    # accepted terms, immutable seeds and the actual release archive in the project.
+    workspace = Path(os.environ.get("CONTRIBUTION_RAID_LAB_WORK") or BUILD)
+    workspace.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(workspace).free < 3 * 1024**3:
+        raise RuntimeError("Insufficient scratch storage for a new Minecraft run")
+    work = Path(tempfile.mkdtemp(dir=workspace, prefix=prefix))
     print(work, flush=True)
+    # The cached classpath can survive a version bump. Never silently exercise an old mod.
+    props = dict(re.findall(r"(?m)^([a-z_]+)=(.+)$", (ROOT / "code/gradle.properties").read_text("utf8")))
+    version = props["mod_version"].strip()
+    archive = ROOT / "code/build/libs" / f"{props['archives_base_name'].strip()}-{version}.jar"
+    with zipfile.ZipFile(archive) as jar:
+        meta = json.loads(jar.read("fabric.mod.json"))
+        if meta["id"] != "contribution" or meta["version"] != version:
+            raise RuntimeError(f"Unexpected test build {archive}")
+    print("LAB BUILD", version, archive.name, flush=True)
     runtime = s.load(
         types.SimpleNamespace(
             paths=ROOT / "code/build/ui-smoke/paths/paths.json",
-            mod=None,
+            mod=archive,
             assets=ROOT / ".gradle-home/caches/fabric-loom/assets",
             asset_index="26.3-34",
         )
@@ -298,10 +370,17 @@ class Driver:
 
         def received():
             check(self.proc, self.cd)
-            return dest.is_file()
+            # Windows may publish the name just before releasing the file handle.
+            # Retry the read, never send the original game action twice. Empty is valid.
+            try:
+                return (dest.read_text(encoding="utf8", errors="replace"),)
+            except (FileNotFoundError, PermissionError):
+                return None
 
-        wait(received, timeout, text, self.interval)
-        return log(dest)
+        reply = wait(received, timeout, text, self.interval)[0]
+        if text.startswith("slot ") and reply.startswith("stale "):
+            raise AssertionError((text, reply))
+        return reply
 
     def until(self, fn, text="status", timeout=110):
         state = ""

@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelData;
@@ -89,6 +90,11 @@ public final class RaidEngine implements AutoCloseable {
 
     public static RaidEngine current() {
         return current;
+    }
+
+    /** A late viewer can start tracking a display before its existing, attackable vehicle. */
+    public static boolean vehicleKnown(Entity passenger, ServerPlayer viewer) {
+        return !(passenger.getVehicle() instanceof RaidBody body) || body.trackedBy(viewer);
     }
 
     public static boolean locked(ServerPlayer player) {

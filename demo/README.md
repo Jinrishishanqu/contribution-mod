@@ -17,16 +17,17 @@
 从仓库根目录生成样本。经济和合作实验从 Java 读取本轮场地、物品价目、主副格、容量和结算规则。历史报告单独留存。
 
 ```powershell
-code/run-gradle.ps1 exportRaidEconomy exportRaidSquads exportRaidWalks --offline
-python -B -X utf8 demo/tools/raid_economy.py --compare iter/data/31-price-delta.json
-python -B -X utf8 demo/tools/raid_economy.py --starters --out iter/data/31-starter.json
-python -B -X utf8 demo/tools/raid_squads.py
+code/run-gradle.ps1 exportRaidEconomy exportRaidSquads exportRaidWalks exportRaidFieldSurvey exportRaidWorkshop exportRaidCounterplay --offline
+python -B -X utf8 demo/tools/raid_economy.py --out code/build/reports/raid/wallet.json --compare code/build/reports/raid/price-delta.json
+python -B -X utf8 demo/tools/raid_economy.py --starters --out code/build/reports/raid/starter.json
+python -B -X utf8 demo/tools/raid_squads.py --out code/build/reports/raid/groups.json
 python -B -X utf8 -m unittest discover -s demo/tests
 ```
 
+- [1.2.0 配对回放](../iter/data/40-wallet.json)从 Java 的 `item` 行读取零件用途。旧样本少一列时需要重新导出。`on-return` 四组假设在有存根或绊索的主格里选最便宜的一件，一半有机会且选择使用。假定仅对这些局增加 0、3、8、15 个百分点的撤离机会，按同一次投骰对比，不填补空格。使用率和效果均待实测。`forgone_value` 只算成功撤离时牺牲的卖价，`direct_saves` 只算当局因假设变化跨过生还门槛的次数。
 - [调价前后](../iter/31-双聚落路线和战备回放.md)覆盖 84 名玩家、728 天、16 个随机种子。区分现金、可售余额和实际留存的纪念品。到访与胜率是假设，不能当作真实玩家表现。
 - [长期个人回放](reports/raid-fields-economy.json)与[同场共享物资回放](reports/raid-fields-squads.json)分开看。后者假设全员成功撤离，研究多人取物上限。
-- `python -B -X utf8 demo/tools/summarize-feedback.py raid-server.zip --out report.md` 汇总已授权导出的本地观测，分开显示成交、物资估值和停机退装。
+- `python -B -X utf8 demo/tools/summarize-feedback.py raid-server.zip --out report.md` 汇总已授权导出的本地观测，分开显示成交、物资估值和停机退装。1.3.0 起另列每种首领和精英的在场、靠近、点名、险情、反制和离场时的击败情况。靠近后撤离率的分母只含进入过 12 格范围的人次。险情包含波及旁人的技能，不能拿来算命中率。旧数据仍可直接汇总。
 
 ## 方块交易所 · 玩家盘（小服 PvP Demo）
 

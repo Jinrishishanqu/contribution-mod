@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1172" viewBox="0 0 1640 1172">
+<title>首领战的八条应对路线</title>
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+<path d="M0 18V0H18" stroke="#fff" stroke-width="1.5" opacity=".66" fill="none"/>
+</pattern></defs>
+<rect width="1640" height="1172" fill="#e4eeeb"/>
+<g font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="17" fill="#153b38">
+<text x="34" y="50" font-size="31" font-weight="bold">首领出招后，脚下怎么走？</text>
+<text x="1606" y="49" text-anchor="end">种子 0  ·  北向上  ·  每格一方块  ·  从空心圆走到实心圆  ·  右上角为蓄力时间</text>
+<rect x="35" y="82" width="18" height="18" rx="3" fill="#1f2430"/>
+<text x="63" y="97">◆ 首领</text>
+<rect x="233" y="82" width="18" height="18" rx="3" fill="#026e5a"/>
+<text x="261" y="97">步行路线</text>
+<rect x="431" y="82" width="18" height="18" rx="3" fill="#f5bd91"/>
+<text x="459" y="97">首招范围</text>
+<rect x="629" y="82" width="18" height="18" rx="3" fill="#bbbae2"/>
+<text x="657" y="97">后续范围</text>
+<rect x="827" y="82" width="18" height="18" rx="3" fill="#ca7b94"/>
+<text x="855" y="97">两招重叠</text>
+<rect x="1025" y="82" width="18" height="18" rx="3" fill="#344a59"/>
+<text x="1053" y="97">墙与高障碍</text>
+<rect x="1223" y="82" width="18" height="18" rx="3" fill="#80919b"/>
+<text x="1251" y="97">排除的地格</text>
+<rect x="1421" y="82" width="18" height="18" rx="3" fill="#96734d"/>
+<text x="1449" y="97">交互位置</text>
+<g transform="translate(32 126)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">分拣中心 · 引车撞墩</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.25 秒</text>
+<text x="22" y="439">沿黑黄车道引它冲向防撞墩。</text>
+<text x="22" y="467">横移两格，等车撞停再近战。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M0 63h144M198 63h144M0 117h54M288 117h54M72 153h18M252 153h18M72 171h18M252 171h18M72 189h18M252 189h18"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 117h18M270 117h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 153h90M162 171h90M162 189h90"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h342M0 27h342M0 45h342M144 63h54M0 81h342M0 99h342M72 117h198M0 135h342M0 153h72M90 153h72M270 153h72M0 171h72M90 171h72M270 171h72M0 189h72M90 189h72M270 189h72M0 207h342M0 225h342M0 243h90M108 243h54M180 243h54M252 243h90M0 261h342M0 279h342M0 297h342M0 315h342M0 333h342"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M243 171L243 153L243 135" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M243 171L243 153L243 135" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="243" cy="171" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="243" cy="135" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(430 126)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">霜港冷库 · 踩回冰面</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.75 秒</text>
+<text x="22" y="439">把冰留在船长够不到的地方。</text>
+<text x="22" y="467">沿干道退远，等它追过冰面。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M54 9h18M90 9h18M234 9h18M270 9h18M54 27h18M270 27h18M54 45h90M198 45h108M288 63h18M288 81h18M36 153h18M288 153h18M90 189h36M216 189h36M90 297h36M216 297h36M36 333h18M288 333h18"/>
+<path fill="none" stroke="#80919b" stroke-width="18" d="M270 63h18M270 81h18"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 153h18M270 153h18M90 243h18M162 243h18M234 243h18M54 333h18M270 333h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 99h18M126 117h90M108 135h126M108 153h126M90 171h162M126 189h90M108 207h126M126 225h90"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h54M72 9h18M108 9h126M252 9h18M288 9h54M0 27h54M72 27h198M288 27h54M0 45h54M144 45h54M306 45h36M0 63h270M306 63h36M0 81h270M306 81h36M0 99h162M180 99h162M0 117h126M216 117h126M0 135h108M234 135h108M0 153h36M72 153h36M234 153h36M306 153h36M0 171h90M252 171h90M0 189h90M252 189h90M0 207h108M234 207h108M0 225h126M216 225h126M0 243h90M108 243h54M180 243h54M252 243h90M0 261h342M0 279h342M0 297h90M126 297h90M252 297h90M0 315h342M0 333h36M72 333h198M306 333h36"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 99L171 81L171 63" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 99L171 81L171 63" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="99" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="171" cy="63" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(828 126)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">熔芯铸造厂 · 拆掉连击</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">3 秒</text>
+<text x="22" y="439">绕背避开火扇。打断能清炉温。</text>
+<text x="22" y="467">先开两泵就能切断连续施法。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M0 99h18M108 99h18M216 99h18M324 99h18M0 117h36M306 117h36M0 135h18M324 135h18M72 153h36M234 153h36M72 171h36M234 171h36M72 315h36M234 315h36M72 333h36M234 333h36"/>
+<path fill="none" stroke="#80919b" stroke-width="18" d="M0 81h36M306 81h36M18 99h36M288 99h36M36 117h18M288 117h18M18 135h36M288 135h36M0 153h36M306 153h36M0 333h36M306 333h36"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 135h18M270 135h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 45h18M108 63h126M126 81h90M90 99h18M126 99h90M234 99h18M108 117h126M126 135h90M144 153h54M162 171h18"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h342M0 27h342M0 45h162M180 45h162M0 63h108M234 63h108M36 81h90M216 81h90M54 99h36M252 99h36M54 117h54M234 117h54M72 135h54M216 135h54M36 153h36M108 153h36M198 153h36M270 153h36M0 171h72M108 171h54M180 171h54M270 171h72M0 189h342M0 207h342M0 225h342M0 243h90M108 243h54M180 243h54M252 243h90M0 261h342M0 279h342M0 297h342M0 315h72M108 315h126M270 315h72M36 333h36M108 333h126M270 333h36"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 117L153 117L153 135L153 153L153 171L153 189" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 117L153 117L153 135L153 153L153 171L153 189" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="153" cy="189" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(1226 126)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">雨冠遗庭 · 回身踩芽</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.75 秒</text>
+<text x="22" y="439">先离开缠根的圆斑。</text>
+<text x="22" y="467">施法后回到原位，潜行压芽。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M108 99h18M216 99h18M108 117h18M216 117h18M108 135h18M216 135h18M72 153h54M216 153h54M72 171h54M216 171h54M18 189h108M216 189h108M18 297h108M216 297h108M72 315h54M216 315h54M72 333h54M216 333h54"/>
+<path fill="none" stroke="#80919b" stroke-width="18" d="M108 81h18M216 81h18M0 171h18M36 171h18M288 171h18M324 171h18M0 189h18M324 189h18M0 297h18M324 297h18M0 315h18M36 315h18M288 315h18M324 315h18"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 135h18M270 135h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 63h18M126 81h90M126 99h90M126 117h90M126 135h90M126 153h90M162 171h18"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h342M0 27h342M0 45h342M0 63h162M180 63h162M0 81h108M234 81h108M0 99h108M234 99h108M0 117h108M234 117h108M0 135h54M72 135h36M234 135h36M288 135h54M0 153h72M270 153h72M18 171h18M54 171h18M126 171h36M180 171h36M270 171h18M306 171h18M126 189h90M0 207h342M0 225h342M0 243h90M108 243h54M180 243h54M252 243h90M0 261h342M0 279h342M126 297h90M18 315h18M54 315h18M126 315h90M270 315h18M306 315h18M0 333h72M126 333h90M270 333h72"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 117L171 99L171 81L171 63L171 45" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 117L171 99L171 81L171 63L171 45" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="171" cy="45" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(32 631)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">余晖王陵 · 穿进内圈</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.25 秒</text>
+<text x="22" y="439">贴近避开日蚀，开面时抢攻。</text>
+<text x="22" y="467">举盾时改近战，或绕到背后射击。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M0 9h144M198 9h144M216 117h18M18 171h36M90 171h18M234 171h18M288 171h36M18 189h36M288 189h36M18 207h36M288 207h36M108 225h18M18 279h36M288 279h36M18 297h36M288 297h36M18 315h36M90 315h18M234 315h18M288 315h36"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 135h18M270 135h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 45h18M108 63h126M90 81h144M72 99h144M54 117h162M252 117h36M72 135h198M54 153h90M198 153h90M108 171h36M198 171h36M54 189h90M198 189h90M54 207h234M54 225h36M126 225h162M126 243h36M180 243h54M252 243h18M108 261h144M108 279h126M162 297h18"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M144 9h54M0 27h342M0 45h162M180 45h162M0 63h108M234 63h108M0 81h90M234 81h108M0 99h72M216 99h126M0 117h54M234 117h18M288 117h54M0 135h54M288 135h54M0 153h54M144 153h54M288 153h54M0 171h18M54 171h36M144 171h54M252 171h36M324 171h18M0 189h18M144 189h54M324 189h18M0 207h18M324 207h18M0 225h54M90 225h18M288 225h54M0 243h90M108 243h18M270 243h72M0 261h108M252 261h90M0 279h18M54 279h54M234 279h54M324 279h18M0 297h18M54 297h108M180 297h108M324 297h18M0 315h18M54 315h36M108 315h126M252 315h36M324 315h18M0 333h342"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 117L171 135L171 153" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 117L171 135L171 153" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="171" cy="153" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(430 631)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">镜潮环宫 · 借潮入环</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.5 秒</text>
+<text x="22" y="439">走进内圈躲两招，或潜行借潮。</text>
+<text x="22" y="467">第二圈到来前贴身或退到七格外。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M36 9h270M18 27h72M252 27h72M18 45h36M288 45h36M0 81h18M324 81h18M72 99h90M180 99h90M0 189h90M252 189h90M0 297h90M252 297h90"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 135h18M270 135h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M162 27h18M144 153h54M144 171h54"/>
+<path fill="none" stroke="#bbbae2" stroke-width="18" d="M54 117h90M198 117h36M72 135h72M198 135h36M54 153h90M198 153h36M36 171h108M198 171h36M288 171h18M90 189h54M198 189h54M54 207h234M54 225h234M72 243h18M108 243h54M180 243h54M252 243h18M90 261h162M108 279h126M162 297h18"/>
+<path fill="none" stroke="#ca7b94" stroke-width="18" d="M162 45h18M162 63h18M162 81h18M162 99h18M144 117h54M234 117h54M144 135h54M234 135h36M234 153h54M234 171h54"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h36M306 9h36M0 27h18M90 27h72M180 27h72M324 27h18M0 45h18M54 45h108M180 45h108M324 45h18M0 63h162M180 63h162M18 81h144M180 81h144M0 99h72M270 99h72M0 117h54M288 117h54M0 135h54M288 135h54M0 153h54M288 153h54M0 171h36M306 171h36M144 189h54M0 207h54M288 207h54M0 225h54M288 225h54M0 243h72M270 243h72M0 261h90M252 261h90M0 279h108M234 279h108M90 297h72M180 297h72M0 315h342M0 333h342"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 117L153 117L153 135L153 153L153 171L153 189" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 117L153 117L153 135L153 153L153 171L153 189" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="153" cy="189" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(828 631)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">绯灯古镇 · 绕墙断灯</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">2.5 秒</text>
+<text x="22" y="439">利用折角屏风挡住自己的身形。</text>
+<text x="22" y="467">保持半秒，追缉中断时再探头。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M126 99h18M18 117h18M90 117h54M306 117h18M90 171h18M234 171h18M198 225h54M198 243h18M90 315h18M234 315h18"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 153h18M270 153h18M90 243h18M162 243h18M234 243h18M54 333h18M270 333h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M126 27h54M126 45h54M126 63h54M144 81h36M144 99h108M54 117h18M144 117h108M54 135h198M126 153h54M126 171h54M126 189h54M126 207h54"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h342M0 27h126M180 27h162M0 45h126M180 45h162M0 63h126M180 63h162M0 81h144M180 81h162M0 99h126M252 99h90M0 117h18M36 117h18M72 117h18M252 117h54M324 117h18M0 135h54M252 135h90M0 153h54M72 153h54M180 153h90M288 153h54M0 171h90M108 171h18M180 171h54M252 171h90M0 189h126M180 189h162M0 207h126M180 207h162M0 225h198M252 225h90M0 243h90M108 243h54M180 243h18M216 243h18M252 243h90M0 261h342M0 279h342M0 297h342M0 315h90M108 315h126M252 315h90M0 333h54M72 333h198M288 333h54"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M153 117L153 99L153 81L135 81" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M153 117L153 99L153 81L135 81" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="153" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="135" cy="81" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<g transform="translate(1226 631)">
+<rect width="383" height="490" rx="10" fill="white"/>
+<text x="22" y="37" font-size="22" font-weight="bold">星轨书库 · 对轴引印</text>
+<text x="360" y="36" text-anchor="end" fill="#526660">3 秒</text>
+<text x="22" y="439">让旧位置与司辰在同一条直线上。</text>
+<text x="22" y="467">移入斜角，让后续十字落空并反噬。</text>
+<g transform="translate(20 58)">
+<path fill="none" stroke="#344a59" stroke-width="18" d="M18 9h18M306 9h18M18 27h18M306 27h18M18 45h18M72 45h18M252 45h18M306 45h18M18 63h18M306 63h18M18 81h18M306 81h18M0 99h144M198 99h144M18 117h18M306 117h18M18 135h18M306 135h18M18 153h18M72 153h18M252 153h18M306 153h18M18 171h18M306 171h18M18 189h18M306 189h18M18 207h18M306 207h18M18 279h18M306 279h18M18 297h18M306 297h18M18 315h18M306 315h18M18 333h18M72 333h18M252 333h18M306 333h18"/>
+<path fill="none" stroke="#80919b" stroke-width="18" d="M54 45h18M90 45h18"/>
+<path fill="none" stroke="#96734d" stroke-width="18" d="M54 135h18M270 135h18M90 243h18M162 243h18M234 243h18"/>
+<path fill="none" stroke="#f5bd91" stroke-width="18" d="M144 9h54M270 117h18M234 153h18M234 171h54"/>
+<path fill="none" stroke="#bbbae2" stroke-width="18" d="M72 117h72M198 117h36M72 135h72M198 135h36M144 189h54M144 207h54"/>
+<path fill="none" stroke="#ca7b94" stroke-width="18" d="M144 27h54M144 45h54M144 63h54M144 81h54M144 99h54M144 117h54M234 117h36M144 135h54M234 135h36M144 153h54M144 171h54"/>
+<path fill="none" stroke="#eef3f1" stroke-width="18" d="M0 9h18M36 9h108M198 9h108M324 9h18M0 27h18M36 27h108M198 27h108M324 27h18M0 45h18M36 45h18M108 45h36M198 45h54M270 45h36M324 45h18M0 63h18M36 63h108M198 63h108M324 63h18M0 81h18M36 81h108M198 81h108M324 81h18M0 117h18M36 117h36M288 117h18M324 117h18M0 135h18M36 135h18M288 135h18M324 135h18M0 153h18M36 153h36M90 153h54M198 153h36M270 153h36M324 153h18M0 171h18M36 171h108M198 171h36M288 171h18M324 171h18M0 189h18M36 189h108M198 189h108M324 189h18M0 207h18M36 207h108M198 207h108M324 207h18M0 225h342M0 243h90M108 243h54M180 243h54M252 243h90M0 261h342M0 279h18M36 279h270M324 279h18M0 297h18M36 297h270M324 297h18M0 315h18M36 315h270M324 315h18M0 333h18M36 333h36M90 333h162M270 333h36M324 333h18"/>
+<rect width="342" height="342" fill="url(#grid)"/>
+<path d="M171 160l11 11-11 11-11-11Z" fill="#1f2430" stroke="#fff" stroke-width="2"/>
+<path d="M171 117L153 117L135 117L135 135L135 153" stroke="white" stroke-width="10" fill="none" stroke-linejoin="round"/>
+<path d="M171 117L153 117L135 117L135 135L135 153" stroke="#026e5a" stroke-width="6" fill="none" stroke-linejoin="round"/>
+<circle cx="171" cy="117" r="7" stroke="#026e5a" stroke-width="4" fill="white"/>
+<circle cx="135" cy="153" r="8" stroke="white" stroke-width="2" fill="#026e5a"/>
+</g></g>
+<text x="34" y="1151">地面投影取自服务器判定，按视线扣除遮挡。示例起点固定，实际战斗会随引怪位置改变。熔芯示例为首轮喷焰，分拣示例从距监工 4.1 格处开始。</text>
+</g></svg>

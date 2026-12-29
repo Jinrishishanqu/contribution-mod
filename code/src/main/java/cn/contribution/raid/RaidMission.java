@@ -49,17 +49,31 @@ public final class RaidMission {
     private static final List<Goods> TROPHIES =
             List.of(Goods.BADGE, Goods.COMPASS, Goods.RECORD, Goods.BLUEPRINT);
     private final Set<Spot> opened = new HashSet<>();
-    private final Set<Spot> excavated = new HashSet<>();
+
+    enum Mining {
+        PICK,
+        PRESSURE
+    }
+
+    private final Map<Spot, Mining> excavated = new HashMap<>();
 
     boolean dig(Site site) {
-        return site != null
-                && site.kind() == Kind.SEAM
-                && map.sites().get(site.at()) == site
-                && excavated.add(site.at());
+        return dig(site, Mining.PICK);
+    }
+
+    boolean dig(Site site, Mining method) {
+        return buried(site) && method != null && excavated.putIfAbsent(site.at(), method) == null;
     }
 
     boolean buried(Site site) {
-        return site.kind() == Kind.SEAM && !excavated.contains(site.at());
+        return site != null
+                && site.kind() == Kind.SEAM
+                && map.sites().get(site.at()) == site
+                && !excavated.containsKey(site.at());
+    }
+
+    Goods assay(Site site) {
+        return buried(site) ? mineral(map.seed(), site.at()) : null;
     }
 
     private static Goods mineral(long seed, Spot p) {
@@ -75,30 +89,79 @@ public final class RaidMission {
     private final RaidLayout map;
     private final RaidObjective objective;
     private int power;
+    private int quietPower;
+
+    boolean alarm(Site site) {
+        return switch (site.kind()) {
+            case POWER -> (quietPower & site.value()) == 0;
+            case CORE -> true;
+            case CACHE -> site.value() == 2;
+            default -> false;
+        };
+    }
+
+    record Estimate(Site site, int sale) {}
+
+    Estimate scan(double x, double z) {
+        Site best = null;
+        int value = -1;
+        double nearest = Double.MAX_VALUE;
+        for (var site : map.sites().values()) {
+            if ((site.kind() != Kind.CACHE && site.kind() != Kind.LOFT)
+                    || site.value() > 1
+                    || searched.containsKey(site.at())) continue;
+            var p = site.at();
+            double distance = p.distance(x, z);
+            if (distance > 80) continue;
+            int sale = RaidCache.estimate(site, sample(site), map.seed());
+            if (sale > value || sale == value && distance < nearest) {
+                best = site;
+                value = sale;
+                nearest = distance;
+            }
+        }
+        return best == null ? null : new Estimate(best, value);
+    }
+
+    /**
+     * Looking up the deterministic original never opens an inventory or starts its reveal timer.
+     */
+    Goods sample(Site site) {
+        return site.role() == RaidLayout.CacheRole.FIELD_KIT
+                ? RaidPart.transport(map.theme())
+                : loot(map.seed(), site.at(), site.value());
+    }
+
     private boolean offline;
     private int alarms;
     private int controls;
     private boolean bossDown;
-    private int elitesDown;
+    final RaidCast cast;
+    private final EnumSet<RaidThreat> defeatedElites = EnumSet.noneOf(RaidThreat.class);
 
+    /** The return value is a single altar unlock edge, not an ordinary hit or a death count. */
     boolean defeated(RaidThreat enemy) {
         if (enemy.theme != map.theme()) throw new IllegalArgumentException("Foreign guardian");
+        if (!cast.contains(enemy)) return false;
         if (enemy.boss()) {
             if (bossDown) return false;
             bossDown = true;
             objective.update(this);
             return true;
         }
-        if (elitesDown >= 2) return false;
-        return ++elitesDown == 2;
+        return defeatedElites.add(enemy) && elitesDown() == 2;
+    }
+
+    boolean down(RaidThreat enemy) {
+        return enemy == cast.boss() ? bossDown : defeatedElites.contains(enemy);
     }
 
     boolean unlocked(Site site) {
-        return site.kind() == Kind.TROPHY && (site.value() == 1 ? bossDown : elitesDown == 2);
+        return site.kind() == Kind.TROPHY && (site.value() == 1 ? bossDown : elitesDown() == 2);
     }
 
     int elitesDown() {
-        return elitesDown;
+        return defeatedElites.size();
     }
 
     boolean bossDown() {
@@ -111,6 +174,7 @@ public final class RaidMission {
 
     public RaidMission(RaidLayout map) {
         this.map = map;
+        cast = RaidCast.draw(map.theme(), map.seed());
         objective = new RaidObjective(map);
         objective.update(this);
     }
@@ -215,6 +279,76 @@ public final class RaidMission {
         private int surveyed;
         private int evacuation;
         private Site gate;
+        private boolean bypass;
+        private Site pausedGate;
+        private int savedTicks, reserve;
+        private int resumed, parts, partsValue;
+
+        void spent(Goods part) {
+            parts++;
+            partsValue += part.sale;
+        }
+
+        int parts() {
+            return parts;
+        }
+
+        int partsValue() {
+            return partsValue;
+        }
+
+        int resumed() {
+            return resumed;
+        }
+
+        boolean bypass() {
+            return bypass;
+        }
+
+        boolean stub() {
+            return reserve > 0 && pausedGate == null;
+        }
+
+        int grace() {
+            return pausedGate == null ? 0 : reserve + 1;
+        }
+
+        boolean prime(RaidPart part) {
+            if (part == RaidPart.BYPASS && !bypass) {
+                bypass = true;
+                return true;
+            }
+            if (part == RaidPart.PASS && reserve == 0 && pausedGate == null && gate == null) {
+                reserve = 100;
+                return true;
+            }
+            return false;
+        }
+
+        // One 100-tick allowance per part. A transient landing must not use up the entire pass.
+        // Exactly 100 ticks off the pad may be followed by an immediate return; tick 101 expires.
+        private void stepAway() {
+            if (gate != null && reserve > 0) {
+                pausedGate = gate;
+                savedTicks = evacuation;
+            }
+            if (pausedGate != null && --reserve < 0) cancel();
+            gate = null;
+            evacuation = 0;
+        }
+
+        private void arrive(Site site) {
+            if (pausedGate == site) {
+                evacuation = savedTicks;
+                pausedGate = null;
+                savedTicks = 0;
+                resumed++;
+            } else if (gate != null || pausedGate != null) {
+                cancel();
+            }
+            gate = site;
+        }
+
         private boolean core;
 
         public Pack(Kit kit) {
@@ -277,6 +411,9 @@ public final class RaidMission {
         }
 
         public void cancel() {
+            if (gate != null || pausedGate != null) reserve = 0;
+            pausedGate = null;
+            savedTicks = 0;
             gate = null;
             evacuation = 0;
         }
@@ -305,11 +442,10 @@ public final class RaidMission {
     /** Coordinates are measured from the middle of the gate's floor tile. */
     public boolean evacuate(Pack pack, Site site, boolean inside) {
         if (!inside || site == null || map.sites().get(site.at()) != site || !enabled(site)) {
-            pack.cancel();
+            pack.stepAway();
             return false;
         }
-        if (pack.gate != site) pack.cancel();
-        pack.gate = site;
+        if (pack.gate != site) pack.arrive(site);
         return ++pack.evacuation >= holdTicks(site);
     }
 
@@ -327,11 +463,17 @@ public final class RaidMission {
                 power |= site.value();
                 objective.update(this);
                 pack.stations++;
-                alarms++;
+                if (pack.bypass) {
+                    quietPower |= site.value();
+                    pack.bypass = false;
+                } else alarms++;
                 opened.add(site.at());
                 return new Find(
                         true,
-                        site.name() + "已通电 · " + map.exit(site.value()).name() + "可撤离 · 增援接近");
+                        site.name()
+                                + "已通电 · "
+                                + map.exit(site.value()).name()
+                                + (alarm(site) ? "可撤离 · 增援接近" : "可撤离 · 旁路接线未触警"));
             }
             case CONTROL -> {
                 controls |= site.value() < 0 ? 1 : 2;
@@ -359,9 +501,9 @@ public final class RaidMission {
     String lockReason(Site site) {
         if (site == null || map.sites().get(site.at()) != site || !RaidCache.searchable(site))
             return "无效容器";
-        if (buried(site)) return "需要探层镐 · 对准深层铜矿长按左键";
+        if (buried(site)) return "持探层镐右键鉴定、长按左键精采，或在携行袋用液压开矿";
         if (site.kind() == Kind.TROPHY && !unlocked(site))
-            return site.value() == 1 ? "先击败本场首领" : "精英已击败 " + elitesDown + "/2 · 在东西电源附近寻找";
+            return site.value() == 1 ? "先击败本场首领" : "精英已击败 " + elitesDown() + "/2 · 在东西电源附近寻找";
         if ((site.kind() == Kind.CORE || site.kind() != Kind.TROPHY && site.value() == 2)
                 && !coreReady()) return "尚未解锁 · " + step();
         return "";
@@ -375,16 +517,18 @@ public final class RaidMission {
                     Goods prize =
                             switch (site.kind()) {
                                 case TROPHY ->
-                                        (site.value() == 1
-                                                        ? RaidThreat.boss(map.theme())
-                                                        : RaidThreat.elite(map.theme()))
-                                                .relic;
+                                        (site.value() == 1 ? cast.boss() : cast.west()).relic;
                                 case SEAM -> mineral(map.seed(), site.at());
                                 case CORE -> coreRelic(map.theme());
-                                case LOFT, CACHE -> loot(map.seed(), site.at(), site.value());
+                                case LOFT, CACHE -> sample(site);
                                 default -> throw new IllegalArgumentException("Not a cache");
                             };
-                    return new RaidCache(site, prize, map.seed(), tick);
+                    return new RaidCache(
+                            site,
+                            prize,
+                            map.seed(),
+                            tick,
+                            excavated.get(site.at()) != Mining.PRESSURE);
                 });
     }
 
@@ -440,9 +584,10 @@ public final class RaidMission {
                     + (g.type == Goods.Type.TOOL ? "，各类物资桶和矿藏也有机会" : "，主控柜也有机会");
         for (var enemy : RaidThreat.values()) {
             if (enemy.relic == g)
-                return enemy.theme.title + (enemy.boss() ? " · 击败首领后取西台" : " · 击败两名精英后取东台");
+                return enemy.theme.title
+                        + (enemy.boss() ? " · 击败" + enemy.title + "后取西台" : " · 击败两名精英后取东台");
         }
-        if (g.mineral()) return "聚落矿藏 · 用探层镐凿开深层铜矿";
+        if (g.mineral()) return "聚落矿藏 · 探层镐或液压开矿";
         if (g == Goods.BLUEPRINT) return "任意场地主控柜";
         for (var theme : RaidLayout.Theme.values())
             if (coreRelic(theme) == g)

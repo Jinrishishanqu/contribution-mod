@@ -24,7 +24,7 @@
       ]
     },
     {
-      "title": "贡献值、任务与行动",
+      "title": "贡献值与任务",
       "items": [
         {
           "page": "account"
@@ -43,9 +43,26 @@
         },
         {
           "page": "tasks"
-        },
+        }
+      ]
+    },
+    {
+      "title": "搜打撤 · 失落工程",
+      "items": [
         {
           "page": "raid"
+        },
+        {
+          "page": "raid-items"
+        },
+        {
+          "page": "raid-foes"
+        },
+        {
+          "page": "raid-records"
+        },
+        {
+          "page": "raid-server"
         }
       ]
     },
@@ -106,9 +123,6 @@
       "items": [
         {
           "page": "items"
-        },
-        {
-          "page": "raid-items"
         },
         {
           "page": "special-items"
@@ -238,6 +252,10 @@
     "checkin",
     "tasks",
     "raid",
+    "raid-items",
+    "raid-foes",
+    "raid-records",
+    "raid-server",
     "mail",
     "events",
     "weekly",
@@ -253,7 +271,6 @@
     "stock-mechanics",
     "swan",
     "items",
-    "raid-items",
     "advancements",
     "resourcepack",
     "interface",
@@ -289,31 +306,38 @@
       "groups": [
         0,
         1,
-        2,
-        3
+        3,
+        4
+      ]
+    },
+    {
+      "label": "搜打撤",
+      "page": "raid",
+      "groups": [
+        2
       ]
     },
     {
       "label": "物品图鉴",
       "page": "items",
       "groups": [
-        4,
-        5
+        5,
+        6
       ]
     },
     {
       "label": "命令手册",
       "page": "commands",
       "groups": [
-        6
+        7
       ]
     },
     {
       "label": "服务器管理",
       "page": "installation",
       "groups": [
-        7,
-        8
+        8,
+        9
       ]
     }
   ]

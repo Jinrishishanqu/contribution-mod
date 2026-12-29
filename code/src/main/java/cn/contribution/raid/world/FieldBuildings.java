@@ -11,19 +11,81 @@ final class FieldBuildings extends MapBrush {
     void build(int x, int z, String name, int index) {
         l.outpost(x, z, name);
         int s = rng.nextBoolean() ? 1 : -1;
-        // The two opposite storage positions also keep the patrol's line of sight through the room.
+        int v = Math.floorMod(index + (int) l.seed(), 3);
         switch (theme) {
-            case DEPOT -> shed(x, z, s);
-            case FROST -> lodge(x, z, s);
-            case FORGE -> furnace(x, z, index);
-            case GROVE -> bower(x, z, s);
-            case DUNE -> mastaba(x, z, s);
-            case REEF -> pavilion(x, z, s);
-            case BLOOM -> shop(x, z, s);
-            case ARCHIVE -> dome(x, z, index);
+            case DEPOT -> {
+                shed(x, z, s);
+                // Pick the loose crate at the open end or cross between the pallets.
+                cache(x + s * (2 + v), z - 6 * s, 0, name + "进货口");
+                box(x - s * 3, 1, z - 2 * s, x - s * 3, 3, z + 2 * s, "waxed_cut_copper");
+                box(x - s * 4, 1, z - 2 * s, x - s * 4, 1, z + 2 * s, "smooth_stone_slab");
+                survey(x - 5 * s, 1, z + (v - 1) * 3, name);
+            }
+            case FROST -> {
+                lodge(x, z, s);
+                // The leeward bin is outside, the other behind the stove.
+                box(x - 4, 0, z + 7 * s, x + 4, 0, z + 9 * s, WOOD);
+                cache(x + s * (2 + v), z + 8 * s, 0, name + "栈桥");
+                box(x - 2 * s, 1, z - 2, x - 2 * s, 3, z + 1, BEAM);
+                survey(x - 4 * s, 1, z + v, name);
+            }
+            case FORGE -> {
+                furnace(x, z, index);
+                cache(x + 2 * s, z + 5, 0, name + "炉脚");
+                // The linked cooling pipe runs under a grated inspection floor.
+                for (int i = -5; i <= 5; i++) {
+                    int h = Math.min(5, i + 6);
+                    for (int k = 0; k <= 1; k++)
+                        at(x + i * s, h, z - (2 + k), "waxed_copper_grate");
+                }
+                box(x + s, 5, z - 3, x + 4 * s, 5, z + 1, "waxed_copper_grate");
+                survey(x + (2 + v) * s, 6, z + 1, name);
+            }
+            case GROVE -> {
+                bower(x, z, s);
+                cache(x + s * (2 + v), z + 4, 0, name + "树根");
+                survey(x - s * (2 + v), 6, z + 2 * s, name);
+            }
+            case DUNE -> {
+                mastaba(x, z, s);
+                cache(x - s * 2, z - 6 * s, 0, name + "供桌");
+                // An offset dogleg on the inside. A white lintel marks the open end.
+                box(x - 3, 1, z + 2 * s, x + 2, 4, z + 2 * s, "cut_sandstone");
+                box(x - 3, 1, z + 2 * s, x - 3, 4, z + 5 * s, "red_sandstone");
+                at(x + 2, 3, z + 2 * s, WARM);
+                survey(x + 1 - v, 1, z + (4 + v) * s, name);
+            }
+            case REEF -> {
+                pavilion(x, z, s);
+                cache(x + 6 * s, z + (v - 1) * 2, 0, name + "外庭");
+                // Two breaks in an inner crescent. Walk the glass lip or traverse the court.
+                for (int k = -3; k <= 3; k++) {
+                    if (k != s * 2) column(x - s * 2, z + k, 3, "dark_prismarine");
+                    at(x - s * 3, 0, z + k, "cyan_stained_glass");
+                    at(x + k, 0, z - 3 * s, "cyan_stained_glass");
+                }
+                survey(x - 4 * s, 1, z + (v - 1) * 2, name);
+            }
+            case BLOOM -> {
+                shop(x, z, s);
+                cache(x - 3 * s, z + 2 * s, 0, name + "铺面");
+                survey(x + (v - 1) * 4, 6, z + 8 * s, name);
+            }
+            case ARCHIVE -> {
+                dome(x, z, index);
+                cache(x + 3 * s, z + 4 * s, 0, name + "借阅");
+                for (int i : SIDES) {
+                    box(x + i * 2, 1, z - 3 * i, x + i * 2, 4, z + i, "bookshelf");
+                    at(x + i * 2, 4, z + i, LIGHT);
+                    box(x + i * 3, 0, z - 3 * i, x + i * 3, 0, z + 3 * i, "smooth_quartz");
+                }
+                survey(x - (4 + v % 2) * s, 1, z + (v - 1) * 3, name);
+            }
         }
-        cache(x + 3 * s, z + 2, 0, name + "物资");
-        cache(x - 3 * s, z - 2, 1, name + "藏匣", RaidLayout.CacheRole.SURVEY);
+    }
+
+    private void survey(int x, int h, int z, String name) {
+        cache(x, h, z, 1, name + (h == 1 ? "藏匣" : "上层藏匣"), RaidLayout.CacheRole.SURVEY);
     }
 
     private void shed(int x, int z, int side) {
@@ -117,9 +179,36 @@ final class FieldBuildings extends MapBrush {
                 box(a, 6, b, a, 6, z, "jungle_planks");
                 at(a, 5, b - k, WARM);
             }
-        bridge(x, z, s > 0, 10, "jungle_planks", s > 0 ? "jungle_fence_ew" : "jungle_fence_ns");
-        // Both ground axes stay open. The stairs cross the short axis above the patrol.
-        for (int i : SIDES) box(x - 5, 5, z + i * 3, x + 5, 5, z + i * 3, "jungle_planks");
+        // At a connected end the deck continues across the plot boundary. Unlinked
+        // ends descend to the ground, so the canopy is traversable in both directions.
+        box(x - 4, 5, z - 4, x + 4, 5, z + 4, "jungle_planks");
+        for (int dx : new int[] {0, 1}) {
+            for (int dir : SIDES) {
+                int a = dx * dir, b = (1 - dx) * dir;
+                boolean linked = false;
+                for (var road : l.streets()) {
+                    var first = road.from();
+                    var last = road.to();
+                    int toward =
+                            first.x() == x && first.z() == z
+                                    ? 1
+                                    : last.x() == x && last.z() == z ? -1 : 0;
+                    if (toward * ((last.x() - first.x()) * a + (last.z() - first.z()) * b) > 0)
+                        linked = true;
+                }
+                for (int i = 5; i <= 10; i++) {
+                    int h = linked ? 5 : Math.min(5, 11 - i);
+                    for (int k = -1; k <= 1; k++) {
+                        at(
+                                x + i * a + k * b,
+                                h,
+                                z + i * b + k * a,
+                                k == 0 && i == 5 ? LIGHT : "jungle_planks");
+                        if (i == 5) at(x + i * a + k * b, h + 1, z + i * b + k * a, null);
+                    }
+                }
+            }
+        }
     }
 
     private void mastaba(int x, int z, int s) {
@@ -210,8 +299,16 @@ final class FieldBuildings extends MapBrush {
         box(x - 8, 12, z, x + 8, 12, z, "polished_blackstone_slab");
         for (int i = -4; i <= 4; i++)
             at(x + i, 5, z - 6 * s, i % 2 == 0 ? "red_wool" : "white_wool");
-        // A climbable goods stair, separate from both open fronts.
-        for (int i = 0; i <= 5; i++) at(x + 7 * s, i + 1, z + 5 * s - i * s, "dark_oak_planks");
+        // Upper galleries join the adjacent shops. Both sides can climb from the alley.
+        for (int k : SIDES) {
+            box(x - 10, 5, z + 7 * k, x + 10, 5, z + 8 * k, "cherry_planks");
+            for (int i : SIDES) {
+                column(x + 6 * i, z + 7 * k, 4, "dark_oak_log");
+                box(x + 9 * i, 5, z + 5 * k, x + 10 * i, 5, z + 7 * k, "cherry_planks");
+                at(x + 10 * i, 5, z + 4 * k, "cherry_planks");
+                for (int h = 1; h <= 5; h++) at(x + 9 * i, h, z + k * h, "dark_oak_planks");
+            }
+        }
     }
 
     private void dome(int x, int z, int index) {

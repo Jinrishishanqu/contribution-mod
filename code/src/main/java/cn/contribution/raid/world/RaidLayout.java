@@ -93,14 +93,14 @@ public final class RaidLayout {
 
         public String effect() {
             return switch (this) {
-                case DEPOT -> "在本侧黄黑输送带上疾行";
+                case DEPOT -> "在本侧黄黑输送带和黄陶货轨上疾行";
                 case FROST -> "停用本侧冰面迟缓区域";
-                case FORGE -> "冷却本侧全部地面岩浆块";
+                case FORGE -> "冷却本侧岩浆，启泵减慢蓄热，双泵切断连击";
                 case GROVE -> "本侧跳跃增强并缓降，电源在树桥上";
-                case DUNE -> "开启本侧陵墙的金色暗门";
+                case DUNE -> "打开本侧陵墙和外廊的金门";
                 case REEF -> "本侧蓝玻璃潮道由减速转为加速";
                 case BLOOM -> "本侧巷道内的近处守卫间歇发光";
-                case ARCHIVE -> "给本侧未搜的地面物资桶点亮索引灯";
+                case ARCHIVE -> "给本侧未搜的物资桶点亮索引灯";
             };
         }
 
@@ -155,7 +155,8 @@ public final class RaidLayout {
         PATROL,
         TRANSPORT,
         SURVEY,
-        COLLECTION
+        COLLECTION,
+        FIELD_KIT
     }
 
     public record Site(Spot at, Kind kind, String name, int value, int height, CacheRole role) {
@@ -182,11 +183,61 @@ public final class RaidLayout {
         }
 
         public boolean outdoorCache() {
-            return patrolCache() || role == CacheRole.TRANSPORT;
+            return patrolCache() || role == CacheRole.TRANSPORT || role == CacheRole.FIELD_KIT;
         }
     }
 
     public record Sector(Spot at, String name) {}
+
+    public record Link(Spot from, Spot to) {
+        public Link {
+            if ((from.x() == to.x()) == (from.z() == to.z()))
+                throw new IllegalArgumentException("Expected an axial street");
+        }
+
+        public boolean horizontal() {
+            return from.z() == to.z();
+        }
+
+        public int length() {
+            return Math.abs(to.x() - from.x()) + Math.abs(to.z() - from.z());
+        }
+
+        public Spot along(int distance) {
+            return from.plus(
+                    distance * Integer.signum(to.x() - from.x()),
+                    distance * Integer.signum(to.z() - from.z()));
+        }
+    }
+
+    private final List<Link> streets = new ArrayList<>();
+    private final Map<Spot, Spot> folds = new LinkedHashMap<>();
+    private final List<Spot> seals = new ArrayList<>();
+
+    void connect(Link link) {
+        streets.add(link);
+    }
+
+    void fold(Spot a, Spot b) {
+        folds.put(a, b);
+        folds.put(b, a);
+    }
+
+    void seal(Spot a) {
+        seals.add(a);
+    }
+
+    public List<Link> streets() {
+        return Collections.unmodifiableList(streets);
+    }
+
+    public Map<Spot, Spot> folds() {
+        return Collections.unmodifiableMap(folds);
+    }
+
+    public List<Spot> seals() {
+        return Collections.unmodifiableList(seals);
+    }
 
     private final java.util.Set<Spot> pads = new java.util.LinkedHashSet<>();
 
@@ -309,6 +360,7 @@ public final class RaidLayout {
         // The outer pass adds independent routes, settlements and opportunities to extract.
         l.trophy(1, "首领遗物");
         l.trophy(2, "精英遗物");
+        EncounterGround.build(l);
         new FieldBuilder(result).build(l);
         ExitBeacons.place(result);
         FieldFixtures.place(result);
@@ -390,14 +442,34 @@ public final class RaidLayout {
         int inner = Math.min(6, players + 1);
         var patrol = new ArrayList<Spot>(posts.subList(2, 2 + inner));
         int wanted = 3 + 2 * players;
-        for (var site : outposts) {
-            Spot p = site.at();
-            if (exit(0).at().distance(p.x, p.z) < 22) continue;
-            if (contested.stream().anyMatch(drop -> drop.distance(p.x, p.z) < 28)) continue;
+        // Connected streets are built first. Using that order concentrated all solo patrols
+        // on the first street and placed guards directly on every northern archive portal.
+        var candidates = new ArrayList<>(outposts);
+        var rng = new Random(seed ^ 0x5E471E5BL);
+        Collections.shuffle(candidates, rng);
+        for (var site : candidates) {
+            var p = site.at();
+            if (folds.containsKey(p)) {
+                // Watch the doorway. Only living entities actually on a pad should block it.
+                int dz = rng.nextBoolean() ? 8 : -8;
+                p = p.plus(0, dz);
+                if (!safeHome(p)) p = site.at().plus(0, -dz);
+            }
+            if (!safeHome(p)) continue;
             patrol.add(p);
             if (patrol.size() >= wanted) break;
         }
         return List.copyOf(patrol);
+    }
+
+    private boolean safeHome(Spot p) {
+        if (sites.containsKey(p)
+                || pads.contains(p)
+                || material(p.x, 1, p.z) != null
+                || material(p.x, 2, p.z) != null) return false;
+        if (exit(0).at().distance(p.x, p.z) < 22) return false;
+        for (var drop : contested) if (drop.distance(p.x, p.z) < 28) return false;
+        return true;
     }
 
     public String region(double x, double z) {

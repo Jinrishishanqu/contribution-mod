@@ -38,7 +38,9 @@ final class FieldBuilder extends MapBrush {
         for (var p : List.of(plan.west(), plan.east())) grid.claim(p, 17);
 
         var towns = new ArrayList<Spot>(OUTPOSTS);
-        for (int i = 0; i < OUTPOSTS; i++) {
+        var districts = new FieldDistricts(l);
+        districts.reserve(grid, towns, centers);
+        while (towns.size() < OUTPOSTS) {
             var point = grid.settlement(rng, centers);
             grid.claim(point, 11);
             centers.add(point);
@@ -47,8 +49,10 @@ final class FieldBuilder extends MapBrush {
 
         var terrain = new FieldTerrain(l, grid);
         terrain.build();
+        districts.build();
         l.placeLandmark(landmark);
-        for (var p : plan.drops()) landing(p);
+        var arrivals = new FieldArrivals(l, rng);
+        for (int i = 0; i < plan.drops().size(); i++) arrivals.build(plan.drops().get(i), i);
         for (int side : SIDES) station(side, side < 0 ? plan.west() : plan.east());
         var names = new ArrayList<>(names());
         Collections.shuffle(names, rng);
@@ -73,32 +77,6 @@ final class FieldBuilder extends MapBrush {
                     case ARCHIVE -> "航历馆 新月厅 时计室 天文台 铭文馆 光谱所 守夜堂 古地图馆 星沙馆 天琴厅 缺页馆 借阅室";
                 };
         return List.of(names.split(" "));
-    }
-
-    // Every approach has a short scavenging line. No station or exit sits in a deployment pad.
-    private void landing(Spot p) {
-        int dx = p.x() > 0 ? -1 : 1, dz = p.z() > 0 ? -1 : 1;
-        int x = p.x() + dx * 13, z = p.z() + dz * 11;
-        for (int i = -3; i <= 3; i++) {
-            at(x + i, 0, z, theme.paint);
-            at(x, 0, z + i, theme.paint);
-            if (i % 3 == 0) at(x + i, 4, z, theme.wall);
-        }
-        for (int s : SIDES) {
-            lamp(x + s * 4, z, 5, theme.wall);
-            box(x + s * 4, 1, z - 2, x + s * 4, 1, z + 2, theme.wall);
-        }
-        box(x - 4, 4, z - 1, x + 4, 4, z + 1, theme.wall);
-        box(x - 2, 4, z, x + 2, 4, z, theme.paint);
-        at(x, 3, z, LIGHT);
-        supply(x - 2 * dx, z - 2 * dz, CacheRole.PATROL, "前哨巡检箱");
-        supply(x + 2 * dx, z + 5 * dz, CacheRole.TRANSPORT, "前哨运输箱");
-    }
-
-    private void supply(int x, int z, CacheRole role, String name) {
-        at(x, 0, z, "white_concrete");
-        at(x, 1, z, "barrel");
-        l.site(new Site(new Spot(x, z), Kind.CACHE, name, 0, 1, role));
     }
 
     private void station(int s, Spot p) {

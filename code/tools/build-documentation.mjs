@@ -7,6 +7,7 @@ import { gameContent } from './wiki/wiki-game-content.mjs';
 import { appendRaidFields, appendRaidTables } from './raid/raid-catalog.mjs';
 import { layout } from './wiki/wiki-layout.mjs';
 import { loadAtlas, atlasRenderer } from './wiki/wiki-atlas.mjs';
+import { serverKit } from './wiki/raid-server-kit.mjs';
 import { writeSite, searchIndex } from './wiki/wiki-site.mjs';
 import { loadMedia, mediaRenderer } from './wiki/wiki-media.mjs';
 import { loadEditorial, verifyEditorial } from './wiki/wiki-editorial.mjs';
@@ -23,12 +24,12 @@ const art = mediaRenderer(media);
 const game = await gameContent(root);
 wiki.pages.push(...game.pages);
 appendRaidTables(root, wiki.pages.find(page => page.id === 'raid-items'));
-appendRaidFields(root, wiki.pages.find(page => page.id === 'raid'));
+appendRaidFields(root, wiki.pages.find(page => page.id === 'raid'), wiki.pages.find(page => page.id === 'raid-foes'), wiki.pages.find(page => page.id === 'raid-records'));
 const overview = await loadAtlas(root, wiki, exported.commands);
 editorial.facts.features = [
   ['使用入口', '`/contribution`'],
   ['功能分类', `${overview.groups} 组 · ${overview.entries} 项`],
-  ['游戏实拍', `${overview.images} 张 · ${overview.width} × ${overview.height}`],
+  ['游戏实拍', `${overview.images} 张 · 最大化窗口`],
 ];
 verifyEditorial(wiki, editorial);
 if (new Set(wiki.pages.map(page => page.id)).size !== wiki.pages.length || wiki.pages.some(page => !/^[a-z0-9-]+$/.test(page.id))) {
@@ -182,7 +183,9 @@ const inline = (value) => {
       if (!pageIds.has(target)) throw new Error(`Wiki link points at unknown page: ${target}`);
       return `<a class="wikilink" href="#${target}">${label}</a>`;
     }
-    if (target !== 'commands.xlsx' && !/^assets\/images\/dialogs\/[a-z0-9-]+\.png$/.test(target))
+    if (/^assets\/images\/raid\/[a-z]+\.webp$/.test(target))
+      return `<a class="wikilink raid-clip" href="${target}">${label}</a>`;
+    if (!['commands.xlsx','raid-server-kit.zip','raid-items.xlsx'].includes(target) && !/^assets\/images\/dialogs\/[a-z0-9-]+\.png$/.test(target))
       throw new Error('Unexpected Wiki file link: ' + target);
     return `<a class="wikilink" href="${target}">${label}</a>`;
   });
@@ -209,12 +212,17 @@ const renderBlock = (block) => {
     case 'routes': return atlas.routes(block);
     case 'modules': return atlas.modules(block);
     case 'captures': return atlas.captures(block);
+    case 'raidMap': {
+      if (!['36-districts.svg','39-arenas.svg'].includes(block.file)) throw new Error('Unexpected raid map');
+      const src = 'assets/images/raid/' + block.file;
+      return `<figure class="raid-map"><a href="${src}"><img loading="lazy" src="${src}" alt="${escape(block.label)}"></a><figcaption>${escape(block.label)} · 点击查看大图</figcaption></figure>`;
+    }
     case 'illustration': return `<figure class="entry-illustration">${art.image(block.key, block.label)}<figcaption>${inline(block.text)}</figcaption></figure>`;
     case 'recipe': return art.recipe(block);
     case 'p':
       return `<p>${inline(block.text)}</p>`;
     case 'code':
-      return `<pre class="code"${block.language ? ` data-language="${escape(block.language)}"` : ''}><code>${escape(block.text)}</code></pre>`;
+      return (block.template ? `<p class="template"><code>${escape(block.template)}</code></p>` : '') + `<pre class="code"${block.language ? ` data-language="${escape(block.language)}"` : ''}><code>${escape(block.text)}</code></pre>`;
     case 'formula':
       return `<div class="formula">${math(block.text)}</div>`;
     case 'figure':
@@ -223,7 +231,23 @@ const renderBlock = (block) => {
       return `<${block.ordered ? 'ol' : 'ul'}>${block.items.map((item) => `<li>${inline(item)}</li>`).join('')}</${block.ordered ? 'ol' : 'ul'}>`;
     case 'table': {
       const head = block.columns.map((column) => `<th scope="col">${inline(column)}</th>`).join('');
-      const body = block.rows.map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('\n');
+      const body = block.rows.map((row, i) => {
+        const cellHtml = row.map((cell, j) => {
+          if (!block.sheet || j !== 0) return `<td>${inline(cell)}</td>`;
+          const {kind, unit, width, height} = block.sheet, {x, y} = block.icons[i];
+          // Keep titles and names intact when a narrow desktop column needs two lines.
+          const label = kind === 'foes'
+            ? cell.split(' · ').map((term, n, words) => `<span class="raid-word">${inline(term)}${n + 1 < words.length ? ' ·' : ''}</span>`).join(' ')
+            : inline(cell);
+          const subtitle = block.subtitles ? `<small>${inline(block.subtitles[i])}</small>` : '';
+          return `<td class="raid-name"><div class="raid-label ${kind}">
+            <span class="raid-tile" style="width:${unit*2}px;height:${unit*2}px">
+              <img loading="lazy" decoding="async" width="${width*2}" height="${height*2}" style="left:-${x*2}px;top:-${y*2}px"
+                src="assets/images/atlas/raid-${kind}.png" alt="${escape(cell)}">
+            </span><span>${label}${subtitle}</span></div></td>`;
+        });
+        return `<tr>${cellHtml.join('')}</tr>`;
+      }).join('\n');
       return `<div class="table-wrap"><table class="wikitable">\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table></div>`;
     }
     case 'callout': {
@@ -488,7 +512,9 @@ const validateHtml = (document) => {
   if (problems.length > 0) throw new Error(`Generated wiki.html failed validation:\n- ${problems.join('\n- ')}`);
 };
 
-const compatibilityHtml = html.replaceAll('assets/images/', '../docs/assets/images/');
+const compatibilityHtml = html.replaceAll('assets/images/', '../docs/assets/images/')
+  .replaceAll('href="raid-server-kit.zip"', 'href="../docs/raid-server-kit.zip"')
+  .replaceAll('href="raid-items.xlsx"', 'href="../docs/raid-items.xlsx"');
 validateHtml(compatibilityHtml);
 await fs.writeFile(path.join(output, 'wiki.html'), compatibilityHtml);
 
@@ -552,6 +578,7 @@ try { await fs.rename(path.join(output, 'commands.xlsx.inspect.ndjson'), path.jo
 catch (error) { if (error.code !== 'ENOENT') throw error; }
 const hashes = {};
 for (const file of ['wiki.html', 'commands.xlsx']) hashes[file] = crypto.createHash('sha256').update(await fs.readFile(path.join(output, file))).digest('hex');
-const websiteFiles = await writeSite(root, wiki, renderedPages, navSidebar(), exported.version);
+const kit = await serverKit(pageById.get('raid-server'), exported.version, renderBlock, escape);
+const websiteFiles = await writeSite(root, wiki, renderedPages, navSidebar(), exported.version, kit);
 await fs.writeFile(path.join(output, 'manifest.json'), JSON.stringify({ version: exported.version, sourceDigest: exported.sourceDigest, commandCount: rows.length, files: hashes, websiteFiles }, null, 2) + '\n');
 console.log(`DOCUMENTATION_GENERATED: ${rows.length} routes, ${wiki.pages.length} wiki pages, two sheets, HTML/XLSX and checksummed manifest`);

@@ -30,7 +30,8 @@ class Trial:
         current = c.until(lambda t: bool(locate(t)), "read", 12)
         slot = locate(current)[-1]
         time.sleep(0.42)
-        c.input(f"slot {slot} PICKUP")
+        accepted = c.input(f"pick {slot} {name}")
+        assert not accepted.startswith("stale "), accepted
         if title:
             c.visible(title, 18)
         time.sleep(0.32)
@@ -173,6 +174,9 @@ class Trial:
         assert "copper_ore" in c.input("peek " + pos)
         self.select(3)
         self.aim(x, z)
+        c.input("interact")
+        label = c.until(lambda t: t.startswith("鉴定 · "), "overlay", 8)
+        assert "探层镐" in c.input("read") and "copper_ore" in c.input("peek "+pos)
         c.picture("vein")
         assert c.input("dig") == "true " + pos
         c.until(lambda s: "barrel" in s, "peek " + pos, 10)
@@ -181,10 +185,12 @@ class Trial:
         c.input("block " + pos)
         c.visible("搜寻 · ", 14)
         time.sleep(1)
+        assert any(row.startswith("12 1 ") for row in c.input("read").splitlines())
         c.picture("mineral")
         name = quick(c)
         assert name in ("琥珀萤火", "岁轮玉髓", "虹阶晶簇", "螺纹菊石")
-        print("MINE PASS", name, flush=True)
+        assert name in label
+        print("ASSAY AND MINE PASS", label, name, flush=True)
         return name
 
     def install(self, slot, item, material, wait):

@@ -261,6 +261,36 @@ tasks.register('exportRaidWalks', JavaExec) {
     args layout.buildDirectory.dir('reports/raid').get().asFile.absolutePath
 }
 
+tasks.register('exportRaidFieldSurvey', JavaExec) {
+    group = 'verification'
+    description = 'Sample all six drops and twelve settlements on a fixed set of paired maps.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidFieldSurvey'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.file('reports/raid/field-survey.csv').get().asFile.absolutePath
+}
+
+tasks.register('exportRaidWorkshop', JavaExec) {
+    group = 'verification'
+    description = 'Compare stock, field uses and seam values on the same real loot rolls.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidWorkshopSamples'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.file('reports/raid/workshop.csv').get().asFile.absolutePath
+}
+
+tasks.register('exportRaidCounterplay', JavaExec) {
+    group = 'verification'
+    description = 'Trace walkable opening responses and counterplay setups from actual boss arenas.'
+    dependsOn tasks.testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'cn.contribution.raid.RaidCounterplaySamples'
+    maxHeapSize = '256m'
+    args layout.buildDirectory.dir('reports/raid').get().asFile.absolutePath
+}
+
 tasks.register('exportRaidEconomy', JavaExec) {
     group = 'verification'
     description = 'Replay representative successful expeditions for the small-server simulation.'

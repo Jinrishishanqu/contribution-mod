@@ -8,6 +8,7 @@ import cn.contribution.database.DatabaseState;
 import cn.contribution.raid.RaidRun.Outcome;
 import cn.contribution.raid.RaidRun.Report;
 import cn.contribution.raid.RaidStore.Action;
+import cn.contribution.raid.world.RaidLayout;
 import cn.contribution.telemetry.Telemetry;
 
 import com.google.gson.JsonParser;
@@ -40,6 +41,7 @@ public final class RaidStoreChecks {
     }
 
     private static void verifyObservations(Path path) throws Exception {
+        int encounters = 0, totalCounters = 0;
         int orders = 0, results = 0, delta = 0, first = 0, lost = 0, interruptions = 0, paired = 0;
         try (var zip = new java.util.zip.ZipFile(path.toFile())) {
             for (var entry : zip.stream().filter(e -> e.getName().endsWith(".jsonl")).toList()) {
@@ -65,8 +67,41 @@ public final class RaidStoreChecks {
                             orders++;
                             delta += row.get("delta").getAsInt();
                         }
+                        case "raid_encounter" -> {
+                            encounters++;
+                            var cast = RaidCast.draw(RaidLayout.Theme.DEPOT, 54);
+                            check(
+                                    row.get("boss").getAsString().equals(cast.boss().key())
+                                            && row.get("west")
+                                                    .getAsString()
+                                                    .equals(cast.west().key())
+                                            && row.get("east")
+                                                    .getAsString()
+                                                    .equals(cast.east().key())
+                                            && row.get("party").getAsInt() == 2
+                                            && row.get("outcome").getAsString().equals("EXTRACTED")
+                                            && row.get("boss_near").getAsBoolean()
+                                            && row.get("boss_targets").getAsInt() == 2
+                                            && row.get("boss_counters").getAsInt() == 1
+                                            && row.get("boss_exposed").getAsInt() == 1
+                                            && !row.get("boss_down").getAsBoolean()
+                                            && row.get("west_down").getAsBoolean()
+                                            && !row.get("east_near").getAsBoolean()
+                                            && !row.get("east_down").getAsBoolean(),
+                                    "snapshot at personal exit");
+                        }
                         case "raid_result" -> {
+                            totalCounters += row.get("counters").getAsInt();
                             results++;
+                            for (var field :
+                                    java.util.List.of(
+                                            "parts",
+                                            "parts_value",
+                                            "resumes",
+                                            "folds",
+                                            "surveyed",
+                                            "maneuvers"))
+                                check(row.get(field).getAsInt() == 0, "no fabricated raid actions");
                             delta += row.get("earned").getAsInt();
                             first += row.get("first_bonus").getAsInt();
                             lost += row.get("lost_value").getAsInt();
@@ -84,6 +119,8 @@ public final class RaidStoreChecks {
         check(
                 orders == 4
                         && results == 5
+                        && encounters == 1
+                        && totalCounters == 1
                         && delta == 555
                         && first == 160
                         && lost == Goods.SPARK.price
@@ -100,8 +137,8 @@ public final class RaidStoreChecks {
                         + " lost="
                         + lost);
         System.out.println(
-                "RAID_OBSERVATION_PASS: 4 orders, 5 personal results, +555, no duplicate, rejection"
-                        + " or rollback");
+                "RAID_OBSERVATION_PASS: 4 orders, 5 personal results, 1 frozen encounter, +555, no"
+                        + " duplicate, rejection or rollback");
     }
 
     private static final Clock SUNDAY =
@@ -196,8 +233,27 @@ public final class RaidStoreChecks {
                         Set.of(),
                         80,
                         "铁路撤离");
-        var first = next.settle(a, run.id(), report, RaidObservation.UNAVAILABLE);
-        var second = next.settle(a, run.id(), report, RaidObservation.UNAVAILABLE);
+        var mission = new RaidMission(RaidLayout.create(RaidLayout.Theme.DEPOT, run.seed()));
+        var member = new RaidSession.Runner(null, start.members().get(a), null, mission.cast);
+        member.initialRoute = RaidRoute.CORE;
+        var boss = mission.cast.boss();
+        var tally = member.encounters;
+        if (tally != null) {
+            tally.approach(boss);
+            tally.target(boss);
+            tally.expose(boss);
+            tally.target(boss);
+            tally.counter(boss);
+            member.counters++;
+        }
+        mission.defeated(mission.cast.west());
+        var snapshot = RaidObservation.capture(member, 620, mission);
+        // Other players may defeat the rest while the database is still settling this member.
+        mission.defeated(mission.cast.east());
+        mission.defeated(boss);
+        if (tally != null) tally.target(boss);
+        var first = next.settle(a, run.id(), report, snapshot);
+        var second = next.settle(a, run.id(), report, snapshot);
         check(first.join().result().ok() != second.join().result().ok(), "exclusive settlement");
         for (var claim : List.of(first.join(), second.join())) {
             check(claim.earned() == (claim.result().ok() ? 240 : 0), "committed receipt only");

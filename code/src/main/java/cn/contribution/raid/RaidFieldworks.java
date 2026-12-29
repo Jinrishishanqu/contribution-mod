@@ -81,12 +81,42 @@ final class RaidFieldworks implements AutoCloseable {
                 && state.is(Blocks.DEEPSLATE_COPPER_ORE)
                 && game.mission.buried(site)
                 && game.belt.spend(m, Goods.BORER)) {
-            if (!game.mission.dig(site)) throw new IllegalStateException("Vein already opened");
-            ground.replace(point, 1, "barrel");
-            game.guards.investigate(m, true);
-            game.navigate(m, site);
-            game.message(m, "矿藏已露出 · 打开木桶取出物品");
+            excavate(m, site, RaidMission.Mining.PICK);
         }
+    }
+
+    void assay(Runner m, Site site) {
+        var pos = game.ground.pos(site.at(), 1);
+        if (!visible(m.player, pos)
+                || !game.engine.level.getBlockState(pos).is(Blocks.DEEPSLATE_COPPER_ORE)) return;
+        Goods mineral = game.mission.assay(site);
+        if (mineral != null)
+            game.message(m, "鉴定 · " + mineral.title + " · 可售 " + mineral.sale + " · 长按左键保留副格");
+    }
+
+    Runnable pressureDrill(Runner m) {
+        for (var site : game.ground.layout().sites().values()) {
+            if (!game.mission.buried(site)) continue;
+            var pos = game.ground.pos(site.at(), 1);
+            if (!visible(m.player, pos)
+                    || !game.engine.level.getBlockState(pos).is(Blocks.DEEPSLATE_COPPER_ORE))
+                continue;
+            return () -> {
+                excavate(m, site, RaidMission.Mining.PRESSURE);
+                RaidCombat.effect(m.player, net.minecraft.world.effect.MobEffects.GLOWING, 120, 0);
+            };
+        }
+        game.message(m, "走到可见的深层铜矿旁 · 零件未消耗");
+        return null;
+    }
+
+    private void excavate(Runner m, Site site, RaidMission.Mining method) {
+        if (!game.mission.dig(site, method)) throw new IllegalStateException("Vein already opened");
+        game.ground.replace(site.at(), 1, "barrel");
+        boolean rough = method == RaidMission.Mining.PRESSURE;
+        if (rough) game.guards.investigate(m, true);
+        game.navigate(m, site);
+        game.message(m, rough ? "液压破矿 · 副格损毁，发光 6 秒 · 开桶取矿" : "精采完成 · 开桶取矿和额外物资");
     }
 
     boolean remove(Runner m, Site site) {

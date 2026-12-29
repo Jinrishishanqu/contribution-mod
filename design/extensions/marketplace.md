@@ -157,10 +157,10 @@ V24 在 `shop_offer` 增加唯一的 `cosmetic_key`。商品锁在快照读取�
 
 上架及编辑物品使用 26.3 原版 ItemArgument/ItemParser，与 /item ... with <物品> 的物品参数相同；不自行拆分 JSON/NBT。支持附魔、自定义名称、属性、模型、药水、耐久、自定义数据以及 !组件 删除默认组件。数量独立由每份数量字段定义，不在物品定义中混入 count。完整定义最多 2048 个字符；未知组件、无效组件值及尾随内容会被原版解析器拒绝。
 
-可以在命令中直接设置名称和附魔。
+为系统物品指定本名时使用 `minecraft:item_name`。这样名称默认不倾斜，玩家仍能用铁砧另起名字。管理员明确指定的 `minecraft:custom_name` 优先显示。购买和补发会保留原物品定义。下例同时设置本名与附魔。
 
 ```text
-/shop admin put item minecraft:diamond_sword[minecraft:custom_name={text:'荣誉剑'},minecraft:enchantments={'minecraft:unbreaking':3}] "荣誉剑" 1 100 纪念装备
+/shop admin put item minecraft:diamond_sword[minecraft:item_name={text:'荣誉剑'},minecraft:enchantments={'minecraft:unbreaking':3}] "荣誉剑" 1 100 纪念装备
 ```
 
 数据库仍保留纯注册表 ID 用于查询，并另存完整定义。购买实物时将完整定义拷贝到待发记录，与扣款在同一事务内完成；之后编辑或下架商品不会改变已付款的物品。交付在服务器主线程用当前注册表解析一次，按组件指定的最大堆叠数拆分副本，保留全部组件。跨服须安装相同注册项、数据包与模组；解析失败不发出普通物品替代，也不丢弃待发记录，记录警告留待管理员排查。旧活动奖励和旧待发记录仍支持普通物品 ID。

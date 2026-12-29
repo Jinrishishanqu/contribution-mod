@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="先看路线，再对照动作。这里收录 8 张地图的布局示意、24 段首领出招实录，以及本地联机测试的结果和限制。"><title>地图与首领实录 · 贡献值维基 1.3.0</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="raid-records"><a class="skip-link" href="#raid-records">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>搜打撤 · 失落工程<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="raid.html#raid" data-page="raid">搜打撤</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
+<a href="#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="raid-records" data-page-title="地图与首领实录">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>搜打撤 · 失落工程</div>
+        <h1>地图与首领实录</h1>
+        <div class="prose">
+          <p class="lead">先看路线，再对照动作。这里收录 8 张地图的布局示意、24 段首领出招实录，以及本地联机测试的结果和限制。</p>
+          <dl class="facts"><div><dt>首领实录</dt><dd>24 段</dd></div><div><dt>完整样本</dt><dd>32 局</dd></div><div><dt>记录版本</dt><dd>1.3.0</dd></div><div><dt>逐招对照</dt><dd><a class="wikilink" href="raid-foes.html#raid-foes">敌人图鉴</a></dd></div></dl>
+          <details class="small-toc"><summary>本页目录</summary><a href="#raid-records-read">如何使用这份记录</a><a href="#raid-records-maps">聚落与核心区怎么走</a><a href="#raid-records-clips">按地图看首领动作</a><a href="#raid-records-sample">这些数字能说明什么</a><a href="#raid-records-network">跨服联机复核</a><a href="#raid-records-timing">本机耗时与反馈方法</a></details>
+
+          <section class="wiki-section" id="raid-records-read">
+<h2>如何使用这份记录</h2>
+<p>第一次玩先看<a class="wikilink" href="raid.html#raid">首局路线</a>。查敌人的攻击范围、打断条件和遗物，请对照<a class="wikilink" href="raid-foes.html#raid-foes">敌人图鉴</a>。查看物资价格、使用效果和搜获概率，请打开<a class="wikilink" href="raid-items.html#raid-items">物资图鉴</a>或<a class="wikilink" href="raid-items.xlsx">下载物品设计表</a>。</p>
+<p><strong>点首领名播放</strong>，用左右方向键换片，按 <code>Esc</code> 关闭。动图只在打开时加载。先观察它抬起了哪个部位，再看脚下哪块区域亮起，最后找收招后能贴近的时间。录像里有连招，第一下结束就回头可能撞上第二下。</p>
+<p>所有片段都来自 1.3.0 最大化测试窗口。7 段第一人称、14 段固定机位、3 段第三人称，合计 1,900 帧，采样跨度约 136 秒。第二阶段的片段从半血以下开始。网页动图经过缩小，完整版试玩包里可逐帧检查。录制时指定对手、阶段并使用抗性，不能根据画面估算实际伤害。</p>
+</section>
+<section class="wiki-section" id="raid-records-maps">
+<h2>聚落与核心区怎么走</h2>
+<p><strong>看大图找退路。</strong> 对比道路、断面和聚落间的横向连接。先找从落点通向常开口的路线，再选途中要搜的房间。通电能缩短撤离读秒，但不值得为此错过最后一个出口。</p>
+<figure class="raid-map"><a href="assets/images/raid/36-districts.svg"><img loading="lazy" src="assets/images/raid/36-districts.svg" alt="八张地图的障碍和聚落交通示意"></a><figcaption>八张地图的障碍和聚落交通示意 · 点击查看大图</figcaption></figure>
+<p><strong>看小图选掩体。</strong> 在核心区先看墙、缺口和绕行空间，再决定从哪里切入。首领对应西台，两名精英对应东台。两台都要开桶取物，再撤离。示意图取自第 36 和 39 轮的固定样本，实际地形、机关和本局阵容以游戏内简报为准。</p>
+<figure class="raid-map"><a href="assets/images/raid/39-arenas.svg"><img loading="lazy" src="assets/images/raid/39-arenas.svg" alt="八个核心战区的通道与掩体示意"></a><figcaption>八个核心战区的通道与掩体示意 · 点击查看大图</figcaption></figure>
+</section>
+<section class="wiki-section" id="raid-records-clips">
+<h2>按地图看首领动作</h2>
+<p>表里写的是这段实录中观察到的顺序。带「独立包」的片段只加载资源包和测试输入驱动，未安装本模组。带「模组」的片段使用模组客户端。每张图的 3 位首领中，每局只会出现一位。</p>
+<section class="entry-section"><h3>分拣中心</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/foreman.webp">总控 · 监工</a></td><td>卸货冲击 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 模组 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/gantry.webp">悬吊蟹 · 千钧</a></td><td>落钩 · 蓄力 / 砧压 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/dynamo.webp">磁轨 · 双极</a></td><td>磁通 · 蓄力 / 极性反转 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>霜港冷库</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/admiral.webp">霜港 · 末航船长</a></td><td>急冻 · 蓄力 / 收招 · 破绽 / 踏冰封冻 · 破绽</td><td>固定机位 · 模组 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/iceclaw.webp">冰峡 · 对开钳</a></td><td>合钳 · 蓄力 / 冰鳌 · 蓄力 / 收招 · 破绽</td><td>第一人称 · 模组 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/aurora.webp">极光 · 风帆鳐</a></td><td>切冰 · 蓄力 / 返航 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>熔芯铸造厂</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/smith.webp">炉主 · 赤砧</a></td><td>炉口喷焰 · 蓄力 / 火线交锋 · 蓄力 / 收招 · 破绽</td><td>第三人称 · 模组 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/crucible.webp">熔蜥 · 沸釉</a></td><td>泼釉 · 蓄力 / 窑变 · 蓄力 / 收招 · 破绽</td><td>第三人称 · 独立包 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/bellows.webp">风箱 · 铸肺</a></td><td>吸风 · 蓄力 / 熔风 · 蓄力 / 收招 · 破绽</td><td>第三人称 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>雨冠遗庭</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/warden.webp">林祖 · 百结</a></td><td>缠根 · 蓄力 / 收招 · 破绽</td><td>第一人称 · 独立包 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/pollen.webp">花粉 · 眠蛾</a></td><td>眠粉 · 蓄力 / 屏息 · 破绽</td><td>第一人称 · 独立包 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/snap.webp">藤口 · 覆杯</a></td><td>闭萼 · 蓄力 / 吞露 · 蓄力 / 收招 · 破绽</td><td>第一人称 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>余晖王陵</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/pharaoh.webp">日蚀 · 陵王</a></td><td>日蚀 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/stinger.webp">赤砂 · 七节尾</a></td><td>尾钉 · 蓄力 / 流沙 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 模组 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/solstice.webp">衔日 · 滚轮甲</a></td><td>金轮 · 蓄力 / 日轮震 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>镜潮环宫</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/regent.webp">潮汐 · 螺后</a></td><td>离岸回流 · 蓄力 / 怒涛 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/angler.webp">深渊 · 提饵鱼</a></td><td>幽光饵 · 蓄力 / 扯线 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/turtle.webp">珊瑚 · 负城龟</a></td><td>城垒 · 蓄力 / 崩潮 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 独立包 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>绯灯古镇</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/watchman.webp">末夜 · 灯判</a></td><td>十字灯阵 · 蓄力 / 收招 · 破绽 / 落樱斩 · 蓄力</td><td>第一人称 · 独立包 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/vixen.webp">纸火 · 三尾狐</a></td><td>狐灯 · 蓄力 / 返影 · 蓄力 / 纸影散去 · 破绽</td><td>第一人称 · 独立包 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/taiko.webp">花鼓 · 雷蛙</a></td><td>低鼓 · 蓄力 / 花鼓阵 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 模组 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+<section class="entry-section"><h3>星轨书库</h3><div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">首领</th><th scope="col">观察到的动作</th><th scope="col">机位与起始阶段</th></tr></thead>
+<tbody>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/archivist.webp">万卷 · 司辰</a></td><td>星轨偏折 · 蓄力 / 折页 · 蓄力 / 收招 · 破绽</td><td>第一人称 · 独立包 · 第 1 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/palimpsest.webp">残卷 · 墨螅</a></td><td>浸墨 · 蓄力 / 誊写 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 模组 · 第 2 阶段</td></tr>
+<tr><td><a class="wikilink raid-clip" href="assets/images/raid/astrolabe.webp">天枢 · 刻度鲸</a></td><td>星尺 · 蓄力 / 转轴 · 蓄力 / 收招 · 破绽</td><td>固定机位 · 模组 · 第 2 阶段</td></tr>
+</tbody>
+</table></div></section>
+</section>
+<section class="wiki-section" id="raid-records-sample">
+<h2>这些数字能说明什么</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">项目</th><th scope="col">在本地看到了什么</th><th scope="col">还需要哪些证据</th></tr></thead>
+<tbody>
+<tr><td>阵容与战斗</td><td>32 局完整样本，96 个敌人位置覆盖 24 种首领与 64 种精英。观察到 109 次技能锁定、99 次直接命中尝试。另一次中断单列。</td><td>按计划指定对手，不能推算实际抽中频率、死亡率或玩家胜率。直接命中尝试不等于扣血。</td></tr>
+<tr><td>主动反制</td><td>16 份样本中 14 份来自独立包实机，提饵鱼在跨服联机中复测，七节尾按原始输入与结算离线复核。</td><td>离线复核未算作重跑。避开伤害、触发破绽和个人记分是不同结果。</td></tr>
+<tr><td>模型识别</td><td>比较 88 个造型的 3,828 对无色轮廓。最接近一对的体素重合率从 96.18% 降至 72.16%。</td><td>暗处、远距离或多人遮挡时的辨识度，仍要看实际玩家反馈。</td></tr>
+<tr><td>物品名称</td><td>实机核对 140 件物资和 8 件起始装备的模型、本名与非斜体样式。新生成物品用 <code>item_name</code>，不填 <code>custom_name</code>。</td><td>旧实物不批量重命名，铁砧自定义名字仍优先。</td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="wiki-section" id="raid-records-network">
+<h2>跨服联机复核</h2>
+<p>独立试玩模板另用本地 26.3 专用服验证。只替换空闲端口，用正式 JAR 连续启动同一存档两次。两次均只加载主世界，H2 可写，大厅初始化写入 2,365 个方块，第二次写入 0 个。受限目录曾出现重启只读，开服时也要检查服务账号的目录权限。</p>
+<p>本机用 Velocity 4.4.1、FabricProxy-Lite 2.12.0、两个 Fabric 26.3 后端和隔离的 MySQL 8.4.6 库测试。经代理从生电服切到搜打撤，测试账号用 2 点贡献换了 200 战备点，余额由 10 变成 8，累计仍为 10。切回箱子菜单未能重复兑换。</p>
+<p>回到生电服，3 颗钻石和待投递的 2 个苹果都在。一次出击中途换服以放弃结算，未把局内物品带回生电服。测试使用本地隔离网络，正式开放前还要验证身份转发、后端隔离和自己的存档备份。见<a class="wikilink" href="raid-server.html#raid-server">搜打撤开服指南</a>。</p>
+</section>
+<section class="wiki-section" id="raid-records-timing">
+<h2>本机耗时与反馈方法</h2>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">采样对象</th><th scope="col">第 95 百分位</th><th scope="col">第 99 百分位</th><th scope="col">最大值</th></tr></thead>
+<tbody>
+<tr><td>服务端整刻，6,482 刻</td><td>10.25 毫秒</td><td>49.05 毫秒</td><td>8,833.01 毫秒</td></tr>
+<tr><td>守卫活跃时的守卫逻辑，3,475 刻</td><td>0.12 毫秒</td><td>1.15 毫秒</td><td>76.63 毫秒</td></tr>
+</tbody>
+</table></div>
+<p>整刻包含世界生成、原版存盘等工作。最慢一刻中约 8.83 秒用于原版自动保存。同一台机器还在录制和跑数据库。不要把单人样本换算成正式服承载人数，也不要据此关闭自动保存。</p>
+<p>反馈时请说明地图、人数、两种界面中的哪一种、遇到的招式、发生时间，以及是首次生成、交战还是撤离时卡顿。试玩包的「实测数据」保留原始表。管理员可按<a class="wikilink" href="operations.html#operations">运维说明</a>导出已开启的本地反馈。</p>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="raid-foes.html#raid-foes"><small>上一篇</small>搜打撤敌人图鉴</a><a href="raid-server.html#raid-server"><small>下一篇</small>搜打撤开服指南</a></footer>
+      </article>
+      <nav class="toc" id="toc-raid-records" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-records-read">如何使用这份记录</a><a href="#raid-records-maps">聚落与核心区怎么走</a><a href="#raid-records-clips">按地图看首领动作</a><a href="#raid-records-sample">这些数字能说明什么</a><a href="#raid-records-network">跨服联机复核</a><a href="#raid-records-timing">本机耗时与反馈方法</a><a class="to-top" href="#raid-records">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

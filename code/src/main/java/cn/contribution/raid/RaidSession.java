@@ -37,12 +37,18 @@ final class RaidSession implements AutoCloseable {
         int fieldSlot = -1, nextSpring, parryUntil, silencedUntil;
         final java.util.EnumMap<Goods, Integer> cooldown = new java.util.EnumMap<>(Goods.class);
         final RaidOutfit outfit = new RaidOutfit();
-        int wardUntil, deflectUntil, nextWeapon;
+        int wardUntil, deflectUntil, nextFold;
+        final RaidWeaponState weapon = new RaidWeaponState();
+        int maneuvers, counters;
+        final RaidEncounters encounters;
         net.minecraft.world.phys.Vec3 anchor;
         int lastUse = -20;
+        int nextWork, folds;
         int messageUntil;
 
-        Runner(ServerPlayer player, RaidAccount.Kit kit, Spot entry) {
+        Runner(ServerPlayer player, RaidAccount.Kit kit, Spot entry, RaidCast cast) {
+            encounters =
+                    cn.contribution.telemetry.Telemetry.enabled() ? new RaidEncounters(cast) : null;
             this.player = player;
             this.entry = entry;
             bag = new RaidMission.Pack(kit);
@@ -60,6 +66,7 @@ final class RaidSession implements AutoCloseable {
     final Map<UUID, Runner> runners = new LinkedHashMap<>();
     final RaidGuards guards;
     final RaidCombat combat = new RaidCombat(this);
+    final RaidWeapons weapons = new RaidWeapons(this);
     final RaidRoute.Targets targets;
     private final RaidRoute.Guidance guidance;
     private final String mode;
@@ -91,7 +98,9 @@ final class RaidSession implements AutoCloseable {
         mode = run.contested() ? "争夺" : party.size() > 1 ? "合作" : "单人";
         for (var player : party) {
             Spot entry = ground.layout().entries(run.contested()).get(runners.size());
-            runners.put(player.getUUID(), new Runner(player, kits.get(player.getUUID()), entry));
+            runners.put(
+                    player.getUUID(),
+                    new Runner(player, kits.get(player.getUUID()), entry, mission.cast));
         }
     }
 
@@ -169,6 +178,16 @@ final class RaidSession implements AutoCloseable {
             message(m, run.contested() ? "争夺已开启 · 可以互相攻击" : "右键搜桶 · 指南针选目标 · 绿环 15 秒，通电 10 秒");
         }
         guards.start();
+        var cast = mission.cast;
+        String report =
+                "本场首领「"
+                        + cast.boss().title
+                        + "」 · 西电 "
+                        + cast.west().title
+                        + " · 东电 "
+                        + cast.east().title
+                        + " · 在场地简报查看应对方法";
+        for (var m : runners.values()) RaidEngine.tell(m.player, report);
         refresh();
     }
 
@@ -195,10 +214,7 @@ final class RaidSession implements AutoCloseable {
     void updateTrophySign(boolean boss) {
         var at = ground.layout().altar(boss);
         boolean claimed = mission.opened(at);
-        var guard =
-                boss
-                        ? RaidThreat.boss(ground.layout().theme())
-                        : RaidThreat.elite(ground.layout().theme());
+        var guard = boss ? mission.cast.boss() : mission.cast.west();
         ground.relabel(
                 at,
                 claimed
@@ -247,10 +263,11 @@ final class RaidSession implements AutoCloseable {
             end(p.getUUID(), m.bag.extract());
             return;
         }
-        if (before > 0 && m.bag.evacuation() == 0) message(m, "已离开绿垫 · 撤离中断");
+        if (before > 0 && m.bag.evacuation() == 0)
+            message(m, m.bag.grace() > 0 ? "撤离存根生效 · 回到原绿垫可续接" : "已离开绿垫 · 撤离中断");
         if (elapsed % 10 == 0) {
             environment(p);
-            m.outfit.tick(m, elapsed);
+            m.outfit.tick(this, m);
         }
         if (elapsed % 10 == 0 && p.onGround() && p.getY() < RaidGround.FLOOR + 1.2) {
             var spot = p.blockPosition();
@@ -275,6 +292,8 @@ final class RaidSession implements AutoCloseable {
                                     + RaidMission.need(gate.value())
                                     + "或"
                                     + ground.layout().exit(0).name());
+        } else if (m.bag.grace() > 0) {
+            RaidEngine.overlay(p, "存根保留进度 · 还可离开 " + ((m.bag.grace() + 19) / 20) + " 秒，回原绿垫续接");
         } else if (elapsed >= m.messageUntil && elapsed % 10 == 0) {
             var dest = point(m, x, z);
             boolean escape = dest.kind() == Kind.EXIT;
@@ -302,7 +321,7 @@ final class RaidSession implements AutoCloseable {
                             + (dest.kind() == Kind.TROPHY
                                             && !mission.bossDown()
                                             && dest.value() == 1
-                                    ? "击败" + RaidThreat.boss(ground.layout().theme()).title
+                                    ? "击败" + mission.cast.boss().title
                                     : dest.name())
                             + " "
                             + bearing(next.x() - x, next.z() - z, p.getYRot())
@@ -316,6 +335,13 @@ final class RaidSession implements AutoCloseable {
         if (x == 0) return;
         boolean enabled = mission.controlled(x);
         switch (ground.layout().theme()) {
+            case DEPOT -> {
+                if (enabled
+                        && p.onGround()
+                        && p.getY() < RaidGround.FLOOR + 1.2
+                        && "yellow_terracotta".equals(ground.layout().material(x, 0, z)))
+                    RaidCombat.effect(p, MobEffects.SPEED, 22, 2);
+            }
             case FROST -> {
                 if (!enabled
                         && p.onGround()
@@ -391,7 +417,7 @@ final class RaidSession implements AutoCloseable {
             for (int i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
                 if (stack.isEmpty()
-                        || !stack.is(net.minecraft.world.item.Items.COMPASS)
+                        || !stack.is(net.minecraft.world.item.Items.PAPER)
                         || !RaidGear.key(stack, run.id()).equals("guide")) continue;
                 var pos =
                         net.minecraft.core.GlobalPos.of(
@@ -422,19 +448,60 @@ final class RaidSession implements AutoCloseable {
         };
     }
 
+    private void fold(Runner m, Spot source, Spot target) {
+        var p = m.player;
+        var pad = ground.pos(source, 1);
+        if (!p.isShiftKeyDown()
+                || !p.onGround()
+                || p.isPassenger()
+                || p.isVehicle()
+                || !p.blockPosition().equals(pad)) {
+            message(m, "站到紫砖上，潜行右键前往" + ground.layout().region(target.x(), target.z()));
+            return;
+        }
+        if (elapsed < m.nextFold) {
+            message(m, "折页还需 " + ((m.nextFold - elapsed + 19) / 20) + " 秒");
+            return;
+        }
+        var dest = ground.pos(target, 1);
+        var bounds = new net.minecraft.world.phys.AABB(dest).expandTowards(0, 1, 0);
+        var level = engine.level;
+        if (level.getBlockCollisions(p, bounds).iterator().hasNext()
+                || !level.getEntities(p, bounds, o -> o instanceof LivingEntity && o.isAlive())
+                        .isEmpty()) {
+            message(m, "对面书台被占用，稍后再试");
+            return;
+        }
+        m.bag.cancel();
+        RaidEngine.move(p, engine, dest, p.getYRot());
+        m.folds++;
+        m.nextFold = elapsed + 400;
+        message(m, "折页抵达" + ground.layout().region(target.x(), target.z()) + " · 20 秒后可再用");
+    }
+
     boolean block(ServerPlayer player, BlockPos pos) {
         if (!live || !player.isWithinBlockInteractionRange(pos, 0)) return false;
         var m = runners.get(player.getUUID());
         if (m == null || player != m.player) return false;
         var at = new Spot(pos.getX() - ground.x(), pos.getZ() - ground.z());
+        int y = pos.getY() - RaidGround.FLOOR;
+        if (y == 0 && ground.layout().theme() == RaidLayout.Theme.ARCHIVE) {
+            var dest = ground.layout().folds().get(at);
+            if (dest != null) {
+                if (elapsed - m.lastUse >= 4) {
+                    m.lastUse = elapsed;
+                    fold(m, at, dest);
+                }
+                return true;
+            }
+        }
         var site = ground.layout().sites().get(at);
         if (site == null) return false;
-        int y = pos.getY() - RaidGround.FLOOR;
         boolean indexLamp =
                 site.kind() == Kind.CACHE
                         && ground.layout().theme() == RaidLayout.Theme.ARCHIVE
                         && mission.controlled(at.x());
-        if (!(indexLamp && y == 2)
+        if (!(indexLamp && y == site.height() + 1)
                 && y != site.height()
                 && !(site.kind() == Kind.SHUTTER && y == 2)) return false;
         if (elapsed - m.lastUse < 4) return true;
@@ -443,6 +510,10 @@ final class RaidSession implements AutoCloseable {
             if (belt.held(m) == Goods.CUTTER)
                 combat.use(m, InteractionHand.MAIN_HAND, Goods.CUTTER);
             else message(m, "红树木封板 · 手持第 8 格拆障短斧，长按左键");
+            return true;
+        }
+        if (mission.buried(site) && belt.held(m) == Goods.BORER) {
+            fieldworks.assay(m, site);
             return true;
         }
         if (RaidCache.searchable(site)) {
@@ -461,9 +532,12 @@ final class RaidSession implements AutoCloseable {
                             if (bin.kind() == Kind.CACHE
                                     && bin.at().x() * site.value() > 0
                                     && !mission.opened(bin.at()))
-                                ground.replace(bin.at(), 2, "lantern");
+                                ground.replace(bin.at(), bin.height() + 1, "lantern");
                     }
                     if (ground.layout().theme() == RaidLayout.Theme.DUNE) {
+                        for (var seal : ground.layout().seals())
+                            if (seal.x() * site.value() > 0 || seal.x() == 0)
+                                for (int h = 1; h <= 3; h++) ground.replace(seal, h, null);
                         for (int dz = -1; dz <= 1; dz++)
                             for (int dy = 1; dy <= 3; dy++)
                                 ground.replace(
@@ -513,7 +587,7 @@ final class RaidSession implements AutoCloseable {
                 case CACHE -> {
                     if (ground.layout().theme() == RaidLayout.Theme.ARCHIVE
                             && mission.controlled(site.at().x()))
-                        ground.replace(site.at(), 2, null);
+                        ground.replace(site.at(), site.height() + 1, null);
                 }
                 default -> {}
             }
@@ -550,8 +624,12 @@ final class RaidSession implements AutoCloseable {
             return false;
         if (elapsed - m.lastUse < 4) return true;
         m.lastUse = elapsed;
-        if (key.equals("guide")) engine.show(player, false);
-        else if (key.equals("first_aid") && !m.aid) {
+        if (weapon != null && key.equals(weapon.key())) weapons.use(m, weapon);
+        else if (key.equals("guide")) {
+            if (player.isShiftKeyDown() && RaidOutfit.manual(m.bag.kit().armor()))
+                m.outfit.activate(this, m);
+            else engine.show(player, false);
+        } else if (key.equals("first_aid") && !m.aid) {
             if (!RaidOutfit.canAid(this, m)) {
                 message(m, "生命已满");
                 return true;
@@ -609,10 +687,7 @@ final class RaidSession implements AutoCloseable {
             for (var other : roster) RaidEngine.tell(other.player, text);
         }
         engine.finish(
-                this,
-                member.player,
-                report,
-                RaidObservation.capture(member.initialRoute, elapsed, member.bag));
+                this, member.player, report, RaidObservation.capture(member, elapsed, mission));
         if (runners.isEmpty()) close();
     }
 

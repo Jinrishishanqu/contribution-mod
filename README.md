@@ -8,7 +8,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 源码版本 | `1.1.0`（见 [code/gradle.properties](code/gradle.properties)） |
+| 源码版本 | `1.3.0`（见 [code/gradle.properties](code/gradle.properties)） |
 | 运行环境 | Minecraft 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25 |
 | 模组 ID | `contribution` |
 | 设计入口 | [design/README.md](design/README.md) |
@@ -86,9 +86,19 @@
 - 安装模组的玩家关闭相关页面后，用 `/contributionexport` 导出自己的界面记录。原版客户端无需配置。
 - 默认最多保留 30 天、128 MiB 原始日志。压缩包由你决定是否分享。请只分享检查过的 ZIP，保管好服务端的 `private.key`。
 
-### 1.1.0 搜打撤阶段版
+### 1.3.0 搜打撤
 
-原版客户端请启用 `CSU-YSU-items-1.1.0-resource-pack.zip`。本版沿用 1.0.0 的 V54。首局推荐先走外围巡检，Shift 加左键取一件物资，按箭头找常开出口，站稳 15 秒。通电出口只需 10 秒。局内共 30 分钟，出击中途退出会丢失配装和携行物。
+[开服指南](https://jinrishishanqu.github.io/contribution-mod/raid-server.html) · [部署模板 ZIP](https://jinrishishanqu.github.io/contribution-mod/raid-server-kit.zip) · [地图与 24 段首领实录](https://jinrishishanqu.github.io/contribution-mod/raid-records.html) · [物品设计表](https://jinrishishanqu.github.io/contribution-mod/raid-items.xlsx)
+
+独立试玩可直接使用内置 H2。完整试玩包解压后打开 `服务端部署/部署指南.html`，选独立试玩或群组服路线。配置模板包不含模组和游戏程序，制作自己的试玩包时见[维护说明](documentation/README.md)。
+
+八张图各有 3 位首领和 8 种精英，每局抽一位首领和两名不同精英。要抢攻就趁蓄力打断，遇到雷蛙先跳后蹲，遇到提饵鱼转身断线。看[敌人图鉴](docs/raid-foes.html)对照外形、应对和遗物。24 位首领各有一件纪念品，两侧精英共同守一件。只解锁还不够，记得去核心区开桶。
+
+[物品图鉴](docs/raid-items.html)含 148 件行动物品，按游戏图标索引。弓弩保留拉弦、装填状态，穿戴外观跟随实际装备栏，行动终端指针会转。发放物和箱子菜单用 `minecraft:item_name` 设定本名，默认正体。`minecraft:custom_name` 留给玩家铁砧改名。可查看[本轮验证结果](iter/45-系统复盘-随机敌人与实装.md)和[前期调研](iter/41A-非人形敌人与动作调研.md)。
+
+从[八张图的交通和层高](iter/media/36-districts.svg)挑路线。想试身法就走雨冠树桥，想换区就到书库踩紫砖，潜行右键折页。前哨运输箱给一件当地常用零件，能卖，也能在行动终端改装。普通右键打开终端，穿着主动防具时潜行右键发动能力。首批八名首领可参考[场地应对路线](iter/media/39-arenas.svg)。[玩法调研和最初对照](iter/36A-玩法设计调研与同质化基线.md)记录了改动理由。
+
+原版客户端请启用 `CSU-YSU-items-1.3.0-resource-pack.zip`。本版沿用 1.0.0 的 V54。首局推荐先走外围巡检，Shift 加左键取一件物资，按箭头找常开出口，站稳 15 秒。通电出口只需 10 秒。局内共 30 分钟，出击中途退出会丢失配装和携行物。
 
 单人配对世界中，“生电”保持原有流程，“搜打撤”从单维度虚空大厅开始。使用 `/raid` 或右键出击调度，选择地图、个人路线和免费巡检包。原版客户端启用同版资源包，使用箱子菜单。装本模组的客户端可用专门面板。进入未标记的旧存档不会触发搜打撤。配对账本在游戏实例的 `contribution-pairs/<UUID>`，备份时请连同两个新世界一起保存。
 

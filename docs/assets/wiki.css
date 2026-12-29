@@ -162,6 +162,13 @@ footer { display:flex; border-top:1px solid var(--line); justify-content:space-b
 .wikitable td { border-top:1px solid var(--line) }
 .wikitable tbody tr:nth-child(even) { background:var(--stripe) }
 .wikitable tbody tr:hover { background:var(--tint) }
+.wikitable td.raid-name { vertical-align:middle; font-weight:600 }
+.raid-label { display:flex; align-items:center; gap:10px; line-height:1.45; min-width:8em }
+.raid-label.foes { min-width:10em }
+.raid-label .raid-word { white-space:nowrap }
+.raid-label small { display:block; margin-top:4px; color:var(--muted); font-weight:400 }
+.raid-tile { flex:none; position:relative; display:block; overflow:hidden }
+.raid-tile img { position:absolute; max-width:none; image-rendering:pixelated }
 .msgbox { display:flex; gap:12px; color:var(--accent); background:var(--tint); border-radius:10px; padding:16px 18px; font-size:15px }
 .msgbox-title { font-weight:700; display:block; margin-bottom:3px }
 .msgbox-icon { font-weight:700 }
@@ -368,3 +375,10 @@ pre .copy { color:var(--accent) }
   .capture-tabs { display:none }
   .atlas-entry,.game-frame,.atlas-map,.atlas-routes { break-inside:avoid }
 }
+.raid-map { margin:20px 0 28px; text-align:center }
+.raid-map img { display:block; width:100%; border-radius:6px; cursor:zoom-in }
+.raid-map figcaption { margin-top:8px; font-size:14px }
+.raid-clip { font-weight:600; text-decoration:underline; text-underline-offset:3px }
+.raid-clip:before { content:"▶ "; font-size:.78em }
+.prose .template { margin:20px 0 4px; font-weight:600; overflow-wrap:anywhere }
+.prose .template + pre { margin-top:0 }

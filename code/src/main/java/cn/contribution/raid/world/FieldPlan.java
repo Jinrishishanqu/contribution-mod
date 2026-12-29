@@ -45,7 +45,7 @@ public record FieldPlan(
                             gate(30, 119, 0, "南门 · 排水口"),
                             gate(-44, -119, 1, "北门 · 货运列车"),
                             gate(119, 55, 2, "东门 · 升降机")),
-                    "沿轨道找货场，穿车厢断口换线。两座电站分居西站与东北岔道。");
+                    "南场四库共用三条黄陶货轨。本侧输送带开启后沿轨疾行，绕货垛找藏匣。");
     private static final FieldPlan PORT =
             new FieldPlan(
                     23,
@@ -65,7 +65,7 @@ public record FieldPlan(
                             gate(31, -118, 0, "北岸 · 破冰艇"),
                             gate(-166, 62, 1, "西岸 · 救生筏"),
                             gate(166, -67, 2, "东岸 · 索道")),
-                    "东南气象站先开暖气，沿栈桥横渡冰海。西侧灯塔供电，货轮上方可俯瞰冰道。");
+                    "两条南北冰道穿过栈桥旅店。走木岸避开迟缓，藏匣在壁炉后。");
     private static final FieldPlan FURNACE =
             new FieldPlan(
                     17,
@@ -85,7 +85,7 @@ public record FieldPlan(
                             gate(115, 71, 0, "东侧 · 出料井"),
                             gate(-94, -150, 1, "北侧 · 检修台"),
                             gate(9, 151, 2, "南侧 · 货梯")),
-                    "东南启泵，穿炉墙转西泵，再向北进主炉。墙下看条纹缺口，高处过检修桥。");
+                    "折返管道能走内侧或爬上管顶。找炉内铜格栅梯上到检修层，启泵还能压住炉温。");
     private static final FieldPlan GARDEN =
             new FieldPlan(
                     21,
@@ -105,7 +105,7 @@ public record FieldPlan(
                             gate(-149, -96, 0, "西北 · 藤桥"),
                             gate(149, 96, 1, "东门 · 树屋"),
                             gate(4, -150, 2, "北门 · 古井")),
-                    "两侧树台的木梯都能登上电源。走树冠看得远，林下靠树根躲箭。");
+                    "顺着连桥从树屋上层搜到下一座。找向下的木梯，林下能避开桥面火力。");
     private static final FieldPlan TOMB =
             new FieldPlan(
                     23,
@@ -125,7 +125,7 @@ public record FieldPlan(
                             gate(-164, -46, 0, "西门 · 驼队"),
                             gate(165, 67, 1, "东门 · 石碑"),
                             gate(12, 165, 2, "南门 · 沙舟")),
-                    "先选一侧方尖碑开锁，再沿河谷南下。靠同侧配电室进陵，避开空旷沙脊。");
+                    "北侧回廊连接东西塔。转过矮墙找藏匣，日轮锁会开本侧金门。");
     private static final FieldPlan REEF =
             new FieldPlan(
                     19,
@@ -145,7 +145,7 @@ public record FieldPlan(
                             gate(0, 23, 0, "内环 · 潜艇"),
                             gate(131, -92, 1, "东北 · 潮闸"),
                             gate(0, -134, 2, "北门 · 升降井")),
-                    "穿错位拱门进环心。内环潜艇常开，取核心还要配电和对岸的引潮台。");
+                    "沿蓝玻璃外环穿八座潮庭，或切过内环。先开引潮台再走同侧潮道更快。");
     private static final FieldPlan TOWN =
             new FieldPlan(
                     21,
@@ -165,7 +165,7 @@ public record FieldPlan(
                             gate(149, 56, 0, "东门 · 渡口"),
                             gate(-46, 118, 1, "南门 · 钟亭"),
                             gate(-146, -52, 2, "西门 · 山道")),
-                    "在西北或东南街口点灯，穿过河岸集市到钟楼。街角挡箭，屋脊可绕后。");
+                    "南北两条商街各有四间店。爬侧梯上檐廊取藏匣，沿廊能穿到邻铺。");
     private static final FieldPlan LIBRARY =
             new FieldPlan(
                     17,
@@ -185,7 +185,7 @@ public record FieldPlan(
                             gate(-55, -129, 0, "西北 · 还书口"),
                             gate(-119, -54, 1, "西门 · 螺旋梯"),
                             gate(118, 62, 2, "东门 · 观星台")),
-                    "南北分馆查索引，进中庭按白楣穿门。星页所在的藏品间每局变化。");
+                    "南北书廊六座分馆中央有紫砖。站上潜行右键换馆，每人冷却 20 秒。");
 
     public static FieldPlan of(Theme t) {
         return switch (t) {

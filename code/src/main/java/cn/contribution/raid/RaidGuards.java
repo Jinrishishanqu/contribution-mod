@@ -4,7 +4,6 @@ import cn.contribution.raid.world.RaidLayout;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
@@ -17,9 +16,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.equipment.trim.ArmorTrim;
-import net.minecraft.world.item.equipment.trim.TrimMaterials;
-import net.minecraft.world.item.equipment.trim.TrimPatterns;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +24,7 @@ final class RaidGuards implements AutoCloseable {
     static final String TAG = cn.contribution.raid.world.RaidGround.TAG;
     private final List<Mob> units = new ArrayList<>();
     private final RaidSession session;
-    private int limit;
+    private int limit, runnersAtStart;
     private final List<RaidOverseer> officers = new ArrayList<>(3);
 
     private enum Role {
@@ -43,16 +39,19 @@ final class RaidGuards implements AutoCloseable {
     }
 
     void start() {
-        int count = session.runners.size();
+        runnersAtStart = session.runners.size();
+        int count = runnersAtStart;
         limit = 10 + count * 2;
         var map = session.ground.layout();
-        for (int i = 0; i < 2; i++) spawn(map.posts().get(i), Role.ELITE);
+        var cast = session.mission.cast;
+        spawn(map.posts().get(0), Role.ELITE, cast.west());
+        spawn(map.posts().get(1), Role.ELITE, cast.east());
         var homes = map.patrols(count);
         for (int i = 0; i < homes.size(); i++) {
             boolean ranged = i == 1 || i >= 3 && Math.floorMod(i + map.seed(), 3) == 0;
             spawn(homes.get(i), ranged ? Role.MARKSMAN : Role.PATROL);
         }
-        spawn(map.boss(), Role.OVERSEER);
+        spawn(map.boss(), Role.OVERSEER, cast.boss());
     }
 
     private static void equip(Mob mob, EquipmentSlot slot, ItemStack item) {
@@ -61,51 +60,25 @@ final class RaidGuards implements AutoCloseable {
         mob.setDropChance(slot, 0);
     }
 
-    private static ArmorTrim livery(Mob mob, RaidThreat enemy) {
-        var motif =
-                switch (enemy.theme) {
-                    case DEPOT -> TrimPatterns.SENTRY;
-                    case FROST -> TrimPatterns.COAST;
-                    case FORGE -> TrimPatterns.RIB;
-                    case GROVE -> TrimPatterns.WILD;
-                    case DUNE -> TrimPatterns.DUNE;
-                    case REEF -> TrimPatterns.TIDE;
-                    case BLOOM -> TrimPatterns.FLOW;
-                    case ARCHIVE -> TrimPatterns.EYE;
-                };
-        var metal =
-                enemy.boss()
-                        ? switch (enemy.theme) {
-                            case FROST, REEF -> TrimMaterials.DIAMOND;
-                            case GROVE -> TrimMaterials.EMERALD;
-                            case FORGE -> TrimMaterials.RESIN;
-                            case DUNE -> TrimMaterials.LAPIS;
-                            default -> TrimMaterials.GOLD;
-                        }
-                        : TrimMaterials.QUARTZ;
-        var lookup = mob.registryAccess();
-        return new ArmorTrim(
-                lookup.lookupOrThrow(Registries.TRIM_MATERIAL).getOrThrow(metal),
-                lookup.lookupOrThrow(Registries.TRIM_PATTERN).getOrThrow(motif));
+    private void spawn(RaidLayout.Spot at, Role role) {
+        spawn(at, role, null);
     }
 
-    private void spawn(RaidLayout.Spot at, Role role) {
+    private void spawn(RaidLayout.Spot at, Role role, RaidThreat enemy) {
         if (units.size() >= limit) return;
         var level = session.engine.level;
         var theme = session.ground.layout().theme();
         boolean heavy = role == Role.OVERSEER;
-        RaidThreat enemy =
-                heavy
-                        ? RaidThreat.boss(theme)
-                        : role == Role.ELITE ? RaidThreat.elite(theme) : null;
-        boolean ranged = enemy != null ? enemy.ranged() : role == Role.MARKSMAN;
+        boolean ranged = role == Role.MARKSMAN;
         Mob mob =
-                ranged
-                        ? (theme == RaidLayout.Theme.FROST
-                                        ? EntityTypes.STRAY
-                                        : EntityTypes.SKELETON)
-                                .create(level, EntitySpawnReason.EVENT)
-                        : EntityTypes.HUSK.create(level, EntitySpawnReason.EVENT);
+                enemy != null
+                        ? new RaidBody(level, enemy)
+                        : ranged
+                                ? (theme == RaidLayout.Theme.FROST
+                                                ? EntityTypes.STRAY
+                                                : EntityTypes.SKELETON)
+                                        .create(level, EntitySpawnReason.EVENT)
+                                : EntityTypes.HUSK.create(level, EntitySpawnReason.EVENT);
         if (mob == null) return;
         var pos = session.ground.pos(at, 1);
         mob.snapTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
@@ -116,52 +89,33 @@ final class RaidGuards implements AutoCloseable {
         mob.setCustomName(
                 Component.literal(enemy != null ? enemy.title : ranged ? "高压哨兵" : "巡检员")
                         .withStyle(heavy ? ChatFormatting.RED : ChatFormatting.GOLD));
-        var head =
-                enemy != null
-                        ? RaidArt.mask(enemy)
-                        : new ItemStack(ranged ? Items.CHAINMAIL_HELMET : Items.IRON_HELMET);
-        var trim = enemy == null ? null : livery(mob, enemy);
-        equip(mob, EquipmentSlot.HEAD, head);
-        equip(
-                mob,
-                EquipmentSlot.MAINHAND,
-                enemy != null
-                        ? RaidGear.icon(enemy.weapon)
-                        : new ItemStack(ranged ? Items.BOW : Items.STICK));
         if (enemy != null) {
-            mob.getAttribute(Attributes.SCALE).setBaseValue(heavy ? 1.19 : 1.04);
-            mob.setCustomNameVisible(true);
-            var legs = new ItemStack(Items.LEATHER_LEGGINGS);
-            legs.set(DataComponents.DYED_COLOR, new DyedItemColor(heavy ? 0x383141 : 0x443824));
-            legs.set(DataComponents.TRIM, trim);
+            mob.addTag("contribution.raid.foe." + enemy.key());
             mob.setHomeTo(pos, heavy ? 13 : 11);
-            equip(mob, EquipmentSlot.LEGS, legs);
-            if (heavy)
-                equip(
-                        mob,
-                        EquipmentSlot.OFFHAND,
-                        RaidGear.icon(enemy == RaidThreat.PHARAOH ? "clock" : enemy.relic.icon));
+        } else {
+            equip(
+                    mob,
+                    EquipmentSlot.HEAD,
+                    new ItemStack(ranged ? Items.CHAINMAIL_HELMET : Items.IRON_HELMET));
+            equip(mob, EquipmentSlot.MAINHAND, new ItemStack(ranged ? Items.BOW : Items.STICK));
+            var vest = new ItemStack(Items.LEATHER_CHESTPLATE);
+            vest.set(
+                    DataComponents.DYED_COLOR,
+                    new DyedItemColor(
+                            switch (theme) {
+                                case DEPOT -> 0xE78A18;
+                                case FROST -> 0x3F89BD;
+                                case FORGE -> 0xAB331F;
+                                case GROVE -> 0x55932E;
+                                case DUNE -> 0xD99F44;
+                                case REEF -> 0x1CBAB1;
+                                case BLOOM -> 0xAB2757;
+                                case ARCHIVE -> 0x553CA3;
+                            }));
+            equip(mob, EquipmentSlot.CHEST, vest);
         }
-        var vest = new ItemStack(Items.LEATHER_CHESTPLATE);
-        vest.set(
-                DataComponents.DYED_COLOR,
-                new DyedItemColor(
-                        enemy != null
-                                ? enemy.color
-                                : switch (theme) {
-                                    case DEPOT -> 0xE78A18;
-                                    case FROST -> 0x3F89BD;
-                                    case FORGE -> 0xAB331F;
-                                    case GROVE -> 0x55932E;
-                                    case DUNE -> 0xD99F44;
-                                    case REEF -> 0x1CBAB1;
-                                    case BLOOM -> 0xAB2757;
-                                    case ARCHIVE -> 0x553CA3;
-                                }));
-        if (trim != null) vest.set(DataComponents.TRIM, trim);
-        equip(mob, EquipmentSlot.CHEST, vest);
         mob.getAttribute(Attributes.MAX_HEALTH)
-                .setBaseValue(enemy != null ? enemy.hp(session.runners.size()) : ranged ? 12 : 14);
+                .setBaseValue(enemy != null ? startingHealth(enemy) : ranged ? 12 : 14);
         mob.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(heavy ? .20 : .245);
         if (!ranged) mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(heavy ? 2 : 3);
         mob.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(18);
@@ -172,22 +126,33 @@ final class RaidGuards implements AutoCloseable {
         }
     }
 
+    int startingHealth(RaidThreat enemy) {
+        return enemy.hp(runnersAtStart);
+    }
+
+    int stagger(RaidThreat enemy) {
+        return enemy.stagger(runnersAtStart);
+    }
+
     void alert(RaidSession.Runner runner, RaidLayout.Site site) {
-        if (site.kind() != RaidLayout.Kind.POWER
-                && site.kind() != RaidLayout.Kind.CORE
-                && !(site.kind() == RaidLayout.Kind.CACHE && site.value() == 2)) return;
+        if (!session.mission.alarm(site)) return;
         var point = site.at();
         spawn(session.ground.layout().reinforcement(point), Role.PATROL);
         for (var unit : units)
             if (unit.distanceToSqr(runner.player) <= 23 * 23) unit.setTarget(runner.player);
     }
 
-    boolean accepts(LivingEntity victim, ServerPlayer player, boolean projectile) {
+    boolean accepts(
+            LivingEntity victim, ServerPlayer player, net.minecraft.world.entity.Entity direct) {
         if (!units.contains(victim)) return false;
-        if (projectile)
+        if (direct instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow projectile)
             for (var officer : officers)
-                if (officer.mob == victim && officer.blocksArrow(player)) return false;
+                if (officer.mob == victim && officer.blocksArrow(player, projectile)) return false;
         return true;
+    }
+
+    void precisionHit(LivingEntity victim, ServerPlayer player, boolean arrow) {
+        for (var officer : officers) if (officer.mob == victim) officer.precisionHit(player, arrow);
     }
 
     void pressure(LivingEntity victim, float damage) {
@@ -200,7 +165,9 @@ final class RaidGuards implements AutoCloseable {
 
     void investigate(RaidSession.Runner runner, boolean loud) {
         var p = runner.player;
-        if (session.elapsed < nextSound || session.combat.hidden(p)) return;
+        if (session.elapsed < nextSound
+                || session.combat.hidden(p)
+                || (!loud && runner.bag.kit().armor() == Goods.REACH && p.isShiftKeyDown())) return;
         nextSound = session.elapsed + 20;
         int range = loud ? 20 : p.isShiftKeyDown() ? 4 : 10;
         int sent = 0;
@@ -219,6 +186,11 @@ final class RaidGuards implements AutoCloseable {
 
     boolean interrupt(LivingEntity victim) {
         for (var officer : officers) if (officer.mob == victim) return officer.interrupt();
+        return false;
+    }
+
+    boolean casting(LivingEntity victim) {
+        for (var officer : officers) if (officer.mob == victim) return officer.casting();
         return false;
     }
 
@@ -273,7 +245,7 @@ final class RaidGuards implements AutoCloseable {
                 u.discard();
                 continue;
             }
-            if (u.isNoAi() || session.powers.frozen(u)) continue;
+            if (u instanceof RaidBody || u.isNoAi() || session.powers.frozen(u)) continue;
             if (u.hasHome() && !u.isWithinHome() && !u.isNoAi()) {
                 u.setTarget(null);
                 var home = u.getHomePosition();

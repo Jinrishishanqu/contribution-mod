@@ -4,6 +4,8 @@
 
 ## 先找答案
 
+- [搜打撤首局](../docs/raid.html) · [物资](../docs/raid-items.html) · [敌人](../docs/raid-foes.html) · [地图与实录](../docs/raid-records.html) · [开服指南](../docs/raid-server.html) · [模板 ZIP](../docs/raid-server-kit.zip)。
+
 - 第一次进服，先读[玩法入门](../docs/basics.html)。想查为什么还没到账，读[活跃分与贡献值奖励](../docs/rewards.html)或[签到与活动](../docs/checkin.html)。
 - 按 `/` 或 `Ctrl + K` 搜索。试试「头颅」「胸甲添翼」或 `/stock portfolio`。用方向键切换结果，回车跳转，`Esc` 关闭。
 - [合成配方](../docs/recipes.html)按工作站与用途分组。进入一类配方后可按产物或材料过滤。[武器皮肤](../docs/weapon-skins.html)与[进度条件](../docs/advancement-details.html)也能在页内筛选。
@@ -55,6 +57,14 @@ node code/tools/audit-wiki-site.mjs --desktop
 
 ## 搜打撤内容维护
 
-`source/site/pages/raid.json` 记录首局流程，`commands-raid.json` 解释两套操作，`raid-items.json` 只维护图鉴导语。`code/tools/raid/raid-catalog.mjs` 同时生成网页表格和物品设计表的数据。地图和敌人表格分别追加在 `fields` 和 `encounters` 章节，`raid-probabilities.mjs` 区分主格与整桶出现率。价格和掉落要先改服务端，再用旧表作为 `--prior` 向**新文件**迁移意见，原有表格不覆盖。普通文档刷新不会写玩家设计表。
+`source/site/pages/raid.json` 记录首局流程，`commands-raid.json` 解释两套操作，`raid-items.json` 只维护图鉴导语。`code/tools/raid/raid-catalog.mjs` 同时生成网页表格和物品设计表的数据。地图表追加在 `raid` 的 `fields`，敌人表按地图追加在 `raid-foes`，录像按敌人编号与 `raid-records` 关联，`raid-probabilities.mjs` 区分主格与整桶出现率。价格和掉落要先改服务端，再用旧表作为 `--prior` 向**新文件**迁移意见，原有表格不覆盖。普通文档刷新不会写玩家设计表。
 
-新截图放在 `docs/assets/images/game/`，在 `source/site/atlas/captures.json` 记录版本、说明、模式和原图 SHA-256，同时添加到总览和相应文章。`raid-lobby` 和 `raid-vanilla` 来自纯原版 Java 26.3 启用资源包后经 Velocity 进入本地群组服，其余搜打撤截图来自匹配模组客户端。图片分辨率与既有图集一致。`node code/tools/audit-wiki-site.mjs --desktop` 在临时副本验证桌面端。
+新截图放在 `docs/assets/images/game/`，在 `source/site/atlas/captures.json` 记录版本、说明、模式和原图 SHA-256，同时添加到总览和相应文章。`raid-lobby` 和 `raid-vanilla` 来自纯原版 Java 26.3 启用资源包后经 Velocity 进入本地群组服，1.3.0 的实拍使用隔离的 26.3 测试客户端和输入探针，模组面板和原版资源包端按图标注。新显示器下先在 `sessions` 登记实测最大化尺寸和版本，再给图像加 `session`。未指定场次的旧图使用图集的原始尺寸。每张原图核对尺寸和 SHA-256。物资和敌人图鉴精灵图与资源包由同一脚本 `node code/tools/art/create-raid-art.mjs --bestiary` 生成，不单改网站一侧。`node code/tools/audit-wiki-site.mjs --desktop` 在临时副本验证桌面端。
+
+## 搜打撤资料和试玩包
+
+`source/site/pages/raid-server.json` 是在线开服指南和试玩包内离线说明的共同来源。带 `template` 的代码块生成 8 份 `.example` 文件，保持纯示例，勿填真实服配置。`code/tools/wiki/raid-server-kit.mjs` 使用构建环境的 `jszip` 3.10.1，将这些模板和不依赖脚本的 `部署指南.html` 打成 `docs/raid-server-kit.zip`。命令工作簿与 `raid-items.xlsx` 分开，后者直接复制仓库中维护的物品设计表，保留已填的建议。
+
+`iter/data/45-film.csv` 记录 24 段实机录像，文件名由敌人编号决定。`docs/assets/images/raid/` 存只在点击时加载的 WebP 和 `iter/media/` 下第 36、39 轮的两张场地示意图副本。原始数据和实验条件见[系统复盘](../iter/45-系统复盘-随机敌人与实装.md)。更新录像时须同时核对索引、地图归属、帧数、录像和试玩包。所有新增文件随站点清单校验。
+
+完整构建通过后，从仓库根目录运行 `python code/tools/raid/package-preview.py outputs/1.3.0-raid-preview code/build/preview-export`。第一个目录是同一玩法构建已解压的实录包，保留完整的 `SHA256SUMS.txt`。第二个目录放置两个新 ZIP。工具会检查原始文件、正式构建号、清单、录像和物品表，替换打包副本里的正式产物，加入部署目录，同时导出离线维基。目标文件已存在时换空目录，源包与工作簿不会被覆盖。部署模板可以单独分享，玩家试玩请使用完整试玩包。

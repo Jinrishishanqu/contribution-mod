@@ -28,15 +28,21 @@ final class RaidGear {
     }
 
     static ItemStack make(UUID run, String key, String icon, String label, String help) {
-        ItemStack stack = icon(icon);
-        RaidArt.style(stack, label);
+        // CompassItem replaces ITEM_NAME whenever a lodestone is set in 26.3.
+        // A plain carrier can render the same tracking needle and keep the terminal's name.
+        boolean terminal = key.equals("guide");
+        ItemStack stack = icon(terminal ? "paper" : icon);
+        if (terminal) stack.set(DataComponents.ITEM_MODEL, Identifier.withDefaultNamespace(icon));
+        RaidArt.issue(stack, key);
         stack.set(
-                DataComponents.CUSTOM_NAME,
-                Component.literal(label).withStyle(ChatFormatting.GOLD));
+                DataComponents.ITEM_NAME, Component.literal(label).withStyle(ChatFormatting.GOLD));
         stack.set(
                 DataComponents.LORE,
                 new ItemLore(
-                        java.util.List.of(Component.literal(help).withStyle(ChatFormatting.AQUA))));
+                        java.util.List.of(
+                                Component.literal(help)
+                                        .withStyle(ChatFormatting.AQUA)
+                                        .withStyle(s -> s.withItalic(false)))));
         if (stack.isDamageableItem()) stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         CustomData.update(
                 DataComponents.CUSTOM_DATA,
@@ -100,14 +106,30 @@ final class RaidGear {
         for (var g : kit.items())
             if (g.type == Goods.Type.TOOL) inventory.setItem(index++, supply(run, g));
         inventory.setItem(7, RaidEquipment.axe(run));
-        inventory.setItem(8, make(run, "guide", "compass", "行动终端", "右键查看携行袋和撤离路线"));
+        inventory.setItem(
+                8,
+                make(
+                        run,
+                        "guide",
+                        "compass",
+                        "行动终端",
+                        RaidOutfit.manual(kit.armor())
+                                ? "右键携行袋 · 潜行右键发动" + kit.armor().title
+                                : "右键查看携行袋和撤离路线"));
         player.setItemSlot(
                 EquipmentSlot.CHEST,
                 kit.armor() == null
                         ? make(run, "jacket", "leather_chestplate", "巡检背心", "基础防护")
                         : supply(run, kit.armor()));
         player.setItemSlot(EquipmentSlot.FEET, make(run, "boots", "leather_boots", "绝缘靴", "基础防护"));
-        inventory.setSelectedSlot(0);
+        select(player, 0);
+    }
+
+    // Vanilla's full inventory update does not include the selected hotbar index.
+    static void select(ServerPlayer player, int index) {
+        player.getInventory().setSelectedSlot(index);
+        player.connection.send(
+                new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(index));
         player.inventoryMenu.broadcastFullState();
     }
 

@@ -9,10 +9,27 @@ import java.util.UUID;
 
 /** A bounded snapshot for the same transaction as the receipt. Never retain a player or world. */
 record RaidObservation(
-        String guide, int ticks, int kills, int stations, boolean core, int carried, int value) {
-    static final RaidObservation UNAVAILABLE = new RaidObservation("UNKNOWN", 0, 0, 0, false, 0, 0);
+        String guide,
+        int ticks,
+        int kills,
+        int stations,
+        boolean core,
+        int carried,
+        int value,
+        int parts,
+        int partsValue,
+        int resumes,
+        int folds,
+        int surveyed,
+        int maneuvers,
+        int counters,
+        RaidEncounters.Snapshot encounters) {
+    static final RaidObservation UNAVAILABLE =
+            new RaidObservation("UNKNOWN", 0, 0, 0, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, null);
 
-    static RaidObservation capture(RaidRoute initial, int elapsed, RaidMission.Pack bag) {
+    static RaidObservation capture(RaidSession.Runner m, int elapsed, RaidMission mission) {
+        RaidRoute initial = m.initialRoute;
+        var bag = m.bag;
         if (initial == null || !Telemetry.enabled()) return UNAVAILABLE;
         return new RaidObservation(
                 initial.name(),
@@ -21,7 +38,15 @@ record RaidObservation(
                 bag.stations(),
                 bag.core(),
                 bag.size(),
-                bag.value());
+                bag.value(),
+                bag.parts(),
+                bag.partsValue(),
+                bag.resumed(),
+                m.folds,
+                bag.surveyed(),
+                m.maneuvers,
+                m.counters,
+                m.encounters == null ? null : m.encounters.freeze(mission));
     }
 
     void settled(
@@ -44,15 +69,17 @@ record RaidObservation(
         }
         // No coordinates, seed, run id, search terms or localized receipt text. Use the fields of
         // the already locked row so crash recovery is represented without extra database reads.
-        Telemetry.committed(
-                "raid_result",
-                player,
-                "theme",
+        String field =
                 switch (theme) {
                     case "depot", "forge", "frost", "grove", "dune", "reef", "bloom", "archive" ->
                             theme;
                     default -> "other";
-                },
+                };
+        Telemetry.committed(
+                "raid_result",
+                player,
+                "theme",
+                field,
                 "party",
                 party,
                 "contested",
@@ -79,11 +106,27 @@ record RaidObservation(
                 extracted ? report.cargo().size() : carried,
                 "cargo_value",
                 extracted ? report.value() : value,
+                "parts",
+                parts,
+                "parts_value",
+                partsValue,
+                "resumes",
+                resumes,
+                "folds",
+                folds,
+                "surveyed",
+                surveyed,
+                "maneuvers",
+                maneuvers,
+                "counters",
+                counters,
                 "earned",
                 earned,
                 "first_bonus",
                 earned - report.reward(),
                 "credits",
                 balance);
+        if (encounters != null && !field.equals("other"))
+            encounters.settled(player, field, party, contested, report.outcome());
     }
 }

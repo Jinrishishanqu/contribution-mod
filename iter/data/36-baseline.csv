@@ -1,0 +1,9 @@
+theme,seeds,drops,outposts,patrolOffsets,transportOffsets,surveyOffsets,surveyShapes,highSurvey,highSupplies,patrolSteps,exitSteps,exitExtraSteps,extra10pct,townClearRays,windup,cooldown,stagger
+DEPOT,32,192,384,1,1,1,1,0,0,20.00,232.40,0.06,0,3.00,50,95,9
+FROST,32,192,384,1,1,1,1,0,0,20.00,272.70,0.70,0,3.00,50,95,9
+FORGE,32,192,384,1,1,1,1,0,0,20.00,240.40,10.23,63,3.00,50,95,9
+GROVE,32,192,384,1,1,1,1,0,0,20.00,274.05,0.05,0,1.00,50,95,9
+DUNE,32,192,384,1,1,1,1,0,0,20.00,282.50,0.67,0,3.00,50,95,9
+REEF,32,192,384,1,1,1,1,0,0,20.00,220.27,11.60,45,3.00,50,95,9
+BLOOM,32,192,384,1,1,1,1,0,0,20.00,238.45,0.45,0,3.00,50,95,9
+ARCHIVE,32,192,384,1,1,1,1,0,0,20.00,240.68,1.68,0,3.00,50,95,9

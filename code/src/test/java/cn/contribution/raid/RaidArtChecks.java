@@ -1,5 +1,6 @@
 package cn.contribution.raid;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -13,6 +14,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.zip.ZipInputStream;
 
 import javax.imageio.ImageIO;
@@ -34,7 +36,10 @@ public final class RaidArtChecks {
                 if (!entry.isDirectory()
                         && (file.contains("/item/raid/")
                                 || file.startsWith("assets/minecraft/items/")
-                                || file.equals(ART + "raid-art.json"))) {
+                                || file.startsWith(ART + "equipment/raid/")
+                                || file.startsWith(ART + "textures/entity/equipment/humanoid/raid/")
+                                || file.equals(ART + "raid-art.json")
+                                || file.equals(ART + "raid-rigs.json"))) {
                     if (pack.put(file, zip.readAllBytes()) != null) throw new AssertionError(file);
                 }
             }
@@ -56,14 +61,16 @@ public final class RaidArtChecks {
                 .getAsJsonObject();
     }
 
-    private void selector(String base, String key) throws IOException {
-        String file = "assets/minecraft/items/" + base + ".json";
+    private final Map<String, JsonObject> selectors = new HashMap<>();
+
+    private JsonObject selectorDefinition(String file) throws IOException {
+        var prior = selectors.get(file);
+        if (prior != null) return prior;
         var selector = json(file).getAsJsonObject("model");
         if (!selector.get("property").getAsString().equals("minecraft:custom_model_data")
                 || selector.get("index").getAsInt() != 0) throw new AssertionError(file);
-        // Ordinary untagged items must render exactly like the local Minecraft version.
-        var entries = getClass().getClassLoader().getResources(file);
         boolean found = false;
+        var entries = getClass().getClassLoader().getResources(file);
         while (entries.hasMoreElements()) {
             try (var stream = entries.nextElement().openStream()) {
                 var vanilla =
@@ -75,21 +82,115 @@ public final class RaidArtChecks {
             }
         }
         if (!found) throw new AssertionError("Missing original fallback " + file);
+        selectors.put(file, selector);
+        return selector;
+    }
+
+    private void selector(String base, String key) throws IOException {
+        String file = "assets/minecraft/items/" + base + ".json";
+        var selector = selectorDefinition(file);
         int matches = 0;
         for (var raw : selector.getAsJsonArray("cases")) {
             var entry = raw.getAsJsonObject();
             if (!entry.get("when").getAsString().equals("contribution:raid/" + key)) continue;
-            if (!entry.getAsJsonObject("model")
-                    .get("model")
-                    .getAsString()
-                    .equals("contribution:item/raid/" + key)) throw new AssertionError(key);
+            var selected = entry.getAsJsonObject("model");
+            var leaves = new HashSet<String>();
+            collectModels(selected, leaves);
+            if (!leaves.contains(key)) throw new AssertionError("Missing resting model " + key);
+            if (base.equals("bow") || base.equals("crossbow")) {
+                // All unmarked draw and charge switches stay in place, even firework bolts.
+                var expected =
+                        selector.getAsJsonObject("fallback")
+                                .toString()
+                                .replace("minecraft:item/" + base, "contribution:item/raid/" + key);
+                if (!JsonParser.parseString(expected).equals(selected)
+                        || leaves.size() != (base.equals("bow") ? 4 : 6))
+                    throw new AssertionError("Wrong ranged states " + key);
+                distinctFrames(leaves);
+            } else if (key.equals("guide")) {
+                var steps = selected.getAsJsonArray("entries");
+                if (leaves.size() != 32
+                        || steps.size() != 33
+                        || !selected.get("target").getAsString().equals("lodestone")
+                        || selected.get("scale").getAsInt() != 32) throw new AssertionError(key);
+                for (int i = 0; i < steps.size(); i++) {
+                    var step = steps.get(i).getAsJsonObject();
+                    String id = "contribution:item/raid/guide" + (i % 32 == 0 ? "" : "_" + i);
+                    if (step.get("threshold").getAsDouble() != Math.max(0, i - 0.5)
+                            || !step.getAsJsonObject("model").get("model").getAsString().equals(id))
+                        throw new AssertionError("Bad bearing " + i);
+                }
+                distinctFrames(leaves);
+            } else if (leaves.size() != 1) throw new AssertionError(key);
             matches++;
         }
         if (matches != 1) throw new AssertionError(key);
     }
 
+    private static void collectModels(JsonElement element, Set<String> leaves) {
+        if (element.isJsonArray()) {
+            for (var child : element.getAsJsonArray()) collectModels(child, leaves);
+        } else if (element.isJsonObject()) {
+            for (var child : element.getAsJsonObject().entrySet()) {
+                if (child.getKey().equals("model") && child.getValue().isJsonPrimitive()) {
+                    String reference = child.getValue().getAsString();
+                    String prefix = "contribution:item/raid/";
+                    if (!reference.startsWith(prefix)) throw new AssertionError(reference);
+                    leaves.add(reference.substring(prefix.length()));
+                } else collectModels(child.getValue(), leaves);
+            }
+        }
+    }
+
+    private void distinctFrames(Set<String> frames) throws IOException {
+        var drawings = new HashSet<Integer>();
+        for (var key : frames) {
+            var model = json(ART + "models/item/raid/" + key + ".json");
+            var bytes =
+                    Objects.requireNonNull(
+                            pack.get(ART + "textures/item/raid/" + key + ".png"), key);
+            var image = ImageIO.read(new ByteArrayInputStream(bytes));
+            if (!model.getAsJsonObject("textures")
+                            .get("layer0")
+                            .getAsString()
+                            .equals("contribution:item/raid/" + key)
+                    || !drawings.add(Arrays.hashCode(bytes))
+                    || image.getWidth() != 16
+                    || image.getHeight() != 16)
+                throw new AssertionError("Missing or duplicate draw state " + key);
+        }
+    }
+
+    private void checkWear(String key) throws IOException {
+        var layers =
+                json(ART + "equipment/raid/" + key + ".json")
+                        .getAsJsonObject("layers")
+                        .getAsJsonArray("humanoid");
+        if (layers.size() != 1
+                || !layers.get(0)
+                        .getAsJsonObject()
+                        .get("texture")
+                        .getAsString()
+                        .equals("contribution:raid/" + key)) throw new AssertionError(key);
+        var layer =
+                Objects.requireNonNull(
+                        pack.get(ART + "textures/entity/equipment/humanoid/raid/" + key + ".png"),
+                        key);
+        var image = ImageIO.read(new ByteArrayInputStream(layer));
+        if (image.getWidth() != 64 || image.getHeight() != 32) throw new AssertionError(key);
+        // Both torso and arms (or left/right sides of the boot UV) must be painted.
+        for (int x : key.equals("boots") ? new int[] {5, 13} : new int[] {23, 35, 45}) {
+            if ((image.getRGB(x, key.equals("boots") ? 30 : 23) >>> 24) == 0)
+                throw new AssertionError("Missing clothing panel " + key + " " + x);
+        }
+    }
+
     private static void texels(String key, JsonObject model, BufferedImage image) {
-        if (image.getWidth() != 64 || image.getHeight() != 64) throw new AssertionError(key);
+        int size = image.getWidth();
+        if (image.getHeight() != size
+                || size != 64 && (!key.startsWith("beast_") || size != 128 && size != 256))
+            throw new AssertionError(key);
+        int pixel = size / 16;
         for (var entry : model.getAsJsonArray("elements")) {
             var part = entry.getAsJsonObject();
             var from = part.getAsJsonArray("from");
@@ -109,8 +210,8 @@ public final class RaidArtChecks {
                             case "up", "down" -> z;
                             default -> y;
                         };
-                if (Math.abs(uv.get(2).getAsFloat() - uv.get(0).getAsFloat()) * 4 != w
-                        || Math.abs(uv.get(3).getAsFloat() - uv.get(1).getAsFloat()) * 4 != h)
+                if (Math.abs(uv.get(2).getAsFloat() - uv.get(0).getAsFloat()) * pixel != w
+                        || Math.abs(uv.get(3).getAsFloat() - uv.get(1).getAsFloat()) * pixel != h)
                     throw new AssertionError("Inconsistent texel density: " + key);
             }
         }
@@ -118,7 +219,7 @@ public final class RaidArtChecks {
 
     private static void footprint(String key, BufferedImage image) {
         var shape =
-                key.equals("tell_ice")
+                java.util.Set.of("tell_ice", "tell_briar", "tell_ember", "tell_ink").contains(key)
                         ? RaidStrike.Shape.MARK
                         : RaidStrike.Shape.valueOf(key.substring(5).toUpperCase(Locale.ROOT));
         var strike =
@@ -155,23 +256,125 @@ public final class RaidArtChecks {
                 JsonParser.parseString(
                                 new String(pack.get(ART + "raid-art.json"), StandardCharsets.UTF_8))
                         .getAsJsonArray();
-        int clips = 0, meshes = 0, fields = 0, sprites = 0;
+        int clips = 0, meshes = 0, fields = 0, sprites = 0, faces = 0, parts = 0;
+        var inventory =
+                new HashMap<>(
+                        Map.of(
+                                "knife",
+                                "stone_sword",
+                                "bow",
+                                "bow",
+                                "arrows",
+                                "arrow",
+                                "first_aid",
+                                "red_dye",
+                                "guide",
+                                "compass",
+                                "field_axe",
+                                "stone_axe",
+                                "jacket",
+                                "leather_chestplate",
+                                "boots",
+                                "leather_boots"));
+        var worn = new HashSet<>(Set.of("jacket", "boots"));
+        for (var g : Goods.values()) {
+            if (inventory.put(g.key(), g.icon) != null) throw new AssertionError(g.key());
+            if (g.type == Goods.Type.ARMOR) worn.add(g.key());
+        }
+        var drawings = new HashSet<Integer>();
+        RaidMotionChecks.verify();
+        var rigs = new HashSet<String>();
+        var portraits = new HashSet<Integer>();
+        var joints = java.util.EnumSet.noneOf(RaidRig.Joint.class);
+        for (var enemy : RaidThreat.values()) {
+            var rig = RaidRig.forEnemy(enemy);
+            for (int i = 0; i < rig.bones().size(); i++) {
+                String name = rig.part(i);
+                if (!rigs.add(name)) throw new AssertionError(name);
+                var bone = rig.bones().get(i);
+                joints.add(bone.motion());
+                var rest =
+                        new RaidMotion(
+                                        enemy,
+                                        RaidMotion.Pose.REST,
+                                        0,
+                                        0,
+                                        false,
+                                        RaidMotion.Action.OPENING,
+                                        false)
+                                .joint(bone, i, 1.8f, 1.4f);
+                var wind =
+                        new RaidMotion(
+                                        enemy,
+                                        RaidMotion.Pose.WINDUP,
+                                        1,
+                                        20,
+                                        true,
+                                        RaidMotion.Action.OPENING,
+                                        false)
+                                .joint(bone, i, 1.8f, 1.4f);
+                var hit =
+                        new RaidMotion(
+                                        enemy,
+                                        RaidMotion.Pose.STRIKE,
+                                        0,
+                                        25,
+                                        true,
+                                        RaidMotion.Action.OPENING,
+                                        false)
+                                .joint(bone, i, 1.8f, 1.4f);
+                if (!wind.getMatrix().isFinite()
+                        || !hit.getMatrix().isFinite()
+                        || wind.getMatrix().equals(rest.getMatrix())
+                        || wind.getMatrix().equals(hit.getMatrix()))
+                    throw new AssertionError("Static or invalid pose " + name);
+            }
+        }
         for (var entry : index) {
             var key = entry.getAsJsonObject().get("key").getAsString();
             if (!keys.add(key)) throw new AssertionError(key);
-            selector(entry.getAsJsonObject().get("base").getAsString(), key);
+            String base = entry.getAsJsonObject().get("base").getAsString();
+            selector(base, key);
+            boolean expectWorn = worn.remove(key);
+            if (expectWorn
+                    != (entry.getAsJsonObject().has("worn")
+                            && entry.getAsJsonObject().get("worn").getAsBoolean()))
+                throw new AssertionError("Unexpected worn status " + key);
+            if (expectWorn) checkWear(key);
             var model = json(ART + "models/item/raid/" + key + ".json");
-            var file = ART + "textures/item/raid/" + key + ".png";
+            String texture = key;
+            if (key.startsWith("beast_")) {
+                if (!rigs.remove(key)) throw new AssertionError("Unbound joint " + key);
+                texture = key.substring(0, key.lastIndexOf('_'));
+                var expected = "contribution:item/raid/" + texture;
+                if (!model.getAsJsonObject("textures").get("skin").getAsString().equals(expected))
+                    throw new AssertionError(key);
+                parts++;
+            }
+            var file = ART + "textures/item/raid/" + texture + ".png";
             var image =
                     ImageIO.read(
                             new ByteArrayInputStream(Objects.requireNonNull(pack.get(file), file)));
-            if (key.startsWith("tell_")) {
+            if (key.startsWith("face_")) {
+                if (image.getWidth() != 32
+                        || image.getHeight() != 32
+                        || !portraits.add(Arrays.hashCode(pack.get(file))))
+                    throw new AssertionError(key);
+                faces++;
+            } else if (key.startsWith("tell_")) {
                 footprint(key, image);
                 fields++;
             } else if (model.has("elements")) {
                 texels(key, model, image);
                 meshes++;
             } else {
+                if (!base.equals(inventory.remove(key))
+                        || !drawings.add(Arrays.hashCode(pack.get(file)))
+                        || !model.getAsJsonObject("textures")
+                                .get("layer0")
+                                .getAsString()
+                                .equals("contribution:item/raid/" + key))
+                    throw new AssertionError("Incorrect base, alias or reused drawing " + key);
                 boolean animated = pack.containsKey(file + ".mcmeta");
                 if (animated) {
                     clips++;
@@ -188,12 +391,32 @@ public final class RaidArtChecks {
         }
         for (var enemy : RaidThreat.values()) {
             String id = enemy.theme.name().toLowerCase(Locale.ROOT);
-            if (!keys.contains((enemy.boss() ? "mask_" : "visor_") + id)
+            if (!keys.contains("face_" + enemy.key())
+                    || !keys.contains((enemy.boss() ? "mask_" : "visor_") + id)
                     || !keys.contains("crest_" + id + "_left")
                     || !keys.contains("crest_" + id + "_right")) throw new AssertionError(id);
         }
-        if (meshes < 38 || fields != 8 || sprites < 24 || clips < 13)
-            throw new AssertionError(keys);
+        if (!rigs.isEmpty()
+                || meshes - parts < 38
+                || faces != 88
+                || joints.size() != RaidRig.Joint.values().length
+                || fields != RaidStrike.Shape.values().length + 4
+                || !inventory.isEmpty()
+                || !worn.isEmpty()
+                || sprites != Goods.values().length + 8
+                || clips < 13) throw new AssertionError(keys);
+        System.out.println(
+                "RAID_RIG_PASS "
+                        + faces
+                        + " portraits, "
+                        + parts
+                        + " joints, "
+                        + joints.size()
+                        + " channels, 3 key poses");
+        System.out.println(
+                "RAID_KIT_ART_PASS 15 layers, 8 ranged weapons, 32 needle directions, "
+                        + selectors.size()
+                        + " verified vanilla fallbacks");
         System.out.printf(
                 "Raid art: %d meshes, %d sprites (%d animated), %d footprints, vanilla and modded"
                         + " parity%n",

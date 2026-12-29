@@ -40,7 +40,23 @@ def approach(row):
 
 def landing_cache(row, transport=False):
     x, z = approach(row)
-    dx, dz = (15, 16) if transport else (11, 9)
+    return cache_at(x, z, transport)
+
+
+def cache_at(x, z, transport=False):
+    key = next(name for name, points in DROPS.items() if (x, z) in points)
+    variant = DROPS[key].index((x, z)) % 3 - 1
+    a, b, c, d = {
+        "depot": (11, 9, 18, 15),
+        "frost": (5, 12, 18, 11),
+        "forge": (9, 6, 9, 18),
+        "grove": (9, 9, 18, 18),
+        "dune": (7, 10, 19, 9),
+        "reef": (12, 6, 7, 18),
+        "bloom": (6, 8, 17, 13),
+        "archive": (8, 10, 19, 10),
+    }[key]
+    dx, dz = (c, d - variant) if transport else (a + variant, b)
     return 520 + x + (dx if x < 0 else -dx), 8 + z + (dz if z < 0 else -dz)
 
 

@@ -22,7 +22,7 @@ export function searchIndex(wiki, rendered) {
 }
 
 /** Generate regular HTML links: no router, fetch, server or network required. */
-export async function writeSite(root, wiki, rendered, navigation, version) {
+export async function writeSite(root, wiki, rendered, navigation, version, kit) {
   const folder = path.join(root, 'docs');
   const anchors = new Map();
   for (const [id, html] of rendered) {
@@ -59,6 +59,8 @@ ${rewrite(navigation, page.id)}<main>${rewrite(content, page.id)}</main></div></
     }
   }
   await assets(path.join(folder,'assets'));
+  outputs.set('raid-server-kit.zip', kit);
+  outputs.set('raid-items.xlsx',await fs.readFile(path.join(root,"outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx")));
   outputs.set('commands.xlsx',await fs.readFile(path.join(root,'documentation/commands.xlsx')));
   // Validate every local link, cross-page fragment and asset before publishing.
   for (const [file, html] of outputs) {

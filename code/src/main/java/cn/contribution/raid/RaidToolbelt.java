@@ -52,10 +52,7 @@ final class RaidToolbelt {
         inv.setItem(from, ItemStack.EMPTY);
         inv.setItem(QUICK, stack);
         m.fieldSlot = index;
-        inv.setSelectedSlot(QUICK);
-        p.connection.send(
-                new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(QUICK));
-        p.inventoryMenu.broadcastFullState();
+        RaidGear.select(p, QUICK);
         game.message(m, "已取用 " + item.title + " · " + item.use);
     }
 

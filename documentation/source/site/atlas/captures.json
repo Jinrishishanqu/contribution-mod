@@ -314,10 +314,11 @@
     },
     "raid-terminal": {
       "title": "行动面板",
-      "caption": "先看地图、配装和个人路线，再点底部的准备出发。",
+      "caption": "先查看配装、路线与战备。首次进入可以直接带免费巡检包出击。",
       "mode": "mod",
-      "version": "1.1.0",
-      "sha256": "f15739d3a4eb1b367d841576418622aecdfe7f4e92f0016c13d1335b7abcb1cd"
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "e238254b9db6e3f51cb40c2a2dc130fa688c0901937ad479f50999d2e60ff304"
     },
     "raid-vanilla": {
       "title": "原版箱子选图",
@@ -334,18 +335,20 @@
       "sha256": "cd925cf727b5352da84927e87fc8cec4618e5bf2477d12bd1984aaba6809a2f7"
     },
     "raid-maps": {
-      "title": "选择地图",
-      "caption": "八张场地的建筑、路线和核心条件各异。可进入场地简报进一步比较。",
+      "title": "选择场地",
+      "caption": "地图选择页可以翻阅场地简报。悬停在雨冠遗庭上能看到本图三位候选首领。",
       "mode": "mod",
-      "version": "1.1.0",
-      "sha256": "9473db95daad66632d2f71ec521a0d011e9b872e8f32648384987732dd271c74"
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "474ebe4866e96f0f29f9ecb10d421b1a5ce4f909fa574803177abab1da98a3f2"
     },
     "raid-forge": {
-      "title": "熔芯铸造厂的首领",
-      "caption": "赤砧正面蓄力喷焰。退到攻击范围外，或绕到背后。半血后再留一次走位。",
+      "title": "赤砧的炉口喷焰",
+      "caption": "看抬起的锻锤和地面红线。绕到背后或趁蓄力打断。上方显示当前的炉温和打断进度。",
       "mode": "mod",
-      "version": "1.1.0",
-      "sha256": "887330dc8128a440288be21ac839d1544d020bf0d5343102cc1e0ad5d647df5e"
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "9acc75ff3251a310c8c93f6423b5f344bbbbac1e7be22edf9998991297508991"
     },
     "raid-patrol": {
       "title": "前哨巡检箱",
@@ -360,6 +363,78 @@
       "mode": "mod",
       "version": "1.1.0",
       "sha256": "37d91182da993176cca2a3394d57ac06d5b7f2edb97e6b0637291280f115f614"
+    },
+    "raid-roster": {
+      "title": "熔芯铸造厂的十一名候选敌人",
+      "caption": "金色的三位是首领，白色的是精英。出击时随机出现一位首领和两名不同精英。",
+      "mode": "mod",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "0928b9792e8d548a9527f60452bc7bd52d567e4fb28b4042b108cd4f022a83c9"
+    },
+    "raid-dossier": {
+      "title": "司辰的招式与专属遗物",
+      "caption": "点图鉴里的头像，左侧看反制和人数加成，中间查招式，右侧查遗物。下方箭头能切换敌人。",
+      "mode": "mod",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "793b09b00a9f9eb6788f89b20327c7cc0fa921ca9c6d2b1de2f13d2b4a571125"
+    },
+    "raid-live": {
+      "title": "本局三名对手",
+      "caption": "局内通过简报进入，三张卡分别列出核心区、西电和东电的守卫。点卡片可以导航。看面板时战斗仍会进行。",
+      "mode": "mod",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "3f5f80f68884a09b5ef519cc45e1b33bc396c74892318d3c6346a6bebae8fcfe"
+    },
+    "raid-native-roster": {
+      "title": "箱子菜单里的星轨书库图鉴",
+      "caption": "资源包把每种敌人的模型显示成对应头像。悬停看说明，左键打开详情。",
+      "mode": "native",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "2ab39b3123f1c85348764aaa581566228545faa1e7c937a72453fd643403e555"
+    },
+    "raid-gantry": {
+      "title": "悬吊蟹落钩",
+      "caption": "看到圆形钩印就离开。半血后的第二击仍会砸在原处，别过早折返。",
+      "mode": "native",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "1814486c27fd957c5cfa870b1375dfd09ad7fb6405046aa4d0a0ef680b74ceac"
+    },
+    "raid-armory": {
+      "title": "补给柜台",
+      "caption": "每件武器和服装都有对应的物品图标。点开查看效果、所需战备和现有库存。",
+      "mode": "mod",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "66b8fc487a21608a90dc1386afd4217dbd6e62e812d739018f45f93839fda960"
+    },
+    "raid-scout": {
+      "title": "勘探装的穿戴效果",
+      "caption": "在试穿测试场展示胸甲、巡检短剑和绝缘靴。服装保留原版身体关节，背包里的物品图标也会随款式变化。",
+      "mode": "native",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "652172f5bba5491e92fffa0b56096b7886ff0180f5edc14338f8aa3002ef9b8f"
+    },
+    "raid-rail": {
+      "title": "磁轨弩已上弦",
+      "caption": "射击测试场中，装填后的箭出现在弩臂之间。让多个目标排成直线再射击，可发挥穿透效果。",
+      "mode": "native",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "f2d05a7c4a9ed074dcfe26b38f96f06c2c1d46c2e1bec577f3c219190e2735d3"
+    },
+    "raid-navigation": {
+      "title": "追踪西配电室的行动终端",
+      "caption": "第九格显示行动终端的本名。指针和快捷栏上方的路线会随目标更新。右键可重新查看简报或更改追踪目标。",
+      "mode": "mod",
+      "version": "1.3.0",
+      "session": "raid-130",
+      "sha256": "ced6e30f67f11e29e2bb0c4965ac8fcea6fe795298a608fef686d57288c91d31"
     }
   },
   "articles": {
@@ -489,6 +564,7 @@
       "raid-vanilla",
       "raid-routes",
       "raid-maps",
+      "raid-live",
       "raid-forge",
       "raid-patrol",
       "raid-exit"
@@ -496,6 +572,28 @@
     "commands-raid": [
       "raid-terminal",
       "raid-vanilla"
+    ],
+    "raid-foes": [
+      "raid-roster",
+      "raid-native-roster",
+      "raid-dossier",
+      "raid-live",
+      "raid-forge",
+      "raid-gantry"
+    ],
+    "raid-items": [
+      "raid-armory",
+      "raid-scout",
+      "raid-rail",
+      "raid-navigation"
     ]
+  },
+  "sessions": {
+    "raid-130": {
+      "version": "1.3.0",
+      "maximized": true,
+      "width": 1920,
+      "height": 991
+    }
   }
 }

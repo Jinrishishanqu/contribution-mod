@@ -61,6 +61,14 @@ public final class RaidHooks {
                         engine.console.desk(player, desk);
                         return InteractionResult.SUCCESS_SERVER;
                     }
+                    var match = engine.active(player);
+                    if (match != null
+                            && match.live
+                            && hand == InteractionHand.MAIN_HAND
+                            && entity.entityTags().contains(RaidGuards.TAG)
+                            && player.isWithinEntityInteractionRange(entity, .25)
+                            && player.hasLineOfSight(entity)
+                            && match.item(player, hand)) return InteractionResult.SUCCESS_SERVER;
                     return InteractionResult.FAIL;
                 });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(
@@ -79,7 +87,7 @@ public final class RaidHooks {
                         if (source.getEntity() instanceof net.minecraft.world.entity.Mob mob) {
                             if (session.combat.hidden(target) || session.powers.frozen(mob))
                                 return false;
-                            return !session.powers.guard(m);
+                            return !RaidOutfit.blocks(session, m, mob) && !session.powers.guard(m);
                         }
                         if (source.getEntity() instanceof ServerPlayer other) {
                             return other != target
@@ -98,10 +106,7 @@ public final class RaidHooks {
                                 && !session.combat.muted(player.getUUID())
                                 && session.live
                                 && entity.entityTags().contains(RaidGuards.TAG)
-                                && session.guards.accepts(
-                                        entity,
-                                        player,
-                                        source.getDirectEntity() instanceof AbstractArrow);
+                                && session.guards.accepts(entity, player, source.getDirectEntity());
                     }
                     return true;
                 });
@@ -127,6 +132,14 @@ public final class RaidHooks {
                     if (source.getEntity() instanceof ServerPlayer player) {
                         var session = engine.active(player);
                         if (session != null) {
+                            if (source.getDirectEntity() instanceof AbstractArrow)
+                                session.guards.precisionHit(victim, player, true);
+                            else if (source.getDirectEntity() == player
+                                    && player.isShiftKeyDown()
+                                    && source.is(
+                                            net.minecraft.world.damagesource.DamageTypes
+                                                    .PLAYER_ATTACK))
+                                session.guards.precisionHit(victim, player, false);
                             session.combat.impact(player, victim, source, amount);
                             session.guards.pressure(victim, amount);
                         }

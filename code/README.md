@@ -1,6 +1,10 @@
-# CSU-YSU Contribution System 1.1.0
+# CSU-YSU Contribution System 1.3.0
 
 ## 搜打撤开发入口
+
+[敌人图鉴](../docs/raid-foes.html)和[物品图鉴](../docs/raid-items.html)与工作簿共用 `tools/raid/raid-catalog.mjs`。每次改动 `RaidThreat`、`Goods` 或造型时，在仓库根目录运行 `node code/tools/art/create-raid-art.mjs --bestiary`。同一批源图产出资源包、图鉴精灵图和 `code/build/reports/raid/` 中的验收图。再执行 `code/run-gradle.ps1 formatJava --offline`、`code/run-gradle.ps1 build --offline`。额外验证步骤见[敌人与装备回归](tools/raid-lab/README.md#敌人与装备回归)。
+
+[八图落点](../iter/36-八种聚落交通与立体搜寻.md)、[现场改装](../iter/37-零件取舍与现场改装.md)、[武器与护甲](../iter/38-武器出招与护甲站位.md)、[首领与场地](../iter/39-首领反制与场地窗口.md)按实验顺序记录。用 `code/run-gradle.ps1 exportRaidFieldSurvey exportRaidWorkshop exportRaidCounterplay --offline` 重采布局、开桶与首领范围数据，输出在 `code/build/reports/raid`。这些任务只用生成器，不启动本地存档。
 
 [开发工具](tools/raid-lab/README.md)复用已有的 `ui-smoke`。用 `live.py --watch` 在保存后保持客户端和服务端同时热替换，新增方法可用独立 JBR 25 实验环境验证。场地并发回归用 `gametest.py`。群组服、真实客户进程、无本模组箱子界面和本地配对世界仍需独立测试。发布模组不依赖这些调试组件。
 
@@ -13,14 +17,14 @@ Minecraft Java Edition 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / J
 
 ## 安装与使用
 
-将 `build/libs/CSU-YSU-contribution-system-1.1.0.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock`、`/shop`、`/task` 或 `/honor` 打开对应界面。两套界面共用服务端数据和权限校验。
+将 `build/libs/CSU-YSU-contribution-system-1.3.0.jar` 和匹配版本的 Fabric API 放进服务端 `mods/` 目录。进服后输入 `/contribution`、`/stock`、`/shop`、`/task` 或 `/honor` 打开对应界面。两套界面共用服务端数据和权限校验。
 
-- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。搜打撤另用箱子菜单，输入 `/raid` 打开。导航入口始终使用原版物品图标。加载 1.1.0 外观包后可见盔甲套装、动态皮肤和趣味实物贴图，也可见搜打撤柜员、敌方装备、技能范围和部分物资的专属模型。
+- **原版客户端**可直接使用 Minecraft 26.3 原生对话框。搜打撤另用箱子菜单，输入 `/raid` 打开。导航入口始终使用原版物品图标。加载 1.3.0 外观包后可见盔甲套装、动态皮肤和趣味实物贴图，也可见搜打撤柜员、88 种具名敌人的关节动作、技能范围与全部行动物品的专属外观。
 - **可选客户端模组**与服务端使用同一份 JAR 和匹配的 Fabric API，专用界面的导航直接显示原版物品和立体方块模型。贡献值首页用两列或三列入口卡片展示功能，账户、流水、签到和排行沿用统一样式。专用股票页提供行情图、筛选和交易预估，商店与管理员目录按窗口宽度调整商品列数。武器工具只换主手，套装、头饰和鞘翅按穿戴栏换装。`node code/tools/create-wings.mjs` 生成十款鞘翅的翼面、物品模型和 Wiki 图标，更新后重建对话框精灵索引。Gradle 的 `generateWingLayers` 在打包时生成翼面与胸甲组合，`verifyWeaponSkins` 验证锻造和还原。
 
-服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-1.1.0.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-1.1.0-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
+服务端首次启动该版本时导出 `<世界>/contribution/resource-packs/CSU-YSU-items-1.3.0.zip`。同名导出文件会保留。自行构建时也可直接取 `build/libs/CSU-YSU-items-1.3.0-resource-pack.zip`。管理员可把新版包上传到下载地址或并入已有资源包，再按实际分发的文件更新 `server.properties` 的 `resource-pack` 和 `resource-pack-sha1`。
 
-合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。导航图标无需额外文件。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
+合并资源包时保留 `assets/contribution/` 下的物品定义、模型、贴图和对应的 `.png.mcmeta` 动画文件。保留 `assets/minecraft/items/` 同名物品的模型选择器。若另一资源包改过同个物品定义，请合并选择条件与原版分支。导航图标无需额外文件。在原版客户端输入 `/shop ui_vanilla`，打开动态皮肤预览，检查模型是否缺失、贴图是否循环播放。超大目录自动回退至原版分页，详见[两套界面说明](../design/basic/graphical-interface.md)。
 
 使用 `/contribution ui_vanilla`、`/stock ui_vanilla`、`/shop ui_vanilla` 可分别打开原版对话框。重新输入对应主命令恢复自动选择。切换到原版对话框后，按钮使用原版物品贴图，已经加载的装备外观仍可正常显示。文字查询和管理员命令继续可用，完整列表见[命令速查](docs/COMMANDS.md)。
 

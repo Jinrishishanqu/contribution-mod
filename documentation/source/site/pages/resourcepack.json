@@ -7,6 +7,10 @@
       "title": "按客户端选择加载方式",
       "blocks": [
         {
+          "type": "p",
+          "text": "搜打撤使用同一份资源包。原版玩家通过 `/raid` 打开箱子菜单，见[搜打撤开服指南](page:raid-server)。"
+        },
+        {
           "type": "table",
           "columns": [
             "你的客户端",

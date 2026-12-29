@@ -73,10 +73,12 @@ class Tables:
     cost: int
     value: int
     first: int
+    parts: dict
 
 
 def load(path=ROUTES):
     buy, sale, kind, reuse = {}, {}, {}, set()
+    parts = {}
     samples = tuple([] for _ in NAMES)
     exchange = None
     for line in path.read_text(encoding="utf8").splitlines():
@@ -86,7 +88,12 @@ def load(path=ROUTES):
             assert exchange is None
             exchange = tuple(map(int, values))
         elif row == "item":
-            item, typ, price, quote, cooldown = values
+            if len(values) != 6:
+                raise ValueError("Missing part recipes. Run exportRaidEconomy with the current sources.")
+            item, typ, price, quote, cooldown, part = values
+            assert (typ == "SALVAGE") == (part != "-")
+            if part != "-":
+                parts[item] = part
             assert item not in buy
             kind[item], buy[item], sale[item] = typ, int(price), int(quote)
             if int(cooldown):
@@ -118,7 +125,10 @@ def load(path=ROUTES):
     for a, b in zip(samples[3], samples[4], strict=True):
         assert len(a.primary) == 10 and len(b.primary) == 14
         assert a.theme == b.theme and not Counter(a.primary) - Counter(b.primary)
-    return Tables(buy, sale, kind, reuse, samples, *exchange)
+    assert Counter(parts.values()) == {
+        kind: 5 for kind in ("SNARE", "ARROWS", "BYPASS", "DRILL", "SCAN", "PASS")
+    }
+    return Tables(buy, sale, kind, reuse, samples, *exchange, parts)
 
 
 @dataclass(frozen=True)
@@ -136,6 +146,8 @@ class Trial:
     guided: float = 0
     save: bool = False
     welcome: int | None = None
+    workshop: float = 0
+    safety: float = 0
 
 
 @dataclass
@@ -219,7 +231,19 @@ def route_report(t):
     )
 
 
+def way_back(run, parts, prices):
+    # A trip back to the exit after all primary pickups. Do not assume a seam, ammo deficit,
+    # unopened terminal or nearby scan target. Never sell a used part or fill its slot again.
+    return min(
+        (g for g in run.primary if parts.get(g) in {"SNARE", "PASS"}),
+        key=prices.__getitem__,
+        default=None,
+    )
+
+
 def replay(seed, case, t):
+    if not (0 <= case.workshop <= 1 and 0 <= case.safety <= 1 and (case.workshop or not case.safety)):
+        raise ValueError("Invalid chance of using one part on the way back or its assumed benefit.")
     sale = rates(t, case)
     buy = t.buy
     # Choices within one cache never perturb future player attendance, extraction or death rolls.
@@ -324,6 +348,20 @@ def replay(seed, case, t):
                         route += 6
                         index = choices.randrange(len(t.samples[route]))
                 run = t.samples[route][index]
+                spent_part = None
+                if case.workshop:
+                    candidate = way_back(run, t.parts, sale)
+                    if candidate:
+                        stats["opportunities"] += 1
+                        # Do not condition this choice on the survival roll. The rate includes
+                        # both reaching the last leg and deciding to consume the item there.
+                        if random.Random(loot_seed ^ 0xAB17).random() < case.workshop:
+                            spent_part = candidate
+                            stats["workshop"] += 1
+                            stats["salvage_cost"] += sale[candidate]
+                            before = min(0.96, max(0.10, chance))
+                            chance = min(0.96, before + case.safety)
+                            stats["saved"] += int(before < roll <= chance)
                 if roll > min(0.96, max(0.10, chance)):
                     stats["lost"] += sum(buy[g] for g in p.equipped)
                     p.equipped.clear()
@@ -339,10 +377,19 @@ def replay(seed, case, t):
                 rng_items = random.Random(loot_seed)
                 goods = loot(run, cap, fraction, rng_items, sale, consumable)
                 assert len(goods) <= cap
-                stats["items"] += len(goods)
+                returning = len(goods) - int(spent_part is not None)
+                stats["items"] += returning
                 stats["wins"] += 1
-                stats["full"] += int(len(goods) == cap)
+                stats["full"] += int(returning == cap)
                 for g in goods:
+                    if g == spent_part:
+                        # Preserve all later mixed-sale decisions between the paired policies.
+                        if case.trade != "all":
+                            rng_items.random()
+                        stats["used_on_wins"] += 1
+                        stats["forgone_value"] += sale[g]
+                        spent_part = None
+                        continue
                     if t.kind[g] == "RELIC" and p.collector and g not in p.archive:
                         p.archive.add(g)
                         stats["collected"] += 1
@@ -355,6 +402,7 @@ def replay(seed, case, t):
                         stats["sold"] += sale[g]
                     else:
                         p.reserve += sale[g]
+                assert spent_part is None
                 p.wallet += intake
                 p.inflow += intake
     income = sum(p.inflow for p in players)
@@ -406,6 +454,12 @@ def replay(seed, case, t):
         regular_count=len(regular),
         lost_value=stats["lost"],
         dig=stats["dig"],
+        eligible=stats["opportunities"],
+        workshop_uses=stats["workshop"],
+        salvage_cost=stats["salvage_cost"],
+        used_on_wins=stats["used_on_wins"],
+        forgone_value=stats["forgone_value"],
+        direct_saves=stats["saved"],
     )
 
 
@@ -426,6 +480,10 @@ def trials():
         Trial("common-minus-15", salvage=0.85),
         Trial("gear-minus-25", gear=0.75),
         Trial("reward-minus-35", bonus=0.65),
+        Trial("on-return-0", workshop=0.5),
+        Trial("on-return-3", workshop=0.5, safety=0.03),
+        Trial("on-return-8", workshop=0.5, safety=0.08),
+        Trial("on-return-15", workshop=0.5, safety=0.15),
     ]
 
 
@@ -505,11 +563,14 @@ def main():
             comparison.append(compare(case, samples, original))
         if not paired:
             paired = samples
+        if case.workshop:
+            assert all(a["runs"] == b["runs"] for a, b in zip(samples, paired, strict=True))
         delta = [a["liquid_per_run"] - b["liquid_per_run"] for a, b in zip(samples, paired)]
         rows.append(
             dict(
                 **asdict(case),
                 **avg,
+                paired_mean=round(st.mean(delta), 4),
                 paired_p10=round(pct(delta, 0.10), 2),
                 paired_p90=round(pct(delta, 0.90), 2)
             )

@@ -168,12 +168,7 @@ final class RaidPowers {
                     || unit.distanceToSqr(m.player) > 64
                     || game.guards.named(unit)
                     || !m.player.hasLineOfSight(unit)) continue;
-            unit.getNavigation().stop();
-            unit.stopUsingItem();
-            unit.setNoAi(true);
-            unit.setDeltaMovement(Vec3.ZERO);
-            frozen.put(unit, until);
-            sparks(unit);
+            freeze(unit, until);
             n++;
         }
         if (n == 0) {
@@ -184,11 +179,64 @@ final class RaidPowers {
         return "凝时 · 暂停 " + n + " 名守卫，4 秒内你不能攻击";
     }
 
+    void freeze(Mob unit, int until) {
+        unit.getNavigation().stop();
+        unit.stopUsingItem();
+        unit.setNoAi(true);
+        unit.setDeltaMovement(Vec3.ZERO);
+        frozen.merge(unit, until, Math::max);
+        sparks(unit);
+    }
+
+    private record Wire(Vec3 at, int until) {}
+
+    private final Map<Runner, Wire> wires = new IdentityHashMap<>();
+
+    Runnable snare(Runner m) {
+        if (!m.player.onGround() || wires.containsKey(m)) {
+            game.message(m, "先站稳，每人只能布置一条绊索 · 未消耗");
+            return null;
+        }
+        var wire = new Wire(m.player.position(), game.elapsed + 900);
+        return () -> {
+            wires.put(m, wire);
+            game.message(m, "已布绊索 · 45 秒内拦住一个普通守卫");
+        };
+    }
+
+    private boolean tripped(Wire wire) {
+        if (game.elapsed >= wire.until) return true;
+        var at = wire.at;
+        if (game.elapsed % 20 == 0)
+            game.engine.level.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK, at.x, at.y + .12, at.z, 5, .5, 0, .5, 0);
+        for (var mob : game.guards.units()) {
+            if (!mob.isAlive()
+                    || mob.isNoAi()
+                    || game.guards.named(mob)
+                    || mob.distanceToSqr(at) > 2.25
+                    || Math.abs(mob.getY() - at.y) > .6) continue;
+            var line =
+                    new net.minecraft.world.level.ClipContext(
+                            at.add(0, .25, 0),
+                            mob.getEyePosition(),
+                            net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE,
+                            mob);
+            if (game.engine.level.clip(line).getType()
+                    != net.minecraft.world.phys.HitResult.Type.MISS) continue;
+            freeze(mob, game.elapsed + 100);
+            return true;
+        }
+        return false;
+    }
+
     boolean frozen(Mob guard) {
         return frozen.containsKey(guard);
     }
 
     void tick() {
+        if (!wires.isEmpty() && game.elapsed % 5 == 0) wires.values().removeIf(this::tripped);
         if (frozen.isEmpty()) return;
         frozen.entrySet()
                 .removeIf(
@@ -216,6 +264,7 @@ final class RaidPowers {
     }
 
     void leave(Runner m) {
+        wires.remove(m);
         for (var item : m.cooldown.keySet())
             m.player.getCooldowns().removeCooldown(RaidEquipment.group(item));
     }

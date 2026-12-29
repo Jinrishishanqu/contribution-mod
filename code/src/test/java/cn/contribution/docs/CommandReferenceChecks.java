@@ -67,6 +67,16 @@ public final class CommandReferenceChecks {
             if (website == null
                     || !website.has(".nojekyll")
                     || !website.has("commands.xlsx")
+                    || !website.has("raid-server.html")
+                    || !website.has("raid-records.html")
+                    || !website.has("raid-server-kit.zip")
+                    || !website.has("raid-items.xlsx")
+                    || !website.has("assets/images/raid/36-districts.svg")
+                    || !website.has("assets/images/raid/39-arenas.svg")
+                    || website.keySet().stream()
+                                    .filter(k -> k.matches("assets/images/raid/[a-z]+[.]webp"))
+                                    .count()
+                            != 24
                     || !website.has("index.html")
                     || !website.has("assets/wiki.css")
                     || !website.has("assets/site.js")
@@ -87,7 +97,9 @@ public final class CommandReferenceChecks {
                     String key = websiteRoot.relativize(path).toString().replace('\\', '/');
                     if (!website.has(key)
                             || !key.matches(
-                                    "(?:[a-z0-9_-]+[.]html|[.]nojekyll|commands[.]xlsx|assets/(?:site[.]js|search-index[.]js|wiki[.]css|images/.+[.]png))"))
+                                    "(?:[a-z0-9_-]+[.]html|[.]nojekyll|commands[.]xlsx|raid-items[.]xlsx|raid-server-kit[.]zip"
+                                        + "|assets/(?:site[.]js|search-index[.]js|wiki[.]css|images/.+[.]png"
+                                        + "|images/raid/(?:[a-z]+[.]webp|36-districts[.]svg|39-arenas[.]svg)))"))
                         throw new AssertionError("Unexpected public site file: " + key);
                 }
             }
@@ -179,6 +191,10 @@ public final class CommandReferenceChecks {
         files.add(root.resolve(".gitattributes"));
         files.add(root.resolve("code/README.md"));
         files.add(root.resolve("documentation/README.md"));
+        files.add(root.resolve("iter/data/45-film.csv"));
+        files.add(root.resolve("iter/media/36-districts.svg"));
+        files.add(root.resolve("iter/media/39-arenas.svg"));
+        files.add(root.resolve("outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx"));
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         files.sort(
                 Comparator.comparing(path -> root.relativize(path).toString().replace('\\', '/')));

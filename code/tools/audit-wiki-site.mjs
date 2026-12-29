@@ -61,6 +61,28 @@ try{
    if(result.problems.length||errors.length)throw new Error(`${file} ${width}: ${JSON.stringify({result,errors})}`);
    images+=result.images;
    if(['stock.html','commands.html','index.html','items.html','recipes-basics.html','recipes-wings.html','recipes-hats.html','weapon-skins.html','special-items.html','advancement-details.html','basics.html'].includes(file))await tab.screenshot({path:path.join(output,`${file.slice(0,-5)}-${width}.png`)});
+   if(file==='raid-foes.html'||file==='raid-items.html'){
+     const enemies=file==='raid-foes.html';
+     const selector=enemies?'#raid-foes-depot':'#raid-items-weapons';
+     const count=enemies?88:148;
+     const status=await tab.evaluate(()=>{
+       const tiles=[...document.querySelectorAll('.raid-tile')];
+       for (const word of document.querySelectorAll('.raid-word')) {
+         const bounds=word.getBoundingClientRect();
+         if (word.getClientRects().length!==1 || bounds.right>word.closest('td').getBoundingClientRect().right)
+           throw Error('Split or overflowing enemy name '+word.textContent);
+       }
+       return {count:tiles.length,unique:new Set(tiles.map(t=>{
+         const icon=t.querySelector('img');
+         if(!icon||!icon.naturalWidth||icon.width!==icon.naturalWidth*2||icon.height!==icon.naturalHeight*2) throw Error('Broken sprite scale');
+         if(icon.offsetLeft>0||icon.offsetTop>0||t.offsetWidth-icon.offsetLeft>icon.width||t.offsetHeight-icon.offsetTop>icon.height)throw Error('Clipped sprite');
+         return icon.style.left+' '+icon.style.top;
+       })).size};
+     });
+     if(status.count!==count||status.unique!==count)throw Error('Incomplete raid catalog '+JSON.stringify(status));
+     await tab.locator(selector).evaluate(section=>section.scrollIntoView({block:'start'}));
+     await tab.screenshot({path:path.join(output,`${file.slice(0,-5)}-${width}.png`)});
+   }
    if(file==='recipes-basics.html'){await tab.locator('.recipe-figure').first().scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`recipe-detail-${width}.png`)});}
    if(file==='advancement-details.html'){await tab.locator('.wiki-section').nth(1).scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`advancement-detail-${width}.png`)});}
    if(file==='weapon-skins.html'){await tab.locator('.wiki-section').nth(1).scrollIntoViewIfNeeded();await tab.screenshot({path:path.join(output,`skin-gallery-${width}.png`)});}
@@ -128,6 +150,26 @@ try{
  await desktop.locator('#features-market .capture-tabs button').nth(2).click();
  await desktop.locator('#theme-toggle').click();
  await desktop.screenshot({path:path.join(output,'guide-gallery.png')});
+ for (const file of ['raid-records.html','raid-foes.html']) {
+   await visit(file);
+   const clips = desktop.locator('a.raid-clip');
+   if (await clips.count()!==24 || await desktop.locator('img[src$=".webp"]').count()) throw new Error('Clips must start unloaded');
+   if(file==='raid-records.html') await desktop.screenshot({path:path.join(output,'raid-records.png')});
+   await clips.first().click();
+   await preview.waitFor();
+   const image = preview.locator('img');
+   await image.evaluate(img=>img.decode());
+   const current = await image.getAttribute('src');
+   if (!current.endsWith(await clips.first().getAttribute('href'))) throw new Error('First raid clip');
+   await desktop.keyboard.press('ArrowLeft');
+   await image.evaluate(img=>img.decode());
+   if (!(await image.getAttribute('src')).endsWith(await clips.last().getAttribute('href'))) throw new Error('Clip wraparound');
+   await desktop.keyboard.press('Escape');
+   await desktop.locator('dialog img').waitFor({state:'detached'});
+ }
+ await visit('raid-server.html');
+ if (await desktop.locator('.template').count()!==8) throw new Error('Server templates');
+ await desktop.screenshot({path:path.join(output,'raid-server.png')});
  await desktop.close();
  const noScript=await browser.newContext({viewport:{width:widths.at(-1),height:950},javaScriptEnabled:false});const tab=await noScript.newPage();
  await tab.goto(pathToFileURL(path.join(standalone,'index.html')).href);
@@ -151,6 +193,9 @@ try{
  const shot = legacy.locator('#features-market .game-frame:visible img');
  await shot.evaluate(img=>img.decode());
  if (!(await shot.getAttribute('src')).endsWith('../docs/assets/images/game/estimate.png')) throw new Error('Offline gallery path');
+ for (const key of ['raid-server-kit.zip','raid-items.xlsx','assets/images/raid/foreman.webp']) {
+   if (!await legacy.locator('a[href="../docs/'+key+'"]').count()) throw new Error('Offline link: '+key);
+ }
  await legacy.close();
  if(!(await fs.stat(path.join(standalone,'commands.xlsx'))).size)throw new Error('missing workbook');
  console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × ${widths.length} viewport(s), ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);

@@ -39,7 +39,7 @@ public final class ItemContentChecks {
                         net.minecraft.core.component.DataComponentInitializers.PendingComponents
                                 ::apply);
         var ops = RegistryOps.create(JsonOps.INSTANCE, lookup);
-        int recipes = 0, advancements = 0, equipment = 0;
+        int recipes = 0, advancements = 0, equipment = 0, raidLayers = 0;
         var recipeRegistry =
                 new java.util.LinkedHashMap<
                         net.minecraft.resources.ResourceKey<Recipe<?>>, Recipe<?>>();
@@ -96,12 +96,14 @@ public final class ItemContentChecks {
                 advancements++;
             }
         }
-        try (var paths = Files.walk(ROOT.resolve("assets/contribution/equipment"))) {
+        Path equipmentRoot = ROOT.resolve("assets/contribution/equipment");
+        try (var paths = Files.walk(equipmentRoot)) {
             for (var path : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
                 EquipmentClientInfo.CODEC
                         .parse(JsonOps.INSTANCE, json(path))
                         .getOrThrow(message -> new AssertionError(path + ": " + message));
-                equipment++;
+                if (path.startsWith(equipmentRoot.resolve("raid"))) raidLayers++;
+                else equipment++;
             }
         }
         var base = new ItemStack(Items.DIAMOND_CHESTPLATE);
@@ -238,13 +240,20 @@ public final class ItemContentChecks {
         FunItemChecks.run(lookup);
         // 13 original definitions and four wardrobe sets with a separate winged variant each.
         // Thirteen base assets and fourteen suits, each with normal and winged layers.
-        if (recipes != 128 || advancements != 164 || equipment != 13 + 14 * 2)
+        if (recipes != 128 || advancements != 164 || equipment != 13 + 14 * 2 || raidLayers != 15)
             throw new AssertionError(
-                    "Missing content: " + recipes + "/" + advancements + "/" + equipment);
+                    "Missing content: "
+                            + recipes
+                            + "/"
+                            + advancements
+                            + "/"
+                            + equipment
+                            + "/"
+                            + raidLayers);
         System.out.println(
-                "ITEM_CONTENT_PASS: 128 recipes, 164 advancements, 41 equipment definitions; all"
-                    + " material tools/spears and copper armor assemble; native tooltip IDs, wing"
-                    + " models/lore, trim textures, cyan background and two durable elytra"
+                "ITEM_CONTENT_PASS: 128 recipes, 164 advancements, 41 equipment and 15 raid layers;"
+                    + " all material tools/spears and copper armor assemble; native tooltip IDs,"
+                    + " wing models/lore, trim textures, cyan background and two durable elytra"
                     + " verified");
     }
 

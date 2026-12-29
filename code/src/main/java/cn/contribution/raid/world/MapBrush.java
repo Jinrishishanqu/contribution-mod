@@ -55,9 +55,13 @@ abstract class MapBrush {
     }
 
     final void cache(int x, int z, int tier, String name, RaidLayout.CacheRole role) {
-        at(x, 1, z, "barrel");
-        at(x, 0, z, tier == 2 ? GOLD : tier == 1 ? "yellow_concrete" : "white_concrete");
-        l.site(new RaidLayout.Site(new RaidLayout.Spot(x, z), CACHE, name, tier, 1, role));
+        cache(x, 1, z, tier, name, role);
+    }
+
+    final void cache(int x, int h, int z, int tier, String name, RaidLayout.CacheRole role) {
+        at(x, h, z, "barrel");
+        at(x, h - 1, z, tier == 2 ? GOLD : tier == 1 ? "yellow_concrete" : "white_concrete");
+        l.site(new RaidLayout.Site(new RaidLayout.Spot(x, z), CACHE, name, tier, h, role));
     }
 
     final void control(int side, int x, int z) {

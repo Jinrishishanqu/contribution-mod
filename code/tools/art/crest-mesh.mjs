@@ -5,7 +5,7 @@ const views = [
   ['west',0,1,2,1,1,1],['east',0,-1,2,-1,1,1],
   ['up',1,-1,0,-1,2,-1],['down',1,1,0,-1,2,1]
 ];
-export function mesh({blocks,at},key) {
+export function mesh({blocks,at},key,size=64) {
   const quads=[];
   for(const [name,axis,dir,u,du,v,dv] of views){
     const planes=new Map();
@@ -40,7 +40,7 @@ export function mesh({blocks,at},key) {
       }
     }
   }
-  const elements=[], patches=new Map(), size=64;
+  const elements=[], patches=new Map();
   let x=0,y=0,line=0;
   for(const q of quads.sort((a,b)=>b.h-a.h||b.w-a.w)){
     const {rows,w,h,from,to,name}=q, signature=rows.join('/');

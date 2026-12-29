@@ -20,7 +20,7 @@ final class RaidSupplies {
             case SEEKER -> find(game, m, false);
             case CUTTER -> find(game, m, true);
             case MIRROR -> mirror(game, m);
-            case QUIVER -> arrows(game, m);
+            case QUIVER -> arrows(game, m, 18);
             case WARD -> () -> m.wardUntil = game.elapsed + 600;
             case AEGIS -> () -> m.deflectUntil = game.elapsed + 200;
             case SALT, HORN -> () -> support(game, m, tool);
@@ -62,19 +62,19 @@ final class RaidSupplies {
         };
     }
 
-    private static Runnable arrows(RaidSession game, Runner m) {
+    static Runnable arrows(RaidSession game, Runner m, int amount) {
         var inventory = m.player.getInventory();
         var stack = inventory.getItem(9);
         if (!stack.isEmpty()
                 && (!stack.is(Items.ARROW)
                         || !"arrows".equals(RaidGear.key(stack, game.run.id()))
-                        || stack.getCount() + 18 > stack.getMaxStackSize())) {
+                        || stack.getCount() + amount > stack.getMaxStackSize())) {
             game.message(m, "箭槽无法补充 · 未消耗");
             return null;
         }
         return () -> {
             var extra = RaidGear.make(game.run.id(), "arrows", "arrow", "巡检箭", "仅供本次行动");
-            extra.setCount(stack.getCount() + 18);
+            extra.setCount(stack.getCount() + amount);
             inventory.setItem(9, extra);
             m.player.inventoryMenu.broadcastFullState();
         };

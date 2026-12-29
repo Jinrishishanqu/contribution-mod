@@ -29,6 +29,10 @@ final class RaidCache {
     private final int firstOpen;
 
     RaidCache(Site site, Goods first, long seed, int tick) {
+        this(site, first, seed, tick, true);
+    }
+
+    RaidCache(Site site, Goods first, long seed, int tick, boolean intact) {
         this.site = site;
         firstOpen = tick;
         contents[PRIMARY] = first;
@@ -51,7 +55,7 @@ final class RaidCache {
             if (tier == 2 && random.nextInt(6) == 0)
                 contents[16] = EQUIPMENT.get(random.nextInt(EQUIPMENT.size()));
         }
-        if (site.kind() == Kind.SEAM) {
+        if (site.kind() == Kind.SEAM && intact) {
             // The mineral and a side find share the same finite inventory.
             var random =
                     new SplittableRandom(
@@ -59,6 +63,15 @@ final class RaidCache {
             contents[12] = random.nextInt(4) == 0 ? sideTool(random, first) : different(random, 0);
         }
         for (int slot : SEARCH) if (contents[slot] != null) waiting++;
+    }
+
+    static int estimate(Site site, Goods first, long seed) {
+        // A disposable projection, never registered in the world's visited inventories.
+        var preview = new RaidCache(site, first, seed, 0);
+        int sale = 0;
+        for (int slot : SEARCH)
+            if (preview.contents[slot] != null) sale += preview.contents[slot].sale;
+        return sale;
     }
 
     private static Goods sideTool(SplittableRandom random, Goods first) {

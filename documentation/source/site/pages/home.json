@@ -1,13 +1,25 @@
 {
   "id": "home",
   "title": "贡献值模组维基",
-  "summary": "查贡献值、接任务、逛商店、看行情，或从设施目录找到机器和使用手册。",
+  "summary": "查贡献值、接任务、逛商店、看行情，或去搜打撤世界完成第一次撤离。",
   "topics": [
     {
       "page": "mail",
       "title": "服务器邮局",
       "text": "寄信给离线玩家，查找系统通知",
       "image": "minecraft:paper"
+    },
+    {
+      "page": "raid",
+      "title": "搜打撤",
+      "text": "选图、配装、搜索和撤离",
+      "image": "minecraft:compass"
+    },
+    {
+      "page": "raid-records",
+      "title": "地图与首领实录",
+      "text": "看聚落路线和 24 段出招动作",
+      "image": "minecraft:spyglass"
     },
     {
       "page": "events",
@@ -122,6 +134,10 @@
       "查看贡献回执"
     ],
     [
+      "/raid",
+      "搜打撤大厅"
+    ],
+    [
       "/mail",
       "服务器邮局"
     ],
@@ -188,6 +204,10 @@
       "默认每天累计在线 10 分钟后自动签到。输入 `/contribution checkin` 查看今天的进度。跨过服务器设置的午夜后，在线时间分到两天计算。[查看签到周期](page:checkin)"
     ],
     [
+      "搜打撤的物品能带回生电服吗？",
+      "撤离后物资进入行动仓库，可以留用或卖成战备点。两服共享贡献账户，背包独立。想开服请看[部署流程和模板](page:raid-server)。"
+    ],
+    [
       "挖了很多方块，余额怎么没变？",
       "先用 `/contribution activity` 看活跃分。每积满 1,000 分可换 1 点贡献值，默认每 5 分钟检查一次。挖掘次数和应得分数分开记录。[查看计分规则](page:rewards)"
     ],
@@ -212,6 +232,10 @@
     [
       "installation",
       "安装与更新"
+    ],
+    [
+      "raid-server",
+      "搜打撤开服"
     ],
     [
       "permissions",

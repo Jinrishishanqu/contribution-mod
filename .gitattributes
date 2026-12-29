@@ -24,3 +24,8 @@ code/src/main/resources/db/migration/** -text !eol
 *.png binary
 *.zip binary
 *.jar binary
+*.webp binary
+docs/assets/images/raid/*.svg -text
+iter/media/36-districts.svg -text
+iter/media/39-arenas.svg -text
+iter/data/45-film.csv -text

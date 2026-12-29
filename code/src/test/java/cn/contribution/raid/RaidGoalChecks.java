@@ -12,7 +12,7 @@ final class RaidGoalChecks {
         for (int n = 0; n < 4 && !run.coreReady(); n++) {
             var site = run.leads().getFirst();
             if (site.kind() == Kind.TROPHY) {
-                if (!run.defeated(RaidThreat.boss(map.theme()))) throw new AssertionError("boss");
+                if (!run.defeated(run.cast.boss())) throw new AssertionError("boss");
             } else if (!RaidTestLoot.pick(run, p, site).changed()) throw new AssertionError(site);
         }
         if (!run.coreReady()) throw new AssertionError(map.theme() + " " + run.step());
@@ -61,7 +61,7 @@ final class RaidGoalChecks {
                     throw new AssertionError("No archive lead");
                 for (int i = 0; i < 4 && !test.coreReady(); i++) {
                     var hint = RaidRoute.CORE.next(targets, test, pack, 0, -33, -8);
-                    if (hint.kind() == Kind.TROPHY) test.defeated(RaidThreat.boss(map.theme()));
+                    if (hint.kind() == Kind.TROPHY) test.defeated(test.cast.boss());
                     else if (!RaidTestLoot.pick(test, pack, hint).changed())
                         throw new AssertionError(hint + " " + test.step());
                 }
@@ -79,7 +79,7 @@ final class RaidGoalChecks {
                 for (var s : map.sites().values())
                     if (s.role() == RaidLayout.CacheRole.COLLECTION)
                         RaidTestLoot.pick(test, pack, s);
-            } else test.defeated(RaidThreat.boss(map.theme()));
+            } else test.defeated(test.cast.boss());
             if (test.coreReady()) throw new AssertionError("Control bypass");
             if (!RaidTestLoot.pick(test, pack, test.leads().getFirst()).changed()
                     || !test.coreReady()) throw new AssertionError("Reverse order lost");

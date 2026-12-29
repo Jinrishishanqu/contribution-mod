@@ -20,7 +20,8 @@ import java.util.List;
 
 /**
  * Replay the actual solo suggestions. Horizontal cardinal paths only, with explicit up/down ramps
- * for the canopy power platforms. Do not price combat, open shutters or shortcut across roofs.
+ * for canopy power platforms and surveyed upper floors. Do not price combat, open shutters or
+ * shortcut across roofs.
  */
 public final class RaidWalkSamples {
     private record Pin(int x, int z, String name, String kind, int value) {}
@@ -28,6 +29,8 @@ public final class RaidWalkSamples {
     private record Leg(String goal, List<Spot> path, int steps) {}
 
     private record Tour(String name, List<Leg> legs, int steps) {}
+
+    private record Fold(Spot from, Spot to) {}
 
     private record Scene(
             String key,
@@ -37,6 +40,9 @@ public final class RaidWalkSamples {
             long seed,
             List<Spot> drops,
             List<RaidLayout.Sector> outposts,
+            List<RaidLayout.Link> streets,
+            List<Fold> folds,
+            List<Spot> upper,
             int width,
             int height,
             String walls,
@@ -80,7 +86,13 @@ public final class RaidWalkSamples {
         boolean fight = to.kind() == Kind.TROPHY;
         int end = cell(fight ? map.boss() : to.at());
         var goals = new BitSet(map.plane());
-        if (raised) {
+        var stairs =
+                raised && to.surveyCache()
+                        ? RaidClimbs.paths(map, to)
+                        : java.util.Map.<Spot, List<Spot>>of();
+        if (!stairs.isEmpty()) {
+            for (var p : stairs.keySet()) goals.set(cell(p));
+        } else if (raised) {
             if (map.theme() != Theme.GROVE || to.kind() != Kind.POWER) throw new AssertionError(to);
             for (int d : offsets) goals.set(end + 15 * d);
         } else if (fight || to.kind() == Kind.EXIT) goals.set(end);
@@ -97,7 +109,11 @@ public final class RaidWalkSamples {
                     path.add(point(cursor));
                 path.add(from);
                 Collections.reverse(path);
-                if (raised) {
+                if (!stairs.isEmpty()) {
+                    var ramp = stairs.get(point(pos));
+                    for (int n = 1; n < ramp.size(); n++) path.add(ramp.get(n));
+                    for (int n = ramp.size() - 2; n >= 0; n--) path.add(ramp.get(n));
+                } else if (raised) {
                     // The high platform has four guaranteed approaches. Return down the same stair.
                     int stride = (end - pos) / 15;
                     for (int n = 1; n < 15; n++) path.add(point(pos + n * stride));
@@ -110,7 +126,9 @@ public final class RaidWalkSamples {
                             || cell(path.get(j - 1)) + cell(path.get(j + 1))
                                     != 2 * cell(path.get(j))) turns.add(path.get(j));
                 return new Leg(
-                        fight ? "击败" + RaidThreat.boss(map.theme()).title : to.name(),
+                        fight
+                                ? "击败" + RaidCast.draw(map.theme(), map.seed()).boss().title
+                                : to.name(),
                         turns,
                         path.size() - 1);
             }
@@ -143,8 +161,7 @@ public final class RaidWalkSamples {
                 return new Tour(route.title, legs, steps);
             }
             if (next.kind() == Kind.TROPHY) {
-                if (!mission.defeated(RaidThreat.boss(map.theme())))
-                    throw new AssertionError("Boss");
+                if (!mission.defeated(mission.cast.boss())) throw new AssertionError("Boss");
             } else if (!RaidTestLoot.pick(mission, player, next).changed())
                 throw new AssertionError(next);
             start = leg.path.getLast();
@@ -180,6 +197,15 @@ public final class RaidWalkSamples {
                 map.seed(),
                 map.entries(true),
                 map.outposts(),
+                map.streets(),
+                map.folds().entrySet().stream()
+                        .filter(e -> e.getKey().z() < 0)
+                        .map(e -> new Fold(e.getKey(), e.getValue()))
+                        .toList(),
+                map.sites().values().stream()
+                        .filter(s -> s.raised() && s.surveyCache())
+                        .map(Site::at)
+                        .toList(),
                 map.width(),
                 map.depth(),
                 Base64.getEncoder().encodeToString(blocked.toByteArray()),

@@ -1,0 +1,25 @@
+map,enemy,client,view,start_hp,phase,frames,duration_ms,median_gap_ms,max_gap_ms,observed
+depot,foreman,mod,fixed,52.0,1,81,5573,70.5,132,卸货冲击 · 蓄力 / 收招 · 破绽
+depot,gantry,pack,fixed,23.0,2,85,5763,60.0,149,落钩 · 蓄力 / 砧压 · 蓄力 / 收招 · 破绽
+depot,dynamo,pack,fixed,19.0,2,83,5772,70.5,202,磁通 · 蓄力 / 极性反转 · 蓄力 / 收招 · 破绽
+frost,admiral,mod,fixed,54.0,1,83,5552,70.0,117,急冻 · 蓄力 / 收招 · 破绽 / 踏冰封冻 · 破绽
+frost,iceclaw,mod,first_person,25.0,2,61,5715,90.0,175,合钳 · 蓄力 / 冰鳌 · 蓄力 / 收招 · 破绽
+frost,aurora,pack,fixed,16.0,2,71,5819,82.0,148,切冰 · 蓄力 / 返航 · 蓄力 / 收招 · 破绽
+forge,smith,mod,third_person,23.0,2,79,5869,68.5,183,炉口喷焰 · 蓄力 / 火线交锋 · 蓄力 / 收招 · 破绽
+forge,crucible,pack,third_person,21.0,2,72,5729,80,129,泼釉 · 蓄力 / 窑变 · 蓄力 / 收招 · 破绽
+forge,bellows,pack,third_person,24.0,2,83,5743,68.0,124,吸风 · 蓄力 / 熔风 · 蓄力 / 收招 · 破绽
+grove,warden,pack,first_person,56.0,1,83,5554,69.5,113,缠根 · 蓄力 / 收招 · 破绽
+grove,pollen,pack,first_person,52.0,1,81,5573,70.0,197,眠粉 · 蓄力 / 屏息 · 破绽
+grove,snap,pack,first_person,25.0,2,86,5744,71,119,闭萼 · 蓄力 / 吞露 · 蓄力 / 收招 · 破绽
+dune,pharaoh,pack,fixed,58.0,1,81,5548,69.5,123,日蚀 · 蓄力 / 收招 · 破绽
+dune,stinger,mod,fixed,20.0,2,85,5796,68.0,162,尾钉 · 蓄力 / 流沙 · 蓄力 / 收招 · 破绽
+dune,solstice,pack,fixed,25.0,2,83,5890,68.0,118,金轮 · 蓄力 / 日轮震 · 蓄力 / 收招 · 破绽
+reef,regent,pack,fixed,19.0,2,78,5565,69,119,离岸回流 · 蓄力 / 怒涛 · 蓄力 / 收招 · 破绽
+reef,angler,pack,fixed,20.0,2,78,5560,71,198,幽光饵 · 蓄力 / 扯线 · 蓄力 / 收招 · 破绽
+reef,turtle,pack,fixed,25.0,2,81,5550,71.0,119,城垒 · 蓄力 / 崩潮 · 蓄力 / 收招 · 破绽
+bloom,watchman,pack,first_person,54.0,1,61,5477,92.0,115,十字灯阵 · 蓄力 / 收招 · 破绽 / 落樱斩 · 蓄力
+bloom,vixen,pack,first_person,17.0,2,72,5743,84,128,狐灯 · 蓄力 / 返影 · 蓄力 / 纸影散去 · 破绽
+bloom,taiko,mod,fixed,23.0,2,81,5696,71.5,120,低鼓 · 蓄力 / 花鼓阵 · 蓄力 / 收招 · 破绽
+archive,archivist,pack,first_person,56.0,1,81,5552,70.5,121,星轨偏折 · 蓄力 / 折页 · 蓄力 / 收招 · 破绽
+archive,palimpsest,mod,fixed,20.0,2,85,5768,68.0,120,浸墨 · 蓄力 / 誊写 · 蓄力 / 收招 · 破绽
+archive,astrolabe,mod,fixed,24.0,2,86,5753,69,111,星尺 · 蓄力 / 转轴 · 蓄力 / 收招 · 破绽

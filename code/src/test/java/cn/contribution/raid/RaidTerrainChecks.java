@@ -134,6 +134,16 @@ public final class RaidTerrainChecks {
             var homes = map.patrols(players);
             if (homes.size() < 5 || homes.size() > 3 + 2 * players)
                 throw new AssertionError("Patrol size");
+            if (!homes.equals(map.patrols(players))
+                    || homes.stream().distinct().count() != homes.size())
+                throw new AssertionError("Patrol seed or duplicates");
+            for (var home : homes) {
+                reach(home, "patrol");
+                for (var pad : map.folds().keySet()) {
+                    if (home.distance(pad.x(), pad.z()) < 8)
+                        throw new AssertionError("Patrol blocks fold " + home);
+                }
+            }
             for (var drop : map.entries(true)) {
                 for (var home : homes)
                     if (home.distance(drop.x(), drop.z()) < 28)

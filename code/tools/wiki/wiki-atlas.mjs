@@ -21,12 +21,19 @@ export async function loadAtlas(root, wiki, commands) {
       throw new Error(`Invalid capture entry: ${slug}`);
     image.src = `assets/images/game/${slug}.png`;
     const raw = await fs.readFile(path.join(root, 'docs', image.src));
+    // Keep the original maximized pixels for each capture session. Do not
+    // upscale or crop new shots to the size of a different monitor.
+    const size = image.session ? book.sessions?.[image.session] : book;
+    if (size?.maximized !== true || !Number.isSafeInteger(size.width) || !Number.isSafeInteger(size.height)
+        || size.width <= 0 || size.height <= 0 || (image.session && size.version !== image.version))
+      throw new Error(`Missing or inconsistent capture session for ${slug}`);
+    image.version ??= book.version;
     if (raw.subarray(0,8).toString('hex') !== '89504e470d0a1a0a'
-        || raw.readUInt32BE(16) !== book.width || raw.readUInt32BE(20) !== book.height
+        || raw.readUInt32BE(16) !== size.width || raw.readUInt32BE(20) !== size.height
         || createHash('sha256').update(raw).digest('hex') !== image.sha256)
       throw new Error(`Unexpected capture contents or size: ${slug}`);
-    image.width = book.width;
-    image.height = book.height;
+    image.width = size.width;
+    image.height = size.height;
   }
   for (const [id, images] of Object.entries(book.articles)) {
     const page = requirePage(id);
@@ -68,7 +75,7 @@ export async function loadAtlas(root, wiki, commands) {
     throw new Error('Feature guide does not cover every module and capture');
   console.log(`WIKI_ATLAS_PASS: ${included.size} entries, ${referenced.size} captures, ${Object.keys(book.articles).length} illustrated articles`);
   return {groups:requirePage('features').sections.filter(s=>s.blocks.some(b=>b.type==='modules')).length,
-    entries:included.size, images:referenced.size, width:book.width, height:book.height};
+    entries:included.size, images:referenced.size};
 }
 
 export function atlasRenderer({art, inline, escape}) {
@@ -89,7 +96,7 @@ export function atlasRenderer({art, inline, escape}) {
   const captures = block => `<div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     ${block.frames.map(f=>`<figure class="game-frame"><a href="${f.src}" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="${f.src}" alt="${escape(f.title)}，${escape(f.caption)}" width="${f.width}" height="${f.height}" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>${escape(f.title)}</strong><small>${f.mode==='mod'?'安装模组':'原版控件'} · ${f.width} × ${f.height}</small></div>${inline(f.caption)}</figcaption></figure>`).join('')}
+      <span>查看原图 ↗</span></a><figcaption><div><strong>${escape(f.title)}</strong><small>v${escape(f.version)} · ${f.mode==='mod'?'安装模组':'原版控件'} · ${f.width} × ${f.height}</small></div>${inline(f.caption)}</figcaption></figure>`).join('')}
     </div>`;
   return {map, routes, modules, captures};
 }

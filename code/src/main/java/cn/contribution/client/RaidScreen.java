@@ -16,10 +16,13 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Optional client side. Vanilla clients receive a real menu using the exact same cell identifiers.
@@ -139,9 +142,13 @@ final class RaidScreen extends Screen {
         super.extractRenderState(g, mx, my, delta);
     }
 
+    private record DetailLine(FormattedCharSequence text, int top, boolean highlight) {}
+
     private final class Card extends Button {
         private final RaidFrame.Cell cell;
         private final ItemStack art;
+        private final List<DetailLine> detail;
+        private final boolean clipped;
 
         Card(RaidFrame.Cell cell, RaidScreenLayout.Box rect) {
             super(
@@ -163,6 +170,28 @@ final class RaidScreen extends Screen {
             cn.contribution.raid.RaidArt.style(art, cell.name());
             String text = cell.name() + (cell.caption().isBlank() ? "" : "\n" + cell.caption());
             for (var line : cell.lines()) text += "\n" + line;
+            // Wrap each paragraph once as the panel opens or resizes.
+            if (rect.h() > 100) {
+                var rows = new ArrayList<DetailLine>();
+                int top = 58, limit = rect.h() - (cell.action() ? 36 : 17);
+                int end = cell.lines().size() - (cell.action() ? 1 : 0);
+                for (int i = 0; i < end; i++) {
+                    for (var row :
+                            font.split(Component.literal(cell.lines().get(i)), rect.w() - 20)) {
+                        rows.add(new DetailLine(row, top, i == 0));
+                        top += 12;
+                    }
+                    top += 4;
+                }
+                clipped = rows.stream().anyMatch(row -> row.top() > limit);
+                detail =
+                        rows.stream()
+                                .filter(row -> row.top() <= limit - (clipped ? 12 : 0))
+                                .toList();
+            } else {
+                detail = List.of();
+                clipped = false;
+            }
             // Do not obscure fully readable cards with an identical tooltip.
             int iconWidth =
                     rect.h() >= 62 && rect.w() >= 114
@@ -175,6 +204,15 @@ final class RaidScreen extends Screen {
                             || font.width(cell.name()) > usable
                             || font.width(cell.caption()) > usable
                             || cell.lines().stream().anyMatch(l -> font.width(l) > usable);
+            if (rect.h() > 100) {
+                int header = rect.w() - 60;
+                missing =
+                        clipped
+                                || font.width(cell.name()) > header
+                                || font.width(cell.caption()) > header
+                                || cell.action()
+                                        && font.width(cell.lines().getLast()) > rect.w() - 20;
+            }
             if (cell.slot() < 9
                     ? cell.slot() != 8
                             && (cell.selected() || !cell.lines().isEmpty() || !cell.action())
@@ -230,6 +268,45 @@ final class RaidScreen extends Screen {
                 return;
             }
             panel(g, x, y, w, h, focus ? SELECTED : active ? PANEL : ALT, focus ? JADE : EDGE);
+            if (h > 100) {
+                // Three comparable columns. Separate triggered actions from explanatory text.
+                int ink = focus ? JADE : color;
+                g.fill(x + 1, y + 1, x + w - 1, y + 3, ink);
+                panel(g, x + 7, y + 9, 38, 38, INK, EDGE);
+                largeItem(g, art, x + 10, y + 12, 32);
+                label(g, font, cell.name(), x + 51, y + 16, w - 60, ink);
+                label(g, font, cell.caption(), x + 51, y + 30, w - 60, MUTED);
+                g.fill(x + 9, y + 50, x + w - 9, y + 51, EDGE);
+                for (var row : detail)
+                    g.text(
+                            font,
+                            row.text(),
+                            x + 10,
+                            y + row.top(),
+                            row.highlight() ? TEXT : 0xFFC0CDDA,
+                            false);
+                if (clipped)
+                    label(
+                            g,
+                            font,
+                            "悬停查看完整说明",
+                            x + 10,
+                            y + h - (cell.action() ? 36 : 17),
+                            w - 20,
+                            MUTED);
+                if (cell.action()) {
+                    g.fill(x + 1, y + h - 25, x + w - 1, y + h - 1, focus ? JADE : INK);
+                    label(
+                            g,
+                            font,
+                            cell.lines().getLast(),
+                            x + 10,
+                            y + h - 17,
+                            w - 20,
+                            focus ? INK : JADE);
+                }
+                return;
+            }
             int side = h >= 62 && w >= 114 ? 30 : h >= 42 && w >= 96 ? 22 : 16;
             int ix = x + 7, iy = y + (h - side) / 2;
             if (w >= 115) {

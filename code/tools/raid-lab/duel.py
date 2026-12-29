@@ -2,10 +2,11 @@
 The test client uses normal movement keys and fully charged melee swings. No /damage.
 """
 
+import casting
 import argparse
 import time
 from pathlib import Path
-from lab import client, command, log, prepare, server, stage, check_receipts
+from lab import verify_raid_server, client, command, log, prepare, server, stage, check_receipts
 from workshop import Trial
 
 BOSS = "@e[tag=contribution.raid.boss,limit=1]"
@@ -14,6 +15,7 @@ BOSS = "@e[tag=contribution.raid.boss,limit=1]"
 def test(eula):
     work, runtime, probe = prepare("duel-")
     sd, cd = stage(work, runtime, probe, eula, window="1440x900@3")
+    casting.install(sd, runtime)
     with server(sd) as back, client(cd) as c:
         c.at(8.5, 81, 12.5, timeout=260)
         c.until(lambda t: t.startswith("- ") and len(t.split()) >= 7)
@@ -34,8 +36,8 @@ def test(eula):
             print("CAST", warning[:92], flush=True)
             return warning
 
-        def unhurt(hp):
-            c.until(lambda m: "收招" in m, "mobs", 7)
+        def unhurt(hp, reason="收招"):
+            c.until(lambda m: reason + " · 破绽" in m, "mobs", 7)
             current = c.input("status")
             assert float(current.split()[5]) >= hp, current
             c.until(lambda v: "tell_" not in v, "scene", 3)
@@ -55,7 +57,7 @@ def test(eula):
         command(back, "fill 519 81 -30 521 83 -30 minecraft:stone")
         c.until(lambda v: "stone" in v, "peek 520 82 -30", 4)
         c.input("shot blocked")
-        unhurt(hp)
+        unhurt(hp, "撞停")
         command(back, "fill 519 81 -30 521 83 -30 minecraft:air")
         c.until(lambda v: "air" in v, "peek 520 82 -30", 5)
         assert "卸货冲击" in cast(1.65)
@@ -76,8 +78,9 @@ def test(eula):
         c.input("close")
         time.sleep(0.5)
         assert not c.input("read")
-    check_receipts(sd, ["EXTRACTED"])
-    assert "ERROR]" not in log(sd / "console.log")
+    rows = check_receipts(sd, ["EXTRACTED"])
+    assert rows[0]["counters"] == 1, rows
+    verify_raid_server(sd)
     print("DUEL PASS: dodged with movement, blocked behind cover, interrupted in melee", flush=True)
 
 

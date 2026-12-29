@@ -10,56 +10,109 @@ final class RaidEncounterChecks {
     }
 
     static void verify() {
+        RaidCounterChecks.verify();
+        RaidVarietyChecks.verify();
         var unique = EnumSet.noneOf(Goods.class);
         var attacks = EnumSet.noneOf(RaidStrike.class);
+        var tips = new java.util.HashSet<String>();
         for (var theme : RaidLayout.Theme.values()) {
-            var map = RaidLayout.create(theme, 282);
-            var mission = new RaidMission(map);
-            var full = new RaidMission.Pack(RaidAccount.Kit.FREE);
-            var buyer = new RaidMission.Pack(RaidAccount.Kit.FREE);
-            for (var site : map.sites().values())
-                if (site.kind() == RaidLayout.Kind.CACHE && !full.full())
-                    RaidTestLoot.pick(mission, full, site);
-            check(full.full(), theme);
-            for (var site : map.sites().values()) {
-                if (site.kind() != RaidLayout.Kind.TROPHY) continue;
-                var enemy = site.value() == 1 ? RaidThreat.boss(theme) : RaidThreat.elite(theme);
-                check(enemy.theme == theme && enemy.boss() == (site.value() == 1), theme);
-                check(!RaidTestLoot.pick(mission, buyer, site).changed(), site);
-                if (!enemy.boss()) {
-                    check(!mission.defeated(enemy) && !mission.unlocked(site), theme);
-                    check(!RaidTestLoot.pick(mission, buyer, site).changed(), theme);
-                }
-                check(mission.defeated(enemy) && mission.unlocked(site), theme);
-                check(
-                        !mission.defeated(enemy)
-                                && !RaidTestLoot.pick(mission, full, site).changed()
-                                && !mission.opened(site.at()),
-                        theme);
-                check(
-                        RaidTestLoot.pick(mission, buyer, site).changed()
-                                && !RaidTestLoot.pick(mission, buyer, site).changed(),
-                        site);
-                check(
-                        buyer.cargo().getLast() == enemy.relic
-                                && unique.add(enemy.relic)
-                                && enemy.relic.type == Goods.Type.RELIC,
-                        theme);
+            var roster = RaidCast.roster(theme);
+            var shapes = EnumSet.noneOf(RaidThreat.Body.class);
+            var habits = EnumSet.noneOf(RaidThreat.Habit.class);
+            check(roster.size() == 11, theme);
+            for (var enemy : roster) {
+                check(enemy.theme == theme, enemy);
+                check(shapes.add(enemy.body), "same body " + enemy);
+                check(habits.add(enemy.habit), "same habit " + enemy);
+                if (enemy.boss() || enemy == roster.get(3))
+                    check(unique.add(enemy.relic) && enemy.relic.type == Goods.Type.RELIC, enemy);
+                else check(enemy.relic == roster.get(3).relic, enemy);
                 for (int n = 1; n <= 6; n++)
-                    check(enemy.hp(n) <= 105 && enemy.hp(n) >= 24 && enemy.stagger(n) >= 6, theme);
+                    check(enemy.hp(n) <= 105 && enemy.hp(n) >= 22 && enemy.stagger(n) >= 6, enemy);
+                check(
+                        !enemy.firstMove.isBlank()
+                                && enemy.firstMove.length() <= 11
+                                && tips.add(enemy.firstMove)
+                                && enemy.mechanic().startsWith(enemy.firstMove + "，"),
+                        enemy);
                 check(!enemy.mechanic().isBlank() && enemy.cooldown() >= 90, enemy);
                 check(enemy.skill(0) == enemy.skill(2) && enemy.skill(1) == enemy.skill(3), enemy);
                 check(enemy.boss() == (enemy.skill(0) != enemy.skill(1)), enemy);
-                attacks.add(enemy.skill(0));
-                attacks.add(enemy.skill(1));
+                check(attacks.add(enemy.skill(0)), enemy);
+                if (enemy.boss()) check(attacks.add(enemy.skill(1)), enemy);
             }
-            check(buyer.size() == 2, theme);
+            var draws = new java.util.HashMap<RaidCast, Integer>();
+            int runs = 33600;
+            for (int i = 0; i < runs; i++) {
+                var draw = RaidCast.draw(theme, i);
+                check(
+                        draw.equals(RaidCast.draw(theme, i))
+                                && draw.west() != draw.east()
+                                && roster.containsAll(draw.present()),
+                        theme);
+                draws.merge(draw, 1, Integer::sum);
+            }
+            var count = draws.values().stream().mapToInt(i -> i).summaryStatistics();
+            check(
+                    draws.size() == 168 && count.getMin() >= 136 && count.getMax() <= 268,
+                    theme + " " + count);
+            var seen = EnumSet.noneOf(RaidThreat.class);
+            for (int seed = 282; seen.size() < 11 || seed < 285; seed++) {
+                check(seed < 382, theme);
+                var map = RaidLayout.create(theme, seed);
+                var mission = new RaidMission(map);
+                var cast = mission.cast;
+                seen.addAll(cast.present());
+                check(cast.equals(RaidCast.draw(theme, map.seed())), theme);
+                for (var enemy : roster)
+                    if (!cast.contains(enemy))
+                        check(!mission.defeated(enemy) && !mission.down(enemy), enemy);
+                var full = new RaidMission.Pack(RaidAccount.Kit.FREE);
+                var buyer = new RaidMission.Pack(RaidAccount.Kit.FREE);
+                for (var site : map.sites().values())
+                    if (site.kind() == RaidLayout.Kind.CACHE && !full.full())
+                        RaidTestLoot.pick(mission, full, site);
+                check(full.full(), theme);
+                for (var site : map.sites().values()) {
+                    if (site.kind() != RaidLayout.Kind.TROPHY) continue;
+                    boolean boss = site.value() == 1;
+                    var first = seed % 2 == 0 ? cast.east() : cast.west();
+                    var enemy =
+                            boss ? cast.boss() : first == cast.east() ? cast.west() : cast.east();
+                    check(!RaidTestLoot.pick(mission, buyer, site).changed(), site);
+                    if (!boss) {
+                        check(!mission.defeated(first) && !mission.unlocked(site), theme);
+                        check(
+                                mission.down(first)
+                                        && !mission.defeated(first)
+                                        && !mission.unlocked(site),
+                                first);
+                        check(!RaidTestLoot.pick(mission, buyer, site).changed(), theme);
+                    }
+                    check(
+                            mission.defeated(enemy)
+                                    && mission.down(enemy)
+                                    && mission.unlocked(site),
+                            theme);
+                    check(
+                            !mission.defeated(enemy)
+                                    && !RaidTestLoot.pick(mission, full, site).changed()
+                                    && !mission.opened(site.at()),
+                            theme);
+                    check(
+                            RaidTestLoot.pick(mission, buyer, site).changed()
+                                    && !RaidTestLoot.pick(mission, buyer, site).changed(),
+                            site);
+                    check(buyer.cargo().getLast() == enemy.relic, theme);
+                }
+                check(buyer.size() == 2, theme);
+            }
         }
         check(
-                unique.size() == RaidThreat.values().length
+                unique.size() == 32
+                        && RaidThreat.values().length == 88
                         && attacks.size() == RaidStrike.values().length
-                        && unique.size() == 16
-                        && attacks.size() == 24,
+                        && attacks.size() == 112,
                 "encounter coverage");
         for (var spell : attacks) {
             for (int angle = 0; angle < 360; angle += 5) {
@@ -95,7 +148,7 @@ final class RaidEncounterChecks {
         var fan = RaidStrike.FURNACE.aim(0, 81, 0, 4, 0);
         check(fan.hits(4, 81, 0) && !fan.hits(-4, 81, 0) && !fan.hits(1, 81, 4), "fan");
         System.out.println(
-                "RAID_ENCOUNTER_PASS 8 pairs, 16 unique relics, 24 attacks x 72 headings, full"
+                "RAID_ENCOUNTER_PASS 8 x 168 draws, 32 relics, 112 attacks x 72 headings, full"
                         + " packs and repeat claims");
     }
 }

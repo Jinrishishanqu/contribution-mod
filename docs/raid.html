@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="选一张地图，搜出真正的装备和物资，带到出口。撤离后物资归入个人仓库，你决定保留还是出售。"><title>搜打撤 · 贡献值维基 1.1.0</title>
+<meta name="description" content="选一张地图，搜出真正的装备和物资，带到出口。撤离后物资归入个人仓库，你决定保留还是出售。"><title>搜打撤 · 贡献值维基 1.3.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="raid"><a class="skip-link" href="#raid">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,14 +19,21 @@
 <a href="interface.html#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
-<a href="#raid" data-page="raid">搜打撤</a>
+    </details>
+<details class="nav-group" open>
+      <summary>搜打撤 · 失落工程<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="#raid" data-page="raid">搜打撤</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -51,7 +58,6 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
-<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -98,15 +104,16 @@
     </details></nav></aside><main><div class="wiki-page" id="raid" data-page-title="搜打撤">
     <div class="reading">
       <article class="article">
-        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>贡献值、任务与行动</div>
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>搜打撤 · 失落工程</div>
         <h1>搜打撤</h1>
         <div class="prose">
           <p class="lead">选一张地图，搜出真正的装备和物资，带到出口。撤离后物资归入个人仓库，你决定保留还是出售。</p>
           <dl class="facts"><div><dt>行动终端</dt><dd><code>/raid</code></dd></div><div><dt>行动时限</dt><dd>30 分钟</dd></div><div><dt>首撤奖励</dt><dd>160 战备点</dd></div><div><dt>组队人数</dt><dd>2 至 6 人</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-search">我能把什么放进背包</a><a href="#raid-navigation">怎样找到出口</a><a href="#raid-fields">八张地图怎么选</a><a href="#raid-workshop">在冒险模式拆障、采矿和使用异能</a><a href="#raid-encounters">首领与精英</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">配装与损失</a><a href="#raid-pay">战备点与贡献值</a><a href="#raid-screens">游戏实拍</a></details>
+          <details class="small-toc"><summary>本页目录</summary><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-search">我能把什么放进背包</a><a href="#raid-navigation">怎样找到出口</a><a href="#raid-fields">八张地图怎么选</a><a href="#raid-workshop">拆障、采矿和改装</a><a href="#raid-encounters">首领与精英</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">配装与损失</a><a href="#raid-pay">战备点与贡献值</a><a href="#raid-screens">游戏实拍</a></details>
 
           <section class="wiki-section" id="raid-first">
 <h2>第一局，带回一件东西</h2>
+<p>想先看看地图和怪物，可以打开<a class="wikilink" href="raid-records.html#raid-records">首领实录</a>、<a class="wikilink" href="raid-foes.html#raid-foes">敌人图鉴</a>或<a class="wikilink" href="raid-items.html#raid-items">物资图鉴</a>。自己搭服请看<a class="wikilink" href="raid-server.html#raid-server">开服指南和配置模板</a>。</p>
 <p>进入「搜打撤」世界，背包、装备栏和副手留空。右键大厅柜台、工作人员或输入 <code>/raid</code>。原版客户端启用同版资源包即可看到柜员、武器和首领的专用外观。安装模组后可用行动面板。</p>
 <figure class="media-figure"><ol class="visual-flow"><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/map.png" alt="选分拣中心" width="16" height="16" loading="lazy" decoding="async"><strong>选分拣中心</strong><span>个人路线选外围巡检。使用免费巡检包，点准备出发，再确认。</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/compass_16.png" alt="从木桶拿走物品" width="16" height="16" loading="lazy" decoding="async"><strong>从木桶拿走物品</strong><span>跟着提示找木桶。右键开桶，按住 Shift 左键拿一件。</span></li><li><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="守住绿垫" width="16" height="16" loading="lazy" decoding="async"><strong>守住绿垫</strong><span>跟着返程箭头走。常开出口连续站稳 15 秒，通电出口 10 秒。</span></li></ol></figure>
 <p>第一趟不必打首领。结算后打开仓库，可以先把零件卖掉，纪念品留着收藏。点「单人再战」会先显示下一局的配装，不会带上原来的队友。</p>
@@ -124,10 +131,11 @@
 </tbody>
 </table></div>
 <p>默认携行量 10 件，勘探装 14 件。打开背包、菜单或木桶时，敌人仍会行动。已经拿到的东西要成功撤离才会存进个人仓库。</p>
+<p>前哨的运输箱有一件固定零件，副格随机。拿到零件后，普通右键第 9 格行动终端，点击携行袋里的零件，再确认是否耗掉一件。改装成功后等 2 秒才能再用，条件不符会保留原件。成功撤离时只带回还在袋里的物资。</p>
 </section>
 <section class="wiki-section" id="raid-navigation">
 <h2>怎样找到出口</h2>
-<p>一局最多 30 分钟。每张图有三个出口。绿环常开，接通西侧电源可用蓝柱出口，东侧电源对应金柱出口。看本图简报确认门名和位置。守在绿垫上，跳起或走出去会中断计时。</p>
+<p>一局最多 30 分钟。绿环常开，站稳 15 秒。接通西侧电源可用蓝柱出口，东侧电源对应金柱出口，均需 10 秒。跳起或离开绿垫通常会中断计时。用旧站台票等零件提前做好撤离存根，同一出口累计可离开 5 秒。离开时暂停，换出口会清零。</p>
 <p>指南针指向目标，返程时箭头会引向前方转角。指引按地面步行距离留出返程时间，最少预留 90 秒。走楼顶、刚拆开的捷径或遇到临时路障时，要自己判断怎么绕行。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">个人路线</th><th scope="col">什么时候转向出口</th></tr></thead>
@@ -144,50 +152,41 @@
 <section class="wiki-section" id="raid-fields">
 <h2>八张地图怎么选</h2>
 <p>每局从六个起点安排落地。十二个聚落分布在主建筑周围，可以搜物资、挖矿或搭设装置。主控柜和停机核心共用下表中的解锁条件。所有地图都有常开出口，做不完机关也能走。</p>
+<p>想边搜边爬高，可以走雨冠树桥、古镇屋檐或熔芯检修管。前往黄座桶时注意上下层。想快速换区，试试星轨书库的三对折页台，站在紫砖上，潜行并右键脚下。落点被占就稍后重试。每人间隔 20 秒，下一局配对可能改变。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">场地</th><th scope="col">区块</th><th scope="col">怎么走</th><th scope="col">停机核心条件</th><th scope="col">固定纪念品</th></tr></thead>
 <tbody>
-<tr><td>分拣中心</td><td>17 × 17</td><td>沿轨道找货场，穿车厢断口换线。两座电站分居西站与东北岔道。</td><td>接通东西两座配电室</td><td>首任仓管胸牌</td></tr>
-<tr><td>霜港冷库</td><td>23 × 17</td><td>东南气象站先开暖气，沿栈桥横渡冰海。西侧灯塔供电，货轮上方可俯瞰冰道。</td><td>西岸通电，开启东侧供暖站</td><td>永北罗盘</td></tr>
-<tr><td>熔芯铸造厂</td><td>17 × 21</td><td>东南启泵，穿炉墙转西泵，再向北进主炉。墙下看条纹缺口，高处过检修桥。</td><td>启动两侧冷却泵</td><td>停机前的最后一刻</td></tr>
-<tr><td>雨冠遗庭</td><td>21 × 21</td><td>两侧树台的木梯都能登上电源。走树冠看得远，林下靠树根躲箭。</td><td>登上两座树桥，接通桥上电源</td><td>悬林母种</td></tr>
-<tr><td>余晖王陵</td><td>23 × 23</td><td>先选一侧方尖碑开锁，再沿河谷南下。靠同侧配电室进陵，避开空旷沙脊。</td><td>接通一侧电源并打开同侧日轮锁</td><td>双面日晷</td></tr>
-<tr><td>镜潮环宫</td><td>19 × 19</td><td>穿错位拱门进环心。内环潜艇常开，取核心还要配电和对岸的引潮台。</td><td>接通一侧电源并启动对侧引潮台</td><td>停潮珠</td></tr>
-<tr><td>绯灯古镇</td><td>21 × 17</td><td>在西北或东南街口点灯，穿过河岸集市到钟楼。街角挡箭，屋脊可绕后。</td><td>点亮任一巡夜灯，击败灯判</td><td>未寄的灯笺</td></tr>
-<tr><td>星轨书库</td><td>17 × 19</td><td>南北分馆查索引，进中庭按白楣穿门。星页所在的藏品间每局变化。</td><td>开任一索引台，搜指定藏品桶</td><td>反向星图</td></tr>
+<tr><td>分拣中心</td><td>17 × 17</td><td>南场四库共用三条黄陶货轨。本侧输送带开启后沿轨疾行，绕货垛找藏匣。</td><td>接通东西两座配电室</td><td>首任仓管胸牌</td></tr>
+<tr><td>霜港冷库</td><td>23 × 17</td><td>两条南北冰道穿过栈桥旅店。走木岸避开迟缓，藏匣在壁炉后。</td><td>西岸通电，开启东侧供暖站</td><td>永北罗盘</td></tr>
+<tr><td>熔芯铸造厂</td><td>17 × 21</td><td>折返管道能走内侧或爬上管顶。找炉内铜格栅梯上到检修层，启泵还能压住炉温。</td><td>启动两侧冷却泵</td><td>停机前的最后一刻</td></tr>
+<tr><td>雨冠遗庭</td><td>21 × 21</td><td>顺着连桥从树屋上层搜到下一座。找向下的木梯，林下能避开桥面火力。</td><td>登上两座树桥，接通桥上电源</td><td>悬林母种</td></tr>
+<tr><td>余晖王陵</td><td>23 × 23</td><td>北侧回廊连接东西塔。转过矮墙找藏匣，日轮锁会开本侧金门。</td><td>接通一侧电源并打开同侧日轮锁</td><td>双面日晷</td></tr>
+<tr><td>镜潮环宫</td><td>19 × 19</td><td>沿蓝玻璃外环穿八座潮庭，或切过内环。先开引潮台再走同侧潮道更快。</td><td>接通一侧电源并启动对侧引潮台</td><td>停潮珠</td></tr>
+<tr><td>绯灯古镇</td><td>21 × 17</td><td>南北两条商街各有四间店。爬侧梯上檐廊取藏匣，沿廊能穿到邻铺。</td><td>点亮任一巡夜灯，击败灯判</td><td>未寄的灯笺</td></tr>
+<tr><td>星轨书库</td><td>17 × 19</td><td>南北书廊六座分馆中央有紫砖。站上潜行右键换馆，每人冷却 20 秒。</td><td>开任一索引台，搜指定藏品桶</td><td>反向星图</td></tr>
 </tbody>
 </table></div>
 </section>
 <section class="wiki-section" id="raid-workshop">
-<h2>在冒险模式拆障、采矿和使用异能</h2>
-<p>只能在指定位置施工。免费拆障短斧可以拆除封板。带上探层镐，对准聚落深层铜矿长按左键，开出矿藏后再取物。对准带花纹的铜座顶面右键，可以架设折光屏、风井或歇脚灯。临时装置到时会消失。</p>
+<h2>拆障、采矿和改装</h2>
+<p>冒险模式只允许在指定位置施工。用免费拆障短斧拆封板。带了探层镐，右键深层铜矿可以先鉴定，再长按左键精采，保留副格。对准带花纹的铜座顶面右键，可以架设折光屏、风井或歇脚灯。临时装置到时会消失。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">遇到的情况</th><th scope="col">可以当场做什么</th><th scope="col">要付出的代价</th></tr></thead>
+<tbody>
+<tr><td>想知道哪个桶值得绕路</td><td>用货单扫描，比较 80 格内未开过的普通桶和中级桶，按全桶回收总价导航。</td><td>消耗一件扫描零件。标记不会替你锁住物资。</td></tr>
+<tr><td>发现铜矿但没有镐</td><td>靠近看得见的矿点，用液压开矿。开桶取出矿物。</td><td>损失副格，自己发光 6 秒，附近守卫会听见。</td></tr>
+<tr><td>接电后不想被包围</td><td>先备旁路接线，再亲手启动一侧电源。</td><td>只免去自己下次通电的增援，其他警报照常。</td></tr>
+<tr><td>快到出口，敌人还在追</td><td>脚下布一次绊索，或提前备撤离存根。</td><td>绊索存在 45 秒，只定住第一个踩中的普通守卫 5 秒。</td></tr>
+<tr><td>箭快用光了</td><td>用改装箭头补 6 支巡检箭。</td><td>本局未用完的箭不会入库。</td></tr>
+</tbody>
+</table></div>
 <p>折风羽可以跃出攻击范围，移形花能和普通守卫换位，听岩螺能找矿，凝时沙漏可定住普通守卫，回响玉能格挡并保护同伴。五种异能都有冷却，也会随失败丢失。详见<a class="wikilink" href="raid-items.html#raid-items">物品图鉴</a>。</p>
 </section>
 <section class="wiki-section" id="raid-encounters">
 <h2>首领与精英</h2>
-<p>地面亮起时先看形状。可以移出范围，利用实心掩体挡住视线，或集中攻击打断蓄力。半血后再留一次走位机会。击败首领后到核心西台取遗物，两名精英全部倒下后到东台取遗物。每台只有一份。</p>
-<p>下表列出单人生命值、每增加一名玩家额外增加的生命，以及各招的基础伤害。每张图的两名精英使用同一种技能。</p>
-<div class="table-wrap"><table class="wikitable">
-<thead><tr><th scope="col">场地</th><th scope="col">首领或精英</th><th scope="col">双人起每人增加</th><th scope="col">第一个技能</th><th scope="col">第二个技能</th><th scope="col">应对与奖励</th></tr></thead>
-<tbody>
-<tr><td>分拣中心</td><td>总控 · 监工（52 生命）</td><td>+9 生命</td><td>卸货冲击（5 点，击退）。退到四格圆环外。</td><td>轨道冲车（6 点，击退）。向光带两侧闪开。</td><td>半血冲车撞墙会停机，把光带引向墙。遗物为封仓铜哨。</td></tr>
-<tr><td>分拣中心</td><td>装卸班长（26 生命）</td><td>+4 生命</td><td>卸车推杆（3 点，击退）。向光带两侧闪开。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为合班印。</td></tr>
-<tr><td>霜港冷库</td><td>霜港 · 末航船长（54 生命）</td><td>+9 生命</td><td>急冻（5 点，迟缓）。退到四格圆环外。</td><td>浮冰崩落（5 点，迟缓）。离开脚下的圆斑。</td><td>半血落冰留下冻区，移动到圈外。遗物为封冻的潮汐。</td></tr>
-<tr><td>霜港冷库</td><td>冰舟猎手（24 生命）</td><td>+4 生命</td><td>冰钉（3 点，迟缓）。离开脚下的圆斑。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为冰舟尾舵。</td></tr>
-<tr><td>熔芯铸造厂</td><td>炉主 · 赤砧（58 生命）</td><td>+9 生命</td><td>炉口喷焰（5 点，点燃）。绕到施法者背后。</td><td>火线交锋（5 点，点燃）。离开十字亮线，走斜角。</td><td>半血喷焰后追击十字，保留第二次走位。遗物为第零号炉心。</td></tr>
-<tr><td>熔芯铸造厂</td><td>铜甲铸工（28 生命）</td><td>+4 生命</td><td>炉渣飞溅（3 点，点燃）。退到四格圆环外。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为合铸火钳。</td></tr>
-<tr><td>雨冠遗庭</td><td>林祖 · 百结（56 生命）</td><td>+9 生命</td><td>缠根（4 点，缠足）。离开脚下的圆斑。</td><td>蒴果裂击（5 点，汲取）。绕到施法者背后。</td><td>半血缠根命中会回血，诱导圆斑落空。遗物为千年树轮。</td></tr>
-<tr><td>雨冠遗庭</td><td>棘叶祭司（24 生命）</td><td>+4 生命</td><td>棘叶（3 点，缠足）。绕到施法者背后。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为双生花环。</td></tr>
-<tr><td>余晖王陵</td><td>日蚀 · 陵王（58 生命）</td><td>+9 生命</td><td>日蚀（6 点，虚弱）。贴近两格内或退到七格外。</td><td>日晷射线（6 点，显形）。向光带两侧闪开。</td><td>半血合面挡箭，蓄力或破绽时再射。遗物为落日金面。</td></tr>
-<tr><td>余晖王陵</td><td>逐日侍卫（27 生命）</td><td>+4 生命</td><td>沙幕（3 点，虚弱）。离开十字亮线，走斜角。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为对翼圣甲虫。</td></tr>
-<tr><td>镜潮环宫</td><td>潮汐 · 螺后（54 生命）</td><td>+9 生命</td><td>离岸回流（5 点，牵引）。避开双道，走中线。</td><td>怒涛（5 点，击退）。贴近两格内或退到七格外。</td><td>半血回流接环浪，贴近或退远。遗物为无声海螺。</td></tr>
-<tr><td>镜潮环宫</td><td>引潮歌者（24 生命）</td><td>+4 生命</td><td>涡流（3 点，牵引）。贴近两格内或退到七格外。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为双音风铃。</td></tr>
-<tr><td>绯灯古镇</td><td>末夜 · 灯判（54 生命）</td><td>+9 生命</td><td>十字灯阵（5 点，显形）。离开十字亮线，走斜角。</td><td>落樱斩（6 点，虚弱）。绕到施法者背后。</td><td>半血灯阵命中会加速追击，斜走。遗物为归人灯。</td></tr>
-<tr><td>绯灯古镇</td><td>提灯行者（26 生命）</td><td>+4 生命</td><td>引灯（3 点，显形）。避开双道，走中线。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为并蒂花帖。</td></tr>
-<tr><td>星轨书库</td><td>万卷 · 司辰（56 生命）</td><td>+9 生命</td><td>星轨偏折（5 点，迟缓）。避开双道，走中线。</td><td>折页（5 点，汲取）。离开十字亮线，走斜角。</td><td>半血星轨后在旧位置折页，别走回头路。遗物为第零页。</td></tr>
-<tr><td>星轨书库</td><td>巡星录事（25 生命）</td><td>+4 生命</td><td>墨印（3 点，显形）。离开脚下的圆斑。</td><td>同伴倒下后加快施法。</td><td>与队友集中攻击打断蓄力。击败两名精英后可开启东台。遗物为双筒目镜。</td></tr>
-</tbody>
-</table></div>
+<p>每张图有 3 名候选首领、8 种精英。出击时抽取 1 名首领，西电、东电各抽 1 名不同精英。出发前打开场地简报，点图鉴头像看对策与掉落。进场后点行动终端的「简报」查看本局三名对手。点首领可追踪西台，点精英可追踪未接通的电源。两名精英都倒下后，点精英可追踪东台。</p>
+<p>先看首领血条和地面亮区。移出范围、躲到实心墙后或趁蓄力合力打断。遇到花鼓雷蛙要先跳再蹲，遇到幽光饵则转身断线。看见「破绽」再贴近。每张地图的头像、招式和掉落见<a class="wikilink" href="raid-foes.html#raid-foes">搜打撤敌人图鉴</a>。</p>
+<p>击败首领后到核心区西台取对应遗物，两名精英全部倒下后到东台取遗物。每台全场只有一份，成功撤离后才入库。</p>
 </section>
 <section class="wiki-section" id="raid-squad">
 <h2>合作与争夺</h2>
@@ -197,6 +196,7 @@
 <section class="wiki-section" id="raid-kit">
 <h2>配装与损失</h2>
 <p>可携带一件武器、一件防具和两种不同的道具。确认页的重购价表示重新购买这些物品需要多少钱，失败不会再扣一次。</p>
+<p>炽铁斧命中两次守卫后右键喷焰，风痕刃命中后右键后跃，锚钩右键把普通守卫拉近。穿重装甲、灯医褂、防火装、信使装或登阁衣时，潜行右键第 9 格终端发动能力，普通右键仍开背包。重装甲要面向来敌，合作队友站在持盾者身后才受保护。</p>
 <div class="table-wrap"><table class="wikitable">
 <thead><tr><th scope="col">结果</th><th scope="col">配装和搜获物</th></tr></thead>
 <tbody>
@@ -217,26 +217,28 @@
 <div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     <figure class="game-frame"><a href="assets/images/game/raid-lobby.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/raid-lobby.png" alt="集结大厅，原版 26.3 加载同版资源包，经 Velocity 进入大厅。看柜员的帽子和柜台模型就能辨认服务。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>集结大厅</strong><small>原版控件 · 2560 × 1351</small></div>原版 26.3 加载同版资源包，经 Velocity 进入大厅。看柜员的帽子和柜台模型就能辨认服务。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-terminal.png" target="_blank" rel="noopener" title="查看完整游戏截图">
-      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先看地图、配装和个人路线，再点底部的准备出发。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>安装模组 · 2560 × 1351</small></div>先看地图、配装和个人路线，再点底部的准备出发。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>集结大厅</strong><small>v1.1.0 · 原版控件 · 2560 × 1351</small></div>原版 26.3 加载同版资源包，经 Velocity 进入大厅。看柜员的帽子和柜台模型就能辨认服务。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-terminal.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-terminal.png" alt="行动面板，先查看配装、路线与战备。首次进入可以直接带免费巡检包出击。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>行动面板</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>先查看配装、路线与战备。首次进入可以直接带免费巡检包出击。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-vanilla.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/raid-vanilla.png" alt="原版箱子选图，纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>原版箱子选图</strong><small>原版控件 · 2560 × 1351</small></div>纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-routes.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版箱子选图</strong><small>v1.1.0 · 原版控件 · 2560 × 1351</small></div>纯原版客户端中，悬停查看地图信息，左键选择。大厅里的展示物品不能拿走。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-routes.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/raid-routes.png" alt="个人路线，初次出击可以选外围巡检。想多带一点东西回来，可以试试聚落寻珍。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>个人路线</strong><small>安装模组 · 2560 × 1351</small></div>初次出击可以选外围巡检。想多带一点东西回来，可以试试聚落寻珍。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-maps.png" target="_blank" rel="noopener" title="查看完整游戏截图">
-      <img src="assets/images/game/raid-maps.png" alt="选择地图，八张场地的建筑、路线和核心条件各异。可进入场地简报进一步比较。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>选择地图</strong><small>安装模组 · 2560 × 1351</small></div>八张场地的建筑、路线和核心条件各异。可进入场地简报进一步比较。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-forge.png" target="_blank" rel="noopener" title="查看完整游戏截图">
-      <img src="assets/images/game/raid-forge.png" alt="熔芯铸造厂的首领，赤砧正面蓄力喷焰。退到攻击范围外，或绕到背后。半血后再留一次走位。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>熔芯铸造厂的首领</strong><small>安装模组 · 2560 × 1351</small></div>赤砧正面蓄力喷焰。退到攻击范围外，或绕到背后。半血后再留一次走位。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-patrol.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>个人路线</strong><small>v1.1.0 · 安装模组 · 2560 × 1351</small></div>初次出击可以选外围巡检。想多带一点东西回来，可以试试聚落寻珍。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-maps.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-maps.png" alt="选择场地，地图选择页可以翻阅场地简报。悬停在雨冠遗庭上能看到本图三位候选首领。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>选择场地</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>地图选择页可以翻阅场地简报。悬停在雨冠遗庭上能看到本图三位候选首领。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-live.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-live.png" alt="本局三名对手，局内通过简报进入，三张卡分别列出核心区、西电和东电的守卫。点卡片可以导航。看面板时战斗仍会进行。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>本局三名对手</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>局内通过简报进入，三张卡分别列出核心区、西电和东电的守卫。点卡片可以导航。看面板时战斗仍会进行。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-forge.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <img src="assets/images/game/raid-forge.png" alt="赤砧的炉口喷焰，看抬起的锻锤和地面红线。绕到背后或趁蓄力打断。上方显示当前的炉温和打断进度。" width="1920" height="991" loading="lazy" decoding="async">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>赤砧的炉口喷焰</strong><small>v1.3.0 · 安装模组 · 1920 × 991</small></div>看抬起的锻锤和地面红线。绕到背后或趁蓄力打断。上方显示当前的炉温和打断进度。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-patrol.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/raid-patrol.png" alt="前哨巡检箱，木桶可以放回物资。这里已经取走一张旧站台票，屏幕侧边显示本局携行量和可售估值。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>前哨巡检箱</strong><small>安装模组 · 2560 × 1351</small></div>木桶可以放回物资。这里已经取走一张旧站台票，屏幕侧边显示本局携行量和可售估值。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-exit.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>前哨巡检箱</strong><small>v1.1.0 · 安装模组 · 2560 × 1351</small></div>木桶可以放回物资。这里已经取走一张旧站台票，屏幕侧边显示本局携行量和可售估值。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/raid-exit.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/raid-exit.png" alt="撤离回执，首次撤离的 160 战备点已到账。旧站台票已经入库，决定出售后才会增加战备点。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>撤离回执</strong><small>安装模组 · 2560 × 1351</small></div>首次撤离的 160 战备点已到账。旧站台票已经入库，决定出售后才会增加战备点。</figcaption></figure>
+      <span>查看原图 ↗</span></a><figcaption><div><strong>撤离回执</strong><small>v1.1.0 · 安装模组 · 2560 × 1351</small></div>首次撤离的 160 战备点已到账。旧站台票已经入库，决定出售后才会增加战备点。</figcaption></figure>
     </div>
 </section>
         </div><!-- end prose -->
-        <footer class="pager"><a href="tasks.html#tasks"><small>上一篇</small>任务大厅</a><a href="mail.html#mail"><small>下一篇</small>服务器邮局</a></footer>
+        <footer class="pager"><a href="tasks.html#tasks"><small>上一篇</small>任务大厅</a><a href="raid-items.html#raid-items"><small>下一篇</small>搜打撤物品图鉴</a></footer>
       </article>
-      <nav class="toc" id="toc-raid" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-search">我能把什么放进背包</a><a href="#raid-navigation">怎样找到出口</a><a href="#raid-fields">八张地图怎么选</a><a href="#raid-workshop">在冒险模式拆障、采矿和使用异能</a><a href="#raid-encounters">首领与精英</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">配装与损失</a><a href="#raid-pay">战备点与贡献值</a><a href="#raid-screens">游戏实拍</a><a class="to-top" href="#raid">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-raid" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-first">第一局，带回一件东西</a><a href="#raid-search">我能把什么放进背包</a><a href="#raid-navigation">怎样找到出口</a><a href="#raid-fields">八张地图怎么选</a><a href="#raid-workshop">拆障、采矿和改装</a><a href="#raid-encounters">首领与精英</a><a href="#raid-squad">合作与争夺</a><a href="#raid-kit">配装与损失</a><a href="#raid-pay">战备点与贡献值</a><a href="#raid-screens">游戏实拍</a><a class="to-top" href="#raid">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

@@ -66,6 +66,54 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn("行动奖励 125 战备点（含首撤 120），合并交易后净变化 +110 战备点", text)
         self.assertIn("跳过重复 6 条，格式错误 6 条", text)
 
+    def test_raid_encounter_labels(self):
+        import re
+        import runpy
+
+        allowed = runpy.run_path(str(SCRIPT))["RAID_ROSTER"]
+        source = SCRIPT.parents[2] / "code/src/main/java/cn/contribution/raid/RaidThreat.java"
+        actual = {}
+        for key, theme, title, finisher in re.findall(
+                r'\b(\w+)\(\s*(\w+),\s*"([^"]+)",\s*Body\.\w+,\s*Habit\.\w+,'
+                r'\s*\d+,\s*\w+,\s*(\w+),\s*Goods\.', source.read_text(encoding="utf8")):
+            index = int(finisher == "null")
+            actual.setdefault(theme.lower(), ({}, {}))[index][key.lower()] = title
+        self.assertEqual(actual, allowed)
+
+    def test_raid_encounter_without_exposing_names(self):
+        event = dict(kind="raid_encounter", theme="depot", boss="gantry", west="loader", east="sorter",
+                     outcome="EXTRACTED", party=2, contested=False)
+        for slot in ("boss", "west", "east"):
+            for kind, v in dict(near=True, targets=2, exposed=1, counters=1, down=True).items():
+                event[slot + "_" + kind] = v
+        rows = [event, dict(event, outcome="DEAD", boss_down=False),
+                dict(event, east="hidden_text"), dict(event, west="sorter"),
+                dict(event, boss="angler"), dict(event, west_counters=-1),
+                dict(event, outcome="INTERRUPTED"), dict(event, east_down="false")]
+        text = self.summary(self.pack("encounters", rows))
+        self.assertIn("分拣中心 | 首领 | 悬吊蟹 · 千钧 | 2 | 2 | 4 | 2 | 2 | 1 | 50.0%", text)
+        self.assertIn("精英 | 装卸班长 | 2 | 2 | 4 | 2 | 2 | 2", text)
+        self.assertIn("格式错误 6 条", text)
+        self.assertNotIn("行动奖励 ", text)
+
+    def test_raid_field_counts(self):
+        old = dict(kind="raid_result", theme="bloom", guide="SURVEY", outcome="EXTRACTED",
+                   party=1, contested=False, earned=0, first_bonus=0, equipped=False,
+                   kit_value=0, lost_value=0, carried=0, cargo_value=0, kills=0,
+                   stations=0, core=False, ticks=14401, credits=500)
+        used = dict(old, parts=2, parts_value=95, resumes=1, folds=0, surveyed=3,
+                    maneuvers=2, counters=1, ticks=36000, outcome="TIMEOUT")
+        idle = dict(used, parts=0, parts_value=0, resumes=0, folds=0, surveyed=0,
+                    maneuvers=0, counters=0, ticks=21000, outcome="DEAD")
+        events = [old, used, idle, dict(used, outcome="INTERRUPTED"),
+                  dict(used, ticks=36001), dict(used, parts=-2), dict(used, parts_value=0)]
+        text = self.summary(self.pack("field", events))
+        self.assertIn("绯灯古镇 | 3 | 1 | 1 | 0 | 1 | 1 | 33.3%", text)
+        self.assertIn("绯灯古镇 | 3 | 1190.0 | 0 | 0 | 0 | 0", text)
+        self.assertIn("聚落寻珍 | 2 | 50.0% | 2 | 95 | 1 | 0 | 3 | 50.0% | 2 | 50.0% | 1", text)
+        self.assertIn("格式错误 3 条", text)
+        self.assertIn("合并交易后净变化 +0 战备点", text)
+
     def test_economy_and_overlap(self):
         events = [dict(kind="wallet", type="CHECK_IN", delta=20),
                   dict(kind="wallet", type="SHOP_BUY", delta=-8),

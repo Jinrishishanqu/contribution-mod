@@ -189,7 +189,7 @@ final class RaidPages {
                     t.field().size() + " · " + t.approach(),
                     "停机 · " + RaidObjective.rule(t),
                     "常开 · " + t.gates().getFirst().name(),
-                    "首领 · " + RaidThreat.boss(t).title,
+                    "随机首领 · " + RaidCast.candidates(t),
                     "靶子 · " + t.effect());
         }
         b.primary("book", "场地简报", "翻阅各图路线、敌人和撤离条件", () -> brief(selected, this::maps));
@@ -229,9 +229,10 @@ final class RaidPages {
             b.info("crying_obsidian", "停机条件", RaidObjective.rule(selected), "可不解锁核心直接撤离");
             b.info(
                     "shield",
-                    "首领 · " + RaidThreat.boss(selected).title,
-                    RaidThreat.boss(selected).opener.cue(),
-                    RaidThreat.boss(selected).finisher.cue());
+                    "随机首领",
+                    RaidCast.candidates(selected),
+                    "出击抽一名首领，东西两侧各有不同精英",
+                    "场地简报内可查阅所有敌人和对应遗物");
             b.secondary(
                     "book", "场地简报", selected.field().size(), () -> brief(selected, this::ready));
         }
@@ -435,13 +436,23 @@ final class RaidPages {
         if (member == null) return;
         if (!session.belt.stow(member)) return;
         var pack = member.bag;
+        var weapon = pack.kit().weapon();
+        var armor = pack.kit().armor();
+        String action =
+                RaidWeapons.manual(weapon)
+                        ? weapon.title + " · " + member.weapon.hint(session.elapsed, weapon)
+                        : "点击零件改装，道具可临用";
+        String gear =
+                RaidOutfit.manual(armor)
+                        ? "潜行右键终端 · " + member.outfit.hint(armor, session.elapsed)
+                        : "行动不会暂停";
         var b =
                 new RaidBoard(
                         player,
                         ui,
                         vanilla,
                         "行动携行袋",
-                        "点击物资可取用或丢弃 · 临时道具在第 6 格 · 行动不会暂停",
+                        action + "  /  " + gear,
                         "携行 "
                                 + pack.size()
                                 + "/"
@@ -457,7 +468,9 @@ final class RaidPages {
                 member.waypoint == null && member.route == RaidRoute.EXIT,
                 () -> session.navigate(member, null),
                 "根据供电自动指向可用出口",
-                RaidMission.EXIT_HINT);
+                RaidMission.EXIT_HINT
+                        + (pack.bypass() ? " · 已备旁路" : "")
+                        + (pack.stub() ? " · 已备存根" : ""));
         for (var site : session.ground.layout().sites().values()) {
             int slot =
                     switch (site.kind()) {
@@ -525,7 +538,10 @@ final class RaidPages {
                 () ->
                         new RaidFieldGuide(this, session)
                                 .show(session.ground.layout().theme(), () -> bag(session, next)),
-                "追踪机关和遗物，查看首领招式");
+                "追踪机关和遗物，查看首领招式",
+                weapon == null ? "巡检短剑和短弓" : weapon.title + " · " + weapon.use,
+                armor == null ? "巡检背心" : armor.title + " · " + armor.use,
+                "点击零件改装，道具可临用 · 行动不会暂停");
         b.close();
         var items = pack.cargo();
         if (items.isEmpty()) b.info("barrel", "携行袋为空", "右键打开木桶，Shift 快取或移入背包");
@@ -535,11 +551,13 @@ final class RaidPages {
             b.card(
                     g.icon,
                     g.title,
-                    "可售 " + g.sale + " 战备",
-                    NORMAL,
+                    g.part == null ? "可售 " + g.sale + " 战备" : g.part.title + " · 可售 " + g.sale,
+                    g.part == null ? NORMAL : JADE,
                     () -> discard(session, pack, index, g),
-                    g.type.name,
-                    g.type == Goods.Type.TOOL ? "临时装备到快捷栏或丢弃" : "点击决定是否丢弃");
+                    g.type.name + " · " + g.use,
+                    g.part != null
+                            ? "可消耗此件改装，或撤离后出售"
+                            : g.type == Goods.Type.TOOL ? "临时装备到快捷栏或丢弃" : "点击决定是否丢弃");
         }
         if (next) b.add(46, "arrow", "上一页", "", NORMAL, false, () -> bag(session, false));
         if (!next && items.size() > 12)
@@ -565,19 +583,34 @@ final class RaidPages {
         if (engine.active(player) != session) return;
         boolean leave = item == null;
         boolean equip = !leave && item.type == Goods.Type.TOOL;
+        boolean part = !leave && item.part != null;
         var b =
                 new RaidBoard(
                         player,
                         ui,
                         vanilla,
-                        leave ? "确定放弃？" : equip ? "取用或丢弃" : "确认丢弃",
+                        leave ? "确定放弃？" : part ? "现场改装" : equip ? "取用或丢弃" : "确认丢弃",
                         "行动中不会暂停 · 此操作无法撤销",
                         "携行 " + pack.size() + " 件");
         String text = leave ? "损失带入配装和本局物资" : "丢弃后无法拾回";
         b.info(
                 leave ? "redstone_torch" : item.icon,
                 leave ? "放弃行动" : item.title,
-                equip ? item.use : text);
+                equip || part ? item.use : text);
+        if (part) {
+            b.info(
+                    "bundle",
+                    "保留或消耗",
+                    "保留可在撤离后出售，价值 " + item.sale + " 战备",
+                    "成功消耗 1 件，失败不扣。两次改装间隔 2 秒");
+            b.primary(
+                    item.icon,
+                    "消耗 1 件 · " + item.part.title,
+                    item.part.detail,
+                    () ->
+                            RaidWorkshop.use(
+                                    session, session.runners.get(player.getUUID()), index, item));
+        }
         if (equip) {
             b.info("bundle", "取用说明", "快捷栏第 6 格 · 仍占携行容量", "打开容器或携行袋即收回", "用掉的道具不能带出，异能道具可带出");
             b.primary(
@@ -602,7 +635,7 @@ final class RaidPages {
                         bag(session, false);
                     }
                 };
-        if (equip) b.add(51, "red_concrete", "确认丢弃", text, WARN, false, destroy);
+        if (equip || part) b.add(51, "red_concrete", "确认丢弃", text, WARN, false, destroy);
         else b.danger(leave ? "确认放弃" : "确认丢弃", text, destroy);
         b.close();
         b.send();

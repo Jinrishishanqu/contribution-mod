@@ -12,6 +12,32 @@ public final class RaidScreenChecks {
     }
 
     public static void main(String[] args) {
+        var details = new ArrayList<RaidFrame.Cell>();
+        for (int i : new int[] {10, 12, 14}) {
+            details.add(
+                    new RaidFrame.Cell(
+                            i,
+                            "observer",
+                            "首领",
+                            "核心区",
+                            List.of("打法", "蓄力", "回收", "追踪"),
+                            RaidFrame.Tone.GOLD,
+                            true,
+                            false));
+        }
+        for (var size :
+                List.of(
+                        new int[] {320, 240},
+                        new int[] {426, 240},
+                        new int[] {640, 330},
+                        new int[] {1280, 720})) {
+            var layout = RaidScreenLayout.place(size[0], size[1], details);
+            for (var box : layout.boxes().values()) {
+                if ((box.h() > 100) != (size[0] >= 416 && size[1] >= 249)
+                        || box.y() + box.h() > layout.y() + layout.h() - 38)
+                    throw new AssertionError("Enemy comparison card " + box);
+            }
+        }
         int plans = 0;
         for (int w = 320; w <= 760; w += 7)
             for (int h = 240; h < 460; h += 19)

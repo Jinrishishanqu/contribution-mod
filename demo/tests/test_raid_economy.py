@@ -33,6 +33,12 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(["a"], m.loot(run, 10, 1, Used(), self.price, {"kit"}))
         self.assertEqual(["a", "kit"], m.loot(run, 10, 1, Used(), self.price, set()))
 
+    def test_parts_are_primary_and_reachable(self):
+        recipes = {"a": "SCAN", "c": "PASS", "b": "SNARE", "kit": "DRILL"}
+        self.assertIsNone(m.way_back(self.run0, recipes, self.price))
+        run = m.Run("frost", 0, ("a", "kit", "c", "b", "b"), ())
+        self.assertEqual("b", m.way_back(run, recipes, self.price))
+
     def test_compare_rejects_different_attendance(self):
         with self.assertRaises(AssertionError):
             m.compare(m.Trial("test"), [{"runs": 8}], [{"runs": 7}])
@@ -51,6 +57,24 @@ class FieldReportTest(unittest.TestCase):
         for g, n in self.t.buy.items():
             if n:
                 self.assertLess(self.t.sale[g], n)
+
+    def test_workshop_counterfactual_keeps_common_rolls(self):
+        self.assertEqual(30, len(self.t.parts))
+        base = m.replay(20341, m.Trial("usual"), self.t)
+        trials = [m.Trial("way back", workshop=0.5, safety=s) for s in (0, 0.08)]
+        for case in trials:
+            result = m.replay(20341, case, self.t)
+            self.assertEqual(base["runs"], result["runs"])
+            self.assertEqual(base["mau28"], result["mau28"])
+            self.assertGreater(result["eligible"], result["workshop_uses"])
+            self.assertGreaterEqual(result["workshop_uses"], result["used_on_wins"])
+            self.assertGreaterEqual(result["used_on_wins"], result["direct_saves"])
+            self.assertEqual(case.safety > 0, result["direct_saves"] > 0)
+            self.assertGreater(result["forgone_value"], 0)
+            self.assertLessEqual(result["forgone_value"], result["salvage_cost"])
+            self.assertEqual(result["game_in"] + result["from_exchange"] - result["spent"], result["net"])
+        with self.assertRaises(ValueError):
+            m.replay(20341, m.Trial("unearned", safety=0.15), self.t)
 
     def test_replay_and_accounting(self):
         case = m.Trial("test", guided=0.45)

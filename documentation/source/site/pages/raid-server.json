@@ -1,0 +1,322 @@
+{
+  "id": "raid-server",
+  "title": "搜打撤开服指南",
+  "summary": "先用一个全新虚空世界跑通出击和撤离。需要和生电服共用贡献账户时，再按群组服路线部署。",
+  "sections": [
+    {
+      "id": "choose",
+      "title": "先选一种开服方式",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "**先停服备份，另建空目录。** 搜打撤会建造大厅、重新铺设行动区，并接管出击时的背包。不要给生电存档写入搜打撤标记，不要把生电服的 `world` 复制过来。已经有共享 MySQL 的正式服，请直接看群组服路线。"
+        },
+        {
+          "type": "p",
+          "text": "[下载部署指南和配置模板](file:raid-server-kit.zip)。完整试玩包内的「服务端部署」目录也有同一份文件。模板只展示必要设置，未附游戏服务端、模组依赖、数据库或密钥。"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "目标",
+            "要准备的实例",
+            "要看哪些步骤"
+          ],
+          "rows": [
+            [
+              "独立试玩",
+              "一个 Fabric 服务端，内置 H2。没有生电服也能出击。",
+              "准备文件 → 建世界 → A → 验收"
+            ],
+            [
+              "接入生电服",
+              "一个 Velocity 代理、两个独立的 Fabric 后端、一个共享 MySQL 库。",
+              "准备文件 → 建世界 → B、C → 验收"
+            ],
+            [
+              "只在单人存档体验",
+              "在游戏实例里进入已配好的「搜打撤」存档。",
+              "见[本地存档配对](page:installation)。专用服不接受 `localPair`。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "独立试玩和群组服是两种独立部署。改 `database.mode` 不会把内置库里的资产带入 MySQL。需要保留进度的群组，从一开始就用共享库。所有相对路径都从各自服务端的启动目录算起。"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "title": "准备文件和备份",
+      "blocks": [
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "准备 Minecraft Java 版 26.3、64 位 Java 25。用 `java -version` 确认服务面板实际使用的版本。在新的空目录安装 Fabric 服务端，选择 Loader 0.19.5。先不要创建世界。",
+            "各 Fabric 后端的 `mods/` 内放入 `CSU-YSU-contribution-system-1.3.0.jar` 和适用于 26.3 的 Fabric API，最低 0.161.0。移出旧版重复 JAR。代理不装这两个模组。对照试玩包的 `-release.json` 核验 JAR 和资源包的 SHA-256。",
+            "已有服务器先停止接人，等所有人撤离并退出，正常停止全部写入端。一起备份所有世界、`config/`、旧模组、代理配置和数据库。保留世界内的恢复记录。用副本演练，再安排正式升级。",
+            "将要用的模板复制到相应目录，删除文件名末尾的 `.example`。已有文件按键合并，保留原服其他设置。保存为 UTF-8，不带 BOM。不要把整个模板目录放进 `mods/`。"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "下文假设服务端启动文件名为 `fabric-server-launch.jar`。在对应目录运行 `java -jar fabric-server-launch.jar nogui`，按实际文件名调整。首次启动若生成 `eula.txt` 并退出，阅读 Minecraft 许可协议，接受后才继续。使用面板时先关闭自动建服或自动重启，确保启动目录、世界名和下文一致。"
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "title": "建世界，首次生成前完成",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "仅在搜打撤后端创建下列文件。默认 `level-name=world`。自定义为 `raid_world` 时改放到 `raid_world/contribution/gameplay.json`。存档文件夹的中文名不能启用玩法。不要放在 `config/contribution/`，也不要嵌套两层 `world`。"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "template": "common/world/contribution/gameplay.json.example",
+          "text": "{\"mode\":\"raid\"}"
+        },
+        {
+          "type": "p",
+          "text": "再从 A 或 B 中选一份搜打撤 `server.properties`。空层、虚空生物群系、禁用结构三项都保留。模组按世界标记只加载主世界，建造集结大厅并管理冒险模式。改动生成器不会抹平已生成地形。如果已经误生成普通世界，停服保留原目录，换一个未使用的 `level-name`，重新放置标记后再启动。"
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "title": "A · 独立试玩服",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "复制 `solo/server.properties.example` 和上面的 `common` 标记。让 `config/contribution/server.json` 在新实例首次启动时自动生成，保留默认的嵌入式设置。模组会按世界标记在内存里切换角色。不要在默认 H2 配置里手填 `mainServer=false`。"
+        },
+        {
+          "type": "code",
+          "language": "properties",
+          "template": "solo/server.properties.example",
+          "text": "server-ip=127.0.0.1\nserver-port=25565\nonline-mode=true\nlevel-name=world\nlevel-type=minecraft:flat\ngenerate-structures=false\ngenerator-settings={\"biome\":\"minecraft:the_void\",\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}],\"structure_overrides\":[]}"
+        },
+        {
+          "type": "p",
+          "text": "启动这一个服务端，日志就绪后从同机连接 `127.0.0.1:25565`。这个模板只允许本机连接。要给局域网朋友试玩，可把 `server-ip` 改成这台主机的局域网地址，保留正版验证，只允许所需来源访问游戏端口，并启用白名单。独立服不用 Velocity 或转发模组。直接跳到客户端和验收。"
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "title": "B · 生电和搜打撤共用账户",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "两端使用同一构建、互不相同的目录和 `serverId`。生电为唯一主服，搜打撤为副服。先在 MySQL 8.4 准备数据库与专用账号。主服需要在目标库执行迁移，随后两端都需要业务读写权限。已有共享库沿用其名称、权限和连接设置，不要另建空库覆盖。"
+        },
+        {
+          "type": "p",
+          "text": "下面是同机新服示例。将两个 `config/contribution/server.json` 分开放。保留已有生电服的真实编号、统计节点清单、奖励与时区等配置，副服同步相关公共配置。两边的 `statisticsServers` 包含主服，排除搜打撤。已有主服的编号若为 `main`，则两份清单里的 `survival` 也要换成 `main`。"
+        },
+        {
+          "type": "p",
+          "text": "生电后端。已有配置请逐项核对，避免覆盖。"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "template": "cluster/survival/config/contribution/server.json.example",
+          "text": "{\n  \"serverId\": \"survival\",\n  \"mainServer\": true,\n  \"statisticsServers\": [\n    \"survival\"\n  ],\n  \"database\": {\n    \"mode\": \"mysql\",\n    \"jdbcUrl\": \"jdbc:mysql://127.0.0.1:3306/contribution?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC\",\n    \"username\": \"contribution\"\n  }\n}"
+        },
+        {
+          "type": "p",
+          "text": "搜打撤后端。不要把 `raidWorld` 当作开关写入这个文件。"
+        },
+        {
+          "type": "code",
+          "language": "json",
+          "template": "cluster/raid/config/contribution/server.json.example",
+          "text": "{\n  \"serverId\": \"raid\",\n  \"mainServer\": false,\n  \"statisticsServers\": [\n    \"survival\"\n  ],\n  \"database\": {\n    \"mode\": \"mysql\",\n    \"jdbcUrl\": \"jdbc:mysql://127.0.0.1:3306/contribution?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC\",\n    \"username\": \"contribution\"\n  }\n}"
+        },
+        {
+          "type": "p",
+          "text": "为两个后端各自在实际启动进程的环境中设置 `CONTRIBUTION_DB_PASSWORD`，非空时优先于配置里的密码。不要分享真实配置、密码和转发密钥。异机数据库使用受保护的网络和校验证书的连接。内置驱动可以直接连接，不用把 MySQL 服务或 JDBC 驱动复制到 `mods/`。"
+        },
+        {
+          "type": "p",
+          "text": "关闭两服之间的玩家存档、背包、装备、末影箱与玩家 NBT 同步。贡献账户按同一玩家 UUID 读取。战备点和带出的实物留在行动仓库。不要让生电服与搜打撤服共用世界目录。"
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "title": "C · 配置 Velocity 和启动顺序",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "示例假设代理和两个后端都在一台机器。只把代理端口 25565 开给玩家，后端绑定本机回环地址。异机部署改用受保护的内网地址，防火墙仅允许代理访问后端，先验证从公网不能直连。**没有隔离好后端前，不要关闭后端身份验证。** 不要向玩家开放数据库或远程控制端口。"
+        },
+        {
+          "type": "p",
+          "text": "两端各自安装与 26.3 匹配的 FabricProxy-Lite。下面使用代理验证身份、后端接收现代转发的组合。生电服只合并网络设置，保留它自己的世界名和地形。"
+        },
+        {
+          "type": "code",
+          "language": "properties",
+          "template": "cluster/survival/server.properties.example",
+          "text": "server-ip=127.0.0.1\nserver-port=25566\nonline-mode=false\nenforce-secure-profile=false"
+        },
+        {
+          "type": "p",
+          "text": "搜打撤服使用此份配置和 `common` 标记。"
+        },
+        {
+          "type": "code",
+          "language": "properties",
+          "template": "cluster/raid/server.properties.example",
+          "text": "server-ip=127.0.0.1\nserver-port=25567\nonline-mode=false\nenforce-secure-profile=false\nlevel-name=world\nlevel-type=minecraft:flat\ngenerate-structures=false\ngenerator-settings={\"biome\":\"minecraft:the_void\",\"layers\":[{\"block\":\"minecraft:air\",\"height\":1}],\"structure_overrides\":[]}"
+        },
+        {
+          "type": "p",
+          "text": "让 Velocity 在隔离的代理目录生成配置与随机密钥，再正常停止。按下例修改 `velocity.toml` 的根级字段和已有的 `[servers]` 表，避免重复声明。已有代理保留原有路由、权限和密钥。`try` 中的首选服是生电服。"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "template": "cluster/proxy/velocity.toml.example",
+          "text": "bind = \"0.0.0.0:25565\"\nonline-mode = true\nplayer-info-forwarding-mode = \"modern\"\nforwarding-secret-file = \"forwarding.secret\"\n\n[servers]\nsurvival = \"127.0.0.1:25566\"\nraid = \"127.0.0.1:25567\"\ntry = [\"survival\"]"
+        },
+        {
+          "type": "p",
+          "text": "把下列文件分别放入两个后端的 `config/FabricProxy-Lite.toml`。用本机代理 `forwarding.secret` 的实际内容替换占位符，去掉末尾换行。密钥只给代理和两个后端读取。已有代理不要切换玩家验证方式，以免同一玩家变成另一个 UUID。"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "template": "cluster/both/config/FabricProxy-Lite.toml.example",
+          "text": "secret = \"REPLACE_WITH_YOUR_FORWARDING_SECRET\"\nhackOnlineMode = false\nhackEarlySend = false\nhackMessageChain = true"
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "先启动 MySQL 和生电主服。等到 `Database is available for server_id=survival`，按实际编号核对。主服负责自动迁移，1.3.0 仍使用 V54。不要手工更改迁移记录。",
+            "再启动搜打撤副服。副服校验数据库版本，日志应显示 `Database is available for server_id=raid`。任一端报数据库错误时先停止接入。",
+            "最后启动代理，用测试账号连接代理，首次进入生电服。允许测试账号使用代理切服命令，执行 `/server raid` 和 `/server survival` 往返。正式开放前核对以下清单。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "title": "客户端和资源包",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "两种客户端都使用 Minecraft Java 版 26.3。安装同版模组和 Fabric API 的客户端使用行动面板，`/raid vanilla` 可以检查箱子菜单。不装模组的客户端将 `CSU-YSU-items-1.3.0-resource-pack.zip` 原样放入当前实例的 `resourcepacks/` 并启用，或接受同版服务器资源包。不要把整个试玩包当作材质包。"
+        },
+        {
+          "type": "p",
+          "text": "选择自动下发时，按[资源包说明](page:resourcepack)配置。若使用原版 `server.properties` 下发，`resource-pack` 填玩家能直接下载 ZIP 的 HTTPS 地址，`resource-pack-sha1` 填该 ZIP 的 40 位 SHA-1。可用 PowerShell 的 `Get-FileHash -Algorithm SHA1 -LiteralPath .\\CSU-YSU-items-1.3.0-resource-pack.zip` 计算。发布清单中的 SHA-256 用于核对下载，不要填进 SHA-1 字段。避免同时下发两份。"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "title": "开放前验收",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "检查点",
+            "怎样验证",
+            "通过条件"
+          ],
+          "rows": [
+            [
+              "世界与账本",
+              "查看搜打撤后端的 `logs/latest.log`。",
+              "同时出现 `Raid void dimension count=1`、`Raid hub ready` 和 `Database is available for server_id=raid`。仅看到 `Done` 不够。"
+            ],
+            [
+              "大厅和资源",
+              "以普通玩家进入，右键柜台或输入 `/raid`，打开场地简报和敌人图鉴。",
+              "在虚空大厅、冒险模式，能看到专用造型。原版箱子与模组面板能选图。"
+            ],
+            [
+              "一局闭环",
+              "空背包、空装备、空副手，选分拣中心的外围巡检，带免费巡检包。开桶拿一件，常开出口站稳 15 秒。",
+              "结算后仓库能看到实物。重新登录后仍在，留用或出售由玩家决定。"
+            ],
+            [
+              "仅群组服",
+              "通过代理换服，两边对照登录 UUID 与 `/contribution query`。出发前在生电服留一件普通物品。",
+              "同一 UUID 和余额。生电物品不出现在大厅，返回生电后仍在。生电世界保留原玩法。"
+            ],
+            [
+              "可选兑换",
+              "仅用测试账号，确认愿意花费本周额度再试。",
+              "2 贡献值换 200 战备点，累计贡献不减，每周一次且不可逆。验收无需消费。"
+            ],
+            [
+              "停服重启",
+              "撤离并退出，控制台执行 `stop`。正常关闭后重开，等数据库和大厅都就绪。",
+              "仓库仍能读取。已生成的大厅若没有改动，日志中的 `writes=0` 是正常结果。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "换服前先撤离。出击中转服或退出会放弃本局，不能用这个办法带走战利品。玩家操作见[首局指南](page:raid)，录像和测试条件见[实测记录](page:raid-records)。"
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "故障排查和回退",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "现象",
+            "优先处理"
+          ],
+          "rows": [
+            [
+              "出生在普通地形，找不到 `/raid`",
+              "核对启动工作目录、实际 `level-name`、文件后缀与 `mode` 大小写，检查是否误用了 `localPair`。已生成的普通地形另存保留，再新建空世界。"
+            ],
+            [
+              "数据库不可用、指向空账号",
+              "停止交易。核对两个 JDBC 地址的库名、启动账号可见的环境变量、主服迁移结果与转发的 UUID。已有生电账号不要重新发款。"
+            ],
+            [
+              "独立服重启后账本只读",
+              "正常停服，确认启动账号对 `world/contribution` 和其中的 `contribution.mv.db` 有读写权限，确认没有第二个进程在使用同一份存档。先备份，不要删除账本重建。"
+            ],
+            [
+              "副服启动报角色错误",
+              "确认只有生电是主服，搜打撤编号唯一且未出现在任何统计清单。独立试玩服检查是否误抄了群组服角色。"
+            ],
+            [
+              "被拒绝或连错服",
+              "核对代理路由、后端监听端口、FabricProxy-Lite、密钥和现代转发模式。不要为了排错直接开放后端。"
+            ],
+            [
+              "能打开菜单，模型却是普通物品",
+              "核对客户端实际使用的包、版本和覆盖顺序。检查下载链接是否返回 ZIP 文件，重新计算哈希。"
+            ],
+            [
+              "升级后需要回退",
+              "先关闭入口，停止所有写入端，保留故障现场。把数据库、各世界、配置和模组一起恢复到同一时间点。不要只换旧 JAR，旧版无法解释新增遗物。回退会丢失备份之后的变化。"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "定期做恢复演练。独立试玩保留完整世界和配置，群组服另外备份共享 MySQL、代理配置和密钥。反馈时附版本、出错时间、服务器编号、脱敏日志与复现步骤。不要公开数据库凭据、转发密钥、玩家存档或完整配置。"
+        }
+      ]
+    }
+  ]
+}

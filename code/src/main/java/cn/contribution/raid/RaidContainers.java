@@ -85,6 +85,7 @@ final class RaidContainers {
                             : switch (cache.site.role()) {
                                 case COLLECTION -> "馆藏原件 · ";
                                 case SURVEY -> "聚落原件 · ";
+                                case FIELD_KIT -> "前哨备件 · ";
                                 default -> "";
                             };
             stack.set(
@@ -97,10 +98,14 @@ final class RaidContainers {
                                                             + " · 可售 "
                                                             + goods.sale
                                                             + " 战备")
-                                            .withStyle(ChatFormatting.AQUA),
-                                    Component.literal(goods.use).withStyle(ChatFormatting.GRAY),
+                                            .withStyle(ChatFormatting.AQUA)
+                                            .withStyle(s -> s.withItalic(false)),
+                                    Component.literal(goods.use)
+                                            .withStyle(ChatFormatting.GRAY)
+                                            .withStyle(s -> s.withItalic(false)),
                                     Component.literal("撤离存入个人仓库 · 不自动出售")
-                                            .withStyle(ChatFormatting.YELLOW))));
+                                            .withStyle(ChatFormatting.YELLOW)
+                                            .withStyle(s -> s.withItalic(false)))));
             barrel.setItem(slot, stack);
         }
     }
@@ -113,13 +118,26 @@ final class RaidContainers {
                         && stack.is(RaidGear.icon(goods.icon).getItem());
     }
 
-    void discard(ServerPlayer player, RaidMission.Pack pack, int index, Goods expected) {
+    /** The UI holds only a quoted index and expected ID. Match both against the live stack. */
+    boolean discard(ServerPlayer player, RaidMission.Pack pack, int index, Goods expected) {
+        var member = session.runners.get(player.getUUID());
+        if (member == null
+                || member.player != player
+                || member.bag != pack
+                || member.fieldSlot >= 0
+                || !session.live
+                || session.engine.active(player) != session
+                || !player.isAlive()
+                || player.containerMenu != player.inventoryMenu
+                || !player.inventoryMenu.getCarried().isEmpty()) return false;
         int slot = pack.physicalSlot(index);
-        if (slot < 0 || pack.item(slot) != expected) return;
+        if (slot < 0 || expected == null || pack.item(slot) != expected) return false;
         var inv = player.getInventory();
-        if (!matches(inv.getItem(FIRST_SLOT + slot), expected)) return;
-        if (pack.discard(index)) inv.setItem(FIRST_SLOT + slot, ItemStack.EMPTY);
+        if (!matches(inv.getItem(FIRST_SLOT + slot), expected) || !pack.discard(index))
+            return false;
+        inv.setItem(FIRST_SLOT + slot, ItemStack.EMPTY);
         player.inventoryMenu.broadcastFullState();
+        return true;
     }
 
     /**

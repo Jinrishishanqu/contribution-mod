@@ -1,0 +1,1567 @@
+{
+  "builds": [
+    "4db5cf1045ed3ef0"
+  ],
+  "maps": 8,
+  "finished": 32,
+  "excluded": [
+    {
+      "theme": "dune",
+      "exit": "ABANDONED"
+    }
+  ],
+  "trackingWarnings": 0,
+  "visits": 96,
+  "unique": 88,
+  "runs": [
+    {
+      "map": "depot",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "foreman",
+          "joints": 7,
+          "sequence": [
+            "卸货冲击 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "loader",
+          "joints": 4,
+          "sequence": [
+            "卸车推杆 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sorter",
+          "joints": 4,
+          "sequence": [
+            "分线剪 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "depot",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "gantry",
+          "joints": 6,
+          "sequence": [
+            "落钩 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "scanbug",
+          "joints": 4,
+          "sequence": [
+            "照签 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "magpie",
+          "joints": 4,
+          "sequence": [
+            "飞铆 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "depot",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "dynamo",
+          "joints": 5,
+          "sequence": [
+            "磁通 · 蓄力",
+            "极性反转 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "trolley",
+          "joints": 4,
+          "sequence": [
+            "倒车 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "hammer"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "stamper",
+          "joints": 4,
+          "sequence": [
+            "盖印 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "depot",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "foreman",
+          "joints": 7,
+          "sequence": [
+            "卸货冲击 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "insulator",
+          "joints": 4,
+          "sequence": [
+            "断路网 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "siren",
+          "joints": 4,
+          "sequence": [
+            "巡夜 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "frost",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "admiral",
+          "joints": 6,
+          "sequence": [
+            "急冻 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "harpoon",
+          "joints": 5,
+          "sequence": [
+            "冰钉 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "cub",
+          "joints": 5,
+          "sequence": [
+            "翻冰 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "diamond"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "frost",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "iceclaw",
+          "joints": 5,
+          "sequence": [
+            "合钳 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "narrow",
+          "joints": 4,
+          "sequence": [
+            "呵霜 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "auk",
+          "joints": 4,
+          "sequence": [
+            "扎水 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "frost",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "aurora",
+          "joints": 5,
+          "sequence": [
+            "切冰 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "icicle",
+          "joints": 5,
+          "sequence": [
+            "冻棱 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sealion",
+          "joints": 5,
+          "sequence": [
+            "浮筒 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "frost",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "admiral",
+          "joints": 6,
+          "sequence": [
+            "急冻 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sleigh",
+          "joints": 4,
+          "sequence": [
+            "开航 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "blizzard",
+          "joints": 4,
+          "sequence": [
+            "白化 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "x"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "forge",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "smith",
+          "joints": 5,
+          "sequence": [
+            "炉口喷焰 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "caster",
+          "joints": 4,
+          "sequence": [
+            "炉渣飞溅 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "ladle",
+          "joints": 4,
+          "sequence": [
+            "溅渣 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "forge",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "crucible",
+          "joints": 7,
+          "sequence": [
+            "泼釉 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "chiseler",
+          "joints": 4,
+          "sequence": [
+            "裂锭 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "hammer"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "flue",
+          "joints": 4,
+          "sequence": [
+            "烟羽 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "forge",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "bellows",
+          "joints": 7,
+          "sequence": [
+            "吸风 · 蓄力",
+            "熔风 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "sparkbox",
+          "joints": 4,
+          "sequence": [
+            "弧光 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "coke",
+          "joints": 5,
+          "sequence": [
+            "闷烧 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "forge",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "smith",
+          "joints": 5,
+          "sequence": [
+            "炉口喷焰 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "hammerhead",
+          "joints": 5,
+          "sequence": [
+            "推锭 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "rivet",
+          "joints": 4,
+          "sequence": [
+            "拔钉 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "x"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "grove",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "warden",
+          "joints": 7,
+          "sequence": [
+            "缠根 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "herbalist",
+          "joints": 4,
+          "sequence": [
+            "棘叶 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "mantid",
+          "joints": 4,
+          "sequence": [
+            "落叶剪 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "grove",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "pollen",
+          "joints": 6,
+          "sequence": [
+            "眠粉 · 蓄力",
+            "屏息 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 0,
+          "counters": 1
+        },
+        {
+          "id": "apis",
+          "joints": 4,
+          "sequence": [
+            "蜜刺 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "cap",
+          "joints": 4,
+          "sequence": [
+            "眠孢 · 蓄力",
+            "屏息 · 破绽"
+          ],
+          "tell": [
+            "diamond"
+          ],
+          "targets": 1,
+          "attempts": 0,
+          "counters": 1
+        }
+      ]
+    },
+    {
+      "map": "grove",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "snap",
+          "joints": 6,
+          "sequence": [
+            "闭萼 · 蓄力",
+            "吞露 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "thicket",
+          "joints": 4,
+          "sequence": [
+            "倒木 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sylph",
+          "joints": 4,
+          "sequence": [
+            "叶刃 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "grove",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "warden",
+          "joints": 7,
+          "sequence": [
+            "缠根 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "spider",
+          "joints": 4,
+          "sequence": [
+            "苔网 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "x"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "seedling",
+          "joints": 4,
+          "sequence": [
+            "引萤 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "dune",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "pharaoh",
+          "joints": 5,
+          "sequence": [
+            "日蚀 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sandman",
+          "joints": 5,
+          "sequence": [
+            "沙幕 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "vulture",
+          "joints": 4,
+          "sequence": [
+            "俯掠 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "dune",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "stinger",
+          "joints": 5,
+          "sequence": [
+            "尾钉 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "diamond"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "cobra",
+          "joints": 4,
+          "sequence": [
+            "钻沙 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "glass",
+          "joints": 4,
+          "sequence": [
+            "灼目 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "x"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "dune",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "solstice",
+          "joints": 5,
+          "sequence": [
+            "金轮 · 蓄力",
+            "日轮震 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sundial",
+          "joints": 4,
+          "sequence": [
+            "斜晷 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "urns",
+          "joints": 4,
+          "sequence": [
+            "吞金 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "dune",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "pharaoh",
+          "joints": 5,
+          "sequence": [
+            "日蚀 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "quartz",
+          "joints": 4,
+          "sequence": [
+            "犁陵 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sarcophagus",
+          "joints": 4,
+          "sequence": [
+            "回魂 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "reef",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "regent",
+          "joints": 6,
+          "sequence": [
+            "离岸回流 · 蓄力",
+            "怒涛 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "cantor",
+          "joints": 4,
+          "sequence": [
+            "涡流 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "medusa",
+          "joints": 4,
+          "sequence": [
+            "荧毒 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "fan"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "reef",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "angler",
+          "joints": 7,
+          "sequence": [
+            "幽光饵 · 蓄力",
+            "扯线 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "prawn",
+          "joints": 4,
+          "sequence": [
+            "断浪剪 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "sheller",
+          "joints": 5,
+          "sequence": [
+            "锥潮 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "reef",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "turtle",
+          "joints": 7,
+          "sequence": [
+            "城垒 · 蓄力",
+            "崩潮 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "piranha",
+          "joints": 5,
+          "sequence": [
+            "掠珠 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "kelp",
+          "joints": 4,
+          "sequence": [
+            "海草结 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "reef",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "regent",
+          "joints": 6,
+          "sequence": [
+            "离岸回流 · 蓄力",
+            "怒涛 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "urchin",
+          "joints": 4,
+          "sequence": [
+            "涡刺 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "skate",
+          "joints": 5,
+          "sequence": [
+            "涌浪 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "bloom",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "watchman",
+          "joints": 5,
+          "sequence": [
+            "十字灯阵 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "courier",
+          "joints": 5,
+          "sequence": [
+            "引灯 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "paperkite",
+          "joints": 5,
+          "sequence": [
+            "坠鸢 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "hammer"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "bloom",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "vixen",
+          "joints": 7,
+          "sequence": [
+            "狐灯 · 蓄力",
+            "返影 · 蓄力",
+            "纸影散去 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 1
+        },
+        {
+          "id": "masker",
+          "joints": 5,
+          "sequence": [
+            "狮啸 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "sweep"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "charm",
+          "joints": 5,
+          "sequence": [
+            "铃雨 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "diamond"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "bloom",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "taiko",
+          "joints": 5,
+          "sequence": [
+            "低鼓 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "pulse"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "wax",
+          "joints": 5,
+          "sequence": [
+            "烛风 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "dancer",
+          "joints": 4,
+          "sequence": [
+            "红绸 · 蓄力",
+            "屏息 · 破绽"
+          ],
+          "tell": [
+            "x"
+          ],
+          "targets": 1,
+          "attempts": 0,
+          "counters": 1
+        }
+      ]
+    },
+    {
+      "map": "bloom",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "watchman",
+          "joints": 5,
+          "sequence": [
+            "十字灯阵 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "firework",
+          "joints": 4,
+          "sequence": [
+            "纸花炮 · 蓄力",
+            "制动 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "gong",
+          "joints": 4,
+          "sequence": [
+            "鸣锣 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "ring"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "archive",
+      "selection": 0,
+      "enemies": [
+        {
+          "id": "archivist",
+          "joints": 5,
+          "sequence": [
+            "星轨偏折 · 蓄力",
+            "折页 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "scribe",
+          "joints": 4,
+          "sequence": [
+            "墨印 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "mark"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "compassbug",
+          "joints": 4,
+          "sequence": [
+            "子午线 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "line"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "archive",
+      "selection": 1,
+      "enemies": [
+        {
+          "id": "palimpsest",
+          "joints": 7,
+          "sequence": [
+            "浸墨 · 蓄力",
+            "誊写 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "cross"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "globe",
+          "joints": 4,
+          "sequence": [
+            "逆行 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "diamond"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "owl",
+          "joints": 4,
+          "sequence": [
+            "墨雨 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "archive",
+      "selection": 2,
+      "enemies": [
+        {
+          "id": "astrolabe",
+          "joints": 6,
+          "sequence": [
+            "星尺 · 蓄力",
+            "转轴 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "rake"
+          ],
+          "targets": 2,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "bookworm",
+          "joints": 5,
+          "sequence": [
+            "噬字 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "oval"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "spindle",
+          "joints": 4,
+          "sequence": [
+            "抽丝 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    },
+    {
+      "map": "archive",
+      "selection": 3,
+      "enemies": [
+        {
+          "id": "archivist",
+          "joints": 5,
+          "sequence": [
+            "星轨偏折 · 蓄力",
+            "折页 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "bands"
+          ],
+          "targets": 2,
+          "attempts": 2,
+          "counters": 0
+        },
+        {
+          "id": "libra",
+          "joints": 4,
+          "sequence": [
+            "夜读 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "net"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        },
+        {
+          "id": "echobox",
+          "joints": 4,
+          "sequence": [
+            "合卷 · 蓄力",
+            "收招 · 破绽"
+          ],
+          "tell": [
+            "hammer"
+          ],
+          "targets": 1,
+          "attempts": 1,
+          "counters": 0
+        }
+      ]
+    }
+  ]
+}

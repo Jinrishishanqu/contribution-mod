@@ -16,6 +16,8 @@ import java.util.Set;
 public final class RaidLayoutChecks {
     private static final Set<String> ids = new HashSet<>();
     private static int routes, worst;
+    private static final java.util.Map<RaidLayout.Site, java.util.Set<Spot>> stairs =
+            new java.util.HashMap<>();
 
     private static void test(RaidLayout layout, Spot entry) {
         int width = layout.width();
@@ -44,7 +46,13 @@ public final class RaidLayoutChecks {
         }
         for (var site : layout.sites().values()) {
             int at = layout.offset(site.at().x(), 0, site.at().z());
-            if (site.kind() == RaidLayout.Kind.LOFT || site.raised()) {
+            if (site.raised() && site.surveyCache()) {
+                var approaches =
+                        stairs.computeIfAbsent(site, s -> RaidClimbs.paths(layout, s).keySet());
+                if (approaches.stream()
+                        .noneMatch(p -> distances[layout.offset(p.x(), 0, p.z())] >= 0))
+                    throw new AssertionError("Unreachable stair " + layout.theme() + " " + site);
+            } else if (site.kind() == RaidLayout.Kind.LOFT || site.raised()) {
                 if (switch (layout.theme()) {
                     case GROVE, DUNE, REEF, BLOOM, ARCHIVE, FROST, FORGE -> true;
                     default -> false;
@@ -155,7 +163,7 @@ public final class RaidLayoutChecks {
                     .getOptional(Identifier.withDefaultNamespace(g.icon))
                     .orElseThrow(() -> new AssertionError(g.icon));
         for (var threat : RaidThreat.values()) {
-            for (String gear : java.util.List.of(RaidArt.face(threat), threat.weapon))
+            for (String gear : java.util.List.of(RaidArt.face(threat)))
                 BuiltInRegistries.ITEM
                         .getOptional(Identifier.withDefaultNamespace(gear))
                         .orElseThrow(() -> new AssertionError(gear));
@@ -201,7 +209,9 @@ public final class RaidLayoutChecks {
                         || layout.posts().size() != 12
                         || layout.outposts().size() != 12)
                     throw new AssertionError("Count " + layout.sites().size());
+                stairs.clear();
                 RaidStructureChecks.verify(layout);
+                RaidClimbs.districts(layout);
                 validate(layout);
                 for (var p : layout.entries(true)) test(layout, p);
                 for (var p : layout.entries(false)) test(layout, p);

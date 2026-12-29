@@ -1,0 +1,221 @@
+[
+  {
+    "species": "pollen",
+    "cast": [
+      "眠粉 · 蓄力",
+      "屏息 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 1,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "angler",
+    "cast": [
+      "幽光饵 · 蓄力",
+      "断线 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 1,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "velocity-recheck"
+  },
+  {
+    "species": "taiko",
+    "cast": [
+      "低鼓 · 蓄力",
+      "花鼓阵 · 蓄力",
+      "鼓面崩裂 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 2,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "gantry",
+    "cast": [
+      "落钩 · 蓄力",
+      "砧压 · 蓄力",
+      "吊索脱扣 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "dynamo",
+    "cast": [
+      "磁通 · 蓄力",
+      "极性反转 · 蓄力",
+      "磁极短接 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "bellows",
+    "cast": [
+      "吸风 · 蓄力",
+      "熔风 · 蓄力",
+      "风箱泄压 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "astrolabe",
+    "cast": [
+      "星尺 · 蓄力",
+      "转轴 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 0,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "vixen",
+    "cast": [
+      "狐灯 · 蓄力",
+      "返影 · 蓄力",
+      "纸影散去 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "snap",
+    "cast": [
+      "闭萼 · 蓄力",
+      "吞露 · 蓄力",
+      "落印反噬 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "palimpsest",
+    "cast": [
+      "浸墨 · 蓄力",
+      "誊写 · 蓄力",
+      "落印反噬 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "aurora",
+    "cast": [
+      "切冰 · 蓄力",
+      "滑行急停 · 破绽"
+    ],
+    "before": 18.0,
+    "hp": 20.0,
+    "targets": 1,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "iceclaw",
+    "cast": [
+      "合钳 · 蓄力",
+      "冰鳌 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 0,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "stinger",
+    "cast": [
+      "尾钉 · 蓄力",
+      "尾针扎地 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 1,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "velocity-recorded-input-replay"
+  },
+  {
+    "species": "solstice",
+    "cast": [
+      "金轮 · 蓄力",
+      "撞停 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 1,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "turtle",
+    "cast": [
+      "城垒 · 蓄力",
+      "崩潮 · 蓄力",
+      "城壳开裂 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 1,
+    "evidence": "pack-live"
+  },
+  {
+    "species": "crucible",
+    "cast": [
+      "泼釉 · 蓄力",
+      "窑变 · 蓄力",
+      "收招 · 破绽"
+    ],
+    "before": 20.0,
+    "hp": 20.0,
+    "targets": 2,
+    "exposed": 0,
+    "counters": 0,
+    "evidence": "pack-live"
+  }
+]

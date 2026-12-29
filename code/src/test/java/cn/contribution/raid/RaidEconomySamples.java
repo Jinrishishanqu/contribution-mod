@@ -51,9 +51,9 @@ public final class RaidEconomySamples {
         for (var site : sites)
             if (site.kind() == Kind.POWER && stations-- > 0) touch(run, pack, site);
         if (hunt) {
-            run.defeated(RaidThreat.boss(map.theme()));
-            run.defeated(RaidThreat.elite(map.theme()));
-            run.defeated(RaidThreat.elite(map.theme()));
+            run.defeated(run.cast.boss());
+            run.defeated(run.cast.west());
+            run.defeated(run.cast.east());
         }
         if (route >= 2 && !mining) {
             RaidGoalChecks.unlock(map, run, pack);
@@ -111,7 +111,7 @@ public final class RaidEconomySamples {
                 return settle(map, run, pack, next, map.sites().values(), route);
             }
             if (next.kind() == Kind.TROPHY) {
-                if (!run.defeated(RaidThreat.boss(map.theme()))) throw new AssertionError(guide);
+                if (!run.defeated(run.cast.boss())) throw new AssertionError(guide);
                 pack.killed();
             } else touch(run, pack, next);
             start = next.at();
@@ -178,7 +178,9 @@ public final class RaidEconomySamples {
                             + " "
                             + g.sale
                             + " "
-                            + g.cooldownSeconds());
+                            + g.cooldownSeconds()
+                            + " "
+                            + (g.part == null ? "-" : g.part.name()));
         var rng = new Random(118093);
         for (var theme : RaidLayout.Theme.values())
             for (int i = 0; i < MAPS; i++) {

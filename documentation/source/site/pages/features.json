@@ -347,9 +347,18 @@
             "raid-vanilla",
             "raid-routes",
             "raid-maps",
+            "raid-live",
+            "raid-navigation",
             "raid-forge",
             "raid-patrol",
-            "raid-exit"
+            "raid-exit",
+            "raid-roster",
+            "raid-native-roster",
+            "raid-dossier",
+            "raid-gantry",
+            "raid-armory",
+            "raid-scout",
+            "raid-rail"
           ]
         }
       ]

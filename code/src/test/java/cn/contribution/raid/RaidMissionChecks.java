@@ -154,9 +154,16 @@ public final class RaidMissionChecks {
         var me = packs.getFirst();
         var start = map.entries(false).getFirst();
         check(start.equals(map.entries(true).getFirst()));
-        int dx = -Integer.signum(start.x()), dz = -Integer.signum(start.z());
-        check(first.getFirst().at().equals(start.plus(11 * dx, 9 * dz)));
-        check(first.get(1).at().equals(start.plus(15 * dx, 16 * dz)));
+        // The closest two suggestions must be different supplies on this map's landing,
+        // even though each theme now teaches a different path through its first shelter.
+        check(first.getFirst().patrolCache());
+        check(first.get(1).role() == RaidLayout.CacheRole.FIELD_KIT);
+        for (int i = 0; i < 2; i++) {
+            var at = first.get(i).at();
+            int dx = (start.x() - at.x()) * Integer.signum(start.x());
+            int dz = (start.z() - at.z()) * Integer.signum(start.z());
+            check(dx > 0 && dz > 0 && dx <= 23 && dz <= 21);
+        }
         check(
                 guidance.next(RaidRoute.PATROL, targets, mission, me, 20, 44, -10)
                         == first.getFirst());
@@ -206,6 +213,8 @@ public final class RaidMissionChecks {
     public static void main(String[] args) {
         RaidLootChecks.verify();
         RaidCacheChecks.verify();
+        RaidPartChecks.check();
+        RaidDecisionChecks.checkAll();
         check(RaidMission.LIMIT == 36_000 && RaidMission.EVAC_TICKS == 300);
         RaidEncounterChecks.verify();
         int weapons = 0, armors = 0, tools = 0;

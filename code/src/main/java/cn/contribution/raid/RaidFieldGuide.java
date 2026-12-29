@@ -40,7 +40,11 @@ final class RaidFieldGuide {
                 "行进建议",
                 theme.approach(),
                 theme.field().advice(),
-                "普通物资遍布前哨与外围据点，主控柜集中在核心区");
+                "前哨运输箱有"
+                        + RaidPart.transport(theme).title
+                        + " · "
+                        + RaidPart.transport(theme).part.title,
+                "聚落黄座桶的主格算寻珍，主控柜在核心区");
         b.card(
                 "crying_obsidian",
                 "停机取证",
@@ -52,8 +56,15 @@ final class RaidFieldGuide {
                 RaidObjective.rule(theme),
                 "核心纪念品 · " + RaidMission.coreRelic(theme).title,
                 live ? "点击追踪尚未完成的步骤" : "停机并非撤离前提");
-        enemy(b, RaidThreat.boss(theme));
-        enemy(b, RaidThreat.elite(theme));
+        b.card(
+                "writable_book",
+                live ? "本局敌人" : "敌人图鉴",
+                live ? session.mission.cast.boss().title : "3 名首领 · 8 种精英",
+                GOLD,
+                () -> roster(theme, () -> show(theme, back)),
+                live ? "西电 · " + session.mission.cast.west().title : RaidCast.candidates(theme),
+                live ? "东电 · " + session.mission.cast.east().title : "每局抽取一名首领和两名不同精英",
+                "查看对策和遗物，战斗中打开面板仍会受到伤害");
         for (int side : new int[] {-1, 1}) {
             var at = find(Kind.CONTROL, side);
             boolean open = live && session.mission.controlled(side);
@@ -152,6 +163,42 @@ final class RaidFieldGuide {
         b.send();
     }
 
+    private void roster(Theme theme, Runnable back) {
+        boolean live = session != null;
+        if (live && (member == null || session != menu.engine.active(menu.player))) return;
+        var caption =
+                live ? "点击卡片追踪目标 · 首领守西台，两名精英共守东台 · 战斗不会暂停" : "每局随机 1 名首领、2 名不同精英 · 点击头像看打法和遗物";
+        var b =
+                live
+                        ? new RaidBoard(
+                                menu.player, menu.ui, menu.vanilla, "本局敌人", caption, theme.title)
+                        : menu.base(Page.MAP, "敌人图鉴 · " + theme.title, caption);
+        if (live) b.close();
+        if (live) {
+            for (var foe : session.mission.cast.present()) combatant(b, foe);
+        } else {
+            for (var foe : RaidCast.roster(theme)) {
+                var opening = foe.opener;
+                var attacks =
+                        foe.boss()
+                                ? opening.title + " / " + foe.finisher.title
+                                : opening.title + " · " + opening.effect.label;
+                b.card(
+                        RaidArt.face(foe),
+                        foe.heading(),
+                        attacks,
+                        foe.boss() ? GOLD : NORMAL,
+                        () -> profile(foe, back),
+                        foe.firstMove,
+                        RaidPursuit.pace(foe).label + " · 生命 " + foe.hp(1),
+                        foe.mechanic(),
+                        "点击查看对策与遗物");
+            }
+        }
+        b.back(back);
+        b.send();
+    }
+
     private Site find(Kind kind, int value) {
         if (session == null) return null;
         for (var s : session.ground.layout().sites().values())
@@ -166,26 +213,122 @@ final class RaidFieldGuide {
         };
     }
 
-    private void enemy(RaidBoard b, RaidThreat enemy) {
-        var site = find(Kind.TROPHY, enemy.boss() ? 1 : 2);
-        boolean taken = site != null && session.mission.opened(site.at());
-        boolean unlocked = site != null && session.mission.unlocked(site);
-        String hint =
-                enemy.boss()
-                        ? enemy.opener.title + " / " + enemy.finisher.title
-                        : "两名 · " + enemy.opener.title;
-        if (unlocked) hint = taken ? "遗物已取" : "遗物可取";
-        else if (site != null && !enemy.boss())
-            hint = "已击败 " + session.mission.elitesDown() + "/2 · " + enemy.opener.title;
+    /** The lobby is safe to browse. Each detail has its own route back to the same field. */
+    private void profile(RaidThreat foe, Runnable back) {
+        var all = RaidCast.roster(foe.theme);
+        int index = all.indexOf(foe);
+        var b =
+                menu.base(
+                        Page.MAP,
+                        foe.title,
+                        foe.theme.title + " · 敌人图鉴 " + (index + 1) + "/" + all.size());
+        var keepsake = foe.relic;
         b.card(
-                RaidArt.face(enemy),
-                (enemy.boss() ? "首领 · " : "精英 · ") + enemy.title,
-                hint,
-                unlocked ? JADE : WARN,
-                taken || (!enemy.boss() && !unlocked) ? null : track(site),
-                enemy.opener.cue(),
-                enemy.boss() ? enemy.finisher.cue() : "两侧电源各有一名精英",
-                "遗物 · " + enemy.relic.title + " · 核心" + (enemy.boss() ? "西台" : "东台"),
-                enemy.mechanic());
+                RaidArt.face(foe),
+                foe.heading(),
+                RaidPursuit.pace(foe).label,
+                foe.boss() ? GOLD : NORMAL,
+                null,
+                foe.mechanic(),
+                "单人生命 " + foe.hp(1) + " · 每多一人加 " + (foe.hp(2) - foe.hp(1)),
+                "单人打断 " + foe.stagger(1) + " · 每多一人加 " + (foe.stagger(2) - foe.stagger(1)),
+                tempo(foe),
+                foe.boss() ? "半血后进入第二阶段" : "另一名精英倒下后出招加快");
+        b.info(
+                "target",
+                "招式与应对",
+                "趁蓄力集中攻击可打断",
+                attack(foe.opener),
+                foe.opener.shape.dodge,
+                foe.boss() ? attack(foe.finisher) : "近身攻击",
+                foe.boss() ? foe.finisher.shape.dodge : "看到短弧，移出正面或退后",
+                "以实际亮区为准，连招分段打断");
+        b.card(
+                keepsake.icon,
+                keepsake.title,
+                "回收 " + keepsake.sale + " 战备点",
+                JADE,
+                null,
+                keepsake.use,
+                foe.boss() ? "本局首领倒下后取核心区西台" : "两名精英都倒下后取核心区东台",
+                foe.boss() ? "每名首领有自己的遗物" : "同地图精英共同守一件遗物",
+                "全场一份，开桶取物后成功撤离才入库");
+        b.back(() -> roster(foe.theme, back));
+        b.add(
+                46,
+                "arrow",
+                "上一位",
+                "",
+                NORMAL,
+                false,
+                () -> profile(all.get(Math.floorMod(index - 1, all.size())), back));
+        b.add(
+                52,
+                "arrow",
+                "下一位",
+                "",
+                NORMAL,
+                false,
+                () -> profile(all.get((index + 1) % all.size()), back));
+        b.send();
+    }
+
+    /** During a raid the single click is reserved for navigation. No extra modal page. */
+    private void combatant(RaidBoard b, RaidThreat foe) {
+        boolean west = foe == session.mission.cast.west();
+        var relic = find(Kind.TROPHY, foe.boss() ? 1 : 2);
+        boolean taken = session.mission.opened(relic.at());
+        boolean unlocked = session.mission.unlocked(relic);
+        boolean down = session.mission.down(foe);
+        var side = foe.boss() ? "核心区" : west ? "西电" : "东电";
+        var label = side + " · " + (down ? "已击败" : RaidPursuit.pace(foe).label);
+        Site destination =
+                taken
+                        ? null
+                        : unlocked || foe.boss()
+                                ? relic
+                                : down ? null : find(Kind.POWER, west ? 1 : 2);
+        if (destination != null && session.mission.opened(destination.at())) destination = null;
+        String state =
+                taken
+                        ? "已取走"
+                        : unlocked
+                                ? "可取"
+                                : foe.boss()
+                                        ? "击败后可取"
+                                        : "精英 " + session.mission.elitesDown() + "/2";
+        String action =
+                destination == null
+                        ? (down ? "查阅另一名守卫的状态" : "电源已接通")
+                        : destination == relic ? (foe.boss() ? "点击追踪西台" : "点击追踪东台") : "点击追踪" + side;
+        b.card(
+                RaidArt.face(foe),
+                foe.heading(),
+                label,
+                taken ? QUIET : unlocked ? JADE : foe.boss() ? GOLD : NORMAL,
+                track(destination),
+                foe.mechanic(),
+                foe.opener.cue(),
+                foe.boss() ? foe.finisher.cue() : "近身短弧 · 退后或移到侧面",
+                "初始生命 "
+                        + session.guards.startingHealth(foe)
+                        + " · 打断 "
+                        + session.guards.stagger(foe),
+                tempo(foe),
+                foe.relic.title + " · " + state,
+                taken ? "本场不再补货" : action);
+    }
+
+    private static String attack(RaidStrike spell) {
+        String sign = spell.gesture.isEmpty() ? "" : " · " + spell.gesture;
+        return spell.title + sign + " · " + spell.damage + " 点 · " + spell.effect.label;
+    }
+
+    private String tempo(RaidThreat foe) {
+        return "蓄力 " + seconds(foe.windup()) + " 秒 · 间隔 " + seconds(foe.cooldown()) + " 秒";
+    }
+
+    private String seconds(int ticks) {
+        return ticks % 20 == 0 ? Integer.toString(ticks / 20) : Float.toString(ticks / 20f);
     }
 }

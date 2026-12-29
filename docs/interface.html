@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="从 /contribution 进入各个系统。安装模组后，常用页面的返回和关闭在右上角，刷新在左下角，翻页在右下角。纯原版玩家可按对话框里的按钮提示操作。"><title>界面操作 · 贡献值维基 1.1.0</title>
+<meta name="description" content="从 /contribution 进入各个系统。安装模组后，常用页面的返回和关闭在右上角，刷新在左下角，翻页在右下角。纯原版玩家可按对话框里的按钮提示操作。"><title>界面操作 · 贡献值维基 1.3.0</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
 <body data-current-page="interface"><a class="skip-link" href="#interface">跳到正文</a>
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks raid mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="items.html#items" data-members="items raid-items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -19,14 +19,21 @@
 <a href="#interface" data-page="interface">界面操作</a>
     </details>
 <details class="nav-group" open>
-      <summary>贡献值、任务与行动<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="account.html#account" data-page="account">贡献值账户</a>
 <a href="development.html#development" data-page="development">行业建设度</a>
 <a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
 <a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
 <a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
 <a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
-<a href="raid.html#raid" data-page="raid">搜打撤</a>
+    </details>
+<details class="nav-group" open>
+      <summary>搜打撤 · 失落工程<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="raid.html#raid" data-page="raid">搜打撤</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
       <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
@@ -51,7 +58,6 @@
 <details class="nav-group" open>
       <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
       <a href="items.html#items" data-page="items">物品与装备</a>
-<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
 <a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
 <a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
@@ -212,17 +218,17 @@
 <div class="captures" role="group" aria-label="最大化窗口游戏实拍">
     <figure class="game-frame"><a href="assets/images/game/home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/home.png" alt="贡献值首页，左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>贡献值首页</strong><small>安装模组 · 2560 × 1351</small></div>左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>贡献值首页</strong><small>v0.10.1 · 安装模组 · 2560 × 1351</small></div>左侧查余额和个人记录，右侧进入任务、交易或社区。管理员另有管理入口。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-home.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/vanilla-home.png" alt="原版首页，未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>原版首页</strong><small>原版控件 · 2560 × 1351</small></div>未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版首页</strong><small>v0.10.1 · 原版控件 · 2560 × 1351</small></div>未装贡献值模组和外观包。原版图标与按钮仍能打开各系统。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/community.png" alt="服务器社区，卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>服务器社区</strong><small>安装模组 · 2560 × 1351</small></div>卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>服务器社区</strong><small>v0.10.1 · 安装模组 · 2560 × 1351</small></div>卡片说明各入口的用途。点右上角「服务器内容」查看游戏原有安全说明。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-community.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/vanilla-community.png" alt="原版社区，服务器下发原生对话框。原版界面保留自己的按钮和安全提示。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>原版社区</strong><small>原版控件 · 2560 × 1351</small></div>服务器下发原生对话框。原版界面保留自己的按钮和安全提示。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版社区</strong><small>v0.10.1 · 原版控件 · 2560 × 1351</small></div>服务器下发原生对话框。原版界面保留自己的按钮和安全提示。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/shop.png" alt="系统商店，按商品选款，选中后先看说明，再决定试穿或永久解锁。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>系统商店</strong><small>安装模组 · 2560 × 1351</small></div>按商品选款，选中后先看说明，再决定试穿或永久解锁。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
+      <span>查看原图 ↗</span></a><figcaption><div><strong>系统商店</strong><small>v0.10.1 · 安装模组 · 2560 × 1351</small></div>按商品选款，选中后先看说明，再决定试穿或永久解锁。</figcaption></figure><figure class="game-frame"><a href="assets/images/game/vanilla-shop.png" target="_blank" rel="noopener" title="查看完整游戏截图">
       <img src="assets/images/game/vanilla-shop.png" alt="原版商店，原生对话框按页列出商品，可直接查看价格与商品详情。" width="2560" height="1351" loading="lazy" decoding="async">
-      <span>查看原图 ↗</span></a><figcaption><div><strong>原版商店</strong><small>原版控件 · 2560 × 1351</small></div>原生对话框按页列出商品，可直接查看价格与商品详情。</figcaption></figure>
+      <span>查看原图 ↗</span></a><figcaption><div><strong>原版商店</strong><small>v0.10.1 · 原版控件 · 2560 × 1351</small></div>原生对话框按页列出商品，可直接查看价格与商品详情。</figcaption></figure>
     </div>
 </section>
         </div><!-- end prose -->
