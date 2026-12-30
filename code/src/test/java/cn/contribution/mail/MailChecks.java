@@ -38,7 +38,7 @@ public final class MailChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 4;
-        var file = Files.createTempDirectory(Path.of("build"), "post-").resolve("contribution");
+        var file = Files.createTempDirectory("post-").resolve("contribution");
         UUID whom;
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");

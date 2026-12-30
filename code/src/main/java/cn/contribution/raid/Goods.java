@@ -1,5 +1,6 @@
 package cn.contribution.raid;
 
+import java.util.List;
 import java.util.Locale;
 
 /** These constants are immutable storage ids. All display items come from vanilla registries. */
@@ -181,6 +182,9 @@ public enum Goods {
         }
     }
 
+    static final List<Goods> ALL = List.of(values());
+
+    private final String key = name().toLowerCase(Locale.ROOT);
     public final String title;
     public final String icon;
     public final Type type;
@@ -214,7 +218,7 @@ public enum Goods {
     }
 
     public String key() {
-        return name().toLowerCase(Locale.ROOT);
+        return key;
     }
 
     public static Goods from(String key) {

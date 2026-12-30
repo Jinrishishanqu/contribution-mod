@@ -55,7 +55,7 @@ public final class TaskChecks {
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
         config.databaseThreads = 2;
-        Path file = Files.createTempDirectory(Path.of("build"), "tasks-").resolve("contribution");
+        Path file = Files.createTempDirectory("tasks-").resolve("contribution");
         try (var db = new DatabaseService(config, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "task migrations");
             var tests = new TaskChecks(db, config);

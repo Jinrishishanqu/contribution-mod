@@ -3,7 +3,6 @@ package cn.contribution.stock;
 import cn.contribution.account.AccountIdentityService;
 import cn.contribution.account.AccountService;
 import cn.contribution.industry.BuiltInIndustry;
-import cn.contribution.stock.StockSwanService.Player;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -18,6 +17,8 @@ import java.util.UUID;
 /** Builds pre-upgrade pending events solely for compatibility tests. */
 final class LegacySwanFixture {
     private static final long WINDOW_TICKS = 4_000;
+
+    record Player(UUID id, String name) {}
 
     private LegacySwanFixture() {}
 

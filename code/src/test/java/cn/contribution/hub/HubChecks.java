@@ -286,7 +286,7 @@ public final class HubChecks {
         var config = new ServerConfig();
         config.database.mode = "embedded";
         config.databaseThreads = 3;
-        var file = Files.createTempDirectory(Path.of("build"), "hub-").resolve("db");
+        var file = Files.createTempDirectory("hub-").resolve("db");
         var id = UUID.randomUUID();
         Entry e;
         try (var db = new DatabaseService(config, file)) {

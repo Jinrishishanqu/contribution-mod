@@ -27,7 +27,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -54,9 +53,7 @@ public final class FacilityWorkChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
-        var folder =
-                Files.createTempDirectory(Path.of("build"), "facility-work-")
-                        .resolve("contribution");
+        var folder = Files.createTempDirectory("facility-work-").resolve("contribution");
         long retained;
         try (var db = new DatabaseService(cfg, folder)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "start");

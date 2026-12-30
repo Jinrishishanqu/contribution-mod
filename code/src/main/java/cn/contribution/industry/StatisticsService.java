@@ -377,7 +377,8 @@ public final class StatisticsService {
             lastFlushTick = tick;
             flush(server);
         }
-        closeCompletedDays(server);
+        // Day closing is sampled once per second, including during recovery.
+        if (tick % 20 == 0) closeCompletedDays(server);
     }
 
     private void closeCompletedDays(MinecraftServer server) {
@@ -389,7 +390,6 @@ public final class StatisticsService {
         }
         long today = RuleManager.day(server);
         if (today <= 0
-                || server.getTickCount() % 20 != 0
                 || lastClosedDay >= today - 1
                 || (config.mainServer && !RuleManager.settlementWindow(server))
                 || !isDrainedThrough(today - 1)) {

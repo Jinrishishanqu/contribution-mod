@@ -49,6 +49,8 @@ node code/tools/audit-wiki-site.mjs --desktop
 
 首页会自动嵌入当前样式、交互脚本和首页原图。修改这些资源后要重新生成站点。保留完整的 `assets/` 目录，专题页仍从这里加载资源，首次使用全站搜索时也要读取索引。浏览器校验会检查首页的额外请求、图标原始字节、索引加载失败后的重试和取消搜索。排查首访缓慢时，分别记录 HTML 首字节、主图出现、交互就绪和复访命中缓存的时间。
 
+桌面验收先复制站点以测试脱离仓库的链接和资源。无论复制、启动浏览器还是校验过程中出现异常，脚本都会尝试关闭浏览器并回收本次临时副本。验收截图继续放在 `code/build/documentation/site-previews/`。
+
 ## 发布到 GitHub Pages
 
 仓库 [Settings → Pages](https://github.com/Jinrishishanqu/contribution-mod/settings/pages) 使用 `Deploy from a branch`，选择 `main` 的 `/docs`。这个设置只需做一次。`docs/.nojekyll` 让 Pages 原样发布静态文件，所有站内路径都相对于当前页面，站点可在 `/contribution-mod/` 子路径和本地运行。

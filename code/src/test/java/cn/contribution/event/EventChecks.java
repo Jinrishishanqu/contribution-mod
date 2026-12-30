@@ -42,7 +42,7 @@ public final class EventChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 4;
-        var file = Files.createTempDirectory(Path.of("build"), "events-").resolve("contribution");
+        var file = Files.createTempDirectory("events-").resolve("contribution");
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");
             shared(db, db);

@@ -35,7 +35,7 @@ public final class RaidMission {
 
     static final String EXIT_HINT = "绿环 15 秒 · 通电出口 10 秒";
     private static final List<Goods> SALVAGE =
-            Arrays.stream(Goods.values()).filter(g -> g.type == Goods.Type.SALVAGE).toList();
+            Goods.ALL.stream().filter(g -> g.type == Goods.Type.SALVAGE).toList();
 
     static Goods distinctPart(int tier, Goods first, Goods second) {
         int start = tier == 0 ? 0 : 8;
@@ -388,7 +388,9 @@ public final class RaidMission {
         }
 
         public int value() {
-            return cargo().stream().mapToInt(g -> g.sale).sum();
+            int total = 0;
+            for (var item : cargo) if (item != null) total += item.sale;
+            return total;
         }
 
         public void killed() {
@@ -576,7 +578,17 @@ public final class RaidMission {
         };
     }
 
+    // Resolve immutable source labels once, after the enemy and loot tables are initialized.
+    private static final class Sources {
+        static final List<String> LABELS =
+                Goods.ALL.stream().map(RaidMission::describeSource).toList();
+    }
+
     static String source(Goods g) {
+        return Sources.LABELS.get(g.ordinal());
+    }
+
+    private static String describeSource(Goods g) {
         if (g.price > 0)
             return "战备补给 · "
                     + g.price

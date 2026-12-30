@@ -17,7 +17,7 @@ public final class DevelopmentRewardPageChecks {
     public static void main(String[] args) throws Exception {
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
-        Path path = Files.createTempDirectory(Path.of("build"), "reward-pages-").resolve("db");
+        Path path = Files.createTempDirectory("reward-pages-").resolve("db");
         try (DatabaseService database = new DatabaseService(config, path)) {
             check(database.start().join() == DatabaseState.AVAILABLE, "database ready");
             RewardConfigGuard.initialize(database, config).join();

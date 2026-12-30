@@ -31,7 +31,7 @@ public final class TelemetryChecks {
         if (times.p95UpperMicros() != 0) throw new AssertionError("histogram reset");
         times.record(1001);
         if (times.p95UpperMicros() != 2) throw new AssertionError("partial window rounds up");
-        Path root = Files.createTempDirectory(Path.of("build"), "feedback-");
+        Path root = Files.createTempDirectory("feedback-");
         var server = root.resolve("server");
         UUID player = UUID.randomUUID();
         Files.createDirectories(server.resolve("events"));

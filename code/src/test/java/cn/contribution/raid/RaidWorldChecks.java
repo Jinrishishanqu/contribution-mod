@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public final class RaidWorldChecks {
     public static void main(String[] args) throws Exception {
-        var game = Files.createTempDirectory(Path.of("build"), "raid-world-");
+        var game = Files.createTempDirectory("raid-world-");
         var data = Files.createDirectories(game.resolve("搜打撤/contribution"));
         var marker = data.resolve("gameplay.json");
         var config = new ServerConfig();

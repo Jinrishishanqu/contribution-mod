@@ -54,7 +54,7 @@ public final class ItemComponentChecks {
         }
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
-        Path directory = Files.createTempDirectory(Path.of("build"), "item-components-");
+        Path directory = Files.createTempDirectory("item-components-");
         try (DatabaseService database =
                 new DatabaseService(config, directory.resolve("contribution"))) {
             if (database.start().join() != DatabaseState.AVAILABLE)

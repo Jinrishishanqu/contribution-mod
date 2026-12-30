@@ -18,7 +18,7 @@ public final class InsightChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
-        var file = Files.createTempDirectory(Path.of("build"), "insights-").resolve("contribution");
+        var file = Files.createTempDirectory("insights-").resolve("contribution");
         var id = UUID.randomUUID();
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");

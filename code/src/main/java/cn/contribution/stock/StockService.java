@@ -9,9 +9,7 @@ import cn.contribution.database.DatabaseState;
 import cn.contribution.industry.RuleManager;
 import cn.contribution.telemetry.Telemetry;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -19,7 +17,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -58,10 +55,8 @@ public final class StockService {
     private int nextPendingNoticeTick;
     private boolean replicaClockPolling;
     private int nextReplicaClockTick;
-    private boolean noticePolling;
-    private int nextNoticeTick;
     private final Random swanRandom = new Random();
-    private final OnlinePlayerSnapshot onlinePlayers = new OnlinePlayerSnapshot();
+    private final StockNotices notices = new StockNotices();
 
     public StockService(DatabaseService database, ServerConfig config) {
         this.database = database;
@@ -224,6 +219,13 @@ public final class StockService {
 
     private record TickResult(int state, long day, long closed, long legacyDue, long dbHour) {}
 
+    private static boolean hasClockReceiver(MinecraftServer server) {
+        for (var player : server.getPlayerList().getPlayers()) {
+            if (StockUiNetwork.clientUi(player)) return true;
+        }
+        return false;
+    }
+
     /** Heartbeats do not inherit settlement readiness, rollback or retry delays. */
     private void publishClock(MinecraftServer server) {
         if (clockPublishing
@@ -234,11 +236,15 @@ public final class StockService {
         long clock = server.overworld().getOverworldClockTime();
         long day = Math.max(0, Math.floorDiv(clock, 24_000));
         int time = (int) Math.floorMod(clock, 24_000);
-        long revision = StockUiNetwork.nextClockRevision();
+        // Keep the authoritative heartbeat independent of local UI demand.
+        boolean notifyClients = hasClockReceiver(server);
+        long revision = notifyClients ? StockUiNetwork.nextClockRevision() : 0;
         database.transaction(
                         connection -> {
                             StockMarketClock.publish(connection, serverId, clock);
-                            return clockNews(connection, clock);
+                            return notifyClients
+                                    ? clockNews(connection, clock)
+                                    : List.<StockView.News>of();
                         })
                 .whenComplete(
                         (news, error) ->
@@ -251,6 +257,7 @@ public final class StockService {
                                                         error.toString());
                                                 return;
                                             }
+                                            if (!notifyClients) return;
                                             StockUiNetwork.broadcastClock(
                                                     server.getPlayerList().getPlayers(),
                                                     day,
@@ -269,8 +276,7 @@ public final class StockService {
         nextReplicaClockTick = server.getTickCount() + 20;
         // A vanilla dialog reads the authoritative clock in its own transaction. Only
         // modded receivers consume these broadcasts. Recheck capabilities once a second.
-        if (server.getPlayerList().getPlayers().stream().noneMatch(StockUiNetwork::clientUi))
-            return;
+        if (!hasClockReceiver(server)) return;
         replicaClockPolling = true;
         long revision = StockUiNetwork.nextClockRevision();
         database.transaction(
@@ -312,20 +318,7 @@ public final class StockService {
     private record ClockResult(long day, int time, List<StockView.News> news) {}
 
     public void invalidateOnlinePlayers() {
-        onlinePlayers.invalidate();
-    }
-
-    private void refreshOnlinePlayers(MinecraftServer server) {
-        int tick = server.getTickCount();
-        if (!onlinePlayers.needsRefresh(tick)) return;
-        onlinePlayers.replace(
-                server.getPlayerList().getPlayers().stream()
-                        .map(
-                                player ->
-                                        new StockSwanService.Player(
-                                                player.getUUID(), player.getGameProfile().name()))
-                        .toList(),
-                tick);
+        notices.invalidate();
     }
 
     public void requestRecovery() {
@@ -335,81 +328,9 @@ public final class StockService {
         nextReplicaClockTick = 0;
     }
 
-    /**
-     * One bounded off-thread notice query per server every ten seconds, including non-main servers.
-     */
     public void tickNotices(MinecraftServer server) {
-        if (noticePolling
-                || server.getTickCount() < nextNoticeTick
-                || database.state() != DatabaseState.AVAILABLE) return;
-        nextNoticeTick = server.getTickCount() + 200;
-        refreshOnlinePlayers(server);
-        List<UUID> online = onlinePlayers.ids();
-        if (online.isEmpty()) return;
-        noticePolling = true;
-        database.transaction(
-                        connection -> {
-                            String markers =
-                                    String.join(
-                                            ",", java.util.Collections.nCopies(online.size(), "?"));
-                            List<Notice> notices = new ArrayList<>();
-                            try (PreparedStatement query =
-                                    connection.prepareStatement(
-                                            "SELECT player_uuid, stock_id, game_day, kind, message"
-                                                + " FROM stock_notice WHERE delivered_at IS NULL"
-                                                + " AND player_uuid IN ("
-                                                    + markers
-                                                    + ") ORDER BY game_day, stock_id LIMIT 100 FOR"
-                                                    + " UPDATE")) {
-                                for (int i = 0; i < online.size(); i++)
-                                    query.setBytes(i + 1, uuidBytes(online.get(i)));
-                                try (ResultSet rows = query.executeQuery()) {
-                                    while (rows.next())
-                                        notices.add(
-                                                new Notice(
-                                                        cn.contribution.account.AccountService
-                                                                .bytesUuid(rows.getBytes(1)),
-                                                        rows.getLong(2),
-                                                        rows.getLong(3),
-                                                        rows.getString(4),
-                                                        rows.getString(5)));
-                                }
-                            }
-                            try (PreparedStatement update =
-                                    connection.prepareStatement(
-                                            "UPDATE stock_notice SET delivered_at ="
-                                                + " CURRENT_TIMESTAMP(6) WHERE player_uuid = ? AND"
-                                                + " stock_id = ? AND game_day = ? AND kind = ? AND"
-                                                + " delivered_at IS NULL")) {
-                                for (Notice notice : notices) {
-                                    update.setBytes(1, uuidBytes(notice.player()));
-                                    update.setLong(2, notice.stock());
-                                    update.setLong(3, notice.day());
-                                    update.setString(4, notice.kind());
-                                    update.addBatch();
-                                }
-                                if (!notices.isEmpty()) update.executeBatch();
-                            }
-                            return notices;
-                        })
-                .whenComplete(
-                        (notices, error) ->
-                                server.execute(
-                                        () -> {
-                                            noticePolling = false;
-                                            if (error != null) return;
-                                            for (Notice notice : notices) {
-                                                ServerPlayer player =
-                                                        server.getPlayerList()
-                                                                .getPlayer(notice.player());
-                                                if (player != null)
-                                                    player.sendSystemMessage(
-                                                            Component.literal(notice.message()));
-                                            }
-                                        }));
+        notices.tick(server, database);
     }
-
-    private record Notice(UUID player, long stock, long day, String kind, String message) {}
 
     public CompletableFuture<StockView.Market> market(UUID player) {
         return database.transaction(connection -> StockQueries.market(connection, player));

@@ -25,7 +25,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -66,7 +65,7 @@ public final class ProfileChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
-        var path = Files.createTempDirectory(Path.of("build"), "profiles-").resolve("contribution");
+        var path = Files.createTempDirectory("profiles-").resolve("contribution");
         try (var db = new DatabaseService(cfg, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migrations");
             var tests = new ProfileChecks(db, cfg);

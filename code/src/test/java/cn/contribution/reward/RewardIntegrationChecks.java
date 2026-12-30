@@ -61,8 +61,7 @@ public final class RewardIntegrationChecks {
         Path path =
                 mysql
                         ? Path.of("unused-reward-mysql")
-                        : Files.createTempDirectory(Path.of("build"), "reward-")
-                                .resolve("contribution");
+                        : Files.createTempDirectory("reward-").resolve("contribution");
         try (DatabaseService db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
             RewardConfigGuard.initialize(db, config).join();
@@ -71,10 +70,7 @@ public final class RewardIntegrationChecks {
             checkFunPurchases(db, config);
             checkReviewAndDelivery(db, config);
             Telemetry.start(
-                    Files.createTempDirectory(Path.of("build"), "reward-observations-"),
-                    "test",
-                    "26.3",
-                    true);
+                    Files.createTempDirectory("reward-observations-"), "test", "26.3", true);
             AccountService accounts = new AccountService(db, "reward-test");
             UUID player = UUID.randomUUID();
             accounts.registerPlayer(player, "RewardTester").join();
@@ -958,10 +954,7 @@ public final class RewardIntegrationChecks {
     private static void checkLegacyCalendar() throws Exception {
         var config = new ServerConfig();
         config.database.mode = "embedded";
-        var file =
-                Files.createTempDirectory(Path.of("build"), "old-calendar-")
-                        .resolve("db")
-                        .toAbsolutePath();
+        var file = Files.createTempDirectory("old-calendar-").resolve("db").toAbsolutePath();
         String url =
                 "jdbc:h2:file:"
                         + file.toString().replace('\\', '/')

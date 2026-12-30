@@ -36,7 +36,7 @@ public final class ChallengeChecks {
         Bootstrap.bootStrap();
         var checks = new ChallengeChecks();
         checks.rotation();
-        checks.run(Files.createTempDirectory(Path.of("build"), "weekly-").resolve("contribution"));
+        checks.run(Files.createTempDirectory("weekly-").resolve("contribution"));
         System.out.println("CHALLENGE_PASS");
     }
 

@@ -7,13 +7,11 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const output=path.join(root,'code/build/documentation/site-previews');
 await fs.mkdir(output,{recursive:true});
 const standalone=await fs.mkdtemp(path.join(root,'code/build/documentation/standalone-wiki-'));
-await fs.cp(path.join(root,'docs'),standalone,{recursive:true});
-const pages=(await fs.readdir(standalone)).filter(f=>f.endsWith('.html')).sort();
 const executablePath = process.env.WIKI_BROWSER || [
  'C:/Program Files/Google/Chrome/Application/chrome.exe',
  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
 ].find(file=>existsSync(file));
-const browser=await chromium.launch({executablePath,headless:true});
+let browser;
 const widths = process.argv.includes('--desktop') ? [1280] : [1280,390];
 
 // Delay a real copy of the generated index. The test never contacts a public host.
@@ -59,6 +57,9 @@ async function checkDeferredSearch() {
 
 let images=0;
 try{
+ await fs.cp(path.join(root,'docs'),standalone,{recursive:true});
+ const pages=(await fs.readdir(standalone)).filter(f=>f.endsWith('.html')).sort();
+ browser=await chromium.launch({executablePath,headless:true});
  await checkDeferredSearch();
  for(const width of widths){
   const context=await browser.newContext({viewport:{width,height:950}});const tab=await context.newPage();const errors=[];
@@ -298,4 +299,11 @@ try{
  await legacy.close();
  if(!(await fs.stat(path.join(standalone,'commands.xlsx'))).size)throw new Error('missing workbook');
  console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × ${widths.length} viewport(s), ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);
-}finally{await browser.close();}
+} finally {
+ try {
+  await browser?.close();
+ } finally {
+  // This is the unique copy created for this audit, never the published site.
+  await fs.rm(standalone, {recursive:true, force:true, maxRetries:3});
+ }
+}

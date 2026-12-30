@@ -2,9 +2,11 @@
 
 Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设计](infrastructure/wiki-site.md)。
 
-> 当前实现基线为 1.3.0。完整指令与权限见[离线 Wiki](../docs/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
+> 当前实现基线为 1.3.1。完整指令与权限见[离线 Wiki](../docs/index.html)和[指令表](../documentation/commands.xlsx)。功能变更须同步代码、本文及统一文档源。
 
 ## 项目概述
+
+1.3.1 的[双服升级指南](infrastructure/velocity.md)说明已有生电库如何接入独立搜打撤后端。[工程复盘](../iter/49-跨服与工程维护.md)记录通知交接、物品目录和验收环境清理。
 
 [工程优化与回归](../iter/48-工程优化与回归.md)收录统计、交易、网络、地图装配和安装验证。正式服观测方法见[性能记录](infrastructure/telemetry.md)。
 

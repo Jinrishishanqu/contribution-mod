@@ -3,7 +3,6 @@ package cn.contribution.database;
 import cn.contribution.config.ServerConfig;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -18,8 +17,7 @@ public final class DatabaseLifecycleChecks {
         var database =
                 new DatabaseService(
                         config,
-                        Files.createTempDirectory(Path.of("build"), "database-lifecycle-")
-                                .resolve("contribution"));
+                        Files.createTempDirectory("database-lifecycle-").resolve("contribution"));
         try {
             var firstStart = database.start();
             var secondStart = database.start();

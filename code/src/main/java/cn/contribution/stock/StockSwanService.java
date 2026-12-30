@@ -21,8 +21,6 @@ final class StockSwanService {
     private static final long FLUSH_GRACE_TICKS = 100;
     private static final long NEWS_TICKS = 3 * 24_000L;
 
-    record Player(UUID id, String name) {}
-
     record Effect(
             UUID eventId,
             BuiltInIndustry industry,

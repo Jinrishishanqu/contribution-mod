@@ -36,8 +36,7 @@ final class DeliveryInventoryChecks {
         var tc = new ServerConfig();
         tc.database.mode = "embedded";
         var id = UUID.randomUUID();
-        var path =
-                Files.createTempDirectory(Path.of("build"), "inventory-reopen-").resolve("store");
+        var path = Files.createTempDirectory("inventory-reopen-").resolve("store");
         var inv = backpack();
         var proto = new ItemStack(Items.BREAD);
         var slots = inv.getNonEquipmentItems();

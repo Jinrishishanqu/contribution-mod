@@ -34,7 +34,7 @@ public final class MarketObservationChecks {
         check(!Telemetry.enabled(), "expected an isolated observation session");
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        Path root = Files.createTempDirectory(Path.of("build"), "market-observation-");
+        Path root = Files.createTempDirectory("market-observation-");
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
         UUID player = UUID.randomUUID(), request = UUID.randomUUID();

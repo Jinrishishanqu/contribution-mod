@@ -90,9 +90,7 @@ public final class StockModelChecks {
     }
 
     private static void verifyUpgrade() throws Exception {
-        Path path =
-                Files.createTempDirectory(Path.of("build"), "stock-upgrade-")
-                        .resolve("contribution");
+        Path path = Files.createTempDirectory("stock-upgrade-").resolve("contribution");
         String url =
                 "jdbc:h2:file:"
                         + path.toAbsolutePath().toString().replace('\\', '/')

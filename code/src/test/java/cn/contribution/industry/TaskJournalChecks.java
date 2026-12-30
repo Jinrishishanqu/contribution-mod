@@ -12,7 +12,6 @@ import cn.contribution.task.TaskGoal;
 import cn.contribution.task.TaskService;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 
@@ -21,7 +20,7 @@ public final class TaskJournalChecks {
     private TaskJournalChecks() {}
 
     public static void run() throws Exception {
-        var root = Files.createTempDirectory(Path.of("build"), "task-journal-");
+        var root = Files.createTempDirectory("task-journal-");
         var config = new ServerConfig();
         config.database.mode = "embedded";
         var snapshot = new RuleSnapshot();

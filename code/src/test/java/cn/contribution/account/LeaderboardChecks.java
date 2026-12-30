@@ -7,7 +7,6 @@ import cn.contribution.ui.ContributionActionLayout;
 import cn.contribution.ui.ContributionNavigation;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.UUID;
 
 /** Public ranking ordering, bounds, cached reads, sum precision and navigation. */
@@ -36,9 +35,7 @@ public final class LeaderboardChecks {
         config.database.mode = "embedded";
         try (var db =
                 new DatabaseService(
-                        config,
-                        Files.createTempDirectory(Path.of("build"), "ranking-")
-                                .resolve("contribution"))) {
+                        config, Files.createTempDirectory("ranking-").resolve("contribution"))) {
             check(db.start().join() == DatabaseState.AVAILABLE, "database");
             db.transaction(
                             connection -> {

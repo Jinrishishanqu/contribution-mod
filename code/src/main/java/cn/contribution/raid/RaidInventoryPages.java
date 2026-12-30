@@ -7,10 +7,12 @@ import cn.contribution.raid.Goods.Type;
 import cn.contribution.raid.RaidPages.Page;
 import cn.contribution.raid.RaidStore.Action;
 
-import java.util.Arrays;
+import java.util.List;
 
 /** Catalog filtering is a view of one account snapshot. Purchases still use the server revision. */
 final class RaidInventoryPages {
+    private static final List<Goods> STORE_ITEMS =
+            Goods.ALL.stream().filter(g -> g.price > 0).toList();
     private final RaidPages owner;
     private final RaidAccount account;
     private final Type category;
@@ -21,14 +23,22 @@ final class RaidInventoryPages {
         this.category = category;
     }
 
-    private boolean listed(Page page, Goods g) {
-        return switch (page) {
-            case KIT -> g.price > 0 && account.count(g) > 0;
-            case STORE -> g.price > 0;
-            case STOCK -> account.count(g) > 0;
-            case ATLAS -> true;
-            default -> throw new IllegalArgumentException("Not a catalog");
-        };
+    // Never retain a player's inventory in a shared catalog.
+    static List<Goods> listed(Page page, RaidAccount account, Type category) {
+        List<Goods> candidates =
+                switch (page) {
+                    case ATLAS, STOCK -> Goods.ALL;
+                    case STORE, KIT -> STORE_ITEMS;
+                    default -> throw new IllegalArgumentException("Not a catalog");
+                };
+        boolean ownedOnly = page == Page.STOCK || page == Page.KIT;
+        if (category == null && !ownedOnly) return candidates;
+        return candidates.stream()
+                .filter(
+                        g ->
+                                (category == null || g.type == category)
+                                        && (!ownedOnly || account.count(g) > 0))
+                .toList();
     }
 
     private void filter(Page page, int index) {
@@ -39,16 +49,20 @@ final class RaidInventoryPages {
                 "清除分类限制",
                 category == null ? JADE : NORMAL,
                 () -> owner.show(page, 0));
-        for (var t : Type.values()) {
-            var matches =
-                    Arrays.stream(Goods.values())
-                            .filter(g -> g.type == t && listed(page, g))
-                            .toList();
-            if (matches.isEmpty()) continue;
+        var types = Type.values();
+        var count = new int[types.length];
+        var first = new Goods[types.length];
+        for (var item : listed(page, account, null)) {
+            int i = item.type.ordinal();
+            if (count[i]++ == 0) first[i] = item;
+        }
+        for (var t : types) {
+            int i = t.ordinal();
+            if (count[i] == 0) continue;
             b.card(
-                    matches.getFirst().icon,
+                    first[i].icon,
                     t.name,
-                    matches.size() + " 种",
+                    count[i] + " 种",
                     t == category ? JADE : NORMAL,
                     () -> new RaidInventoryPages(owner, t).items(page, 0));
         }
@@ -57,10 +71,7 @@ final class RaidInventoryPages {
     }
 
     void items(Page page, int requested) {
-        var all =
-                Arrays.stream(Goods.values())
-                        .filter(g -> listed(page, g) && (category == null || g.type == category))
-                        .toList();
+        var all = listed(page, account, category);
         if (all.isEmpty() && category != null) {
             owner.show(page, 0);
             return;
@@ -76,7 +87,7 @@ final class RaidInventoryPages {
                             "已发现 "
                                     + account.collected().size()
                                     + " / "
-                                    + Goods.values().length
+                                    + Goods.ALL.size()
                                     + " · 出售后仍保留记录";
                 };
         var b =

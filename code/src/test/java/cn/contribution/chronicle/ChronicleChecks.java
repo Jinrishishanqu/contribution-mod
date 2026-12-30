@@ -17,8 +17,7 @@ public final class ChronicleChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
-        var file =
-                Files.createTempDirectory(Path.of("build"), "chronicle-").resolve("contribution");
+        var file = Files.createTempDirectory("chronicle-").resolve("contribution");
         UUID a = UUID.randomUUID(), b = UUID.randomUUID(), nonce = UUID.randomUUID();
         long event;
         try (var db = new DatabaseService(cfg, file)) {

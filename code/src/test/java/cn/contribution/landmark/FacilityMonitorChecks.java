@@ -38,7 +38,7 @@ public final class FacilityMonitorChecks {
         denseOverlap();
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
-        var file = Files.createTempDirectory(Path.of("build"), "watch-").resolve("contribution");
+        var file = Files.createTempDirectory("watch-").resolve("contribution");
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");
             shared(db, db);

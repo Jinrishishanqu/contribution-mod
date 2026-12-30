@@ -13,7 +13,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,7 +35,7 @@ public final class MarketChecks {
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
         UUID who = UUID.randomUUID(), token = UUID.randomUUID(), other = UUID.randomUUID();
-        var file = Files.createTempDirectory(Path.of("build"), "lottery-").resolve("contribution");
+        var file = Files.createTempDirectory("lottery-").resolve("contribution");
         var gift = new LotteryService.Pool(7, Map.of("fun:fold_rule", 5));
         var offer =
                 new LotteryService.Offer(

@@ -1,3 +1,4 @@
+import java.nio.file.Files
 import java.security.MessageDigest
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
@@ -211,6 +212,19 @@ def testProgram = { String taskName, String entry, List parameters = [] ->
         classpath = sourceSets.test.runtimeClasspath
         mainClass = "cn.contribution.${entry}"
         args parameters
+
+        // Use a new private directory per invocation. Keep failed runs for diagnosis.
+        def scratch
+        doFirst {
+            scratch = Files.createTempDirectory(temporaryDir.toPath(), 'run-').toFile()
+            systemProperty 'java.io.tmpdir', scratch.absolutePath
+        }
+        doLast {
+            // Do not follow links, including links created inside the test directory.
+            Files.walk(scratch.toPath()).withCloseable { paths ->
+                paths.sorted(Comparator.reverseOrder()).forEach { file -> Files.delete(file) }
+            }
+        }
     }
 }
 

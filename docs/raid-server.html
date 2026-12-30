@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="先用一个全新虚空世界跑通出击和撤离。需要和生电服共用贡献账户时，再按群组服路线部署。"><title>搜打撤开服指南 · 贡献值维基 1.3.0</title>
+<meta name="description" content="先用一个全新虚空世界跑通出击和撤离。需要和生电服共用贡献账户时，再按群组服路线部署。"><title>搜打撤开服指南 · 贡献值维基 1.3.1</title>
 <link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/site.js?v=c8a38ff9ea49"></script></head>
 <body data-current-page="raid-server"><a class="skip-link" href="#raid-server">跳到正文</a>
 <header class="masthead"><div class="bar">
@@ -128,7 +128,7 @@
 </section>
 <section class="wiki-section" id="raid-server-files">
 <h2>准备文件和备份</h2>
-<ol><li>准备 Minecraft Java 版 26.3、64 位 Java 25。用 <code>java -version</code> 确认服务面板实际使用的版本。在新的空目录安装 Fabric 服务端，选择 Loader 0.19.5。先不要创建世界。</li><li>各 Fabric 后端的 <code>mods/</code> 内放入 <code>CSU-YSU-contribution-system-1.3.0.jar</code> 和适用于 26.3 的 Fabric API，最低 0.161.0。移出旧版重复 JAR。代理不装这两个模组。对照试玩包的 <code>-release.json</code> 核验 JAR 和资源包的 SHA-256。</li><li>已有服务器先停止接人，等所有人撤离并退出，正常停止全部写入端。一起备份所有世界、<code>config/</code>、旧模组、代理配置和数据库。保留世界内的恢复记录。用副本演练，再安排正式升级。</li><li>将要用的模板复制到相应目录，删除文件名末尾的 <code>.example</code>。已有文件按键合并，保留原服其他设置。保存为 UTF-8，不带 BOM。不要把整个模板目录放进 <code>mods/</code>。</li></ol>
+<ol><li>准备 Minecraft Java 版 26.3、64 位 Java 25。用 <code>java -version</code> 确认服务面板实际使用的版本。在新的空目录安装 Fabric 服务端，选择 Loader 0.19.5。先不要创建世界。</li><li>各 Fabric 后端的 <code>mods/</code> 内放入 <code>CSU-YSU-contribution-system-1.3.1.jar</code> 和适用于 26.3 的 Fabric API，最低 0.161.0。移出旧版重复 JAR。代理不装这两个模组。对照试玩包的 <code>-release.json</code> 核验 JAR 和资源包的 SHA-256。</li><li>已有服务器先停止接人，等所有人撤离并退出，正常停止全部写入端。一起备份所有世界、<code>config/</code>、旧模组、代理配置和数据库。保留世界内的恢复记录。用副本演练，再安排正式升级。</li><li>将要用的模板复制到相应目录，删除文件名末尾的 <code>.example</code>。已有文件按键合并，保留原服其他设置。保存为 UTF-8，不带 BOM。不要把整个模板目录放进 <code>mods/</code>。</li></ol>
 <p>下文假设服务端启动文件名为 <code>fabric-server-launch.jar</code>。在对应目录运行 <code>java -jar fabric-server-launch.jar nogui</code>，按实际文件名调整。首次启动若生成 <code>eula.txt</code> 并退出，阅读 Minecraft 许可协议，接受后才继续。使用面板时先关闭自动建服或自动重启，确保启动目录、世界名和下文一致。</p>
 </section>
 <section class="wiki-section" id="raid-server-marker">
@@ -214,12 +214,12 @@ try = [&quot;survival&quot;]</code></pre>
 hackOnlineMode = false
 hackEarlySend = false
 hackMessageChain = true</code></pre>
-<ol><li>先启动 MySQL 和生电主服。等到 <code>Database is available for server_id=survival</code>，按实际编号核对。主服负责自动迁移，1.3.0 仍使用 V54。不要手工更改迁移记录。</li><li>再启动搜打撤副服。副服校验数据库版本，日志应显示 <code>Database is available for server_id=raid</code>。任一端报数据库错误时先停止接入。</li><li>最后启动代理，用测试账号连接代理，首次进入生电服。允许测试账号使用代理切服命令，执行 <code>/server raid</code> 和 <code>/server survival</code> 往返。正式开放前核对以下清单。</li></ol>
+<ol><li>先启动 MySQL 和生电主服。等到 <code>Database is available for server_id=survival</code>，按实际编号核对。主服负责自动迁移，1.3.1 仍使用 V54。不要手工更改迁移记录。</li><li>再启动搜打撤副服。副服校验数据库版本，日志应显示 <code>Database is available for server_id=raid</code>。任一端报数据库错误时先停止接入。</li><li>最后启动代理，用测试账号连接代理，首次进入生电服。允许测试账号使用代理切服命令，执行 <code>/server raid</code> 和 <code>/server survival</code> 往返。正式开放前核对以下清单。</li></ol>
 </section>
 <section class="wiki-section" id="raid-server-client">
 <h2>客户端和资源包</h2>
-<p>两种客户端都使用 Minecraft Java 版 26.3。安装同版模组和 Fabric API 的客户端使用行动面板，<code>/raid vanilla</code> 可以检查箱子菜单。不装模组的客户端将 <code>CSU-YSU-items-1.3.0-resource-pack.zip</code> 原样放入当前实例的 <code>resourcepacks/</code> 并启用，或接受同版服务器资源包。不要把整个试玩包当作材质包。</p>
-<p>选择自动下发时，按<a class="wikilink" href="resourcepack.html#resourcepack">资源包说明</a>配置。若使用原版 <code>server.properties</code> 下发，<code>resource-pack</code> 填玩家能直接下载 ZIP 的 HTTPS 地址，<code>resource-pack-sha1</code> 填该 ZIP 的 40 位 SHA-1。可用 PowerShell 的 <code>Get-FileHash -Algorithm SHA1 -LiteralPath .\CSU-YSU-items-1.3.0-resource-pack.zip</code> 计算。发布清单中的 SHA-256 用于核对下载，不要填进 SHA-1 字段。避免同时下发两份。</p>
+<p>两种客户端都使用 Minecraft Java 版 26.3。安装同版模组和 Fabric API 的客户端使用行动面板，<code>/raid vanilla</code> 可以检查箱子菜单。不装模组的客户端将 <code>CSU-YSU-items-1.3.1-resource-pack.zip</code> 原样放入当前实例的 <code>resourcepacks/</code> 并启用，或接受同版服务器资源包。不要把整个试玩包当作材质包。</p>
+<p>选择自动下发时，按<a class="wikilink" href="resourcepack.html#resourcepack">资源包说明</a>配置。若使用原版 <code>server.properties</code> 下发，<code>resource-pack</code> 填玩家能直接下载 ZIP 的 HTTPS 地址，<code>resource-pack-sha1</code> 填该 ZIP 的 40 位 SHA-1。可用 PowerShell 的 <code>Get-FileHash -Algorithm SHA1 -LiteralPath .\CSU-YSU-items-1.3.1-resource-pack.zip</code> 计算。发布清单中的 SHA-256 用于核对下载，不要填进 SHA-1 字段。避免同时下发两份。</p>
 </section>
 <section class="wiki-section" id="raid-server-test">
 <h2>开放前验收</h2>

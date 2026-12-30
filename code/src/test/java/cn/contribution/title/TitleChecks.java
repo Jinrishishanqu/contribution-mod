@@ -73,7 +73,7 @@ public final class TitleChecks {
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
         config.databaseThreads = 2;
-        Path path = Files.createTempDirectory(Path.of("build"), "titles-").resolve("contribution");
+        Path path = Files.createTempDirectory("titles-").resolve("contribution");
         try (var db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "title migrations");
             var tests = new TitleChecks(db, config);

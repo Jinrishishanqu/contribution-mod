@@ -8,7 +8,7 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 源码版本 | `1.3.0`（见 [code/gradle.properties](code/gradle.properties)） |
+| 源码版本 | `1.3.1`（见 [code/gradle.properties](code/gradle.properties)） |
 | 运行环境 | Minecraft 26.3 / Fabric Loader 0.19.5 / Fabric API 0.161.0+26.3 / Java 25 |
 | 模组 ID | `contribution` |
 | 设计入口 | [design/README.md](design/README.md) |
@@ -59,7 +59,7 @@
 | [documentation/](documentation/README.md) | 维基维护源、早期版本记录和离线工作簿 |
 | [docs/](docs/index.html) | 生成的 GitHub Pages 站点及本地贴图 |
 | [code/tools/](code/tools/README.md) | 美术、数据、生成器和独立测试工具 |
-| [pack/](pack/) | 保留的原始数据包及资源包文件 |
+| `pack/`（本地） | 保留的原始数据包及资源包文件 |
 | [TODO.md](TODO.md) | 下一轮开发清单、验收重点和待定玩法 |
 
 ## 快速开始
@@ -86,6 +86,10 @@
 - 安装模组的玩家关闭相关页面后，用 `/contributionexport` 导出自己的界面记录。原版客户端无需配置。
 - 默认最多保留 30 天、128 MiB 原始日志。压缩包由你决定是否分享。请只分享检查过的 ZIP，保管好服务端的 `private.key`。
 
+### 1.3.1 跨服维护
+
+已有 Velocity 群组见[生电与搜打撤双服升级](design/infrastructure/velocity.md)。0.12.1 由生电主服自动升级至 V54，已升级的群组沿用 V54。本次修复玩家切服时股票通知提前确认，减少无接收者时的行情读取和搜打撤目录重复遍历。回归结果及后续优先级见[第 49 轮项目检查](iter/49-跨服与工程维护.md)。
+
 ### 1.3.0 搜打撤
 
 [开服指南](https://jinrishishanqu.github.io/contribution-mod/raid-server.html) · [部署模板 ZIP](https://jinrishishanqu.github.io/contribution-mod/raid-server-kit.zip) · [地图与 24 段首领实录](https://jinrishishanqu.github.io/contribution-mod/raid-records.html) · [物品设计表](https://jinrishishanqu.github.io/contribution-mod/raid-items.xlsx)
@@ -98,7 +102,7 @@
 
 从[八张图的交通和层高](iter/media/36-districts.svg)挑路线。想试身法就走雨冠树桥，想换区就到书库踩紫砖，潜行右键折页。前哨运输箱给一件当地常用零件，能卖，也能在行动终端改装。普通右键打开终端，穿着主动防具时潜行右键发动能力。首批八名首领可参考[场地应对路线](iter/media/39-arenas.svg)。[玩法调研和最初对照](iter/36A-玩法设计调研与同质化基线.md)记录了改动理由。
 
-原版客户端请启用 `CSU-YSU-items-1.3.0-resource-pack.zip`。本版沿用 1.0.0 的 V54。首局推荐先走外围巡检，Shift 加左键取一件物资，按箭头找常开出口，站稳 15 秒。通电出口只需 10 秒。局内共 30 分钟，出击中途退出会丢失配装和携行物。
+原版客户端请启用 `CSU-YSU-items-1.3.1-resource-pack.zip`。本版沿用 1.0.0 的 V54。首局推荐先走外围巡检，Shift 加左键取一件物资，按箭头找常开出口，站稳 15 秒。通电出口只需 10 秒。局内共 30 分钟，出击中途退出会丢失配装和携行物。
 
 单人配对世界中，“生电”保持原有流程，“搜打撤”从单维度虚空大厅开始。使用 `/raid` 或右键出击调度，选择地图、个人路线和免费巡检包。原版客户端启用同版资源包，使用箱子菜单。装本模组的客户端可用专门面板。进入未标记的旧存档不会触发搜打撤。配对账本在游戏实例的 `contribution-pairs/<UUID>`，备份时请连同两个新世界一起保存。
 

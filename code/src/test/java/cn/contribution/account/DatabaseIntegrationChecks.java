@@ -25,8 +25,7 @@ public final class DatabaseIntegrationChecks {
         config.database.username = "root";
         Path databasePath =
                 embedded
-                        ? Files.createTempDirectory(Path.of("build"), "embedded-account-")
-                                .resolve("contribution")
+                        ? Files.createTempDirectory("embedded-account-").resolve("contribution")
                         : Path.of("unused-mysql-path");
         try (DatabaseService db = new DatabaseService(config, databasePath)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration/startup");

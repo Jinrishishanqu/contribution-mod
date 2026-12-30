@@ -6,8 +6,10 @@ import cn.contribution.raid.world.RaidLayout.Site;
 import cn.contribution.raid.world.RaidLayout.Spot;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 final class RaidLootChecks {
     private static final int SAMPLES = 100_000;
@@ -21,7 +23,57 @@ final class RaidLootChecks {
         }
     }
 
+    private static void verifyInventoryViews() {
+        var stock = new EnumMap<Goods, Integer>(Goods.class);
+        for (int pass = 0; pass < 3; pass++) {
+            for (var item : Goods.values()) {
+                if (pass == 2 || (pass == 1 && item.ordinal() % 3 == 0)) stock.put(item, 1);
+            }
+            var account =
+                    new RaidAccount(
+                            0,
+                            0,
+                            0,
+                            false,
+                            null,
+                            0,
+                            0,
+                            RaidAccount.Kit.FREE,
+                            stock,
+                            Set.of(),
+                            List.of());
+            for (var page :
+                    List.of(
+                            RaidPages.Page.ATLAS,
+                            RaidPages.Page.STORE,
+                            RaidPages.Page.KIT,
+                            RaidPages.Page.STOCK)) {
+                var types = Goods.Type.values();
+                for (int i = -1; i < types.length; i++) {
+                    var category = i == -1 ? null : types[i];
+                    var expected = new java.util.ArrayList<Goods>();
+                    for (var item : Goods.values()) {
+                        if (category != null && item.type != category) continue;
+                        boolean listed =
+                                switch (page) {
+                                    case KIT -> stock.containsKey(item) && item.price > 0;
+                                    case STOCK -> stock.containsKey(item);
+                                    case STORE -> item.price > 0;
+                                    case ATLAS -> true;
+                                    default -> throw new AssertionError(page);
+                                };
+                        if (listed) expected.add(item);
+                    }
+                    if (!RaidInventoryPages.listed(page, account, category).equals(expected))
+                        throw new AssertionError(
+                                "Inventory order or visibility: " + page + "/" + category);
+                }
+            }
+        }
+    }
+
     static void verify() {
+        verifyInventoryViews();
         for (var g : Goods.values()) {
             String source = RaidMission.source(g);
             boolean wasCommon =

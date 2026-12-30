@@ -34,7 +34,7 @@ public final class ProjectRedemptionChecks {
 
     public static void run() throws Exception {
         check(!Telemetry.enabled(), "isolated telemetry session required");
-        Path root = Files.createTempDirectory(Path.of("build"), "project-redemption-");
+        Path root = Files.createTempDirectory("project-redemption-");
         var config = new ServerConfig();
         config.database.mode = "embedded";
         try (var db = new DatabaseService(config, root.resolve("db"))) {

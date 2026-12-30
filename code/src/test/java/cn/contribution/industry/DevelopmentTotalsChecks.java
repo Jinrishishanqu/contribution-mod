@@ -6,7 +6,6 @@ import org.flywaydb.core.Flyway;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.List;
 import java.util.UUID;
@@ -16,7 +15,7 @@ public final class DevelopmentTotalsChecks {
     public static void main(String[] args) throws Exception {
         String url =
                 "jdbc:h2:file:"
-                        + Files.createTempDirectory(Path.of("build"), "totals-upgrade-")
+                        + Files.createTempDirectory("totals-upgrade-")
                                 .resolve("db")
                                 .toAbsolutePath()
                                 .toString()

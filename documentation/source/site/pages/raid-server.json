@@ -55,7 +55,7 @@
           "ordered": true,
           "items": [
             "准备 Minecraft Java 版 26.3、64 位 Java 25。用 `java -version` 确认服务面板实际使用的版本。在新的空目录安装 Fabric 服务端，选择 Loader 0.19.5。先不要创建世界。",
-            "各 Fabric 后端的 `mods/` 内放入 `CSU-YSU-contribution-system-1.3.0.jar` 和适用于 26.3 的 Fabric API，最低 0.161.0。移出旧版重复 JAR。代理不装这两个模组。对照试玩包的 `-release.json` 核验 JAR 和资源包的 SHA-256。",
+            "各 Fabric 后端的 `mods/` 内放入 `CSU-YSU-contribution-system-1.3.1.jar` 和适用于 26.3 的 Fabric API，最低 0.161.0。移出旧版重复 JAR。代理不装这两个模组。对照试玩包的 `-release.json` 核验 JAR 和资源包的 SHA-256。",
             "已有服务器先停止接人，等所有人撤离并退出，正常停止全部写入端。一起备份所有世界、`config/`、旧模组、代理配置和数据库。保留世界内的恢复记录。用副本演练，再安排正式升级。",
             "将要用的模板复制到相应目录，删除文件名末尾的 `.example`。已有文件按键合并，保留原服其他设置。保存为 UTF-8，不带 BOM。不要把整个模板目录放进 `mods/`。"
           ]
@@ -200,7 +200,7 @@
           "type": "list",
           "ordered": true,
           "items": [
-            "先启动 MySQL 和生电主服。等到 `Database is available for server_id=survival`，按实际编号核对。主服负责自动迁移，1.3.0 仍使用 V54。不要手工更改迁移记录。",
+            "先启动 MySQL 和生电主服。等到 `Database is available for server_id=survival`，按实际编号核对。主服负责自动迁移，1.3.1 仍使用 V54。不要手工更改迁移记录。",
             "再启动搜打撤副服。副服校验数据库版本，日志应显示 `Database is available for server_id=raid`。任一端报数据库错误时先停止接入。",
             "最后启动代理，用测试账号连接代理，首次进入生电服。允许测试账号使用代理切服命令，执行 `/server raid` 和 `/server survival` 往返。正式开放前核对以下清单。"
           ]
@@ -213,11 +213,11 @@
       "blocks": [
         {
           "type": "p",
-          "text": "两种客户端都使用 Minecraft Java 版 26.3。安装同版模组和 Fabric API 的客户端使用行动面板，`/raid vanilla` 可以检查箱子菜单。不装模组的客户端将 `CSU-YSU-items-1.3.0-resource-pack.zip` 原样放入当前实例的 `resourcepacks/` 并启用，或接受同版服务器资源包。不要把整个试玩包当作材质包。"
+          "text": "两种客户端都使用 Minecraft Java 版 26.3。安装同版模组和 Fabric API 的客户端使用行动面板，`/raid vanilla` 可以检查箱子菜单。不装模组的客户端将 `CSU-YSU-items-1.3.1-resource-pack.zip` 原样放入当前实例的 `resourcepacks/` 并启用，或接受同版服务器资源包。不要把整个试玩包当作材质包。"
         },
         {
           "type": "p",
-          "text": "选择自动下发时，按[资源包说明](page:resourcepack)配置。若使用原版 `server.properties` 下发，`resource-pack` 填玩家能直接下载 ZIP 的 HTTPS 地址，`resource-pack-sha1` 填该 ZIP 的 40 位 SHA-1。可用 PowerShell 的 `Get-FileHash -Algorithm SHA1 -LiteralPath .\\CSU-YSU-items-1.3.0-resource-pack.zip` 计算。发布清单中的 SHA-256 用于核对下载，不要填进 SHA-1 字段。避免同时下发两份。"
+          "text": "选择自动下发时，按[资源包说明](page:resourcepack)配置。若使用原版 `server.properties` 下发，`resource-pack` 填玩家能直接下载 ZIP 的 HTTPS 地址，`resource-pack-sha1` 填该 ZIP 的 40 位 SHA-1。可用 PowerShell 的 `Get-FileHash -Algorithm SHA1 -LiteralPath .\\CSU-YSU-items-1.3.1-resource-pack.zip` 计算。发布清单中的 SHA-256 用于核对下载，不要填进 SHA-1 字段。避免同时下发两份。"
         }
       ]
     },

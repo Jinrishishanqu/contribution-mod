@@ -18,8 +18,7 @@ public final class AccountIdentityChecks {
     public static void main(String[] args) throws Exception {
         ServerConfig config = new ServerConfig();
         config.database.mode = "embedded";
-        Path path =
-                Files.createTempDirectory(Path.of("build"), "identity-").resolve("contribution");
+        Path path = Files.createTempDirectory("identity-").resolve("contribution");
         try (DatabaseService db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
             AccountIdentityService identities = new AccountIdentityService(db);

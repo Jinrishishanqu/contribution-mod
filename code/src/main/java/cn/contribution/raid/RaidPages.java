@@ -129,7 +129,7 @@ final class RaidPages {
         board.card(
                 "amethyst_shard",
                 "发现图鉴",
-                account.collected().size() + " / " + Goods.values().length,
+                account.collected().size() + " / " + Goods.ALL.size(),
                 NORMAL,
                 () -> items(Page.ATLAS, 0));
         board.card(

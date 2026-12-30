@@ -19,21 +19,15 @@ public final class StatisticsIntegrationChecks {
         config.database.username = "root";
         Path databasePath =
                 embedded
-                        ? Files.createTempDirectory(Path.of("build"), "embedded-statistics-")
-                                .resolve("contribution")
+                        ? Files.createTempDirectory("embedded-statistics-").resolve("contribution")
                         : Path.of("unused-mysql-path");
         try (var db = new DatabaseService(config, databasePath)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");
             var snapshot = new RuleSnapshot();
             snapshot.events.putAll(GameEventRules.loadBuiltIn().entries());
-            Files.createDirectories(Path.of("build/test-journals"));
             var stats =
                     new StatisticsService(
-                            db,
-                            config,
-                            Files.createTempDirectory(
-                                    Path.of("build/test-journals"), "statistics-"),
-                            snapshot);
+                            db, config, Files.createTempDirectory("statistics-"), snapshot);
             try {
                 UUID player = UUID.randomUUID();
                 long day = System.currentTimeMillis(); // Isolated keys make the test repeatable

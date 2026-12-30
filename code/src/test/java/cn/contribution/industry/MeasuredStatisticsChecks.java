@@ -22,7 +22,7 @@ public final class MeasuredStatisticsChecks {
                             + UUID.randomUUID().toString().replace("-", "")
                             + "?serverTimezone=UTC";
         } else config.database.mode = "embedded";
-        Path work = Files.createTempDirectory(Path.of("build"), "measured-events-");
+        Path work = Files.createTempDirectory("measured-events-");
         var snapshot = new RuleSnapshot();
         snapshot.events.putAll(GameEventRules.loadBuiltIn().entries());
         snapshot.events.put(

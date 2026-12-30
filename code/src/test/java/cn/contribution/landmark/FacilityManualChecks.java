@@ -52,7 +52,7 @@ public final class FacilityManualChecks {
         var cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 4;
-        var file = Files.createTempDirectory(Path.of("build"), "manuals-").resolve("contribution");
+        var file = Files.createTempDirectory("manuals-").resolve("contribution");
         State state;
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");

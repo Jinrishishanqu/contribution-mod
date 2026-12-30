@@ -13,7 +13,6 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.server.dialog.Dialog;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.*;
 import java.time.*;
 import java.util.*;
@@ -47,7 +46,7 @@ public final class MonthlyChecks {
         config.database.mode = "embedded";
         config.rewards.timeZone = "Asia/Shanghai";
         config.databaseThreads = 2;
-        var temp = Files.createTempDirectory(Path.of("build"), "monthly-").resolve("server");
+        var temp = Files.createTempDirectory("monthly-").resolve("server");
         try (var db = new DatabaseService(config, temp)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "monthly migration");
             var first = new MonthlyService(db, config);

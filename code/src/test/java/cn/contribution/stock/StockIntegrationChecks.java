@@ -31,8 +31,7 @@ public final class StockIntegrationChecks {
         Path path =
                 mysql
                         ? Path.of("unused-stock-mysql")
-                        : Files.createTempDirectory(Path.of("build"), "embedded-stock-")
-                                .resolve("contribution");
+                        : Files.createTempDirectory("embedded-stock-").resolve("contribution");
         try (DatabaseService db = new DatabaseService(config, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "migration");
             db.transaction(
@@ -41,6 +40,7 @@ public final class StockIntegrationChecks {
                                 return null;
                             })
                     .join();
+            StockNoticeChecks.verify(db);
             SectorChecks.verify(db);
             StockCoverageChecks.verify(db);
             StockService stocks = new StockService(db, config);
@@ -620,10 +620,10 @@ public final class StockIntegrationChecks {
                             connection -> {
                                 var online =
                                         List.of(
-                                                new StockSwanService.Player(player, "StockTester"),
-                                                new StockSwanService.Player(
+                                                new LegacySwanFixture.Player(player, "StockTester"),
+                                                new LegacySwanFixture.Player(
                                                         UUID.randomUUID(), "SecondTester"),
-                                                new StockSwanService.Player(
+                                                new LegacySwanFixture.Player(
                                                         UUID.randomUUID(), "bot_Excluded"));
                                 var random = new java.util.Random(23);
                                 long start = 41L * 24_000 + 2_000;

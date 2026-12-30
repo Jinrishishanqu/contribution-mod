@@ -25,11 +25,7 @@ public final class ActivityChecks {
     public static void main(String[] args) throws Exception {
         ActivityEconomyChecks.verify();
         testMath();
-        Telemetry.start(
-                Files.createTempDirectory(Path.of("build"), "activity-observations-"),
-                "test",
-                "26.3",
-                true);
+        Telemetry.start(Files.createTempDirectory("activity-observations-"), "test", "26.3", true);
         try {
             testTransactions();
         } finally {
@@ -84,7 +80,7 @@ public final class ActivityChecks {
     private static void testTransactions() throws Exception {
         var config = new ServerConfig();
         config.database.mode = "embedded";
-        Path root = Files.createTempDirectory(Path.of("build"), "activity-tests-");
+        Path root = Files.createTempDirectory("activity-tests-");
         var snapshot = new RuleSnapshot();
         snapshot.events.putAll(GameEventRules.loadBuiltIn().entries());
         var journal = root.resolve("journal");

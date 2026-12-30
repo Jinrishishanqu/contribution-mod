@@ -38,7 +38,7 @@ public final class WeeklyChecks {
         var config = new ServerConfig();
         config.database.mode = "embedded";
         config.databaseThreads = 3;
-        var file = Files.createTempDirectory(Path.of("build"), "weekly-").resolve("contribution");
+        var file = Files.createTempDirectory("weekly-").resolve("contribution");
         try (var db = new DatabaseService(config, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");
             shared(db, db);

@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -63,8 +62,7 @@ public final class LandmarkChecks {
         ServerConfig cfg = new ServerConfig();
         cfg.database.mode = "embedded";
         cfg.databaseThreads = 3;
-        var path =
-                Files.createTempDirectory(Path.of("build"), "landmarks-").resolve("contribution");
+        var path = Files.createTempDirectory("landmarks-").resolve("contribution");
         long id;
         try (var db = new DatabaseService(cfg, path)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "landmark migration");

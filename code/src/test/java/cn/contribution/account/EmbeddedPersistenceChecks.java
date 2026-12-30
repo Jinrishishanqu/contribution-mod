@@ -16,9 +16,7 @@ import java.util.UUID;
 /** A newly created world database survives a complete service restart. */
 public final class EmbeddedPersistenceChecks {
     public static void main(String[] args) throws Exception {
-        Path path =
-                Files.createTempDirectory(Path.of("build"), "embedded-restart-")
-                        .resolve("contribution");
+        Path path = Files.createTempDirectory("embedded-restart-").resolve("contribution");
         ServerConfig config = new ServerConfig();
         UUID player = UUID.randomUUID();
         UUID requestId = UUID.randomUUID();

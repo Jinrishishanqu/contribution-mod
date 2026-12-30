@@ -45,7 +45,7 @@ public final class AuctionChecks {
         Bootstrap.bootStrap();
         rotation();
         var checks = new AuctionChecks();
-        checks.run(Files.createTempDirectory(Path.of("build"), "auction-").resolve("contribution"));
+        checks.run(Files.createTempDirectory("auction-").resolve("contribution"));
         System.out.println("AUCTION_PASS");
     }
 

@@ -28,8 +28,7 @@ public final class RaidStoreChecks {
     public static void main(String[] args) throws Exception {
         var cfg = new ServerConfig();
         cfg.serverId = "raid";
-        Path file =
-                Files.createTempDirectory(Path.of("build"), "raid-store-").resolve("contribution");
+        Path file = Files.createTempDirectory("raid-store-").resolve("contribution");
         Telemetry.start(file.resolve("telemetry/server"), "test", "26.3", false);
         try (var db = new DatabaseService(cfg, file)) {
             check(db.start().join() == DatabaseState.AVAILABLE, "startup");

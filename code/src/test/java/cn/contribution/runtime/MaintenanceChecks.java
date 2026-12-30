@@ -5,7 +5,6 @@ import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 
 /** Diagnostic reads must identify blockers and never mutate historical tables. */
 public final class MaintenanceChecks {
@@ -14,9 +13,7 @@ public final class MaintenanceChecks {
         config.database.mode = "embedded";
         try (var db =
                 new DatabaseService(
-                        config,
-                        Files.createTempDirectory(Path.of("build"), "diagnose-")
-                                .resolve("contribution"))) {
+                        config, Files.createTempDirectory("diagnose-").resolve("contribution"))) {
             check(db.start().join() == DatabaseState.AVAILABLE, "database");
             db.transaction(
                             connection -> {
