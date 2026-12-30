@@ -1,0 +1,64 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+// Keep imported originals and their hashes intact. Only these six untinted binary
+// overlays can be flattened without losing vanilla trim colour or item state.
+def items = ['weapon_skin/sword/devastation', 'weapon_skin/sword/murasama'] +
+        ['boots','chestplate','helmet','leggings'].collect { 'armor/quantum_' + it }
+def paths = items.collect { "assets/contribution/models/item/${it}.json".toString() }
+def source = file('src/main/resources')
+def inputsToBake = paths.collect { new File(source, it) } + items.collectMany { name ->
+    ['.png','_overlay.png','_overlay.png.mcmeta'].collect { suffix ->
+        new File(source, "assets/contribution/textures/item/${name}${suffix}")
+    }.findAll { it.isFile() }
+}
+def generated = layout.buildDirectory.dir('generated/flatLayers')
+def bake = tasks.register('bakeItemLayers') {
+    inputs.files(inputsToBake).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(generated)
+    doLast {
+        items.eachWithIndex { key, index ->
+            def path = paths[index]
+            def model = new JsonSlurper().parse(new File(source, path))
+            def texture = 'contribution:item/' + key
+            if (model.textures != [layer0:texture,layer1:texture + '_overlay'])
+                throw new GradleException("Unexpected layers for " + key)
+            def png = 'assets/contribution/textures/item/' + key
+            def base = ImageIO.read(new File(source, png + '.png'))
+            def over = ImageIO.read(new File(source, png + '_overlay.png'))
+            def width = base.width
+            if (base.height != width || over.width != width || over.height % width != 0)
+                throw new GradleException("Mismatched frame for " + key)
+            def result = new BufferedImage(width, over.height, BufferedImage.TYPE_INT_ARGB)
+            for (int y = 0; y < over.height; y++) {
+                for (int x = 0; x < width; x++) {
+                    int color = over.getRGB(x, y)
+                    int alpha = color >>> 24
+                    if (alpha != 0 && alpha != 255) throw new GradleException("Non-cutout texture " + key)
+                    result.setRGB(x, y, alpha == 0 ? base.getRGB(x, y % width) : color)
+                }
+            }
+            def output = generated.get().asFile
+            def sprite = new File(output, 'assets/contribution/textures/item/flat/' + key + '.png')
+            sprite.parentFile.mkdirs()
+            ImageIO.write(result, 'png', sprite)
+            if (over.height != width)
+                new File(sprite.path + '.mcmeta').bytes = new File(source, png + '_overlay.png.mcmeta').bytes
+            def target = new File(output, path)
+            target.parentFile.mkdirs()
+            model.textures = [layer0:'contribution:item/flat/' + key]
+            target.setText(JsonOutput.toJson(model) + '\n','UTF-8')
+        }
+    }
+}
+['processResources','itemResourcePack'].each { name ->
+    tasks.named(name) {
+        from(bake)
+        eachFile { detail ->
+            if (paths.contains(detail.path) && detail.file.toPath().startsWith(source.toPath()))
+                detail.exclude()
+        }
+    }
+}

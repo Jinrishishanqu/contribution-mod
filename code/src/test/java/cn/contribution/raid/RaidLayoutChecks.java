@@ -148,6 +148,7 @@ public final class RaidLayoutChecks {
         Bootstrap.bootStrap();
         var hub = RaidLayout.lobby();
         validate(hub);
+        cn.contribution.raid.world.RaidPrintChecks.verify(hub);
         for (var arrival : RaidLayout.ARRIVALS) {
             test(hub, arrival);
             for (var other : RaidLayout.ARRIVALS)
@@ -174,6 +175,7 @@ public final class RaidLayoutChecks {
             var walkable = new HashSet<Integer>();
             for (int i = 0; i < 64; i++) {
                 var layout = RaidLayout.create(theme, i * 5923031L);
+                if (i < 4) cn.contribution.raid.world.RaidPrintChecks.verify(layout);
                 if (layout.width() < 256
                         || layout.depth() < 256
                         || layout.width() > 512
@@ -220,6 +222,7 @@ public final class RaidLayoutChecks {
             if (starts.size() != 6) throw new AssertionError("Missing approach " + theme);
             if (walkable.size() < 16) throw new AssertionError("Repetitive routes " + theme);
         }
+        cn.contribution.raid.world.RaidPrintChecks.report();
         RaidStructureChecks.report();
         if (variants.size() < 45 || worst > 540)
             throw new AssertionError(variants.size() + " / " + worst);

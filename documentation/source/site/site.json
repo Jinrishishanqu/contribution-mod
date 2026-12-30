@@ -59,6 +59,9 @@
           "page": "raid-foes"
         },
         {
+          "page": "raid-film"
+        },
+        {
           "page": "raid-records"
         },
         {
@@ -254,6 +257,7 @@
     "raid",
     "raid-items",
     "raid-foes",
+    "raid-film",
     "raid-records",
     "raid-server",
     "mail",

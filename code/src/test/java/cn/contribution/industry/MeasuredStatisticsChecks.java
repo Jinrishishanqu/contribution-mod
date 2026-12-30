@@ -14,13 +14,21 @@ import java.util.UUID;
 public final class MeasuredStatisticsChecks {
     public static void main(String[] args) throws Exception {
         ServerConfig config = new ServerConfig();
-        config.database.mode = "embedded";
+        if (args.length > 0 && args[0].equals("mysql")) {
+            config.database.mode = "mysql";
+            config.database.username = "root";
+            config.database.jdbcUrl =
+                    "jdbc:mysql://127.0.0.1:23306/contribution_measured_"
+                            + UUID.randomUUID().toString().replace("-", "")
+                            + "?serverTimezone=UTC";
+        } else config.database.mode = "embedded";
         Path work = Files.createTempDirectory(Path.of("build"), "measured-events-");
         var snapshot = new RuleSnapshot();
         snapshot.events.putAll(GameEventRules.loadBuiltIn().entries());
         snapshot.events.put(
                 "contribution:test/observe",
                 new GameEventRules.Rule(BuiltInIndustry.values()[0], "successful_action", 1, 0));
+        MachineEventChecks.run(work.resolve("observation-test"), snapshot);
         UUID actor = UUID.randomUUID();
         String sector = "processing_manufacturing", event = "contribution:craft/" + sector;
         var first = batch(snapshot, actor, event, 10, 63);
@@ -122,6 +130,18 @@ public final class MeasuredStatisticsChecks {
                                         "contribution:test/observe")
                                 == -1,
                         "observation creates no reward remainder");
+                String observed = "contribution:test/observe";
+                UUID emitter = UUID.randomUUID();
+                write(db, stats, batch(snapshot, emitter, observed, 11, Long.MAX_VALUE - 2));
+                var more = batch(snapshot, emitter, observed, 11, 4);
+                write(db, stats, more);
+                write(db, stats, more);
+                check(
+                        value(db, "event_activity_day", "raw_amount", emitter, observed)
+                                == Long.MAX_VALUE,
+                        "same-key duplicate update saturates without overflow");
+                if (config.database.mode.equals("mysql"))
+                    verifySharedDatabase(config, db, stats, work, snapshot, event);
                 var writer =
                         StatisticsService.class.getDeclaredMethod(
                                 "writeJournal", StatisticsService.Batch.class);
@@ -157,6 +177,56 @@ public final class MeasuredStatisticsChecks {
         System.out.println(
                 "MEASURED_EVENTS_PASS: 64 outputs, separation, cross-day, replay, rollback,"
                         + " journal, reopen, observation");
+    }
+
+    private static void verifySharedDatabase(
+            ServerConfig config,
+            DatabaseService main,
+            StatisticsService first,
+            Path work,
+            RuleSnapshot rules,
+            String event)
+            throws Exception {
+        var follower = new ServerConfig();
+        follower.serverId = "secondary";
+        follower.mainServer = false;
+        follower.statisticsServers = new String[] {"survival", "secondary"};
+        follower.database = config.database;
+        var actor = UUID.randomUUID();
+        try (var other = new DatabaseService(follower)) {
+            check(
+                    other.start().join() == DatabaseState.AVAILABLE,
+                    "shared database follower validated");
+            var second = new StatisticsService(other, follower, work.resolve("secondary"), rules);
+            try {
+                var a = batch(rules, actor, event, 23, 37);
+                var b = batch(rules, actor, event, 23, 29);
+                var left =
+                        main.transaction(
+                                c -> {
+                                    first.writeBatch(c, a);
+                                    return null;
+                                });
+                var right =
+                        other.transaction(
+                                c -> {
+                                    second.writeBatch(c, b);
+                                    return null;
+                                });
+                java.util.concurrent.CompletableFuture.allOf(left, right)
+                        .get(30, java.util.concurrent.TimeUnit.SECONDS);
+                write(main, first, a);
+                write(other, second, b);
+                check(
+                        value(main, "measurement_remainder", "remainder_amount", actor, event) == 2,
+                        "shared 37 + 29 units leave 2");
+                check(
+                        value(other, "event_activity_day", "SUM(raw_amount)", actor, event) == 66,
+                        "shared journals applied once");
+            } finally {
+                second.close();
+            }
+        }
     }
 
     private static StatisticsService.Batch batch(

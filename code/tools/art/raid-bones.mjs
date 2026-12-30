@@ -2,6 +2,7 @@
 // -Z is the nose. All coordinates are voxel boundaries. No UV scaling by limb.
 import {canvas} from './pixel-canvas.mjs';
 import {mesh} from './crest-mesh.mjs';
+import {rotation} from './raid-rotations.mjs';
 import {colors,masks} from './raid-heads.mjs';
 
 export function palette(theme, accents) {
@@ -23,7 +24,7 @@ function shade(color, delta){
 export function creature(key,palette){
   const parts=[];
   // Box with bevel lighting. Textures on all six faces are generated from the same cells.
-  function bone(motion,x,y,z,side=0) {
+  function section(motion,x,y,z,side) {
     const cells=new Map(),blocks=new Map();
     const hash=(x,y,z)=>x+64*y+4096*z;
     function box(cx,cy,cz,w,h,d,ink='3'){
@@ -60,15 +61,35 @@ export function creature(key,palette){
     function dot(cx,cy,cz,mat='q'){return box(cx,cy,cz,1,1,1,mat);}
     const self={box,panel,face,both,sym,dot, motion,x,y,z,side,cells,blocks,
       at:(a,b,c)=>blocks.get(hash(a,b,c))?.value??'.'};
-    parts.push(self);
+    // Paired parts can use distances from the midline, on either side of the animal.
+    const mirror=fn=>(sx,sy,sz,w,h,d,mat)=>fn(side<0?-sx-w:sx,sy,sz,w,h,d,mat);
+    self.outer=mirror(panel);
+    self.fill=mirror(box);
     return self;
+  }
+  function bone(motion,x,y,z,side=0) {
+    const parent=section(motion,x,y,z,side);
+    parent.layers=[parent];
+    // An inclined piece shares its parent's draw call, animation and pivot.
+    // Only merge adjacent faces within the same local coordinate frame.
+    parent.tilt=(axis,angle,px=x,py=y,pz=z,offset=0)=>{
+      const child=section(motion,x,y,z,side);
+      child.rotation=rotation(axis,angle,px,py,pz,offset);
+      parent.layers.push(child);
+      return child;
+    };
+    parent.orient=(axis,angle,px=x,py=y,pz=z)=>{
+      if(parent.rotation)throw Error('Duplicate rest angle '+key+' '+motion);
+      parent.rotation=rotation(axis,angle,px,py,pz);
+      return parent;
+    };
+    parts.push(parent);
+    return parent;
   }
   function pair(motion,x,y,z,fn) {
     for(const s of [-1,1]) {
       const part=bone(motion,x*s,y,z,s);
-      // Relative to the centre: sx is the innermost edge.
-      const add=(name)=>(sx,sy,sz,w,h,d,mat)=>part[name](s>0?sx:-sx-w,sy,sz,w,h,d,mat);
-      fn(part,add('panel'),add('box'),s);
+      fn(part,part.outer,part.fill,s);
     }
   }
   return {key,palette,parts,bone,pair};
@@ -80,16 +101,20 @@ export function bake(rig) {
   const {key,parts,palette}=rig;
   if(parts.length<4||parts.length>7)throw Error(key+' has '+parts.length+' joints');
   const source=parts.map((part,i)=>{
-    if(part.cells.size===0)throw Error('Empty '+key+' '+part.motion);
-    const {model,patches}=mesh(part,key+'_'+i,128);
-    const lookup=new Map(patches.map(p=>[p.uv,p.patch]));
     const path='contribution:item/raid/beast_'+key;
-    model.textures={skin:path,particle:path};
-    delete model.display;
-    for(const element of model.elements){
-      const f=Object.values(element.faces)[0];
-      f.patch=lookup.get(f.uv);
+    const model={textures:{skin:path,particle:path},elements:[]};
+    for(const layer of part.layers){
+      if(!layer.cells.size)continue;
+      const patchwork=mesh(layer,key+'_'+i,128);
+      const lookup=new Map(patchwork.patches.map(p=>[p.uv,p.patch]));
+      for(const element of patchwork.model.elements){
+        layer.rotation?.apply(element,part);
+        const f=Object.values(element.faces)[0];
+        f.patch=lookup.get(f.uv);
+        model.elements.push(element);
+      }
     }
+    if(!model.elements.length)throw Error('Empty '+key+' '+part.motion);
     return model;
   });
   const faces=source.flatMap(m=>m.elements.map(e=>Object.values(e.faces)[0]));
@@ -120,10 +145,14 @@ export function bake(rig) {
 // A sample ray intersects a unit cube. No shading depends on the rest of the scene.
 export function portrait(rig,size=32,angle=.41,up=.29) {
   const {palette,parts}=rig;
-  const cells=parts.flatMap(b=>[...b.cells.values()]);
+  const cells=parts.flatMap(b=>b.layers.flatMap(layer=>
+    [...layer.cells.values()].map(c=>({...c,rotation:layer.rotation}))));
   const sin=Math.sin(angle),cos=Math.cos(angle),rise=Math.sin(up),flat=Math.cos(up);
   const project=(x,y,z)=>[cos*x+sin*z,-flat*y-rise*(cos*z-sin*x),rise*y-flat*(cos*z-sin*x)];
-  const corners=cells.flatMap(c=>[project(c.x+.5,c.y+.5,c.z+.5)]);
+  const corners=cells.map(c=>{
+    const center=[c.x+.5,c.y+.5,c.z+.5];
+    return project(...(c.rotation?c.rotation.position(center):center));
+  });
   const extents=[0,1].map(j=>{
     const a=corners.map(q=>q[j]);return [Math.min(...a),Math.max(...a)];
   });
@@ -145,14 +174,17 @@ export function portrait(rig,size=32,angle=.41,up=.29) {
   const V=[-sin*flat,-rise,cos*flat]; // into scene
   for(const [i,c] of cells.entries()) {
     const [cx,cy,cz]=corners[i];
+    // Inverse-transform the ray, not the painted pixels.
+    const ray=c.rotation?c.rotation.turn([...V],-1):V;
     for(let u=Math.floor(cx*scale+ox-scale);u<=cx*scale+ox+scale;u++)for(let v=Math.floor(cy*scale+oy-scale);v<=cy*scale+oy+scale;v++){
       if(u<0||v<0||u>=size||v>=size)continue;
       const dx=(u+.5-ox)/scale-cx,dy=(v+.5-oy)/scale-cy;
       const rel=[cos*dx+sin*rise*dy,-flat*dy,sin*dx-cos*rise*dy];
+      if(c.rotation)c.rotation.turn(rel,-1);
       let a=-Infinity,b=Infinity,axis=0;
       for(let j=0;j<3;j++){
-        if(Math.abs(V[j])<1e-8){if(Math.abs(rel[j])>.5)b=-Infinity;continue;}
-        const lo=(-.5-rel[j])/V[j],hi=(.5-rel[j])/V[j];
+        if(Math.abs(ray[j])<1e-8){if(Math.abs(rel[j])>.5)b=-Infinity;continue;}
+        const lo=(-.5-rel[j])/ray[j],hi=(.5-rel[j])/ray[j];
         const near=Math.min(lo,hi);
         if(near>a){a=near;axis=j;}
         b=Math.min(b,Math.max(lo,hi));

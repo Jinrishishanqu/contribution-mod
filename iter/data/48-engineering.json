@@ -1,0 +1,249 @@
+{
+  "baseline": "f16f3ed955fd6f9f",
+  "candidate": "5242b5cd85540470",
+  "java": "25.0.4.1",
+  "jvmArgs": [
+    "-XX:ActiveProcessorCount=3",
+    "-Xms256m",
+    "-Xmx512m"
+  ],
+  "warmup": 4,
+  "samples": 9,
+  "workload": "EngineeringBenchmark",
+  "samplesByFork": [
+    {
+      "build": "old",
+      "machineNanos": 36.19,
+      "machineBytes": 32,
+      "events": 13000000,
+      "planNanos": 7280075,
+      "planBytes": 3149702,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4401150,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    },
+    {
+      "build": "new",
+      "machineNanos": 15.52,
+      "machineBytes": 0,
+      "events": 13000000,
+      "planNanos": 7181937.5,
+      "planBytes": 3152870,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4358650,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    },
+    {
+      "build": "new",
+      "machineNanos": 15.55,
+      "machineBytes": 0,
+      "events": 13000000,
+      "planNanos": 6927525,
+      "planBytes": 3152870,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4356012.5,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    },
+    {
+      "build": "old",
+      "machineNanos": 34.33,
+      "machineBytes": 32,
+      "events": 13000000,
+      "planNanos": 6635675,
+      "planBytes": 3150062,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4395312.5,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    },
+    {
+      "build": "old",
+      "machineNanos": 35.36,
+      "machineBytes": 32,
+      "events": 13000000,
+      "planNanos": 6981100,
+      "planBytes": 3149846,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4430887.5,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    },
+    {
+      "build": "new",
+      "machineNanos": 16.08,
+      "machineBytes": 0,
+      "events": 13000000,
+      "planNanos": 7109162.5,
+      "planBytes": 3153230,
+      "planChecksum": "-2646876647748155360",
+      "readNanos": 4679212.5,
+      "readBytes": 0,
+      "readChecksum": "-4097312168991453033"
+    }
+  ],
+  "emptySections": {
+    "maps": 32,
+    "lobbies": 1,
+    "priorCells": 50302464,
+    "checkedCells": 26923776,
+    "occupied": 4615477
+  },
+  "experiment": {
+    "slice": [
+      "machines ns/op=17.26 bytes/op=0.00 checksum=1",
+      "machines total=13000000",
+      "plan ns/op=9898087.50 bytes/op=2158194.00 checksum=-2646876647748155360",
+      "read ns/op=9252050.00 bytes/op=0.00 checksum=-4097312168991453033",
+      "machines ns/op=17.54 bytes/op=0.00 checksum=1",
+      "machines total=13000000",
+      "plan ns/op=7932725.00 bytes/op=2158207.00 checksum=-2646876647748155360",
+      "read ns/op=7941900.00 bytes/op=0.00 checksum=-4097312168991453033"
+    ],
+    "page": [
+      "machines ns/op=15.36 bytes/op=0.00 checksum=1",
+      "machines total=13000000",
+      "plan ns/op=8336950.00 bytes/op=2232221.00 checksum=-2646876647748155360",
+      "read ns/op=9598375.00 bytes/op=0.00 checksum=-4097312168991453033",
+      "machines ns/op=15.55 bytes/op=0.00 checksum=1",
+      "machines total=13000000",
+      "plan ns/op=7930700.00 bytes/op=2232225.00 checksum=-2646876647748155360",
+      "read ns/op=6999525.00 bytes/op=0.00 checksum=-4097312168991453033"
+    ]
+  },
+  "delivery": {
+    "version": "1.3.0",
+    "build": "24334d75a857e5d1",
+    "migration": 54,
+    "sha256": {
+      "CSU-YSU-contribution-system-1.3.0.jar": "80446e1c7ba488dcf99f3ef3574732c2bafc560fe9cf2da4d4c62a97ee8f98d6",
+      "CSU-YSU-items-1.3.0-resource-pack.zip": "a0e6a59a87d951d1f4a2ce9c22755751d63f494d5f1baf94f0deaed25eb488d4"
+    },
+    "jarComparedToGameRun": {
+      "changedEntries": [
+        "contribution-build.txt"
+      ],
+      "totalEntries": 4650
+    }
+  },
+  "gameRuns": {
+    "game": "26.3",
+    "gui": "640x331",
+    "probe": "Fabric",
+    "testedBuild": "5242b5cd85540470",
+    "maximized": true,
+    "cases": {
+      "modded-market-admin": {
+        "framebuffer": [
+          1920,
+          991
+        ],
+        "screens": [
+          "catalog-admin",
+          "catalog-return",
+          "catalog",
+          "compare",
+          "home",
+          "market",
+          "order",
+          "portfolio"
+        ],
+        "serverSample": {
+          "elapsed_ms": 40465,
+          "ticks": 810,
+          "tick_us": 2106320,
+          "max_tick_us": 377773,
+          "over_50_ms": 2,
+          "over_100_ms": 2,
+          "over_250_ms": 1,
+          "callback_us": 61447,
+          "max_callback_us": 6144,
+          "online": 0,
+          "max_online": 1,
+          "tick_p95_le_us": 7500,
+          "callback_p95_le_us": 200,
+          "database": "AVAILABLE",
+          "db_active": 0,
+          "db_queued": 0,
+          "jobs": 89,
+          "failures": 0,
+          "rejected": 0,
+          "wait_us": 17429,
+          "max_wait_us": 3666,
+          "db_us": 2444169,
+          "max_db_us": 2265722
+        }
+      },
+      "plain-market": {
+        "framebuffer": [
+          1920,
+          991
+        ],
+        "screens": [
+          "catalog-return",
+          "catalog",
+          "compare",
+          "home",
+          "market",
+          "order",
+          "portfolio"
+        ],
+        "serverSample": {
+          "elapsed_ms": 36500,
+          "ticks": 731,
+          "tick_us": 1962857,
+          "max_tick_us": 350919,
+          "over_50_ms": 3,
+          "over_100_ms": 1,
+          "over_250_ms": 1,
+          "callback_us": 55564,
+          "max_callback_us": 4421,
+          "online": 0,
+          "max_online": 1,
+          "tick_p95_le_us": 10000,
+          "callback_p95_le_us": 200,
+          "database": "AVAILABLE",
+          "db_active": 0,
+          "db_queued": 0,
+          "jobs": 80,
+          "failures": 0,
+          "rejected": 0,
+          "wait_us": 68961,
+          "max_wait_us": 21111,
+          "db_us": 1403120,
+          "max_db_us": 1220537
+        }
+      }
+    }
+  },
+  "mysql": {
+    "server": "8.4.6",
+    "schema": 54,
+    "appliedScripts": 53,
+    "innodbFlushLogAtTrxCommit": 1,
+    "binaryLog": false,
+    "passed": [
+      "MEASURED_EVENTS_PASS",
+      "STATISTICS_INTEGRATION_PASS",
+      "MYSQL_DATABASE_INTEGRATION_PASS",
+      "MYSQL_AUTO_CREATE_PASS",
+      "CATALOG_PASS",
+      "REWARDS_PASS",
+      "PROJECT_REPLAY_PASS",
+      "MYSQL_STOCK_PASS"
+    ],
+    "replayDays": 84,
+    "projectSnapshots": 995,
+    "sharedCounts": {
+      "inputs": [
+        37,
+        29
+      ],
+      "totalAfterReplay": 66,
+      "remainder": 2
+    },
+    "rerun": "Added the unmodified projects-replay.json test fixture to the isolated stock test classpath."
+  }
+}

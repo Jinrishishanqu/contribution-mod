@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.item.crafting.TransmuteRecipe;
@@ -236,11 +237,12 @@ public final class ItemContentChecks {
         }
         checkExpandedEquipment(ops);
         checkVisualResources(ops, lookup);
+        checkCoral(ops);
         checkRestoredItems(ops, winged);
         FunItemChecks.run(lookup);
         // 13 original definitions and four wardrobe sets with a separate winged variant each.
         // Thirteen base assets and fourteen suits, each with normal and winged layers.
-        if (recipes != 128 || advancements != 164 || equipment != 13 + 14 * 2 || raidLayers != 15)
+        if (recipes != 133 || advancements != 169 || equipment != 13 + 14 * 2 || raidLayers != 15)
             throw new AssertionError(
                     "Missing content: "
                             + recipes
@@ -251,10 +253,67 @@ public final class ItemContentChecks {
                             + "/"
                             + raidLayers);
         System.out.println(
-                "ITEM_CONTENT_PASS: 128 recipes, 164 advancements, 41 equipment and 15 raid layers;"
+                "ITEM_CONTENT_PASS: 133 recipes, 169 advancements, 41 equipment and 15 raid layers;"
                     + " all material tools/spears and copper armor assemble; native tooltip IDs,"
                     + " wing models/lore, trim textures, cyan background and two durable elytra"
                     + " verified");
+    }
+
+    private static void checkCoral(RegistryOps<JsonElement> ops) throws Exception {
+        var registry = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        for (String kind : List.of("brain", "bubble", "fire", "horn", "tube")) {
+            String ingredient = kind + "_coral";
+            String result = ingredient + "_block";
+            var coral =
+                    registry.getValue(
+                            net.minecraft.resources.Identifier.withDefaultNamespace(ingredient));
+            var block =
+                    registry.getValue(
+                            net.minecraft.resources.Identifier.withDefaultNamespace(result));
+            var recipe =
+                    (ShapedRecipe)
+                            Recipe.DIRECT_CODEC
+                                    .parse(
+                                            ops,
+                                            json(
+                                                    ROOT.resolve(
+                                                            "data/contribution/recipe/items/"
+                                                                    + result
+                                                                    + ".json")))
+                                    .getOrThrow();
+            var four = new java.util.ArrayList<ItemStack>();
+            for (int i = 0; i < 4; i++) four.add(new ItemStack(coral));
+            var input = CraftingInput.of(2, 2, four);
+            var made = recipe.assemble(input);
+            if (!recipe.matches(input, null) || !made.is(block) || made.getCount() != 1)
+                throw new AssertionError("Wrong 2x2 output " + result);
+            for (String invalid :
+                    List.of(
+                            ingredient + "_fan",
+                            "dead_" + ingredient,
+                            kind.equals("tube") ? "brain_coral" : "tube_coral")) {
+                four.set(
+                        3,
+                        new ItemStack(
+                                registry.getValue(
+                                        net.minecraft.resources.Identifier.withDefaultNamespace(
+                                                invalid))));
+                if (recipe.matches(CraftingInput.of(2, 2, four), null))
+                    throw new AssertionError("Invalid ingredient " + invalid + " in " + result);
+            }
+            var unlock =
+                    json(ROOT.resolve(
+                                    "data/contribution/advancement/recipes/items/items/"
+                                            + result
+                                            + ".json"))
+                            .getAsJsonObject();
+            if (!unlock.getAsJsonObject("rewards")
+                    .getAsJsonArray("recipes")
+                    .get(0)
+                    .getAsString()
+                    .equals("contribution:items/" + result))
+                throw new AssertionError("Incorrect recipe book entry " + result);
+        }
     }
 
     private static void checkExpandedEquipment(RegistryOps<JsonElement> ops) throws Exception {

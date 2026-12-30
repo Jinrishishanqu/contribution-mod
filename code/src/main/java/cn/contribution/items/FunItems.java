@@ -1,10 +1,13 @@
 package cn.contribution.items;
 
+import cn.contribution.text.DisplayText;
+
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -15,6 +18,7 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.UseCooldown;
 
 import java.util.HashMap;
@@ -135,6 +139,32 @@ public final class FunItems {
                 || !token.marker().equals(data)
                 || !Token.COOLDOWN.equals(stack.get(DataComponents.USE_COOLDOWN))) return null;
         return token.entry();
+    }
+
+    /**
+     * Localize a newly delivered, validated shop token. Respect custom names and arbitrary lore.
+     */
+    public static void localizeDelivery(ItemStack stack) {
+        var entry = match(stack);
+        if (entry == null) return;
+        var name = stack.get(DataComponents.ITEM_NAME);
+        if (Component.literal(entry.name()).equals(name)) {
+            stack.set(DataComponents.ITEM_NAME, DisplayText.label(entry.name()));
+        }
+        var lore = stack.get(DataComponents.LORE);
+        if (lore == null) return;
+        var lines = lore.lines().stream().map(line -> localizeLore(line, entry)).toList();
+        stack.set(DataComponents.LORE, new ItemLore(lines));
+    }
+
+    private static Component localizeLore(Component line, Entry entry) {
+        String raw = line.getString();
+        if (!line.equals(Component.literal(raw))) return line;
+        boolean standard =
+                raw.equals(entry.description())
+                        || raw.equals("仅自己可见可听 · 共用冷却 1.5 秒")
+                        || raw.equals("请勿作为合成材料使用");
+        return standard ? DisplayText.label(raw) : line;
     }
 
     /** Upgrade only a validated token, preserving names and component patches. */

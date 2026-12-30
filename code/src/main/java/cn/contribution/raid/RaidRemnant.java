@@ -1,11 +1,11 @@
 package cn.contribution.raid;
 
 import cn.contribution.raid.world.RaidGround;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
@@ -59,7 +59,14 @@ final class RaidRemnant implements AutoCloseable {
         this.display = display;
     }
 
-    static RaidRemnant at(RaidSession game, Kind kind, int duration, double x, double y, double z) {
+    static RaidRemnant at(
+            RaidSession game,
+            Kind kind,
+            int duration,
+            double x,
+            double y,
+            double z,
+            int projectionSlot) {
         var level = game.engine.level;
         var foot = BlockPos.containing(x, y + .05, z);
         // Project to a floor, not to the jump height captured when a spell first locked.
@@ -70,14 +77,14 @@ final class RaidRemnant implements AutoCloseable {
                 || !level.getBlockState(foot).getCollisionShape(level, foot).isEmpty()) return null;
         var area = RaidStrike.SLEET.aim(x, foot.getY(), z, x, z);
         Display.ItemDisplay marker;
-        if (kind != Kind.SPROUT) marker = RaidWarning.remnant(level, area, kind);
+        if (kind != Kind.SPROUT) marker = RaidWarning.remnant(level, area, kind, projectionSlot);
         else {
             marker = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
             marker.setItemStack(new ItemStack(Items.FLOWERING_AZALEA));
             marker.setItemTransform(ItemDisplayContext.NONE);
             marker.setNoGravity(true);
             marker.snapTo(x, foot.getY() + .5, z, 0, 0);
-            marker.setCustomName(Component.literal("潜行压芽").withStyle(ChatFormatting.GREEN));
+            marker.setCustomName(DisplayText.of("潜行压芽").withStyle(ChatFormatting.GREEN));
             marker.setCustomNameVisible(true);
             marker.setBrightnessOverride(Brightness.FULL_BRIGHT);
             marker.setViewRange(.6f);

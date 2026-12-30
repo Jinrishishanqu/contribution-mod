@@ -23,12 +23,28 @@ CODE = HERE.parent.parent
 ROOT = CODE.parent
 OUTPUT = CODE / "build" / "ui-smoke"
 CASES = ("modded-admin", "modded", "plain", "plain-admin")
+MARKET_CASES = ("modded-market-admin", "plain-market")
 NATIVE = "MultiButtonDialogScreen"
 
 
 def plan(case, stress=False):
     modded = case.startswith("modded")
-    admin = case == "modded-admin"
+    admin = modded and case.endswith("-admin")
+    if case in MARKET_CASES:
+        catalog = "ShopScreen" if modded else NATIVE
+        market = "StockScreen" if modded else NATIVE
+        pages = [
+            ("home", "contribution", "ContributionScreen" if modded else NATIVE, "贡献值"),
+            ("catalog", "shop", catalog, "系统商店"),
+            ("order", "shop review 1 1", catalog, "商店" if modded else "核对"),
+            ("market", "ct stock", market, "股票市场"),
+            ("portfolio", "contribution stock portfolio", market, "我的股票"),
+            ("compare", "stock compare", "StockAnalysisScreen" if modded else NATIVE, "比较"),
+            ("catalog-return", "shop", catalog, "系统商店"),
+        ]
+        if admin:
+            pages.append(("catalog-admin", "shop admin", catalog, "商品管理"))
+        return pages
     page = "ServerPageScreen" if modded else NATIVE
     pages = [
         ("home", "contribution", "ContributionScreen" if modded else NATIVE, "贡献值"),
@@ -142,6 +158,11 @@ def stage(directory, case, window, runtime, probe, maximize, stress):
         "pause-when-empty-seconds": 0, "difficulty": "peaceful", "gamemode": "creative", "view-distance": 4,
         "simulation-distance": 5, "level-name": "world", "level-seed": 64, "spawn-protection": 0,
         "level-type": "minecraft:flat", "generate-structures": "false",
+        "generator-settings": json.dumps({"biome": "minecraft:plains", "layers": [
+            {"height": 1, "block": "minecraft:bedrock"},
+            {"height": 2, "block": "minecraft:dirt"},
+            {"height": 1, "block": "minecraft:grass_block"},
+        ]}, separators=(",", ":")),
     }
     (server / "server.properties").write_text("".join(f"{k}={v}\n" for k, v in settings.items()), encoding="ascii")
     width, height, scale = size(window)
@@ -172,10 +193,12 @@ def stage(directory, case, window, runtime, probe, maximize, stress):
 
 def check(directory, case, stress=False):
     client = directory / "client"
-    rows = (client / "checks.tsv").read_text(encoding="utf-8").splitlines()
     expected = plan(case, stress)
-    if not (client / "finished.txt").exists():
-        raise ValueError("Incomplete client trace. See client/phases.tsv and client.log")
+    if not (client / "finished.txt").is_file() or not (client / "checks.tsv").is_file():
+        phases = read_log(client / "phases.tsv").splitlines()
+        last = phases[-1] if phases else "no client tick"
+        raise ValueError(f"Incomplete client trace after {last}. See server.log and client.log")
+    rows = (client / "checks.tsv").read_text(encoding="utf-8").splitlines()
     if (client / "finished.txt").read_text().strip() != str(len(expected)) or len(rows) != len(expected):
         raise ValueError("Client exited without observing every requested page")
     summary = []
@@ -334,6 +357,8 @@ def main():
     parser.add_argument("--paths", type=Path, default=OUTPUT / "paths" / "paths.json")
     parser.add_argument("--jdk", type=Path, default=ROOT / ".jdk" / "microsoft-jdk-25.0.4")
     parser.add_argument("--mod", type=Path)
+    parser.add_argument("--output", type=Path, default=OUTPUT,
+                        help="Directory for new isolated cases, including their worlds and logs")
     parser.add_argument("--assets", type=Path, default=ROOT / ".gradle-home" / "caches" / "fabric-loom" / "assets")
     parser.add_argument("--asset-index")
     parser.add_argument("--cases", default=",".join(CASES))
@@ -353,7 +378,7 @@ def main():
         return
     cases = options.cases.split(",")
     sizes = options.sizes.split(",")
-    if any(case not in CASES for case in cases):
+    if any(case not in CASES + MARKET_CASES for case in cases):
         parser.error("Unknown client mode")
     for spec in sizes:
         size(spec)
@@ -361,8 +386,9 @@ def main():
         print("PREPARE_ONLY (use --launch to run locally)")
     runtime = load(options)
     runtime["client_c1"] = options.client_c1
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    run = Path(tempfile.mkdtemp(prefix="run-", dir=OUTPUT))
+    output = options.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    run = Path(tempfile.mkdtemp(prefix="run-", dir=output))
     print("UI_SMOKE", run, flush=True)
     # Never hold a lock on Gradle's distributable while the server is saving a world.
     archive = run / "contribution.jar"

@@ -167,6 +167,34 @@ try{
    await desktop.keyboard.press('Escape');
    await desktop.locator('dialog img').waitFor({state:'detached'});
  }
+ await desktop.locator('a.film-jump').nth(1).click();
+ const film = desktop.locator('#raid-film');
+ const sheet = film.locator('.film-view img');
+ const slider = film.locator('input[type=range]');
+ await slider.waitFor();
+ await sheet.evaluate(img=>img.decode());
+ if (!await film.locator('.film-maps').evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.masthead').getBoundingClientRect().bottom))
+   throw new Error('Recording link scrolled past map navigation');
+ if (!(await sheet.getAttribute('src')).endsWith('/frames/gantry-steps-0.webp') || await slider.inputValue()!=='0')
+   throw new Error('Bestiary frame link');
+ await desktop.keyboard.press('ArrowRight');
+ if(await slider.inputValue()!=='1') throw new Error('Frame key');
+ await slider.press('End');
+ await sheet.evaluate(img=>img.decode());
+ if (await slider.inputValue()!=='84' || !await film.locator('[data-step="1"]').isDisabled()
+     || !(await sheet.getAttribute('src')).endsWith('/gantry-steps-5.webp')) throw new Error('Last frame');
+ await desktop.screenshot({path:path.join(output,'raid-film.png')});
+ await film.locator('[data-toggle]').click();
+ await sheet.evaluate(img=>img.decode());
+ await desktop.keyboard.press('ArrowLeft');
+ await film.locator('#raid-film-foreman:visible').waitFor();
+ await desktop.keyboard.press('ArrowLeft');
+ await film.locator('#raid-film-astrolabe:visible').waitFor();
+ await film.locator('.film-maps a').first().click();
+ await film.locator('#raid-film-foreman:visible').waitFor();
+ await desktop.locator('#site-search').fill('悬吊蟹');
+ await desktop.locator('#site-search-results a[href$="#raid-film-gantry"]').click();
+ await film.locator('#raid-film-gantry:visible').waitFor();
  await visit('raid-server.html');
  if (await desktop.locator('.template').count()!==8) throw new Error('Server templates');
  await desktop.screenshot({path:path.join(output,'raid-server.png')});
@@ -177,6 +205,9 @@ try{
  await tab.goto(pathToFileURL(path.join(standalone,'features.html')).href);
  const raw = tab.locator('.game-frame');
  if (!(await raw.count()) || await raw.count()!==await tab.locator('.game-frame:visible a[href$=".png"]').count()) throw new Error('Static game screenshots');
+ await tab.goto(pathToFileURL(path.join(standalone,'raid-film.html')).href);
+ if (await tab.locator('.film-take a[href$=".webp"]:visible').count()!==24)
+   throw new Error('Static battle recordings');
  await noScript.close();
  const legacy=await browser.newPage();
  await legacy.goto(pathToFileURL(path.join(root,'documentation/wiki.html')).href+'#recipes-basics');
@@ -196,6 +227,16 @@ try{
  for (const key of ['raid-server-kit.zip','raid-items.xlsx','assets/images/raid/foreman.webp']) {
    if (!await legacy.locator('a[href="../docs/'+key+'"]').count()) throw new Error('Offline link: '+key);
  }
+ await legacy.emulateMedia({reducedMotion:'reduce'});
+ await legacy.goto(pathToFileURL(path.join(root,'documentation/wiki.html')).href+'#raid-film-astrolabe');
+ await legacy.locator('#raid-film-astrolabe:visible').waitFor();
+ const still = legacy.locator('.film-view img');
+ await still.evaluate(img=>img.decode());
+ if (!(await still.getAttribute('src')).endsWith('../docs/assets/images/raid/frames/astrolabe-steps-0.webp'))
+   throw new Error('Offline reduced-motion frame');
+ await legacy.evaluate(()=>{ location.hash='raid-foes'; });
+ await legacy.locator('#raid-foes:visible').waitFor();
+ if(await still.count()) throw new Error('Offscreen recording retained');
  await legacy.close();
  if(!(await fs.stat(path.join(standalone,'commands.xlsx'))).size)throw new Error('missing workbook');
  console.log(`WIKI_BROWSER_PASS: ${pages.length} pages × ${widths.length} viewport(s), ${images} loaded images, standalone assets, search, navigation, theme, no-script and workbook`);

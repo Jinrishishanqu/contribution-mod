@@ -80,6 +80,11 @@ public final class DialogChecks {
                                 ::apply);
         previewSprites();
         ShopInterfaceChecks.run(lookup);
+        cn.contribution.shop.CatalogPacketChecks.run();
+        cn.contribution.stock.StockPacketChecks.run();
+        if (!new ContributionSnapshotPayload("界".repeat(65535)).fits()
+                || new ContributionSnapshotPayload("a".repeat(65536)).fits())
+            throw new AssertionError("Contribution codec limits");
         ActivityReceiptViewChecks.run();
         checkHomeLayouts();
         cn.contribution.client.AccountLayoutChecks.run();

@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -113,8 +114,9 @@
 
           <section class="wiki-section" id="raid-foes-read">
 <h2>先看它在做什么</h2>
-<p>点每位首领名称下的「看实录」查看出招过程。也可以<a class="wikilink" href="raid-records.html#raid-records">按地图连续看 24 段实录</a>。</p>
+<p>点首领名下的「看实录」快速播放，点「逐帧」查看招式细节。也可以打开<a class="wikilink" href="raid-film.html#raid-film">战斗实录</a>，按地图选择 24 位首领。</p>
 <p>进入<a class="wikilink" href="raid.html#raid">搜打撤</a>后，从地图选择进入「场地简报」，点「敌人图鉴」。点头像可看对策、打断门槛和遗物，左右翻页可对比同图敌人。出击后，右键行动终端，点「简报」查看本局三名对手。</p>
+<p>攻击时瞄准躯干。风帆鳐的翼尖、百结的鹿角和七节尾的尾刺会跟着动作移动，打中伸出躯干的部分可能落空。图鉴头像已更新，实录保留录制时的外观。</p>
 <p>先认动作，再看脚下。悬吊蟹高举吊钩时，走出落钩的圆斑。双钳同时举起时，沿斜角离开砧压的菱形区域。半血后两招可以连在一起，别急着回到刚才站的位置。</p>
 <p>战斗中点首领头像可追踪核心区西台。点精英可追踪其值守的西电或东电，电源已接通时这个入口会关闭。两名精英都倒下后，点精英头像可改为追踪东台。指南针指向固定地点，守卫可能已经走开。</p>
 <div class="table-wrap"><table class="wikitable">
@@ -148,17 +150,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-128px;top:-192px"
                 src="assets/images/atlas/raid-foes.png" alt="总控 · 监工">
-            </span><span><span class="raid-word">总控 ·</span> <span class="raid-word">监工</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/foreman.webp">看实录</a></small></span></div></td><td>卸货冲击 · 车头仰起（5 点，击退）。退到四格圆环外。轨道冲车 · 挡板下沉（6 点，击退）。向光带两侧闪开。</td><td>引冲车撞防撞墩，找黑黄相间的墩子，半血后冲得更远。西台可取<strong>封仓铜哨</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 4.75 秒。打断 9 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">总控 ·</span> <span class="raid-word">监工</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/foreman.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-foreman-step" aria-label="逐帧查看总控 · 监工">逐帧</a></small></span></div></td><td>卸货冲击 · 车头仰起（5 点，击退）。退到四格圆环外。轨道冲车 · 挡板下沉（6 点，击退）。向光带两侧闪开。</td><td>引冲车撞防撞墩，找黑黄相间的墩子，半血后冲得更远。西台可取<strong>封仓铜哨</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 4.75 秒。打断 9 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-192px"
                 src="assets/images/atlas/raid-foes.png" alt="悬吊蟹 · 千钧">
-            </span><span><span class="raid-word">悬吊蟹 ·</span> <span class="raid-word">千钧</span><small>据点守卫 · <a class="wikilink raid-clip" href="assets/images/raid/gantry.webp">看实录</a></small></span></div></td><td>落钩 · 吊钩高悬（4 点，牵引）。离开脚下的圆斑。砧压 · 双钳齐举（6 点，击退）。沿斜角退出菱形。</td><td>绕出钩印让吊钩脱扣，半血后别回头，砧压会落在旧位。西台可取<strong>反棘吊扣</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6 秒。打断 11 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">悬吊蟹 ·</span> <span class="raid-word">千钧</span><small>据点守卫 · <a class="wikilink raid-clip" href="assets/images/raid/gantry.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-gantry-step" aria-label="逐帧查看悬吊蟹 · 千钧">逐帧</a></small></span></div></td><td>落钩 · 吊钩高悬（4 点，牵引）。离开脚下的圆斑。砧压 · 双钳齐举（6 点，击退）。沿斜角退出菱形。</td><td>绕出钩印让吊钩脱扣，半血后别回头，砧压会落在旧位。西台可取<strong>反棘吊扣</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6 秒。打断 11 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-384px;top:-128px"
                 src="assets/images/atlas/raid-foes.png" alt="磁轨 · 双极">
-            </span><span><span class="raid-word">磁轨 ·</span> <span class="raid-word">双极</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/dynamo.webp">看实录</a></small></span></div></td><td>磁通 · 磁臂外张（4 点，牵引）。走三道爪痕之间。极性反转 · 磁臂内收（5 点，击退）。贴近两格内或退到七格外。</td><td>潜行借磁力进内圈，两极切换时贴近，半血后换极更快。西台可取<strong>南北双极石</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.25 秒。打断 8 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">磁轨 ·</span> <span class="raid-word">双极</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/dynamo.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-dynamo-step" aria-label="逐帧查看磁轨 · 双极">逐帧</a></small></span></div></td><td>磁通 · 磁臂外张（4 点，牵引）。走三道爪痕之间。极性反转 · 磁臂内收（5 点，击退）。贴近两格内或退到七格外。</td><td>潜行借磁力进内圈，两极切换时贴近，半血后换极更快。西台可取<strong>南北双极石</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.25 秒。打断 8 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>合班印</strong>。</p>
@@ -217,17 +219,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-0px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="霜港 · 末航船长">
-            </span><span><span class="raid-word">霜港 ·</span> <span class="raid-word">末航船长</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/admiral.webp">看实录</a></small></span></div></td><td>急冻 · 长角回缩（5 点，迟缓）。退到四格圆环外。浮冰崩落 · 长角高扬（5 点，迟缓）。离开脚下的圆斑。</td><td>绕回引船长踩冰，把浮冰留在身侧，半血后冰面留得更久。西台可取<strong>封冻的潮汐</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">霜港 ·</span> <span class="raid-word">末航船长</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/admiral.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-admiral-step" aria-label="逐帧查看霜港 · 末航船长">逐帧</a></small></span></div></td><td>急冻 · 长角回缩（5 点，迟缓）。退到四格圆环外。浮冰崩落 · 长角高扬（5 点，迟缓）。离开脚下的圆斑。</td><td>绕回引船长踩冰，把浮冰留在身侧，半血后冰面留得更久。西台可取<strong>封冻的潮汐</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-128px;top:-256px"
                 src="assets/images/atlas/raid-foes.png" alt="冰峡 · 对开钳">
-            </span><span><span class="raid-word">冰峡 ·</span> <span class="raid-word">对开钳</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/iceclaw.webp">看实录</a></small></span></div></td><td>合钳 · 双钳合围（5 点，缠足）。退到五格外或绕背。冰鳌 · 钳尖分开（5 点，迟缓）。走三道爪痕之间。</td><td>合钳时从侧面射箭，正面最后半秒才开，半血后接三道冰刺。西台可取<strong>寒铁活铰</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">冰峡 ·</span> <span class="raid-word">对开钳</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/iceclaw.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-iceclaw-step" aria-label="逐帧查看冰峡 · 对开钳">逐帧</a></small></span></div></td><td>合钳 · 双钳合围（5 点，缠足）。退到五格外或绕背。冰鳌 · 钳尖分开（5 点，迟缓）。走三道爪痕之间。</td><td>合钳时从侧面射箭，正面最后半秒才开，半血后接三道冰刺。西台可取<strong>寒铁活铰</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-384px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="极光 · 风帆鳐">
-            </span><span><span class="raid-word">极光 ·</span> <span class="raid-word">风帆鳐</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/aurora.webp">看实录</a></small></span></div></td><td>切冰 · 机翼平展（5 点，迟缓）。向光带两侧闪开。返航 · 收翼甩尾（5 点，击退）。横移两格离开长斑。</td><td>闪到翼外让它滑过，急停时追打，半血后留神返航。西台可取<strong>极光龙骨</strong>。</td><td>51 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.75 秒。打断 7 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">极光 ·</span> <span class="raid-word">风帆鳐</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/aurora.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-aurora-step" aria-label="逐帧查看极光 · 风帆鳐">逐帧</a></small></span></div></td><td>切冰 · 机翼平展（5 点，迟缓）。向光带两侧闪开。返航 · 收翼甩尾（5 点，击退）。横移两格离开长斑。</td><td>闪到翼外让它滑过，急停时追打，半血后留神返航。西台可取<strong>极光龙骨</strong>。</td><td>51 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.75 秒。打断 7 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>冰舟尾舵</strong>。</p>
@@ -286,17 +288,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-128px;top:-512px"
                 src="assets/images/atlas/raid-foes.png" alt="炉主 · 赤砧">
-            </span><span><span class="raid-word">炉主 ·</span> <span class="raid-word">赤砧</span><small>据点守卫 · <a class="wikilink raid-clip" href="assets/images/raid/smith.webp">看实录</a></small></span></div></td><td>炉口喷焰 · 炉门抬起（5 点，点燃）。绕到施法者背后。火线交锋 · 双锤高举（5 点，点燃）。离开十字亮线，走斜角。</td><td>打断喷焰降温，满格接十字，开双泵断连击，半血后积热加倍。西台可取<strong>第零号炉心</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.25 秒。打断 11 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">炉主 ·</span> <span class="raid-word">赤砧</span><small>据点守卫 · <a class="wikilink raid-clip" href="assets/images/raid/smith.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-smith-step" aria-label="逐帧查看炉主 · 赤砧">逐帧</a></small></span></div></td><td>炉口喷焰 · 炉门抬起（5 点，点燃）。绕到施法者背后。火线交锋 · 双锤高举（5 点，点燃）。离开十字亮线，走斜角。</td><td>打断喷焰降温，满格接十字，开双泵断连击，半血后积热加倍。西台可取<strong>第零号炉心</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.25 秒。打断 11 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-128px"
                 src="assets/images/atlas/raid-foes.png" alt="熔蜥 · 沸釉">
-            </span><span><span class="raid-word">熔蜥 ·</span> <span class="raid-word">沸釉</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/crucible.webp">看实录</a></small></span></div></td><td>泼釉 · 火尾扬起（5 点，点燃）。绕到施法者背后。窑变 · 甩尾偏头（5 点，点燃）。横移两格离开长斑。</td><td>侧闪后绕开旧火池，脚下长斑也会留火，冷却泵缩短余火，半血后连喷。西台可取<strong>釉泪</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">熔蜥 ·</span> <span class="raid-word">沸釉</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/crucible.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-crucible-step" aria-label="逐帧查看熔蜥 · 沸釉">逐帧</a></small></span></div></td><td>泼釉 · 火尾扬起（5 点，点燃）。绕到施法者背后。窑变 · 甩尾偏头（5 点，点燃）。横移两格离开长斑。</td><td>侧闪后绕开旧火池，脚下长斑也会留火，冷却泵缩短余火，半血后连喷。西台可取<strong>釉泪</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-448px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="风箱 · 铸肺">
-            </span><span><span class="raid-word">风箱 ·</span> <span class="raid-word">铸肺</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/bellows.webp">看实录</a></small></span></div></td><td>吸风 · 风囊收紧（4 点，牵引）。横移两格离开长斑。熔风 · 风囊前顶（6 点，点燃）。退到五格外或绕背。</td><td>被吸近后绕到风口背面，贴背避过喷火能让风箱泄压。西台可取<strong>熔铜簧片</strong>。</td><td>59 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 4.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">风箱 ·</span> <span class="raid-word">铸肺</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/bellows.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-bellows-step" aria-label="逐帧查看风箱 · 铸肺">逐帧</a></small></span></div></td><td>吸风 · 风囊收紧（4 点，牵引）。横移两格离开长斑。熔风 · 风囊前顶（6 点，点燃）。退到五格外或绕背。</td><td>被吸近后绕到风口背面，贴背避过喷火能让风箱泄压。西台可取<strong>熔铜簧片</strong>。</td><td>59 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 4.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>合铸火钳</strong>。</p>
@@ -355,17 +357,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-320px;top:-640px"
                 src="assets/images/atlas/raid-foes.png" alt="林祖 · 百结">
-            </span><span><span class="raid-word">林祖 ·</span> <span class="raid-word">百结</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/warden.webp">看实录</a></small></span></div></td><td>缠根 · 树冠轻抬（4 点，缠足）。离开脚下的圆斑。蒴果裂击 · 树冠扭转（5 点，击退）。绕到施法者背后。</td><td>潜行踩住缠根后的绿芽，放任生长会给林祖回血。西台可取<strong>千年树轮</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6.25 秒。打断 9 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">林祖 ·</span> <span class="raid-word">百结</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/warden.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-warden-step" aria-label="逐帧查看林祖 · 百结">逐帧</a></small></span></div></td><td>缠根 · 树冠轻抬（4 点，缠足）。离开脚下的圆斑。蒴果裂击 · 树冠扭转（5 点，击退）。绕到施法者背后。</td><td>潜行踩住缠根后的绿芽，放任生长会给林祖回血。西台可取<strong>千年树轮</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6.25 秒。打断 9 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-384px"
                 src="assets/images/atlas/raid-foes.png" alt="花粉 · 眠蛾">
-            </span><span><span class="raid-word">花粉 ·</span> <span class="raid-word">眠蛾</span><small>拉开距离 · <a class="wikilink raid-clip" href="assets/images/raid/pollen.webp">看实录</a></small></span></div></td><td>眠粉 · 合翼撒粉（4 点，缠足）。贴近两格内或退到七格外。梦翅 · 翅面翻起（5 点，汲取）。走三道爪痕之间。</td><td>预警最后一秒站定，让眠粉失效，半血后小心三列梦翅。西台可取<strong>眠粉翅瓣</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5 秒。打断 7 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">花粉 ·</span> <span class="raid-word">眠蛾</span><small>拉开距离 · <a class="wikilink raid-clip" href="assets/images/raid/pollen.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-pollen-step" aria-label="逐帧查看花粉 · 眠蛾">逐帧</a></small></span></div></td><td>眠粉 · 合翼撒粉（4 点，缠足）。贴近两格内或退到七格外。梦翅 · 翅面翻起（5 点，汲取）。走三道爪痕之间。</td><td>预警最后一秒站定，让眠粉失效，半血后小心三列梦翅。西台可取<strong>眠粉翅瓣</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5 秒。打断 7 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-512px"
                 src="assets/images/atlas/raid-foes.png" alt="藤口 · 覆杯">
-            </span><span><span class="raid-word">藤口 ·</span> <span class="raid-word">覆杯</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/snap.webp">看实录</a></small></span></div></td><td>闭萼 · 花萼张开（5 点，缠足）。贴进方框中心或远离。吞露 · 张口探舌（6 点，汲取）。离开脚下的圆斑。</td><td>贴近花心骗咬，错开吞露让花萼自伤，半血反咬更快。西台可取<strong>露心杯</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">藤口 ·</span> <span class="raid-word">覆杯</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/snap.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-snap-step" aria-label="逐帧查看藤口 · 覆杯">逐帧</a></small></span></div></td><td>闭萼 · 花萼张开（5 点，缠足）。贴进方框中心或远离。吞露 · 张口探舌（6 点，汲取）。离开脚下的圆斑。</td><td>贴近花心骗咬，错开吞露让花萼自伤，半血反咬更快。西台可取<strong>露心杯</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>双生花环</strong>。</p>
@@ -424,17 +426,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-64px;top:-384px"
                 src="assets/images/atlas/raid-foes.png" alt="日蚀 · 陵王">
-            </span><span><span class="raid-word">日蚀 ·</span> <span class="raid-word">陵王</span><small>重甲推进 · <a class="wikilink raid-clip" href="assets/images/raid/pharaoh.webp">看实录</a></small></span></div></td><td>日蚀 · 颈盾展开（6 点，虚弱）。贴近两格内或退到七格外。日晷射线 · 颈盾收窄（6 点，显形）。向光带两侧闪开。</td><td>从侧后射击绕开盾面，蓄力时正面敞开，半血后盾面扩大。西台可取<strong>落日金面</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5 秒。打断 8 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">日蚀 ·</span> <span class="raid-word">陵王</span><small>重甲推进 · <a class="wikilink raid-clip" href="assets/images/raid/pharaoh.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-pharaoh-step" aria-label="逐帧查看日蚀 · 陵王">逐帧</a></small></span></div></td><td>日蚀 · 颈盾展开（6 点，虚弱）。贴近两格内或退到七格外。日晷射线 · 颈盾收窄（6 点，显形）。向光带两侧闪开。</td><td>从侧后射击绕开盾面，蓄力时正面敞开，半血后盾面扩大。西台可取<strong>落日金面</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5 秒。打断 8 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-128px;top:-576px"
                 src="assets/images/atlas/raid-foes.png" alt="赤砂 · 七节尾">
-            </span><span><span class="raid-word">赤砂 ·</span> <span class="raid-word">七节尾</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/stinger.webp">看实录</a></small></span></div></td><td>尾钉 · 尾针竖起（5 点，中毒）。沿斜角退出菱形。流沙 · 尾针侧摆（5 点，缠足）。贴进方框中心或远离。</td><td>斜出菱印让尾针扎地，再向内切，半血后回身布沙网。西台可取<strong>七节尾针</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.25 秒。打断 9 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">赤砂 ·</span> <span class="raid-word">七节尾</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/stinger.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-stinger-step" aria-label="逐帧查看赤砂 · 七节尾">逐帧</a></small></span></div></td><td>尾钉 · 尾针竖起（5 点，中毒）。沿斜角退出菱形。流沙 · 尾针侧摆（5 点，缠足）。贴进方框中心或远离。</td><td>斜出菱印让尾针扎地，再向内切，半血后回身布沙网。西台可取<strong>七节尾针</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.25 秒。打断 9 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-256px;top:-512px"
                 src="assets/images/atlas/raid-foes.png" alt="衔日 · 滚轮甲">
-            </span><span><span class="raid-word">衔日 ·</span> <span class="raid-word">滚轮甲</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/solstice.webp">看实录</a></small></span></div></td><td>金轮 · 车轮加速（5 点，击退）。向光带两侧闪开。日轮震 · 双轮外翻（5 点，挑空）。退到四格圆环外。</td><td>引金轮撞石柱，没撞停就跳过震地，半血后冲得更远。西台可取<strong>衔日轮</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 4.75 秒。打断 11 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">衔日 ·</span> <span class="raid-word">滚轮甲</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/solstice.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-solstice-step" aria-label="逐帧查看衔日 · 滚轮甲">逐帧</a></small></span></div></td><td>金轮 · 车轮加速（5 点，击退）。向光带两侧闪开。日轮震 · 双轮外翻（5 点，挑空）。退到四格圆环外。</td><td>引金轮撞石柱，没撞停就跳过震地，半血后冲得更远。西台可取<strong>衔日轮</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 4.75 秒。打断 11 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>对翼圣甲虫</strong>。</p>
@@ -493,17 +495,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-384px;top:-384px"
                 src="assets/images/atlas/raid-foes.png" alt="潮汐 · 螺后">
-            </span><span><span class="raid-word">潮汐 ·</span> <span class="raid-word">螺后</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/regent.webp">看实录</a></small></span></div></td><td>离岸回流 · 触须摆开（5 点，牵引）。避开双道，走中线。怒涛 · 触须内卷（5 点，击退）。贴近两格内或退到七格外。</td><td>潜行借回流进内圈，也能沿中线退开，半血后环浪更急。西台可取<strong>无声海螺</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">潮汐 ·</span> <span class="raid-word">螺后</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/regent.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-regent-step" aria-label="逐帧查看潮汐 · 螺后">逐帧</a></small></span></div></td><td>离岸回流 · 触须摆开（5 点，牵引）。避开双道，走中线。怒涛 · 触须内卷（5 点，击退）。贴近两格内或退到七格外。</td><td>潜行借回流进内圈，也能沿中线退开，半血后环浪更急。西台可取<strong>无声海螺</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.75 秒。打断 10 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-64px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="深渊 · 提饵鱼">
-            </span><span><span class="raid-word">深渊 ·</span> <span class="raid-word">提饵鱼</span><small>拉开距离 · <a class="wikilink raid-clip" href="assets/images/raid/angler.webp">看实录</a></small></span></div></td><td>幽光饵 · 饵灯高悬（4 点，显形）。离开脚下的圆斑。扯线 · 饵灯前探（5 点，牵引）。避开锤头和中线。</td><td>饵灯熄灭前背身断线，若被扯住，落地蹲稳抵消拉扯，半血后扯线更快。西台可取<strong>深海提灯</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.75 秒。打断 9 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">深渊 ·</span> <span class="raid-word">提饵鱼</span><small>拉开距离 · <a class="wikilink raid-clip" href="assets/images/raid/angler.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-angler-step" aria-label="逐帧查看深渊 · 提饵鱼">逐帧</a></small></span></div></td><td>幽光饵 · 饵灯高悬（4 点，显形）。离开脚下的圆斑。扯线 · 饵灯前探（5 点，牵引）。避开锤头和中线。</td><td>饵灯熄灭前背身断线，若被扯住，落地蹲稳抵消拉扯，半血后扯线更快。西台可取<strong>深海提灯</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.75 秒。打断 9 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-0px;top:-640px"
                 src="assets/images/atlas/raid-foes.png" alt="珊瑚 · 负城龟">
-            </span><span><span class="raid-word">珊瑚 ·</span> <span class="raid-word">负城龟</span><small>重甲推进 · <a class="wikilink raid-clip" href="assets/images/raid/turtle.webp">看实录</a></small></span></div></td><td>城垒 · 缩头沉壳（5 点，击退）。贴进方框中心或远离。崩潮 · 昂首张足（5 点，挑空）。向东西或南北离开斜叉。</td><td>贴壳躲开城墙，再沿正方向避开崩潮，半血后斜波提早。西台可取<strong>掌上礁城</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6.25 秒。打断 11 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">珊瑚 ·</span> <span class="raid-word">负城龟</span><small>重甲推进 · <a class="wikilink raid-clip" href="assets/images/raid/turtle.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-turtle-step" aria-label="逐帧查看珊瑚 · 负城龟">逐帧</a></small></span></div></td><td>城垒 · 缩头沉壳（5 点，击退）。贴进方框中心或远离。崩潮 · 昂首张足（5 点，挑空）。向东西或南北离开斜叉。</td><td>贴壳躲开城墙，再沿正方向避开崩潮，半血后斜波提早。西台可取<strong>掌上礁城</strong>。</td><td>60 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 6.25 秒。打断 11 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>双音风铃</strong>。</p>
@@ -562,17 +564,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-384px;top:-640px"
                 src="assets/images/atlas/raid-foes.png" alt="末夜 · 灯判">
-            </span><span><span class="raid-word">末夜 ·</span> <span class="raid-word">灯判</span><small>快速接近 · <a class="wikilink raid-clip" href="assets/images/raid/watchman.webp">看实录</a></small></span></div></td><td>十字灯阵 · 提起灯笼（5 点，显形）。离开十字亮线，走斜角。落樱斩 · 压灯挥翼（6 点，虚弱）。绕到施法者背后。</td><td>躲墙后半秒断追缉，被灯阵锁定时也可用诱饵。西台可取<strong>归人灯</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 4.5 秒。打断 7 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">末夜 ·</span> <span class="raid-word">灯判</span><small>快速接近 · <a class="wikilink raid-clip" href="assets/images/raid/watchman.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-watchman-step" aria-label="逐帧查看末夜 · 灯判">逐帧</a></small></span></div></td><td>十字灯阵 · 提起灯笼（5 点，显形）。离开十字亮线，走斜角。落樱斩 · 压灯挥翼（6 点，虚弱）。绕到施法者背后。</td><td>躲墙后半秒断追缉，被灯阵锁定时也可用诱饵。西台可取<strong>归人灯</strong>。</td><td>54 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 4.5 秒。打断 7 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-640px"
                 src="assets/images/atlas/raid-foes.png" alt="纸火 · 三尾狐">
-            </span><span><span class="raid-word">纸火 ·</span> <span class="raid-word">三尾狐</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/vixen.webp">看实录</a></small></span></div></td><td>狐灯 · 尾穗竖起（4 点，显形）。横移两格离开长斑。返影 · 转头摆尾（5 点，点燃）。向东西或南北离开斜叉。</td><td>沿直线离开旧影，记住狐灯落点，半血后返影加快。西台可取<strong>三尾纸扇</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.25 秒。打断 8 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">纸火 ·</span> <span class="raid-word">三尾狐</span><small>横移换位 · <a class="wikilink raid-clip" href="assets/images/raid/vixen.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-vixen-step" aria-label="逐帧查看纸火 · 三尾狐">逐帧</a></small></span></div></td><td>狐灯 · 尾穗竖起（4 点，显形）。横移两格离开长斑。返影 · 转头摆尾（5 点，点燃）。向东西或南北离开斜叉。</td><td>沿直线离开旧影，记住狐灯落点，半血后返影加快。西台可取<strong>三尾纸扇</strong>。</td><td>52 点生命，每多一人加 9 点。蓄力 2.25 秒，常规间隔 5.25 秒。打断 8 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-320px;top:-576px"
                 src="assets/images/atlas/raid-foes.png" alt="花鼓 · 雷蛙">
-            </span><span><span class="raid-word">花鼓 ·</span> <span class="raid-word">雷蛙</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/taiko.webp">看实录</a></small></span></div></td><td>低鼓 · 单槌高举（5 点，击退）。退到四格圆环外。花鼓阵 · 双槌齐举（5 点，挑空）。走三道爪痕之间。</td><td>低鼓起跳，花鼓蹲稳，第二拍前记得落地，半血后两拍相连。西台可取<strong>青雷鼓槌</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.25 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">花鼓 ·</span> <span class="raid-word">雷蛙</span><small>缓步逼近 · <a class="wikilink raid-clip" href="assets/images/raid/taiko.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-taiko-step" aria-label="逐帧查看花鼓 · 雷蛙">逐帧</a></small></span></div></td><td>低鼓 · 单槌高举（5 点，击退）。退到四格圆环外。花鼓阵 · 双槌齐举（5 点，挑空）。走三道爪痕之间。</td><td>低鼓起跳，花鼓蹲稳，第二拍前记得落地，半血后两拍相连。西台可取<strong>青雷鼓槌</strong>。</td><td>58 点生命，每多一人加 9 点。蓄力 2.75 秒，常规间隔 5.25 秒。打断 10 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>并蒂花帖</strong>。</p>
@@ -631,17 +633,17 @@
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-192px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="万卷 · 司辰">
-            </span><span><span class="raid-word">万卷 ·</span> <span class="raid-word">司辰</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/archivist.webp">看实录</a></small></span></div></td><td>星轨偏折 · 双页张开（5 点，迟缓）。避开双道，走中线。折页 · 翻页合拢（5 点，汲取）。离开十字亮线，走斜角。</td><td>先对齐一轴再斜出，折页十字落在旧位，贴近引反噬。西台可取<strong>第零页</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 6 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">万卷 ·</span> <span class="raid-word">司辰</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/archivist.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-archivist-step" aria-label="逐帧查看万卷 · 司辰">逐帧</a></small></span></div></td><td>星轨偏折 · 双页张开（5 点，迟缓）。避开双道，走中线。折页 · 翻页合拢（5 点，汲取）。离开十字亮线，走斜角。</td><td>先对齐一轴再斜出，折页十字落在旧位，贴近引反噬。西台可取<strong>第零页</strong>。</td><td>56 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 6 秒。打断 10 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-448px;top:-320px"
                 src="assets/images/atlas/raid-foes.png" alt="残卷 · 墨螅">
-            </span><span><span class="raid-word">残卷 ·</span> <span class="raid-word">墨螅</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/palimpsest.webp">看实录</a></small></span></div></td><td>浸墨 · 卷轴外展（4 点，迟缓）。离开十字亮线，走斜角。誊写 · 卷轴内收（6 点，汲取）。沿斜角退出菱形。</td><td>离开墨池后诱它誊写，贴身让它被墨印反噬，半血后墨池留得更久。西台可取<strong>不涸墨胆</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.5 秒。打断 9 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">残卷 ·</span> <span class="raid-word">墨螅</span><small>直接追击 · <a class="wikilink raid-clip" href="assets/images/raid/palimpsest.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-palimpsest-step" aria-label="逐帧查看残卷 · 墨螅">逐帧</a></small></span></div></td><td>浸墨 · 卷轴外展（4 点，迟缓）。离开十字亮线，走斜角。誊写 · 卷轴内收（6 点，汲取）。沿斜角退出菱形。</td><td>离开墨池后诱它誊写，贴身让它被墨印反噬，半血后墨池留得更久。西台可取<strong>不涸墨胆</strong>。</td><td>55 点生命，每多一人加 9 点。蓄力 2.5 秒，常规间隔 5.5 秒。打断 9 点，每多一人加 2 点。</td></tr>
 <tr><td class="raid-name"><div class="raid-label foes">
             <span class="raid-tile" style="width:64px;height:64px">
               <img loading="lazy" decoding="async" width="512" height="704" style="left:-256px;top:-0px"
                 src="assets/images/atlas/raid-foes.png" alt="天枢 · 刻度鲸">
-            </span><span><span class="raid-word">天枢 ·</span> <span class="raid-word">刻度鲸</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/astrolabe.webp">看实录</a></small></span></div></td><td>星尺 · 鳍面齐平（5 点，击退）。走三道爪痕之间。转轴 · 星环侧转（5 点，虚弱）。避开双道，走中线。</td><td>三线后小心垂直双线，走到双线之间，半血后转轴更快。西台可取<strong>黄道鲸骨</strong>。</td><td>59 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
+            </span><span><span class="raid-word">天枢 ·</span> <span class="raid-word">刻度鲸</span><small>绕圈施压 · <a class="wikilink raid-clip" href="assets/images/raid/astrolabe.webp">看实录</a> <a class="film-jump" href="raid-film.html#raid-film-astrolabe-step" aria-label="逐帧查看天枢 · 刻度鲸">逐帧</a></small></span></div></td><td>星尺 · 鳍面齐平（5 点，击退）。走三道爪痕之间。转轴 · 星环侧转（5 点，虚弱）。避开双道，走中线。</td><td>三线后小心垂直双线，走到双线之间，半血后转轴更快。西台可取<strong>黄道鲸骨</strong>。</td><td>59 点生命，每多一人加 9 点。蓄力 3 秒，常规间隔 5.5 秒。打断 10 点，每多一人加 2 点。</td></tr>
 </tbody>
 </table></div></section>
 <p>击败本局两名精英后，东台可取<strong>双筒目镜</strong>。</p>
@@ -710,7 +712,7 @@
     </div>
 </section>
         </div><!-- end prose -->
-        <footer class="pager"><a href="raid-items.html#raid-items"><small>上一篇</small>搜打撤物品图鉴</a><a href="raid-records.html#raid-records"><small>下一篇</small>地图与首领实录</a></footer>
+        <footer class="pager"><a href="raid-items.html#raid-items"><small>上一篇</small>搜打撤物品图鉴</a><a href="raid-film.html#raid-film"><small>下一篇</small>战斗实录</a></footer>
       </article>
       <nav class="toc" id="toc-raid-foes" aria-label="本页目录"><strong>本页目录</strong><a href="#raid-foes-read">先看它在做什么</a><a href="#raid-foes-depot">分拣中心</a><a href="#raid-foes-frost">霜港冷库</a><a href="#raid-foes-forge">熔芯铸造厂</a><a href="#raid-foes-grove">雨冠遗庭</a><a href="#raid-foes-dune">余晖王陵</a><a href="#raid-foes-reef">镜潮环宫</a><a href="#raid-foes-bloom">绯灯古镇</a><a href="#raid-foes-archive">星轨书库</a><a href="#raid-foes-screens">游戏实拍</a><a class="to-top" href="#raid-foes">↑ 回到顶部</a></nav>
     </div>

@@ -149,6 +149,7 @@ public final class DeliveryService {
             prototype =
                     cn.contribution.shop.ItemStackSpec.parse(
                             server.registryAccess(), delivery.itemId());
+            cn.contribution.items.FunItems.localizeDelivery(prototype);
             if (prototype.isEmpty() || prototype.getMaxStackSize() <= 0)
                 throw new IllegalArgumentException("Empty delivery");
         } catch (Exception invalid) {

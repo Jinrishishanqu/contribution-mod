@@ -44,6 +44,25 @@ final class RaidMotionChecks {
     }
 
     static void verify() {
+        var heights = new java.util.TreeSet<Double>();
+        for (int i = 0; i < 3; i++) {
+            heights.add(RaidWarning.height(79.02, true, i));
+            heights.add(RaidWarning.height(79.02, false, i));
+        }
+        if (heights.size() != 6
+                || heights.first() <= 79
+                || heights.last() >= 79.08
+                || RaidWarning.height(79, true, 2) >= RaidWarning.height(79, false, 0))
+            throw new AssertionError("Coincident ground markers");
+        for (int i = 0; i < 7; i++) {
+            float delta = RaidMotion.panelOffset(i);
+            if (Math.abs(delta) > .1875f || (i == 0 && delta != 0))
+                throw new AssertionError("Off-grid rig");
+            for (int j = 0; j < i; j++) {
+                if (Math.abs(delta - RaidMotion.panelOffset(j)) < .0625f)
+                    throw new AssertionError("Joint depth");
+            }
+        }
         int hinges = 0, sequences = 0;
         for (var enemy : RaidThreat.values()) {
             if (enemy.boss()

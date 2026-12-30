@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -113,6 +114,7 @@
 
           <section class="wiki-section" id="landmarks-查找">
 <h2>按物资、名称或编号找设施</h2>
+<p>输入 <code>/ct facility</code> 或 <code>/facility</code>，按编号、完整名称、类型和状态选择设施。选装客户端在名称下显示服号、维度和坐标。原版客户端把鼠标放到设施上即可查看位置。</p>
 <p>要取海晶灯，在首页搜“海晶灯”，或打开「物资导航」输入 <code>/facility lookup 海晶灯</code>。手持物品时点「主手物品」或输入 <code>/facility held</code>。主手物品和完整 ID 只查完整词条。用主手查石头时，红石粉和圆石不会混进来。想扩大范围，可以点「查相关物资」或输入一部分名称。点击结果进入手册，核对服号、维度和参观状态，再复制取货点。</p>
 <p>文字检索先列完整词条，再列部分匹配。相同精度下按主产物、副产物、仓储、别名排序，原料不参与。核实时间表示上一次人工核对，库存与机器状态以现场为准。设施改坐标、换维度或换服后，旧点位会暂停复制。编辑人打开手册「位置」核对并保存后恢复。取货仓库没搬时可原样确认。</p>
 <div class="table-wrap"><table class="wikitable">

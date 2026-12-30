@@ -9,7 +9,7 @@
       "blocks": [
         {
           "type": "p",
-          "text": "想先看看地图和怪物，可以打开[首领实录](page:raid-records)、[敌人图鉴](page:raid-foes)或[物资图鉴](page:raid-items)。自己搭服请看[开服指南和配置模板](page:raid-server)。"
+          "text": "想先看看地图和怪物，可以打开[战斗实录](page:raid-film)、[地图与实测记录](page:raid-records)、[敌人图鉴](page:raid-foes)或[物资图鉴](page:raid-items)。自己搭服请看[开服指南和配置模板](page:raid-server)。"
         },
         {
           "type": "p",

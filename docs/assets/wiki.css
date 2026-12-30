@@ -382,3 +382,92 @@ pre .copy { color:var(--accent) }
 .raid-clip:before { content:"▶ "; font-size:.78em }
 .prose .template { margin:20px 0 4px; font-weight:600; overflow-wrap:anywhere }
 .prose .template + pre { margin-top:0 }
+
+/* Battle recordings share the wiki palette, sidebar and search. */
+.film-jump { display:inline-block; white-space:nowrap; margin-left:3px; font-size:13px; font-weight:600;
+    padding:0 6px; color:var(--accent); background:var(--tint); border-radius:5px }
+#raid-film .reading { display:block; margin-top:25px }
+#raid-film .toc { display:none }
+#raid-film .article { position:relative }
+#raid-film .facts { position:absolute; right:0; top:35px; gap:22px; box-shadow:none;
+    border:0; background:none; padding:0; line-height:1.5; text-align:right }
+#raid-film .facts div { flex:none }
+#raid-film .facts dt { margin:0 }
+#raid-film .lead { font-size:15px; margin-bottom:14px }
+.film { font-size:15px; line-height:1.68 }
+.film-maps,.film-picks,.film-stats { display:grid; gap:8px }
+.film-maps { grid-template-columns:repeat(8,1fr); border-bottom:1px solid var(--line) }
+.film-maps a { text-align:center; color:var(--muted); font-weight:600; padding:9px 0;
+    border-bottom:3px solid transparent; margin-bottom:-1px }
+.film-maps a[aria-current],.film-maps a:hover { color:var(--accent); border-color:currentColor; text-decoration:none }
+.film-picks { grid-template-columns:repeat(3,minmax(0,1fr)); margin:16px 0 }
+.film-picks a,.film-profiles,.film-watch { background:var(--panel); border:1px solid var(--line);
+    box-shadow:var(--shadow); border-radius:12px }
+.film-picks a { display:flex; align-items:center; gap:12px; color:var(--ink); font-weight:650;
+    line-height:1.48; padding:8px 14px }
+.film-face { flex:none; width:48px; height:48px; image-rendering:pixelated; background-repeat:no-repeat }
+.film-picks small { font-size:13px; display:block; color:var(--muted); font-weight:400 }
+.film-picks a[aria-current],.film-picks a:hover { background:var(--tint); border-color:var(--accent);
+    color:var(--deep); text-decoration:none }
+.film-watch { display:none; min-width:0; overflow:hidden }
+.interactive .film-watch { display:block }
+.interactive .film-profiles .film-take { display:none }
+/* Fragment positioning runs after deferred scripts on first load. Keep the
+   map controls in view on deep links, even when the target is the stats row. */
+.interactive .film-profiles :is(.wiki-section,.film-stats) { scroll-margin-top:100vh }
+.interactive .film-deck { display:grid; grid-template-columns:minmax(0,1fr) max(32%,292px);
+    align-items:start; gap:18px }
+.interactive .film-wide .film-deck { grid-template-columns:1fr }
+.film-view { position:relative; background:#101917; overflow:hidden }
+.film-view img { position:absolute; top:0; left:0; width:100%; max-width:none; height:auto; display:block }
+.film-view [role=status] { position:absolute; inset:0; display:grid; place-items:center;
+    padding:20px; color:#f0f8f2; font-size:14px }
+.film-controls,.film-seek,.film-timing,.film-trace { display:flex; align-items:center; gap:8px }
+.film-controls,.film-seek { padding:12px 14px; border-bottom:1px solid var(--line); font-size:14px }
+.film-controls button,.film-seek button { padding:5px 10px; border:1px solid var(--line); color:var(--ink);
+    background:var(--panel); border-radius:7px; font-weight:600; white-space:nowrap }
+.film-controls button:hover,.film-seek button:enabled:hover { background:var(--tint); border-color:var(--accent) }
+.film-controls [data-toggle] { color:#fff; background:#166747; border-color:#166747 }
+.film-controls [data-toggle]:hover { background:#10553b }
+.film-number,.film-seek output,.film-timing { font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted) }
+.film-number { margin-left:auto; white-space:nowrap }
+.film-seek { background:var(--quiet) }
+.film-seek input { flex:1; min-width:60px; accent-color:var(--accent); cursor:pointer }
+.film-seek output { text-align:right; min-width:121px; color:var(--deep); white-space:nowrap }
+.film-seek button:disabled { opacity:.45; cursor:default }
+.film-take { padding:13px 16px 15px }
+.film-timing { justify-content:space-between; flex-wrap:wrap }
+.film-trace { margin:10px 0; flex-wrap:wrap; color:var(--muted); font-size:13px }
+.film-trace span { color:var(--warm); background:var(--sand); padding:4px 9px; border-radius:6px; font-weight:600 }
+.film-trace span:last-child { color:var(--accent); background:var(--tint) }
+.film-trace i { font-style:normal }
+.film-take p,.prose .film-foot { color:var(--muted); margin:0; font-size:13px }
+.prose .film-foot { margin:14px 0 22px }
+.film-profiles { padding:18px 20px; min-width:0; font-size:14px }
+.interactive .film-profiles .wiki-section { margin:0; padding:0; border:none }
+.film-profiles h2 { margin:0; font-size:21px }
+.film-context { font-size:13px; color:var(--muted); margin-top:4px }
+.film-stats { grid-template-columns:repeat(3,1fr); margin:14px 0; padding:10px 0;
+    border-block:1px solid var(--line); color:var(--muted); font-size:12px }
+.film-stats dd { color:var(--ink); font-size:18px; font-weight:650; line-height:1.4; white-space:nowrap }
+.film-profiles h3 { margin:14px 0 4px; font-size:15px; color:var(--deep) }
+.film-profiles p { margin:6px 0 0 }
+.film-profiles .film-tip { padding:9px 12px; border-radius:7px; color:var(--deep); background:var(--tint) }
+@media(max-width:1199px) {
+    .film-controls,.film-seek { padding:10px; gap:6px; font-size:13px }
+    .film-controls button,.film-seek button { padding:5px 8px }
+    .film-profiles { padding:15px }
+    .interactive .film-deck { gap:12px }
+}
+@media(max-width:860px) {
+    .interactive .film-deck { grid-template-columns:1fr }
+    .film-maps { grid-template-columns:repeat(4,1fr) }
+    .film-picks a { padding:6px; gap:6px }
+}
+@media(max-width:640px) {
+    #raid-film .facts { position:static; text-align:left; justify-content:space-between; gap:6px; margin-bottom:8px }
+    .film-picks a { flex-direction:column; text-align:center; font-size:13px }
+    .film-picks small { font-size:12px }
+    .film-controls,.film-seek { flex-wrap:wrap }
+    .film-number { margin-inline:auto }
+}

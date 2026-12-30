@@ -46,7 +46,21 @@ export function equipment({model,texture,equip,link,report,atlas}) {
     icons.set(key,sprite);
   };
   const write=(key,icon,parent,animated=false)=>{
-    model(key,{parent:'minecraft:item/'+parent,textures:{layer0:ref(key).model}});
+    const item={parent:'minecraft:item/'+parent,textures:{layer0:ref(key).model}};
+    if(key==='anchor'){
+      // The anchor sits upright in the inventory. Rotate the flukes out, leaving
+      // the eye at the hand. Head direction matches a diagonal handheld tool.
+      const grip=(side,angle,translation,scale)=>({
+        rotation:[0,side*-90,side*angle],translation,scale:[scale,scale,scale]
+      });
+      item.display={
+        thirdperson_righthand:grip(1,-170,[0,3.5,.5],.8),
+        thirdperson_lefthand:grip(-1,-170,[0,3.5,.5],.8),
+        firstperson_righthand:grip(1,160,[1.13,3,1.13],.64),
+        firstperson_lefthand:grip(-1,160,[1.13,3,1.13],.64)
+      };
+    }
+    model(key,item);
     texture(key,picture(icon,animated),animated);
   };
   for(const [key,[,theme,,tile]] of Object.entries(sprites))

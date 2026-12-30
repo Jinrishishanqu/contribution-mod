@@ -11,6 +11,7 @@ export const sentinels={
     rings(disk,0,9,-6,4,'k',1);
     disk.face(-2,12,-6,'.qpq. ppqpp pqqqp ppqpp .qpq.');
     pair('ORBIT',5,8,0,(b,p,s)=>{
+      b.orient('z',45*b.side);
       p(7,7,-2,3,4,4,'j');s(8,3,-1,1,12,2,'p');s(5,8,-1,7,1,2,'k');
     });
   },
@@ -25,6 +26,7 @@ export const sentinels={
     rings(bezel,0,8,-6,4,'C',1);
     for(const d of [-1,1])bezel.box(d*4,8,-6,1,1,1,'q').box(0,8+d*4,-6,1,1,1,'D');
     pair('HOOD',4,8,0,(b,p,s)=>{
+      b.orient('z',22.5*b.side);
       p(4,5,-4,2,7,5,'C');p(6,6,-4,3,5,4,'D');p(8,7,-4,3,3,3,'C');
       p(10,8,-4,2,1,2,'p');p(5,6,-7,1,5,4,'B');
       s(3,6,-7,2,5,1,'D');s(3,8,-7,4,1,1,'2');
@@ -57,6 +59,7 @@ export const sentinels={
     rings(meridian,0,9,0,7,'C',1);
     meridian.panel(-1,15,-1,2,2,2,'k').panel(-1,2,-1,2,2,2,'j');
     pair('ORBIT',3,9,0,(b,p,s)=>{
+      b.orient('z',22.5);
       p(3,8,-1,7,1,2,'D');p(8,7,-2,3,3,4,'k');s(9,8,-2,2,1,4,'p');
     });
   },
@@ -68,6 +71,7 @@ export const sentinels={
     bone('VISOR',0,12,3).panel(-6,12,-5,12,2,10,'C')
       .panel(-2,14,-2,4,3,4,'h').panel(-1,16,-1,2,2,2,'p');
     pair('VENT',5,9,0,(b,p,s)=>{
+      b.orient('z',-22.5*b.side);
       p(5,7,-2,4,3,4,'C');p(8,5,-2,2,7,4,'B');p(6,11,-2,4,2,4,'C');
       p(7,12,-1,2,3,2,'h');s(7,14,-1,2,1,2,'p');
     });
@@ -122,6 +126,7 @@ export const sentinels={
     for(let i=0;i<5;i++)shell.panel(-6+i,5+i*3,-3+i,12-i*2,4,10-i*2,i%2?'k':'3');
     shell.panel(-1,16,2,2,4,2,'p');
     pair('TENDRIL',4,4,-2,(b,p,s)=>{
+      b.orient('x',-22.5);
       p(4,2,-6,3,4,5,'3');p(6,4,-7,2,5,2,'C');s(6,8,-7,2,1,2,'q');
     });
   },
@@ -153,6 +158,7 @@ export const sentinels={
       .sym(5,9,0,2,4,3,'C').sym(6,12,1,1,3,2,'p');
     for(const x of [-3,0,3]) shell.box(x,8,-2,1,5,1,'p');
     pair('PINCER',4,4,-2,(b,p,s)=>{
+      b.orient('x',22.5);
       p(4,2,-6,3,4,5,'3');p(5,2,-10,4,5,5,'C');p(4,5,-11,2,4,3,'D');
       p(7,5,-12,2,3,4,'k');s(6,4,-10,1,2,1,'p');
     });

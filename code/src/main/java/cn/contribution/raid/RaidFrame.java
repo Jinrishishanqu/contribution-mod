@@ -1,6 +1,5 @@
 package cn.contribution.raid;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,20 +34,24 @@ public record RaidFrame(UUID token, String title, String note, String balance, L
                     || name.length() > 72
                     || caption.length() > 156
                     || lines.size() > 10
-                    || lines.stream().anyMatch(s -> s.length() > 256))
-                throw new IllegalArgumentException("Invalid raid card");
+                    || tone == null) throw new IllegalArgumentException("Invalid raid card");
+            for (String line : lines)
+                if (line.length() > 256) throw new IllegalArgumentException("Invalid raid tooltip");
         }
     }
 
     public RaidFrame {
         cells = List.copyOf(cells);
-        var used = new HashSet<Integer>();
+        long used = 0;
         if (token == null
                 || cells.size() > 54
                 || title.length() > 64
                 || balance.length() > 100
-                || note.length() > 256
-                || cells.stream().anyMatch(c -> !used.add(c.slot())))
-            throw new IllegalArgumentException("Invalid raid page");
+                || note.length() > 256) throw new IllegalArgumentException("Invalid raid page");
+        for (Cell cell : cells) {
+            long bit = 1L << cell.slot();
+            if ((used & bit) != 0) throw new IllegalArgumentException("Duplicate raid slot");
+            used |= bit;
+        }
     }
 }

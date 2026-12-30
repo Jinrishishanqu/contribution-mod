@@ -33,14 +33,18 @@ final class StockSectorScreen extends Screen {
     private final List<FormattedCharSequence> noticeLines = new ArrayList<>();
     private int page, noticeRows, pages;
     private StockNavigation.Controls controls;
+    private final boolean noticesOnly;
     private boolean notices;
 
     StockSectorScreen(
             Screen parent,
             StockView.Market market,
             List<StockView.News> news,
+            boolean noticesOnly,
             Consumer<String> select) {
-        super(Component.literal("经营简报"));
+        super(Component.literal(noticesOnly ? "市场公告与交易规则" : "经营简报"));
+        this.noticesOnly = noticesOnly;
+        this.notices = noticesOnly;
         companies = market.listings().stream().filter(row -> row.report() != null).toList();
         report = !companies.isEmpty();
         stamp = report ? StockBriefing.hour(companies.getFirst().report().hour()) : "";
@@ -194,7 +198,7 @@ final class StockSectorScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (notices) {
+        if (notices && !noticesOnly) {
             notices = false;
             rebuildWidgets();
             return;

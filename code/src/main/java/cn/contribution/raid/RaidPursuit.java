@@ -1,8 +1,9 @@
 package cn.contribution.raid;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -142,8 +143,7 @@ final class RaidPursuit {
             mob.setYBodyRot(yaw);
             mob.setYHeadRot(yaw);
             mob.setCustomName(
-                    Component.literal(foe.title + " · " + warning())
-                            .withStyle(ChatFormatting.GOLD));
+                    DisplayText.of(foe.title + " · " + warning()).withStyle(ChatFormatting.GOLD));
             game.engine.level.playSound(
                     null,
                     mob.blockPosition(),

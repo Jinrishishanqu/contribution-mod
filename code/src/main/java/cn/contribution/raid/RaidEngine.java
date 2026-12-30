@@ -9,10 +9,10 @@ import cn.contribution.raid.world.RaidGround;
 import cn.contribution.raid.world.RaidLayout;
 import cn.contribution.raid.world.RaidLayout.Spot;
 import cn.contribution.raid.world.RaidLayout.Theme;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -104,13 +104,13 @@ public final class RaidEngine implements AutoCloseable {
 
     static void tell(ServerPlayer p, String text) {
         p.sendSystemMessage(
-                Component.literal("〔行动〕")
+                DisplayText.of("〔行动〕")
                         .withStyle(ChatFormatting.GOLD)
-                        .append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
+                        .append(DisplayText.of(text).withStyle(ChatFormatting.WHITE)));
     }
 
     static void overlay(ServerPlayer p, String text) {
-        p.sendOverlayMessage(Component.literal(text).withStyle(ChatFormatting.AQUA));
+        p.sendOverlayMessage(DisplayText.of(text).withStyle(ChatFormatting.AQUA));
     }
 
     static void move(ServerPlayer p, RaidEngine engine, BlockPos pos, float yaw) {

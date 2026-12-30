@@ -1,9 +1,10 @@
 package cn.contribution.raid;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
@@ -34,13 +35,12 @@ final class RaidGear {
         ItemStack stack = icon(terminal ? "paper" : icon);
         if (terminal) stack.set(DataComponents.ITEM_MODEL, Identifier.withDefaultNamespace(icon));
         RaidArt.issue(stack, key);
-        stack.set(
-                DataComponents.ITEM_NAME, Component.literal(label).withStyle(ChatFormatting.GOLD));
+        stack.set(DataComponents.ITEM_NAME, DisplayText.of(label).withStyle(ChatFormatting.GOLD));
         stack.set(
                 DataComponents.LORE,
                 new ItemLore(
                         java.util.List.of(
-                                Component.literal(help)
+                                DisplayText.of(help)
                                         .withStyle(ChatFormatting.AQUA)
                                         .withStyle(s -> s.withItalic(false)))));
         if (stack.isDamageableItem()) stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);

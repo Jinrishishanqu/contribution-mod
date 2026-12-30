@@ -19,6 +19,18 @@ public final class TelemetryChecks {
     private TelemetryChecks() {}
 
     public static void main(String[] args) throws Exception {
+        var times = new TickTimes();
+        for (int i = 0; i < 19; i++) times.record(50_000_000L);
+        times.record(1_500_001_010L);
+        if (times.p95UpperMicros() != 50_000)
+            throw new AssertionError("p95 rank at a bucket boundary");
+        times.record(1_000_000_001L);
+        if (times.p95UpperMicros() != 1_500_002)
+            throw new AssertionError("overflow bucket upper bound");
+        times.clear();
+        if (times.p95UpperMicros() != 0) throw new AssertionError("histogram reset");
+        times.record(1001);
+        if (times.p95UpperMicros() != 2) throw new AssertionError("partial window rounds up");
         Path root = Files.createTempDirectory(Path.of("build"), "feedback-");
         var server = root.resolve("server");
         UUID player = UUID.randomUUID();

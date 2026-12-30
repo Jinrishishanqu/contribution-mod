@@ -286,18 +286,28 @@ public final class RaidLayout {
     // Palette zero means air. Eight bits keep even the largest four arenas bounded.
     private final byte[] blocks;
     private static final int HALF = FieldPlan.MAX_RADIUS >> 4, SPAN = HALF * 2 + 1;
-    private final boolean[] roofs = new boolean[SPAN * SPAN];
+    // One conservative bit per planned Y layer in each 16x16 chunk. Clearing a block
+    // never clears a bit: it may add a scan, but cannot hide another planned block.
+    private final int[] layers = new int[SPAN * SPAN];
 
     public boolean isHub() {
         return radiusX == 16;
     }
 
-    boolean hasRoof(int x, int z) {
-        return roofs[(z + HALF) * SPAN + x + HALF];
+    int layers(int chunkX, int chunkZ) {
+        return layers[(chunkZ + HALF) * SPAN + chunkX + HALF];
     }
 
-    private void markRoof(int x, int z) {
-        roofs[(((z + 8) >> 4) + HALF) * SPAN + ((x + 8) >> 4) + HALF] = true;
+    private void markLayer(int x, int y, int z) {
+        layers[(((z + 8) >> 4) + HALF) * SPAN + ((x + 8) >> 4) + HALF] |= 1 << y;
+    }
+
+    int materialCode(int x, int y, int z) {
+        return Byte.toUnsignedInt(blocks[offset(x, y, z)]);
+    }
+
+    String materialName(int code) {
+        return palette[code];
     }
 
     private final Map<String, Byte> codes = new HashMap<>();
@@ -501,7 +511,7 @@ public final class RaidLayout {
 
     void set(int x, int y, int z, String id) {
         blocks[offset(x, y, z)] = code(id);
-        if (y >= 16 && id != null) markRoof(x, z);
+        if (id != null) markLayer(x, y, z);
     }
 
     private byte code(String id) {
@@ -529,8 +539,8 @@ public final class RaidLayout {
                 int to = offset(anchor.x + 1 - LANDMARK_RADIUS, y, anchor.z + z);
                 for (int i = 0; i < src.width - 2; i++) {
                     blocks[to + i] = translate[Byte.toUnsignedInt(src.blocks[from + i])];
-                    if (y >= 16 && blocks[to + i] != 0)
-                        markRoof(anchor.x + 1 - LANDMARK_RADIUS + i, anchor.z + z);
+                    if (blocks[to + i] != 0)
+                        markLayer(anchor.x + 1 - LANDMARK_RADIUS + i, y, anchor.z + z);
                 }
             }
         }

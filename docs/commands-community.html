@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -175,7 +176,7 @@
 <p>管理员输入 <code>/chronicle admin new</code> 记录事件。修改已登记的事件可从详情进入编辑页。表单提交凭据与版本号由界面提供，不要复制其他人的确认命令。</p>
 </section>
 <section class="wiki-section" id="commands-community-命令路径"><h2>命令一览</h2>
-<p>共 172 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 180 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
 <article class="cmd" data-role="0" data-search="服务器大事记 /chronicle 玩家常用 · 打开服务器大事记。 玩家 /chronicle 按发生日期倒序浏览，显示北京时间。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/chronicle</code></h3>
@@ -367,6 +368,16 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
+<article class="cmd" data-role="0" data-search="服务器大事记 /contribution chronicle 玩家常用 · 打开服务器大事记。 玩家 /ct chronicle 原命令 /chronicle 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution chronicle</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开服务器大事记。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct chronicle</code></dd>
+<dt>使用说明</dt><dd>原命令 /chronicle 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" data-role="1" data-search="服务器大事记 /chronicle honor &lt;id&gt; 管理操作 · 将公开手记收录为特殊荣誉。 管理员模组端或控制台 /chronicle honor 12 填写现有手记编号。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/chronicle honor &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
@@ -456,6 +467,16 @@
 <dt>使用说明</dt><dd>由编辑页或详情页提供编号和版本。记录已变化时先刷新。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(0); revision: integer(0); token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="活动中心 /contribution event 玩家常用 · 浏览正在举行和可报名的服务器活动。 玩家 /ct event 原命令 /event 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution event</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 浏览正在举行和可报名的服务器活动。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct event</code></dd>
+<dt>使用说明</dt><dd>原命令 /event 的全部子命令和参数通用。</dd>
+</dl>
+
 </article>
 <article class="cmd" data-role="0" data-search="活动中心 /event 玩家常用 · 浏览正在举行和可报名的服务器活动。 玩家 /event 按北京时间排列。这里的签到需要到达活动现场，与每日签到分开。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/event</code></h3>
@@ -637,13 +658,33 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(1);</code></details>
 </article>
-<article class="cmd" data-role="0" data-search="设施管理 /facility 玩家常用 · 打开全服设施目录。 玩家 /facility 每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<article class="cmd" data-role="0" data-search="设施管理 /contribution facility 玩家常用 · 打开全服设施目录。 玩家 /ct facility 原命令 /facility 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution facility</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct facility</code></dd>
+<dt>使用说明</dt><dd>原命令 /facility 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /contribution landmark 玩家常用 · 打开全服设施目录。 玩家 /ct landmark 原命令 /landmark 的全部子命令和参数通用。新登记请用 /ct facility。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution landmark</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct landmark</code></dd>
+<dt>使用说明</dt><dd>原命令 /landmark 的全部子命令和参数通用。新登记请用 /ct facility。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="设施管理 /facility 玩家常用 · 打开全服设施目录。 玩家 /facility 每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/facility</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/facility</code></dd>
-<dt>使用说明</dt><dd>每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+<dt>使用说明</dt><dd>每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。</dd>
 </dl>
 
 </article>
@@ -1007,13 +1048,13 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
-<article class="cmd" data-role="2" data-search="设施管理 /landmark 兼容写法 · 打开全服设施目录。 玩家 /landmark 推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<article class="cmd" data-role="2" data-search="设施管理 /landmark 兼容写法 · 打开全服设施目录。 玩家 /landmark 推荐使用 /facility。每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/landmark</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>兼容写法 · 打开全服设施目录。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/landmark</code></dd>
-<dt>使用说明</dt><dd>推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。</dd>
 </dl>
 
 </article>
@@ -1216,6 +1257,16 @@
 <dt>使用说明</dt><dd>由界面提交。凭据绑定当前连接，限时十分钟且只可使用一次。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="服务器邮局 /contribution mail 玩家常用 · 打开个人收件箱。 玩家 /ct mail 原命令 /mail 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution mail</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开个人收件箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct mail</code></dd>
+<dt>使用说明</dt><dd>原命令 /mail 的全部子命令和参数通用。</dd>
+</dl>
+
 </article>
 <article class="cmd" data-role="0" data-search="服务器邮局 /mail 玩家常用 · 打开个人收件箱。 玩家 /mail 离线可收信，每页六封。点信件看全文，系统通知可跳转到相关页面。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/mail</code></h3>
@@ -1497,6 +1548,16 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
 </article>
+<article class="cmd" data-role="0" data-search="个人月报 /contribution monthly 玩家常用 · 打开本月个人报告。 玩家 /ct monthly 原命令 /monthly 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution monthly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开本月个人报告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct monthly</code></dd>
+<dt>使用说明</dt><dd>原命令 /monthly 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" data-role="0" data-search="个人月报 /monthly 玩家常用 · 打开本月个人报告。 玩家 /monthly 按签到时区统计。默认仅自己可见。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/monthly</code></h3>
 <dl class="cmd-facts">
@@ -1576,6 +1637,16 @@
 <dt>使用说明</dt><dd>月份格式 YYYY-MM，页码从 1 开始。分享撤销后旧链接也会重新检查。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; month: 单词（不能含空格）; page: integer(1, 3);</code></details>
+</article>
+<article class="cmd" data-role="0" data-search="个人主页 /contribution profile 玩家常用 · 打开自己的个人主页。 玩家 /ct profile 原命令 /profile 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution profile</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开自己的个人主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct profile</code></dd>
+<dt>使用说明</dt><dd>原命令 /profile 的全部子命令和参数通用。</dd>
+</dl>
+
 </article>
 <article class="cmd" data-role="0" data-search="个人主页 /profile 玩家常用 · 打开自己的个人主页。 玩家 /profile 可查看公开签名、佩戴称号、展柜小物、留言和个人统计。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/profile</code></h3>
@@ -1817,25 +1888,15 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
 </article>
-<article class="cmd" data-role="1" data-search="主页管理 /profile admin mute &lt;name&gt; 管理操作 · 暂停指定玩家的主页互动并清除签名。 管理员 /profile admin mute steve 限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。 name: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/profile admin mute &lt;name&gt;</code></h3>
+<article class="cmd" data-role="0" data-search="服务器周报 /contribution weekly 玩家常用 · 阅读最新一期周报。 玩家 /ct weekly 原命令 /weekly 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution weekly</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 暂停指定玩家的主页互动并清除签名。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/profile admin mute Steve</code></dd>
-<dt>使用说明</dt><dd>限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。</dd>
+<dt>功能</dt><dd>玩家常用 · 阅读最新一期周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct weekly</code></dd>
+<dt>使用说明</dt><dd>原命令 /weekly 的全部子命令和参数通用。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" data-role="1" data-search="主页管理 /profile admin unmute &lt;name&gt; 管理操作 · 恢复指定玩家的主页互动。 管理员 /profile admin unmute steve 不会恢复清空的签名。 name: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/profile admin unmute &lt;name&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 恢复指定玩家的主页互动。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/profile admin unmute Steve</code></dd>
-<dt>使用说明</dt><dd>不会恢复清空的签名。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+
 </article>
 <article class="cmd" data-role="0" data-search="服务器周报 /weekly 玩家常用 · 阅读最新一期周报。 玩家 /weekly 首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/weekly</code></h3>
@@ -1896,6 +1957,26 @@
 <dt>使用说明</dt><dd>0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>week: longArg(0);</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="主页管理 /profile admin mute &lt;name&gt; 管理操作 · 暂停指定玩家的主页互动并清除签名。 管理员 /profile admin mute steve 限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin mute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 暂停指定玩家的主页互动并清除签名。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin mute Steve</code></dd>
+<dt>使用说明</dt><dd>限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" data-role="1" data-search="主页管理 /profile admin unmute &lt;name&gt; 管理操作 · 恢复指定玩家的主页互动。 管理员 /profile admin unmute steve 不会恢复清空的签名。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin unmute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 恢复指定玩家的主页互动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin unmute Steve</code></dd>
+<dt>使用说明</dt><dd>不会恢复清空的签名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
 </article>
 </div>
 </section>

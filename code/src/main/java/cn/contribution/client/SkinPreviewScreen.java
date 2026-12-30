@@ -2,6 +2,7 @@ package cn.contribution.client;
 
 import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.SkinPreview;
+import cn.contribution.text.DisplayText;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -33,7 +34,7 @@ final class SkinPreviewScreen extends Screen {
     private final PreviewRotation rotation;
 
     SkinPreviewScreen(ShopScreen parent, ShopOffer offer) {
-        super(Component.literal("试衣间 · " + offer.name()));
+        super(DisplayText.of("试衣间 · " + offer.name()));
         this.parent = parent;
         this.offer = offer;
         rotation = new PreviewRotation(offer.cosmetic().wearable());
@@ -329,7 +330,14 @@ final class SkinPreviewScreen extends Screen {
                 && y >= top + 10
                 && y < top + 10 + side) g.setTooltipForNextFrame(font, item, x, y);
         int pos = top + side + 19;
-        UiKit.label(g, font, offer.name(), start + 10, pos, inside, UiKit.TEXT);
+        UiKit.label(
+                g,
+                font,
+                DisplayText.label(offer.name()).getString(),
+                start + 10,
+                pos,
+                inside,
+                UiKit.TEXT);
         boolean armor = offer.cosmetic().armor();
         UiKit.label(
                 g,

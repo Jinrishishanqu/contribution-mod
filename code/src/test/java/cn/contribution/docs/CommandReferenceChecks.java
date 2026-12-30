@@ -48,7 +48,8 @@ public final class CommandReferenceChecks {
                         .findFirst()
                         .orElseThrow()
                         .split("=", 2)[1];
-        String digest = fingerprint(root);
+        byte[] buffer = new byte[65536];
+        String digest = fingerprint(root, buffer);
         if (args.length > 0 && args[0].equals("verify")) {
             Path manifestPath = root.resolve("documentation/manifest.json");
             if (!Files.exists(manifestPath))
@@ -59,7 +60,7 @@ public final class CommandReferenceChecks {
                 throw new AssertionError(
                         "Documentation is stale: regenerate HTML and XLSX together");
             for (var entry : manifest.getAsJsonObject("files").entrySet()) {
-                if (!sha(Files.readAllBytes(root.resolve("documentation").resolve(entry.getKey())))
+                if (!sha(root.resolve("documentation").resolve(entry.getKey()), buffer)
                         .equals(entry.getValue().getAsString()))
                     throw new AssertionError("Artifact changed: " + entry.getKey());
             }
@@ -69,6 +70,14 @@ public final class CommandReferenceChecks {
                     || !website.has("commands.xlsx")
                     || !website.has("raid-server.html")
                     || !website.has("raid-records.html")
+                    || !website.has("raid-film.html")
+                    || website.keySet().stream()
+                                    .filter(
+                                            k ->
+                                                    k.matches(
+                                                            "assets/images/raid/frames/[a-z]+-steps-[0-5][.]webp"))
+                                    .count()
+                            != 134
                     || !website.has("raid-server-kit.zip")
                     || !website.has("raid-items.xlsx")
                     || !website.has("assets/images/raid/36-districts.svg")
@@ -87,8 +96,7 @@ public final class CommandReferenceChecks {
             for (var entry : website.entrySet()) {
                 Path artifact = websiteRoot.resolve(entry.getKey()).normalize();
                 if (!artifact.startsWith(websiteRoot)
-                        || !sha(Files.readAllBytes(artifact))
-                                .equals(entry.getValue().getAsString())) {
+                        || !sha(artifact, buffer).equals(entry.getValue().getAsString())) {
                     throw new AssertionError("Wiki website artifact changed: " + entry.getKey());
                 }
             }
@@ -99,7 +107,8 @@ public final class CommandReferenceChecks {
                             || !key.matches(
                                     "(?:[a-z0-9_-]+[.]html|[.]nojekyll|commands[.]xlsx|raid-items[.]xlsx|raid-server-kit[.]zip"
                                         + "|assets/(?:site[.]js|search-index[.]js|wiki[.]css|images/.+[.]png"
-                                        + "|images/raid/(?:[a-z]+[.]webp|36-districts[.]svg|39-arenas[.]svg)))"))
+                                        + "|images/raid/(?:[a-z]+[.]webp|36-districts[.]svg|39-arenas[.]svg"
+                                        + "|frames/[a-z]+-steps-[0-5][.]webp)))"))
                         throw new AssertionError("Unexpected public site file: " + key);
                 }
             }
@@ -154,7 +163,7 @@ public final class CommandReferenceChecks {
         return type.getClass().getSimpleName();
     }
 
-    private static String fingerprint(Path root) throws Exception {
+    private static String fingerprint(Path root, byte[] buffer) throws Exception {
         List<Path> files = new ArrayList<>();
         for (String directory :
                 List.of(
@@ -196,21 +205,38 @@ public final class CommandReferenceChecks {
         files.add(root.resolve("iter/media/39-arenas.svg"));
         files.add(root.resolve("outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx"));
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        files.sort(
-                Comparator.comparing(path -> root.relativize(path).toString().replace('\\', '/')));
-        for (Path file : files) {
-            digest.update(
-                    root.relativize(file)
-                            .toString()
-                            .replace('\\', '/')
-                            .getBytes(StandardCharsets.UTF_8));
+        // The digest is still path (UTF-8, slash), NUL and the complete file bytes in
+        // lexical order. Keep duplicate inputs and avoid allocating the entire wiki or ZIP.
+        record Source(Path file, String name) {}
+        var sorted =
+                files.stream()
+                        .map(
+                                file ->
+                                        new Source(
+                                                file,
+                                                root.relativize(file)
+                                                        .toString()
+                                                        .replace('\\', '/')))
+                        .sorted(Comparator.comparing(Source::name))
+                        .toList();
+        for (var source : sorted) {
+            digest.update(source.name().getBytes(StandardCharsets.UTF_8));
             digest.update((byte) 0);
-            digest.update(Files.readAllBytes(file));
+            update(digest, source.file(), buffer);
         }
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    private static String sha(byte[] bytes) throws Exception {
-        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    private static String sha(Path file, byte[] buffer) throws Exception {
+        var digest = MessageDigest.getInstance("SHA-256");
+        update(digest, file, buffer);
+        return HexFormat.of().formatHex(digest.digest());
+    }
+
+    private static void update(MessageDigest digest, Path file, byte[] buffer)
+            throws java.io.IOException {
+        try (var input = Files.newInputStream(file)) {
+            for (int n; (n = input.read(buffer)) != -1; ) digest.update(buffer, 0, n);
+        }
     }
 }

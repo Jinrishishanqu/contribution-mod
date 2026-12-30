@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {roster,assemble} from './raid-creatures.mjs';
+import {occupied} from './raid-rotations.mjs';
 
 function shape(rig) {
     const masks = [new Set(),new Set(),new Set(),new Set()];
     for (const part of rig.parts) {
-        for(const {x,y,z} of part.cells.values()) {
+        for(const {x,y,z} of occupied(part)) {
             assert(x>=-32 && x<32 && y>=-32 && y<32 && z>=-32 && z<32);
             masks[0].add(x+64*y+4096*z);
             masks[1].add(x+64*y);

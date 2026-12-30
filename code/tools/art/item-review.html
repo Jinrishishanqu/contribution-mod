@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>物品贴图对照 · 贡献值模组</title>
+<style>
+*{box-sizing:border-box}body{--bg:#122027;--soft:#1b2b34;--border:#354750;--fg:#f3f5ea;--muted:#acc0c6;--hot:#ffce81;--accent:#83e2bd;background:var(--bg);color:var(--fg);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;margin:0 auto;padding:25px 3vw 60px;max-width:1850px}
+h1{font-size:29px;margin:0}header{display:flex;align-items:baseline;gap:18px}p{margin:6px 0;color:var(--muted)}b{color:var(--accent)}summary{cursor:pointer;color:var(--accent)}code{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+nav{position:sticky;z-index:3;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:15px 0 10px;background:var(--bg);border-bottom:1px solid var(--border);margin-bottom:19px}
+button,select,input,textarea{font:inherit;border:1px solid var(--border);background:var(--soft);color:inherit;padding:7px 12px;border-radius:6px}button{cursor:pointer}button:hover,select:hover,button.on{color:var(--accent);border-color:var(--accent)}input[type=search]{width:187px}input[type=checkbox]{accent-color:var(--accent)}#copy{background:var(--accent);color:#0b3128;font-weight:bold;margin-left:auto}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(355px,1fr));gap:16px}article{padding:15px 17px;background:var(--soft);border:1px solid var(--border);border-radius:10px;min-width:0;max-width:515px;scroll-margin:95px}
+article:has(input:checked){border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:9px}h2 b{font:700 19px monospace}h2 small{margin-left:auto;font-size:13px;color:var(--muted);font-weight:normal}
+.views{display:flex;gap:5px;align-items:center;margin:10px 0;justify-content:center}.pic{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--muted)}canvas{display:block;width:100%;max-width:140px;aspect-ratio:1;margin:0 auto 3px;image-rendering:pixelated;background:#263842;border-radius:5px}
+.light canvas{background:#e1e5dd}article button,article select{font-size:13px;padding:3px 6px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:31px}article p{font-size:13px}article input[type=text]{width:100%;font-size:14px;margin-top:8px;background:var(--bg)}article em{line-height:1.4;max-width:67%}article label{white-space:nowrap;color:var(--accent)}
+em{font-style:normal;color:var(--hot);font-size:13px}.summary{margin-left:auto}dialog{width:600px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:12px;padding:24px}dialog::backdrop{background:#0009}textarea{width:100%;height:300px;margin:12px 0}#list:empty::before{content:"没有匹配的物品。可以切换到全部物品再搜索。"}
+</style>
+<header><h1>物品贴图对照</h1><span id="summary"></span></header>
+<p>左边是模组，中央是原版。右侧的<b>绿色</b>表示重合，<span style="color:#ff9c72">橙色</span>仅模组有，<span style="color:#79b9ff">蓝色</span>仅原版有。点击「需要调整」或写一句意见，再复制反馈发给我。</p>
+<details><summary>筛选方法和限制</summary><p>用物品栏默认状态和拉弓、装填等状态的贴图逐帧计算。透明度大于零算有像素，先按物品栏位置比较，再将两个轮廓分别等比居中比较。数值是交集面积除以并集面积。预览用最近邻采样，静态贴图按模型中的平面旋转、缩放和偏移投影。没有模拟游戏光照和手持动作。</p>
+<p>优先看原位低于 50% 且居中低于 52%、仅原位低于 46%、覆盖面积大于 1.85 倍或不足 0.55 倍的款式。按差异最大的一帧筛选，<b>低分不等于不好看</b>。立体模型展开图、头饰、纪念品、鞘翅和非同形道具不按载体打分。套装单独比较各部位。多帧可用箭头按钮逐帧看。反馈只保存在本页，关闭前请复制。</p></details>
+<nav><select id="filter"><option value="risk">优先复核</option><option value="all">全部物品</option><option value="raid">仅搜打撤</option><option value="skin">仅生电皮肤</option><option value="free">无同形参照</option><option value="selected">我的意见</option></select><select id="group"><option value="">所有类别</option></select><input id="q" type="search" placeholder="编号、名字或键"><select id="sort"><option>差异大的在前</option><option>按编号</option></select><button id="bg">浅色底</button><span id="count"></span><button id="copy">复制反馈</button></nav>
+<main id="list"></main>
+<dialog id="result"><strong>把下面的内容发给我</strong><textarea readonly></textarea><div class="bar"><button id="close">返回</button><button id="again">复制到剪贴板</button></div></dialog>
+<script>
+const [data,rows]=/*DATA*/;
+const $=id=>document.getElementById(id),marked=new Map(),images={};
+function pic(id){
+ if(!images[id]){
+  const pixels=Uint8Array.from(atob(data[id].split(',')[1]),c=>c.charCodeAt(0));
+  images[id]=createImageBitmap(new Blob([pixels],{type:"image/png"}));
+ }
+ return images[id];
+}
+const pct=n=>(n*100).toFixed(1)+'%';
+const text=(el,s)=>el.textContent=s;
+const el=(type,parent,txt)=>{const e=document.createElement(type);parent.append(e);if(txt!==undefined)text(e,txt);return e};
+function draw(cv,layers,n,gui={}){
+ cv.height=cv.width=128;
+ const g=cv.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
+ const [x,y]=gui.translation||[0,0],[sx,sy]=gui.scale||[1,1],[rx,ry,rz]=gui.rotation||[0,0,0];
+ g.translate(64+x*8,64-y*8);g.scale(ry%360?-1:1,1);g.rotate(-rz*Math.PI/180);g.scale(sx,sy);
+ for(const im of layers){
+   const h=im.height>=im.width&&im.height%im.width===0?im.width:im.height;
+   g.drawImage(im,0,n*h%im.height,im.width,h,-64,-64,128,128);
+ }
+ return g.getImageData(0,0,128,128);
+}
+function showCard(a,row){
+ const h=el('h2',a);el('b',h,'#'+row.id);el('span',h,row.name);el('small',h,row.kind+' · '+row.group);
+ el('code',a,row.key);const bar=el('div',a);bar.className="bar";
+ const choose=el('select',bar);row.scenes.forEach(s=>el('option',choose,s.title));choose.disabled=row.scenes.length===1;
+ let i=Math.max(0,row.scenes.findIndex(s=>s.title===row.worst)),n=(row.frame||1)-1,serial=0;choose.selectedIndex=i;
+ const prev=el('button',bar,'‹'),idx=el('span',bar),next=el('button',bar,'›');
+ const views=el('div',a);views.className="views";
+ const stats=el('p',a),foot=el('div',a);foot.className="bar";
+ el('em',foot,row.risk.join(' · ')||'可按外观自行判断');
+ const lab=el('label',foot),box=el('input',lab);box.type="checkbox";el('span',lab,'需要调整');
+ const note=el('input',a);note.type='text';note.placeholder='例如：斧头太窄，握把歪了';note.value=marked.get(row.id)||'';box.checked=marked.has(row.id);
+ const mark=()=>{if(box.checked)marked.set(row.id,note.value);else marked.delete(row.id);text($('copy'),'复制反馈 · '+marked.size)};
+ box.onchange=()=>{if(!box.checked)note.value='';mark()};note.oninput=()=>{box.checked=true;mark()};
+ async function update(){
+  const ticket=++serial,s=row.scenes[i];prev.disabled=next.disabled=s.count<2;
+  text(idx,s.count>1?(n+1)+' / '+s.count+' 帧':'静态');
+  const layers=await Promise.all(s.images.map(pic)),ref=s.ref?await pic(s.ref):null;
+  if(ticket!==serial)return;
+  views.replaceChildren();function tile(t){const d=el('div',views);d.className="pic";const v=el('canvas',d);el('span',d,t);return v}
+  const first=draw(tile('模组'),layers,n,s.gui);
+  if(ref){
+   const other=draw(tile('原版'+s.family),[ref],0),cv=tile('轮廓');cv.width=cv.height=128;
+   const out=cv.getContext('2d');for(let k=0;k<first.data.length;k+=4){
+    let x=first.data[k+3],y=other.data[k+3];if(!x&&!y)continue;
+    first.data.set(x&&y?[99,221,168,255]:x?[255,146,99,255]:[105,172,254,255],k)
+   }out.putImageData(first,0,0);const m=s.metrics[n];text(stats,'原位 '+pct(m[0])+'　居中 '+pct(m[1])+'　面积 '+m[2].toFixed(2)+' 倍')
+  }else text(stats,'没有合适的同形参照，未评分')
+ }
+ choose.onchange=()=>{i=choose.selectedIndex;n=0;update()};prev.onclick=()=>{n=(n+row.scenes[i].count-1)%row.scenes[i].count;update()};next.onclick=()=>{n=(n+1)%row.scenes[i].count;update()};update();
+}
+const watch=new IntersectionObserver(entries=>{for(const x of entries)if(x.isIntersecting){watch.unobserve(x.target);x.target.style.minHeight='';showCard(x.target,x.target.row)}},{rootMargin:'600px'});
+for(const g of new Set(rows.map(r=>r.group)))el('option',$('group'),g);
+text($('summary'),`${rows.length} 件　·　${rows.filter(r=>r.score!=null).length} 件有同形参照　·　${rows.filter(r=>r.risk.length).length} 件优先看`);
+function render(){
+ const mode=$('filter').value,q=$('q').value.trim().toLowerCase().replace(/^#/,'');
+ const visible=rows.filter(r=>(mode==='risk'?r.risk.length:mode==='free'?r.score==null:mode==='raid'?r.kind==='搜打撤':mode==='skin'?r.kind==='生电皮肤':mode==='selected'?marked.has(r.id):true)&&(!$('group').value||r.group===$('group').value)&&(!q||(r.key+r.name+r.id).toLowerCase().includes(q)));
+ if(!$('sort').selectedIndex)visible.sort((a,b)=>(a.score??2)-(b.score??2));else visible.sort((a,b)=>a.id-b.id);
+ text($('count'),visible.length+' 件');watch.disconnect();$('list').replaceChildren();for(const row of visible){const a=el('article',$('list'));a.row=row;a.style.minHeight="373px";watch.observe(a)}
+}
+for(const k of ['filter','group','sort','q'])$(k).oninput=()=>{if(k==='q'&&$('q').value)$('filter').value='all';render();window.scrollTo(0,0)};
+$('bg').onclick=()=>text($('bg'),document.body.classList.toggle('light')?'深色底':'浅色底');
+const result=$('result'),out=result.querySelector('textarea');
+$('copy').onclick=()=>{out.value=rows.filter(r=>marked.has(r.id)).map(r=>'#'+r.id+' '+r.name+' '+marked.get(r.id)).join('\n');result.showModal();out.select();if(out.value)$('again').click()};
+$('again').onclick=async()=>{out.select();try{await navigator.clipboard.writeText(out.value);text($('again'),'已复制')}catch{text($('again'),'按 Ctrl+C 复制')}};
+$('close').onclick=()=>result.close();render();
+</script></html>

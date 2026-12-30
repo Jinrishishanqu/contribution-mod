@@ -18,6 +18,7 @@ final class PageTile extends Button {
     private final String icon;
     private final FormattedCharSequence badge;
     private final int badgeWidth;
+    private final boolean badgeOnTitle;
     private final List<FormattedCharSequence> lines;
 
     PageTile(Font font, CommonButtonData data, int width, boolean directory, OnPress press) {
@@ -29,6 +30,8 @@ final class PageTile extends Button {
         // A short final status or payout is more useful aligned across rows. Keep the
         // original styled label (and its narration) for anything that does not fit.
         var label = DialogStyle.original(data.label()).copy();
+        var detail = DialogStyle.recordDetail(data);
+        badgeOnTitle = detail.isPresent();
         var parts = label.getSiblings();
         Component tail = parts.isEmpty() ? null : parts.getLast();
         if (!directory
@@ -57,12 +60,16 @@ final class PageTile extends Button {
                                     .getVisualOrderText());
             setHeight(36);
         } else {
-            lines = font.split(label, available - badgeWidth);
+            if (detail.isPresent()) {
+                var rows = new java.util.ArrayList<>(font.split(label, available - badgeWidth));
+                rows.addAll(font.split(detail.get(), available));
+                lines = List.copyOf(rows);
+            } else lines = font.split(label, available - badgeWidth);
             setHeight(Math.max(23, 12 * lines.size() + 10));
         }
         setTooltipDelay(java.time.Duration.ofMillis(350));
         data.tooltip()
-                .filter(t -> !directory || font.width(t) > available)
+                .filter(t -> detail.isEmpty() && (!directory || font.width(t) > available))
                 .ifPresent(t -> setTooltip(Tooltip.create(t)));
     }
 
@@ -72,13 +79,19 @@ final class PageTile extends Button {
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         UiKit.panel(
                 g, x, y, w, h, hot ? UiKit.SELECTED : UiKit.RAISED, hot ? UiKit.GOLD : UiKit.EDGE);
+        int baseline = y + (h - 12 * lines.size()) / 2 + 2;
         if (badge != null)
-            g.text(font, badge, x + w - 8 - badgeWidth, y + (h - 8) / 2, UiKit.TEXT, false);
+            g.text(
+                    font,
+                    badge,
+                    x + w - 8 - badgeWidth,
+                    badgeOnTitle ? baseline : y + (h - 8) / 2,
+                    UiKit.TEXT,
+                    false);
         if (icon != null) {
             UiKit.icon(g, icon, x + 8, y + (h - 16) / 2);
             x += 22;
         }
-        int baseline = y + (h - 12 * lines.size()) / 2 + 2;
         for (var line : lines) {
             g.text(font, line, x + 8, baseline, UiKit.TEXT, false);
             baseline += 12;

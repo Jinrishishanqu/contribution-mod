@@ -82,7 +82,14 @@ public final class RuleManager {
     }
 
     public static boolean collecting(MinecraftServer server) {
-        return active != null && activeDay == day(server);
+        return collectingDay(server) >= 0;
+    }
+
+    /** Read the clock once for both admission and the dated aggregation key. */
+    static long collectingDay(MinecraftServer server) {
+        if (active == null) return -1;
+        long today = day(server);
+        return activeDay == today ? today : -1;
     }
 
     public static void stage(MinecraftServer server) {

@@ -1,9 +1,10 @@
 package cn.contribution.items;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -102,7 +103,7 @@ record FunEffect(
     }
 
     void show(ServerPlayer player, RandomGenerator random) {
-        player.sendOverlayMessage(Component.literal(text).withColor(color));
+        player.sendOverlayMessage(DisplayText.of(text).withColor(color));
         play(player, pitch, random);
         if (pattern == Pattern.MAJOR || pattern == Pattern.MINOR) {
             play(player, pitch * (pattern == Pattern.MAJOR ? 1.25992f : 1.18921f), random);

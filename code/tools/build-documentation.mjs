@@ -7,6 +7,7 @@ import { gameContent } from './wiki/wiki-game-content.mjs';
 import { appendRaidFields, appendRaidTables } from './raid/raid-catalog.mjs';
 import { layout } from './wiki/wiki-layout.mjs';
 import { loadAtlas, atlasRenderer } from './wiki/wiki-atlas.mjs';
+import { raidFilm } from './wiki/raid-film.mjs';
 import { serverKit } from './wiki/raid-server-kit.mjs';
 import { writeSite, searchIndex } from './wiki/wiki-site.mjs';
 import { loadMedia, mediaRenderer } from './wiki/wiki-media.mjs';
@@ -24,7 +25,7 @@ const art = mediaRenderer(media);
 const game = await gameContent(root);
 wiki.pages.push(...game.pages);
 appendRaidTables(root, wiki.pages.find(page => page.id === 'raid-items'));
-appendRaidFields(root, wiki.pages.find(page => page.id === 'raid'), wiki.pages.find(page => page.id === 'raid-foes'), wiki.pages.find(page => page.id === 'raid-records'));
+const recordings = appendRaidFields(root, wiki.pages.find(page => page.id === 'raid'), wiki.pages.find(page => page.id === 'raid-foes'), wiki.pages.find(page => page.id === 'raid-records'));
 const overview = await loadAtlas(root, wiki, exported.commands);
 editorial.facts.features = [
   ['使用入口', '`/contribution`'],
@@ -183,8 +184,13 @@ const inline = (value) => {
       if (!pageIds.has(target)) throw new Error(`Wiki link points at unknown page: ${target}`);
       return `<a class="wikilink" href="#${target}">${label}</a>`;
     }
-    if (/^assets\/images\/raid\/[a-z]+\.webp$/.test(target))
-      return `<a class="wikilink raid-clip" href="${target}">${label}</a>`;
+    const clip = /^assets\/images\/raid\/([a-z]+)\.webp$/.exec(target);
+    if (clip) {
+      const id = clip[1];
+      const boss = recordings.combatants.find(c => c.boss && c.id === id);
+      if (!boss) throw new Error('Unknown raid clip: ' + id);
+      return `<a class="wikilink raid-clip" href="${target}">${label}</a> <a class="film-jump" href="#raid-film-${id}-step" aria-label="逐帧查看${escape(boss.title)}">逐帧</a>`;
+    }
     if (!['commands.xlsx','raid-server-kit.zip','raid-items.xlsx'].includes(target) && !/^assets\/images\/dialogs\/[a-z0-9-]+\.png$/.test(target))
       throw new Error('Unexpected Wiki file link: ' + target);
     return `<a class="wikilink" href="${target}">${label}</a>`;
@@ -212,6 +218,7 @@ const renderBlock = (block) => {
     case 'routes': return atlas.routes(block);
     case 'modules': return atlas.modules(block);
     case 'captures': return atlas.captures(block);
+    case 'raidFilm': return raidFilm(root, recordings, escape);
     case 'raidMap': {
       if (!['36-districts.svg','39-arenas.svg'].includes(block.file)) throw new Error('Unexpected raid map');
       const src = 'assets/images/raid/' + block.file;

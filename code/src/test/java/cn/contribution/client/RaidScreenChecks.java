@@ -12,6 +12,21 @@ public final class RaidScreenChecks {
     }
 
     public static void main(String[] args) {
+        var translated =
+                net.minecraft.network.chat.Component.translatableWithFallback(
+                        cn.contribution.text.DisplayText.LOOT_TITLE,
+                        "%2$s slots - %1$s",
+                        "Vault",
+                        "14");
+        if (RaidLootOverlay.capacity(translated) != 14
+                || RaidLootOverlay.capacity(cn.contribution.text.DisplayText.lootTitle("据点", 10))
+                        != 10
+                || RaidLootOverlay.capacity(
+                                net.minecraft.network.chat.Component.literal("搜寻 · 据点 · 10 格"))
+                        != 10
+                || RaidLootOverlay.capacity(cn.contribution.text.DisplayText.lootTitle("错误", 54))
+                        != 0)
+            throw new AssertionError("Read capacity independently of translation");
         var details = new ArrayList<RaidFrame.Cell>();
         for (int i : new int[] {10, 12, 14}) {
             details.add(

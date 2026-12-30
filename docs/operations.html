@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -247,6 +248,15 @@
 <section class="wiki-section" id="operations-已知边界与风险">
 <h2>在生电服上观察实际负载</h2>
 <p>选两段在线人数和机器运行情况相近的时段，记录每秒游戏刻数、每刻耗时、处理器占用、数据库请求耗时与恢复日志大小。把批次提交、08:00 日结、重启追赶和市场查询的时间标出来，比较空闲、普通生产和集中开机时的差异。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">服务端 <code>performance</code> 字段</th><th scope="col">读法</th><th scope="col">排查方向</th></tr></thead>
+<tbody>
+<tr><td><code>tick_p95_le_us</code></td><td>整刻耗时的第 95 百分位上界，单位微秒。</td><td>除以 1,000 换算为毫秒。同时看超过 50 毫秒的次数与最大耗时。</td></tr>
+<tr><td><code>callback_p95_le_us</code></td><td>本模组每刻结束回调的同口径上界。</td><td>若它保持平稳但整刻变慢，再检查机器、其他模组、事件钩子和垃圾回收。</td></tr>
+<tr><td><code>db_active</code> 与 <code>db_queued</code></td><td>记录时的数据库工作线程占用数与等待任务数。</td><td>与 <code>max_wait_us</code>、<code>rejected</code> 及 <code>statistics_health</code> 一起看。采样时队列为空也可能发生过排队。</td></tr>
+</tbody>
+</table></div>
+<p>服务器通常每分钟记录一条。分位数按区间分桶统计，不要把多分钟的分位数直接取平均。排查整点波动时保留事件前后几分钟的原始记录。</p>
 <p>若只有客户端打开行情时卡顿，另查客户端帧率和界面日志。若所有玩家同时感到延迟，再对照服务端每刻耗时、数据库队列和磁盘状态。自动回归可以验证计数与事务，实际负载以本服观测为准。</p>
 </section>
         </div><!-- end prose -->

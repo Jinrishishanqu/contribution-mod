@@ -136,3 +136,11 @@ Blockbench 用于检查握柄、左右手相对位置和轮廓。游戏另有拉
 16种矛皮肤按display_context分离：gui/ground/fixed/on_shelf使用独立item/generated图标，其余使用现有手持模型。图标模型和贴图位于code/src/main/resources/assets/contribution/models/item/weapon_skin/spear/gui/及textures/item/weapon_skin/spear/gui/；首次复制现有手持PNG及动画元数据，后续可替换GUI贴图，重新导入不覆盖已存在的GUI文件。手持贴图保留用户修改，手持display以用户指定模板为准。
 
 `import-authored-resource-pack.mjs` 同步已确认的解压资源包，不覆盖源资源。`import-weapon-skins.mjs` 只用于原型迁移。经典武器模型供旧成品渲染和原版商店放大预览共用。`verifyWeaponSkins` 检查六类原生物品模型、引用、锻造、穿戴栏快照和还原，`verifySkinPreview` 检查全部款式的独立预览。
+
+## 物品模型和轮廓复核
+
+`code/tools/art/flat-layers.gradle` 在构建时处理两把剑和量子套装的四个物品模型。仅合并无染色、透明度为 0 或 255 的覆盖层。每帧透明处取底图，不透明处取上层，保留动画元数据和原视角变换。模组与单独的原版资源包使用相同输出。穿戴材质、动态染色、盔甲纹饰和导入的原始文件保持原样。
+
+`code/tools/art/review-items.py` 输出带固定编号的评审页和逐帧 CSV。编号登记在 `item-review-ids.json`，不按风险重排。可对照原版同类物品，也可只看原图。原位差异可能来自留白，等比居中后仍差异较大的造型也可能是有意设计。只能用来安排复核顺序，须等玩家反馈后逐件决定是否重绘。详见[复查方法](../../iter/46-模型重面与贴图评审.md)。
+
+商品名称沿用原名。说明文字可以用[语言文件](../basic/graphical-interface.md#调整中文提示)调整。皮肤编号、解锁和换装逻辑不依赖语言文件。

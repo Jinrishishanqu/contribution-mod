@@ -22,6 +22,7 @@
 
 - `/facility search <关键词>` 匹配名称、建设者和设计者，百分号和下划线按字面搜索。`/facility filter` 可组合服号、类别、参观状态和范围。范围有全部在用设施、本人可编辑、已归档。
 - `/facility page <页码>` 沿用当前筛选。每页六条，按最近修改时间和编号倒序。悬停看类型和位置，点击查详情。输入 `/facility` 清除筛选。
+- 通过 `/ct facility` 也可打开目录。列表名称保留登记的全部文字，选装客户端显示位置，原版悬停可查。
 - 主目录的“物资导航”“公告栏”“我的待办”“设施历史”分别对应 `/facility lookup`、`/facility board`、`/facility todo`、`/facility history`。
 - `/facility view <id>` 详情提供使用手册、手写记录、监控历史、报修与维修。也可在 `/facility manual`、`/facility notes`、`/facility monitor`、`/facility repairs` 后加编号访问。
 - `/facility help` 在游戏或控制台显示用法。内部的 `find`、`form` 与 `confirm` 用于筛选、表单及核对页。

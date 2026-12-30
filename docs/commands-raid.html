@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -144,15 +145,25 @@
     </div>
 </section>
 <section class="wiki-section" id="commands-raid-命令路径"><h2>命令一览</h2>
-<p>共 2 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 3 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /raid 仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。 ">
+<article class="cmd" data-role="0" data-search="搜打撤 /contribution raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /ct raid 原命令 /raid 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution raid</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct raid</code></dd>
+<dt>使用说明</dt><dd>原命令 /raid 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /raid 仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。攻击时瞄准躯干，翼尖、鹿角和尾巴没有独立受击框。物品用法和路线提示可在资源包 assets/contribution/lang/zh_cn.json 中调整。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/raid</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/raid</code></dd>
-<dt>使用说明</dt><dd>仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。</dd>
+<dt>使用说明</dt><dd>仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。攻击时瞄准躯干，翼尖、鹿角和尾巴没有独立受击框。物品用法和路线提示可在资源包 assets/contribution/lang/zh_cn.json 中调整。</dd>
 </dl>
 
 </article>

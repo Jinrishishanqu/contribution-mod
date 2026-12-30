@@ -98,6 +98,136 @@
   }
   if ($('.captures, .raid-clip')) initGalleries();
 
+  // Each recording is a normal article anchor. Only mount media for the visible
+  // recording, including when the whole wiki is open in one offline document.
+  function filmPlayer(root) {
+    const maps = all('.film-maps a',root), picks = all('.film-picks a',root);
+    const profiles = all('.film-profiles .wiki-section',root);
+    const frame = $('.film-view',root), status = $('[role="status"]',frame);
+    const seek = $('.film-seek',root), slider = $('input',seek);
+    const earlier = $('[data-step="-1"]',seek), later = $('[data-step="1"]',seek);
+    const toggle = $('[data-toggle]',root), enlarge = $('[data-enlarge]',root);
+    const across = Number(frame.dataset.across);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = -1, playing = !reduced.matches, started = 0;
+    let take, samples, picture;
+
+    function clearImage() {
+      picture?.remove();
+      picture = null;
+      started = 0;
+    }
+    function load(src) {
+      if (picture?.getAttribute('src') === src) return;
+      clearImage();
+      const img = picture = new Image();
+      img.alt = $('h2',profiles[current]).textContent + '的出招画面';
+      img.hidden = true;
+      status.textContent = '正在载入画面…';
+      img.onload = () => {
+        if (img !== picture) return;
+        status.textContent = '';
+        img.hidden = false;
+        if (playing) started = performance.now();
+      };
+      img.onerror = () => {
+        if (img === picture) status.textContent = '画面加载失败。请检查网络或离线文件，也可打开下方的原动图。';
+      };
+      frame.append(img);
+      img.src = src;
+    }
+    function step(index) {
+      const k = Math.max(0, Math.min(samples.length - 1, index));
+      const sheet = Math.floor(k / (across * across));
+      load(take.dataset.prefix + sheet + '.webp');
+      // The last sheet may have fewer rows. Offset in viewport units, not image units.
+      picture.style.width = (100 * across) + '%';
+      picture.style.left = (-100 * (k % across)) + '%';
+      picture.style.top = (-100 * (Math.floor(k / across) % across)) + '%';
+      slider.value = k;
+      const time = (samples[k] / 1000).toFixed(2) + ' 秒';
+      $('output',seek).value = `${k+1} / ${samples.length}　${time}`;
+      slider.setAttribute('aria-valuetext', `第 ${k+1} 帧，${time}`);
+      earlier.disabled = !k;
+      later.disabled = k === samples.length - 1;
+    }
+    function render(index = 0) {
+      seek.hidden = playing;
+      toggle.textContent = playing ? '逐帧查看' : '从头播放';
+      if (playing) load($('a',take).getAttribute('href'));
+      else step(index);
+    }
+    function move(delta) {
+      const i = (current + delta + picks.length) % picks.length;
+      location.hash = picks[i].hash;
+    }
+    function setPlaying(play) {
+      let k = 0;
+      if (!play && started) {
+        // The last frame is held for 550 ms in the exported looping WebP.
+        const elapsed = (performance.now() - started) % (samples.at(-1) + 550);
+        k = samples.findLastIndex(ms => ms <= elapsed);
+      }
+      playing = play;
+      render(k);
+    }
+    function show(active, anchor) {
+      if (!active) {
+        clearImage();
+        current = -1;
+        return;
+      }
+      const profile = anchor?.closest('.film-profiles .wiki-section') || profiles[0];
+      const directStep = anchor?.matches('.film-stats');
+      if (directStep || (current < 0 && reduced.matches)) playing = false;
+      current = profiles.indexOf(profile);
+      profiles.forEach(p => p.hidden = p !== profile);
+      const map = picks[current].dataset.map;
+      maps.forEach(link => {
+        if (link.dataset.map === map) link.setAttribute('aria-current','true');
+        else link.removeAttribute('aria-current');
+      });
+      picks.forEach((link,i) => {
+        link.hidden = link.dataset.map !== map;
+        if (i === current) link.setAttribute('aria-current','true');
+        else link.removeAttribute('aria-current');
+      });
+      take = $('.film-take',profile);
+      samples = take.dataset.samples.split(',').map(Number);
+      slider.max = samples.length - 1;
+      $('.film-number',root).textContent = `${current + 1} / ${profiles.length}`;
+      $('.film-meta',root).replaceChildren(take.cloneNode(true));
+      render();
+    }
+    toggle.onclick = () => setPlaying(!playing);
+    enlarge.onclick = () => {
+      const large = root.classList.toggle('film-wide');
+      enlarge.setAttribute('aria-pressed',String(large));
+      enlarge.textContent = large ? '还原布局' : '放大画面';
+      (large ? $('.film-watch',root) : $('.film-maps',root)).scrollIntoView({block:'start'});
+    };
+    for (const b of all('[data-move]',root)) b.onclick = () => move(Number(b.dataset.move));
+    slider.oninput = () => step(Number(slider.value));
+    earlier.onclick = () => step(Number(slider.value) - 1);
+    later.onclick = () => step(Number(slider.value) + 1);
+    reduced.addEventListener('change', e => {
+      if (current >= 0 && playing && e.matches) setPlaying(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (current < 0 || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ||
+          e.isComposing || e.target.closest('.finder, .sidebar, dialog, textarea, [contenteditable]') ||
+          (e.target.matches('input') && e.target !== slider)) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const delta = e.key === 'ArrowRight' ? 1 : -1;
+      if (playing) move(delta);
+      else step(Number(slider.value) + delta);
+    });
+    return show;
+  }
+  const film = $('#raid-film .film');
+  const showFilm = film && filmPlayer(film);
+
   function setTheme(dark) {
     body.classList.toggle('dark', dark);
     theme.setAttribute('aria-pressed', String(dark));
@@ -307,6 +437,9 @@
     try { anchor = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch {}
     const active = anchor?.closest('.wiki-page') || document.getElementById(bundle?'home':body.dataset.currentPage);
     body.dataset.currentPage = active.id;
+    showFilm?.(active.id === 'raid-film', anchor);
+    if (active.id === 'raid-film' && anchor)
+      anchor = film.classList.contains('film-wide') ? $('.film-watch',film) : active;
     if (bundle) {
       all('.wiki-page').forEach(page=>page.hidden = page!==active);
       document.title = active.dataset.pageTitle+' · 贡献值维基';

@@ -26,15 +26,13 @@ public abstract class HopperObservationMixin {
         int before = input.getCount();
         ItemStack result = original.call(source, target, input, slot, direction);
         int transferred = before - result.getCount();
+        if (transferred <= 0) return result;
         HopperBlockEntity hopper =
                 source instanceof HopperBlockEntity h
                         ? h
                         : target instanceof HopperBlockEntity h ? h : null;
         var service = ContributionRuntime.statistics();
-        if (transferred > 0
-                && hopper != null
-                && hopper.getLevel() instanceof ServerLevel level
-                && service != null)
+        if (hopper != null && hopper.getLevel() instanceof ServerLevel level && service != null)
             service.gameEvent(
                     level.getServer(), "contribution:auto/hopper_transfer", transferred, null);
         return result;

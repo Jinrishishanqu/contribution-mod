@@ -114,28 +114,34 @@ public final class ShopUiNetwork {
             return;
         }
         long request = request(player);
+        // Permission checks and player access belong on the server thread. Encode the plain
+        // snapshot in the query completion, after JDBC has returned its lease.
+        boolean management = admin(source);
+        var id = player.getUUID();
         ContributionRuntime.shop()
-                .offers(player.getUUID())
+                .offers(id)
                 .thenCombine(
-                        ContributionRuntime.accounts()
-                                .account(AccountTarget.byUuid(player.getUUID())),
+                        ContributionRuntime.accounts().account(AccountTarget.byUuid(id)),
                         (offers, account) ->
-                                new Snapshot(
-                                        view,
-                                        account.map(value -> value.balance()).orElse(-1),
-                                        offers,
-                                        admin(source),
-                                        null,
-                                        ""))
+                                prepare(
+                                        new Snapshot(
+                                                view,
+                                                account.map(value -> value.balance()).orElse(-1),
+                                                offers,
+                                                management,
+                                                null,
+                                                "")))
                 .whenComplete(
-                        (snapshot, error) ->
+                        (packet, error) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
-                                                    if (!current(player, request)) return;
-                                                    if (error != null || snapshot.balance() < 0)
+                                                    if (!current(player, request)
+                                                            || !clientUi(player)) return;
+                                                    if (error != null
+                                                            || packet.snapshot().balance() < 0)
                                                         failure(source);
-                                                    else send(source, snapshot);
+                                                    else deliver(source, packet);
                                                 }));
     }
 
@@ -203,19 +209,16 @@ public final class ShopUiNetwork {
         long request = request(player);
         ContributionRuntime.shop()
                 .offers(true)
+                .thenApply(
+                        offers -> prepare(new Snapshot("admin", -1, offers, true, null, message)))
                 .whenComplete(
-                        (offers, error) ->
+                        (packet, error) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
                                                     if (!current(player, request)) return;
                                                     if (error != null) failure(source);
-                                                    else
-                                                        send(
-                                                                source,
-                                                                new Snapshot(
-                                                                        "admin", -1, offers, true,
-                                                                        null, message));
+                                                    else deliver(source, packet);
                                                 }));
     }
 
@@ -285,10 +288,19 @@ public final class ShopUiNetwork {
     }
 
     private static void send(CommandSourceStack source, Snapshot snapshot) {
-        var player = source.getPlayer();
-        if (player == null) return;
-        boolean management = List.of("admin", "edit", "create").contains(snapshot.view());
-        if (management && !adminUi(source)) return;
+        deliver(source, prepare(snapshot));
+    }
+
+    // An oversized player catalog must remain available to the native paginator. Never
+    // send a truncated JSON document or repeat the database query to build the fallback.
+    record Prepared(Snapshot snapshot, boolean management, ShopSnapshotPayload payload) {}
+
+    static Prepared prepare(Snapshot snapshot) {
+        boolean management =
+                switch (snapshot.view()) {
+                    case "admin", "edit", "create" -> true;
+                    default -> false;
+                };
         String json = JSON.toJson(snapshot);
         if (management && !ShopSnapshotPayload.fits(json)) {
             // Keep every offer editable. Full components and descriptions arrive with /shop admin
@@ -323,13 +335,20 @@ public final class ShopUiNetwork {
                                         null,
                                         "目录过大，已简化预览。编辑时读取完整内容。" + snapshot.message()));
             }
-            if (!ShopSnapshotPayload.fits(json)) {
-                failure(source);
-                return;
-            }
         }
-        if (!ShopSnapshotPayload.fits(json)) {
-            if (snapshot.offers().isEmpty()) {
+        return new Prepared(
+                snapshot,
+                management,
+                ShopSnapshotPayload.fits(json) ? new ShopSnapshotPayload(json) : null);
+    }
+
+    private static void deliver(CommandSourceStack source, Prepared packet) {
+        var player = source.getPlayer();
+        if (player == null || player.hasDisconnected()) return;
+        if (packet.management() ? !adminUi(source) : !clientUi(player)) return;
+        var snapshot = packet.snapshot();
+        if (packet.payload() == null) {
+            if (packet.management() || snapshot.offers().isEmpty()) {
                 failure(source);
                 return;
             }
@@ -339,7 +358,7 @@ public final class ShopUiNetwork {
             ShopDialogs.present(source, snapshot.offers(), 0, "目录较大，已切换原版分页。" + snapshot.message());
             return;
         }
-        ServerPlayNetworking.send(player, new ShopSnapshotPayload(json));
+        ServerPlayNetworking.send(player, packet.payload());
         UiPage.shop(snapshot.view()).sent(player.getUUID(), true);
     }
 }

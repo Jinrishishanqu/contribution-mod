@@ -6,6 +6,7 @@ import cn.contribution.account.AccountService;
 import cn.contribution.config.ServerConfig;
 import cn.contribution.database.DatabaseService;
 import cn.contribution.database.DatabaseState;
+import cn.contribution.ui.DialogStyle;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.serialization.JsonOps;
@@ -150,6 +151,32 @@ public final class LandmarkChecks {
     }
 
     private static Details dialogs() {
+        for (String name : List.of("主基地（养老）传送站", "0123456789".repeat(4))) {
+            var point = new Point("survival", "minecraft:overworld", 1314, 77, -2617);
+            var card = new Card(1, name, "交通", "开放", point, 0);
+            var directory =
+                    (MultiActionDialog)
+                            LandmarkDialogs.board(new Page(List.of(card), false), Query.ALL, 1);
+            var row = directory.actions().getFirst();
+            var button = row.button();
+            String title = "#1\u00a0\u00a0" + name + " · 交通 · 开放";
+            String place = "survival · 主世界 · XYZ 1314 77 -2617";
+            check(
+                    directory.columns() == 1
+                            && button.width() == DialogStyle.WIDTH
+                            && DialogStyle.role(row) == DialogStyle.Role.RECORD
+                            && button.label().getString().equals(title)
+                            && button.tooltip()
+                                    .orElseThrow()
+                                    .getString()
+                                    .equals(title + "\n" + place)
+                            && DialogStyle.recordDetail(button)
+                                    .orElseThrow()
+                                    .getString()
+                                    .equals(place),
+                    "full facility title and coordinates");
+            check(wire(directory).contains(name), "facility name on wire");
+        }
         var draft = new LandmarkDraft("Owner", LOCATION);
         var token = UUID.randomUUID();
         String first = wire(LandmarkDialogs.form(draft, token, 1, null));

@@ -347,6 +347,7 @@ export function appendRaidFields(root, page, bestiary, records) {
             panel("精英 · 西电和东电各一位", elites)
         ]});
     }
+    return {maps, combatants, portraits, films, camera};
 }
 
 function tiles({kind, unit, width, height, slots}, group) {

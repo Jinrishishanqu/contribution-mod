@@ -8,9 +8,9 @@ import cn.contribution.raid.world.RaidLayout;
 import cn.contribution.raid.world.RaidLayout.Kind;
 import cn.contribution.raid.world.RaidLayout.Site;
 import cn.contribution.raid.world.RaidLayout.Spot;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
@@ -90,7 +90,7 @@ final class RaidSession implements AutoCloseable {
         timer =
                 new ServerBossEvent(
                         run.id(),
-                        Component.literal("正在调度"),
+                        DisplayText.of("正在调度"),
                         BossEvent.BossBarColor.BLUE,
                         BossEvent.BossBarOverlay.PROGRESS);
         targets = new RaidRoute.Targets(ground.layout());
@@ -238,7 +238,7 @@ final class RaidSession implements AutoCloseable {
                         + mission.grid()
                         + "  ·  "
                         + mode;
-        timer.setName(Component.literal(name));
+        timer.setName(DisplayText.of(name));
         timer.setProgress(left / (float) (RaidMission.LIMIT / 20));
         if (left <= 90) timer.setColor(BossEvent.BossBarColor.RED);
         else if (left <= 300) timer.setColor(BossEvent.BossBarColor.YELLOW);

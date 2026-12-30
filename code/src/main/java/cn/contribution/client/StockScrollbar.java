@@ -71,6 +71,20 @@ final class StockScrollbar {
             return width < 440;
         }
 
+        // List and portfolio keep the same right-hand controls. Leave room for the clock
+        // between the title and the notices button, even at 320 logical pixels.
+        int noticeWidth() {
+            return compact() ? 34 : 58;
+        }
+
+        int noticeX() {
+            return width - 146 - noticeWidth();
+        }
+
+        int clockEnd() {
+            return noticeX() - 6;
+        }
+
         // Keep an entire non-compact table beside the inspector, or show a single column.
         int tableWidth() {
             return width >= 612 && height >= 280 ? width - Math.clamp(width / 4, 172, 238) : width;

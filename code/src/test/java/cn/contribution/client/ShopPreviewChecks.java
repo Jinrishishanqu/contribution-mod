@@ -45,6 +45,17 @@ public final class ShopPreviewChecks {
 
     public static void run() {
         drag();
+        var cache = new PreviewCache<Object>(2);
+        var hot = cache.get("a", key -> new Object());
+        var cold = cache.get("b", key -> new Object());
+        check(cache.get("a", key -> new Object()) == hot, "preview hit");
+        cache.get("c", key -> new Object());
+        check(
+                cache.get("a", key -> new Object()) == hot
+                        && cache.get("b", key -> new Object()) != cold,
+                "only the oldest preview is evicted");
+        cache.clear();
+        check(cache.get("a", key -> new Object()) != hot, "disconnect clears previews");
         ShopOffer goods = new ShopOffer(1, "普通物品", "minecraft:torch", 36, 10, "", true, 1, 3);
         var q = ShopQuote.estimate(goods, 640, "64");
         check(

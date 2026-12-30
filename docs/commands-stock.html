@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -164,15 +165,25 @@
 <p>输入 <code>/stock contest</code> 查看模拟赛，<code>/stock album</code> 查看股东纪念册。完整规则见<a class="wikilink" href="market-news.html#market-news">市场资讯</a>。</p>
 </section>
 <section class="wiki-section" id="commands-stock-命令路径"><h2>命令一览</h2>
-<p>共 44 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 45 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
-<article class="cmd" data-role="0" data-search="股票 /stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。 ">
+<article class="cmd" data-role="0" data-search="股票 /contribution stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /ct stock 原命令 /stock 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution stock</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct stock</code></dd>
+<dt>使用说明</dt><dd>原命令 /stock 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" data-role="0" data-search="股票 /stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 选装客户端点顶栏「市场公告」分页阅读，窄屏显示「公告」。第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/stock</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/stock</code></dd>
-<dt>使用说明</dt><dd>第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。</dd>
+<dt>使用说明</dt><dd>选装客户端点顶栏「市场公告」分页阅读，窄屏显示「公告」。第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。</dd>
 </dl>
 
 </article>

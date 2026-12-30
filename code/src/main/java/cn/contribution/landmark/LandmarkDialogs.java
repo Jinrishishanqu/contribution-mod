@@ -154,9 +154,8 @@ final class LandmarkDialogs {
         var buttons = new ArrayList<ActionButton>();
         for (var e : entries.cards()) {
             String status = e.archived() == 2 ? "封存" : e.archived() == 1 ? "归档" : e.access();
-            String title = DialogStyle.cut(e.name(), Math.min(8, 11 - status.length()));
             var caption =
-                    Component.literal(title)
+                    Component.literal("#" + e.id() + "\u00a0\u00a0" + e.name() + " · " + e.type())
                             .withColor(DialogStyle.TEXT)
                             .append(
                                     Component.literal(" · " + status)
@@ -165,19 +164,9 @@ final class LandmarkDialogs {
                                                             ? DialogStyle.GREEN
                                                             : DialogStyle.GOLD));
             var common =
-                    new CommonButtonData(
+                    DialogStyle.recordButton(
                             caption,
-                            Optional.of(
-                                    Component.literal(
-                                            "#"
-                                                    + e.id()
-                                                    + "  "
-                                                    + e.name()
-                                                    + " · "
-                                                    + e.type()
-                                                    + "\n"
-                                                    + location(e.point()))),
-                            DialogStyle.HALF);
+                            Component.literal(location(e.point())).withColor(DialogStyle.MUTED));
             buttons.add(
                     new ActionButton(
                             common,
@@ -210,7 +199,7 @@ final class LandmarkDialogs {
                                         new StaticAction(
                                                 new ClickEvent.RunCommand(
                                                         "/contribution ui community")))),
-                2);
+                entries.cards().isEmpty() ? 2 : 1);
     }
 
     static Dialog filter(Query q, int page) {

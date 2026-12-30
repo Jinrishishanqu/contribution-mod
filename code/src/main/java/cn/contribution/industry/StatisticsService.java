@@ -68,6 +68,8 @@ public final class StatisticsService {
     private final CounterBuffer<PlayerIndustryKey> playerIndustry = new CounterBuffer<>();
     private final CounterBuffer<DistanceDayKey> distance = new CounterBuffer<>();
     private final CounterBuffer<MeasuredStatistics.Key> measured = new CounterBuffer<>();
+    // Only accepted, validated WORLD events. One binding per event ID, never per position.
+    private final Map<String, MeasuredStatistics.Key> machineKeys = new HashMap<>();
     private final ExpiringDedup<DedupKey> recentBlocks = new ExpiringDedup<>(MAX_BUFFER_KEYS, 20);
     private final ExpiringDedup<PositionKey> recentlyPaid =
             new ExpiringDedup<>(MAX_BUFFER_KEYS, 1200);
@@ -294,8 +296,17 @@ public final class StatisticsService {
 
     public void gameEvent(
             MinecraftServer server, String eventId, long quantity, ServerPlayer actor) {
-        if (!collecting(server) || quantity <= 0 || (actor != null && !eligible(actor))) {
+        if (!enabled() || journalFull || quantity <= 0 || (actor != null && !eligible(actor)))
             return;
+        long today = RuleManager.collectingDay(server);
+        if (today < 0) return;
+        if (actor == null) {
+            var known = machineKeys.get(eventId);
+            if (known != null && known.day() == today) {
+                // This key already owns a slot in the current batch, even at capacity.
+                measured.add(known, quantity);
+                return;
+            }
         }
         GameEventRules.Rule rule = eventRules.rule(eventId);
         if (rule == null) {
@@ -305,11 +316,13 @@ public final class StatisticsService {
         }
         var key =
                 new MeasuredStatistics.Key(
-                        RuleManager.day(server),
-                        actor == null ? MeasuredStatistics.WORLD : actor.getUUID(),
-                        eventId);
+                        today, actor == null ? MeasuredStatistics.WORLD : actor.getUUID(), eventId);
         if (!accumulate(server, measured, key, quantity)) return;
-        if (actor != null && !eventId.startsWith("contribution:craft/")) {
+        if (actor == null) {
+            machineKeys.put(eventId, key);
+            return;
+        }
+        if (!eventId.startsWith("contribution:craft/")) {
             switch (eventId) {
                 case "contribution:entity/kill",
                         "contribution:entity/kill_hostile",
@@ -456,6 +469,12 @@ public final class StatisticsService {
         if (!enabled() || !RuleManager.historyReady() || flushing || journaling) {
             return;
         }
+        sealBatch();
+        pumpPending(server);
+    }
+
+    /** Transfer ownership once, on the server thread, including the final shutdown batch. */
+    void sealBatch() {
         if (!industry.isEmpty()
                 || !player.isEmpty()
                 || !playerIndustry.isEmpty()
@@ -480,11 +499,11 @@ public final class StatisticsService {
             player.clear();
             playerIndustry.clear();
             distance.clear();
+            machineKeys.clear();
             measured.clear();
             activityBuffer.clear();
             firstBufferedActivityDay = Long.MAX_VALUE;
         }
-        pumpPending(server);
     }
 
     public void requestRecovery(MinecraftServer server) {
@@ -666,25 +685,7 @@ public final class StatisticsService {
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
         }
-        if (!industry.isEmpty()
-                || !player.isEmpty()
-                || !playerIndustry.isEmpty()
-                || !distance.isEmpty()
-                || !activityBuffer.isEmpty()
-                || !measured.isEmpty()) {
-            pending.add(
-                    new Batch(
-                            UUID.randomUUID(),
-                            nextBatchSequence++,
-                            configHash.clone(),
-                            industry.snapshot(),
-                            copyPlayers(player),
-                            playerIndustry.snapshot(),
-                            distance.snapshot(),
-                            measured.snapshot(),
-                            activityBuffer.snapshot(),
-                            true));
-        }
+        sealBatch();
         for (Batch batch : pending) {
             if (!journaled.contains(batch.id)) {
                 try {
@@ -1286,6 +1287,7 @@ public final class StatisticsService {
             throw new IllegalStateException("Cannot change rules with pending statistics");
         configHash = publishedHash.clone();
         activeRuleHash = configHash.clone();
+        machineKeys.clear();
         eventRules = new GameEventRules(snapshot.events);
     }
 

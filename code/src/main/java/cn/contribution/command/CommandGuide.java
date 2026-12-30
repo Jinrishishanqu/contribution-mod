@@ -295,7 +295,7 @@ final class CommandGuide {
         String tip =
                 switch (page) {
                     case STOCK, SHOP -> "文字订单发送后直接执行，重试请用原回执。";
-                    case HOME -> "可用 Tab 补全，例如 /contribution history type=SHOP_BUY";
+                    case HOME -> "统一入口 /contribution，短写 /ct。按 Tab 补全，例如 /ct stock。";
                     case ADMIN -> "选择上方分组。管理操作沿用服务端权限。";
                     case ACCOUNT -> "迁移仅限主服控制台。先检查假人，再按提示清理。";
                     case BALANCE -> "数量填正数，中文原因用英文双引号。重试请用原回执。";

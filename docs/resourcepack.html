@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -109,7 +110,7 @@
         <div class="prose">
           <p class="lead">已经解锁皮肤，工具却还是原样？先确认工具已应用到主手、盔甲已应用到穿戴栏，再检查自己是否启用了与服务器同版的外观资源。</p>
           <dl class="facts"><div><dt>安装模组</dt><dd>自动加载</dd></div><div><dt>原版客户端</dt><dd>接受服务器资源包</dd></div></dl>
-          <details class="small-toc"><summary>本页目录</summary><a href="#resourcepack-为什么要额外分发">按客户端选择加载方式</a><a href="#resourcepack-资源包的生成与导出">服务器没有提示下载时</a><a href="#resourcepack-包含的纹理">用哪些物品检查外观</a><a href="#resourcepack-补充资料">按现象排查</a><a href="#resourcepack-screens">游戏实拍</a></details>
+          <details class="small-toc"><summary>本页目录</summary><a href="#resourcepack-为什么要额外分发">按客户端选择加载方式</a><a href="#resourcepack-资源包的生成与导出">服务器没有提示下载时</a><a href="#resourcepack-包含的纹理">用哪些物品检查外观</a><a href="#resourcepack-中文提示">怎样改中文说明</a><a href="#resourcepack-补充资料">按现象排查</a><a href="#resourcepack-screens">游戏实拍</a></details>
 
           <section class="wiki-section" id="resourcepack-为什么要额外分发">
 <h2>按客户端选择加载方式</h2>
@@ -144,6 +145,20 @@
 </tbody>
 </table></div>
 </section>
+<section class="wiki-section" id="resourcepack-中文提示">
+<h2>怎样改中文说明</h2>
+<p>模组和原版外观包共用 <code>assets/contribution/lang/zh_cn.json</code>。保持键名不变，只修改右边引号里的文字。切换到简体中文，重新加载资源并关掉再打开当前菜单。原有的物品、敌人和地图名称不变。</p>
+<div class="table-wrap"><table class="wikitable">
+<thead><tr><th scope="col">要改的文字</th><th scope="col">在文件中搜索</th></tr></thead>
+<tbody>
+<tr><td>搜打撤物品用法</td><td>例如 <code>contribution.raid.item.chisel.use</code> 对应断奏凿。</td></tr>
+<tr><td>地图和操作引导</td><td>搜索原句，或查找 <code>contribution.raid.guide.</code>。</td></tr>
+<tr><td>商店皮肤和趣味物品介绍</td><td>找对应的 <code>.description</code>。保留 <code>.name</code> 即可继续使用原名。</td></tr>
+<tr><td>搜寻窗口标题</td><td><code>contribution.raid.container.title</code> 中保留 <code>%1$s</code> 和 <code>%2$s</code>，分别表示地点和容量。</td></tr>
+</tbody>
+</table></div>
+<p>想单独维护少量改动，可以从当前包复制根目录的 <code>pack.mcmeta</code>，按相同目录结构放一份只含改动条目的语言文件，并让它优先加载。服主统一下发时把改动合入完整外观包，更新下载文件和校验值。旧物品上已写死的说明不会自动改变。</p>
+</section>
 <section class="wiki-section" id="resourcepack-补充资料">
 <h2>按现象排查</h2>
 <details class="source-details" id="resourcepack-本地开发工作流"><summary>图标、模型或翅膀显示异常</summary><div class="table-wrap"><table class="wikitable">
@@ -170,6 +185,6 @@
         </div><!-- end prose -->
         <footer class="pager"><a href="advancement-details.html#advancement-details"><small>上一篇</small>进度条件</a><a href="recipes.html#recipes"><small>下一篇</small>配方目录</a></footer>
       </article>
-      <nav class="toc" id="toc-resourcepack" aria-label="本页目录"><strong>本页目录</strong><a href="#resourcepack-为什么要额外分发">按客户端选择加载方式</a><a href="#resourcepack-资源包的生成与导出">服务器没有提示下载时</a><a href="#resourcepack-包含的纹理">用哪些物品检查外观</a><a href="#resourcepack-补充资料">按现象排查</a><a href="#resourcepack-screens">游戏实拍</a><a class="to-top" href="#resourcepack">↑ 回到顶部</a></nav>
+      <nav class="toc" id="toc-resourcepack" aria-label="本页目录"><strong>本页目录</strong><a href="#resourcepack-为什么要额外分发">按客户端选择加载方式</a><a href="#resourcepack-资源包的生成与导出">服务器没有提示下载时</a><a href="#resourcepack-包含的纹理">用哪些物品检查外观</a><a href="#resourcepack-中文提示">怎样改中文说明</a><a href="#resourcepack-补充资料">按现象排查</a><a href="#resourcepack-screens">游戏实拍</a><a class="to-top" href="#resourcepack">↑ 回到顶部</a></nav>
     </div>
   </div></main></div></body></html>

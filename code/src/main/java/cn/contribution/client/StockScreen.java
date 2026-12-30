@@ -81,7 +81,6 @@ final class StockScreen extends Screen {
     private static int clockTime = -1;
     private static final StockClockOrder CLOCK_ORDER = new StockClockOrder();
     private static List<StockView.News> headlines = List.of();
-    private static String headlineText = "";
     private Button detailBuy;
     private Button detailSell;
     private String estimate = "";
@@ -271,7 +270,7 @@ final class StockScreen extends Screen {
         if (!CLOCK_ORDER.accept(snapshot.clockRevision())) return;
         clockDay = snapshot.day();
         clockTime = snapshot.time();
-        updateHeadlines(snapshot.news());
+        headlines = snapshot.news() == null ? List.of() : List.copyOf(snapshot.news());
     }
 
     static void clear() {
@@ -280,18 +279,7 @@ final class StockScreen extends Screen {
         lastMarket = null;
         clockDay = -1;
         clockTime = -1;
-        updateHeadlines(List.of());
-    }
-
-    private static void updateHeadlines(List<StockView.News> incoming) {
-        List<StockView.News> next = incoming == null ? List.of() : List.copyOf(incoming);
-        if (!next.equals(headlines)) {
-            headlines = next;
-            headlineText =
-                    next.stream()
-                            .map(StockView.News::text)
-                            .collect(java.util.stream.Collectors.joining("   ◆   "));
-        }
+        headlines = List.of();
     }
 
     private void copyMarketState(StockScreen other) {
@@ -369,6 +357,14 @@ final class StockScreen extends Screen {
                                                                     : "比较所有在市公司，或勾选 2 至 12 家")))
                             .build());
         }
+        if (detail == null)
+            addRenderableWidget(
+                    UiKit.button(
+                                    Component.literal(layout.compact() ? "公告" : "市场公告"),
+                                    b -> openBriefing(true))
+                            .bounds(layout.noticeX(), 4, layout.noticeWidth(), 18)
+                            .tooltip(Tooltip.create(Component.literal("按条查看完整公告和交易规则")))
+                            .build());
         if (detail != null) initDetail();
         else if (profile) {
             int y = layout.footerY();
@@ -781,6 +777,10 @@ final class StockScreen extends Screen {
             command("stock sectors");
             return;
         }
+        openBriefing(false);
+    }
+
+    private void openBriefing(boolean noticesOnly) {
         retainInputs();
         minecraft.gui.setScreen(
                 new StockSectorScreen(
@@ -789,6 +789,7 @@ final class StockScreen extends Screen {
                         headlines.isEmpty() && dashboard.news() != null
                                 ? dashboard.news()
                                 : headlines,
+                        noticesOnly,
                         industry -> {
                             var filtered = new StockScreen(dashboard, null, 30, false);
                             filtered.industries.add(industry);
@@ -1267,7 +1268,18 @@ final class StockScreen extends Screen {
                             ? "第 " + clockDay + " 日  " + timeText(clockTime) + " · " + state
                             : "主服务器时钟暂不可用";
         }
-        int end = width - (detail == null || detail.listing().report() != null ? 150 : 88);
+        int end =
+                detail == null
+                        ? layout.clockEnd()
+                        : width - (detail.listing().report() != null ? 150 : 88);
+        String fullClock = clockLabel;
+        if (detail == null && font.width(fullClock) > end - 88) {
+            if (companyClock != null) {
+                String time = companyClock.substring(companyClock.indexOf(' ') + 1);
+                clockLabel = font.width(time) <= end - 88 ? time : time.substring(0, 5);
+            } else if (clockDay >= 0 && clockTime >= 0) clockLabel = timeText(clockTime);
+            else clockLabel = "无报价";
+        }
         int clockX = Math.max(88, end - font.width(clockLabel));
         UiKit.header(
                 graphics,
@@ -1281,9 +1293,8 @@ final class StockScreen extends Screen {
                 clockLabel,
                 trading ? UiKit.JADE : MUTED);
         if (mouseY >= 0 && mouseY < 27 && mouseX < end) {
-            if (mouseX >= clockX && font.width(clockLabel) > end - clockX)
-                graphics.setTooltipForNextFrame(
-                        font, Component.literal(clockLabel), mouseX, mouseY);
+            if (mouseX >= clockX && font.width(fullClock) > end - clockX)
+                graphics.setTooltipForNextFrame(font, Component.literal(fullClock), mouseX, mouseY);
             else if (mouseX < clockX && font.width(title) > clockX - 39)
                 graphics.setTooltipForNextFrame(font, Component.literal(title), mouseX, mouseY);
         }
@@ -1308,16 +1319,6 @@ final class StockScreen extends Screen {
                                     && parsedAmount > 0
                                     && selected.size() <= 20
                                     && !expiredMarket();
-        }
-        if (!headlines.isEmpty() && detail == null) {
-            int newsLeft = 45 + font.width(title);
-            int newsRight = clockX - 12;
-            if (newsRight > newsLeft + 24) {
-                columnText(graphics, headlineText, newsLeft, 9, newsRight, MUTED);
-                if (mouseY >= 0 && mouseY < 27 && mouseX >= newsLeft && mouseX < newsRight)
-                    graphics.setTooltipForNextFrame(
-                            font, Component.literal(headlineText), mouseX, mouseY);
-            }
         }
         if (detail != null) drawDetail(graphics, mouseX, mouseY);
         else {

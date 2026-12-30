@@ -1,10 +1,10 @@
 package cn.contribution.raid;
 
 import cn.contribution.raid.world.RaidLayout;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -87,7 +87,7 @@ final class RaidGuards implements AutoCloseable {
         mob.setPersistenceRequired();
         mob.setCanPickUpLoot(false);
         mob.setCustomName(
-                Component.literal(enemy != null ? enemy.title : ranged ? "高压哨兵" : "巡检员")
+                DisplayText.of(enemy != null ? enemy.title : ranged ? "高压哨兵" : "巡检员")
                         .withStyle(heavy ? ChatFormatting.RED : ChatFormatting.GOLD));
         if (enemy != null) {
             mob.addTag("contribution.raid.foe." + enemy.key());
@@ -122,7 +122,7 @@ final class RaidGuards implements AutoCloseable {
         mob.setHealth(mob.getMaxHealth());
         if (level.addFreshEntity(mob)) {
             units.add(mob);
-            if (enemy != null) officers.add(new RaidOverseer(session, mob, enemy));
+            if (enemy != null) officers.add(new RaidOverseer(session, mob, enemy, officers.size()));
         }
     }
 

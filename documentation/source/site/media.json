@@ -2047,6 +2047,66 @@
       "kind": "model",
       "width": 32,
       "height": 32
+    },
+    "minecraft:brain_coral": {
+      "src": "assets/images/source/minecraft/textures/block/brain_coral.png",
+      "kind": "original",
+      "width": 16,
+      "height": 16
+    },
+    "minecraft:brain_coral_block": {
+      "src": "assets/images/icons/minecraft-brain_coral_block.png",
+      "kind": "model",
+      "width": 128,
+      "height": 128
+    },
+    "minecraft:bubble_coral": {
+      "src": "assets/images/source/minecraft/textures/block/bubble_coral.png",
+      "kind": "original",
+      "width": 16,
+      "height": 16
+    },
+    "minecraft:bubble_coral_block": {
+      "src": "assets/images/icons/minecraft-bubble_coral_block.png",
+      "kind": "model",
+      "width": 128,
+      "height": 128
+    },
+    "minecraft:fire_coral": {
+      "src": "assets/images/source/minecraft/textures/block/fire_coral.png",
+      "kind": "original",
+      "width": 16,
+      "height": 16
+    },
+    "minecraft:fire_coral_block": {
+      "src": "assets/images/icons/minecraft-fire_coral_block.png",
+      "kind": "model",
+      "width": 128,
+      "height": 128
+    },
+    "minecraft:horn_coral": {
+      "src": "assets/images/source/minecraft/textures/block/horn_coral.png",
+      "kind": "original",
+      "width": 16,
+      "height": 16
+    },
+    "minecraft:horn_coral_block": {
+      "src": "assets/images/icons/minecraft-horn_coral_block.png",
+      "kind": "model",
+      "width": 128,
+      "height": 128
+    },
+    "minecraft:tube_coral": {
+      "src": "assets/images/source/minecraft/textures/block/tube_coral.png",
+      "kind": "original",
+      "width": 16,
+      "height": 16
+    },
+    "minecraft:tube_coral_block": {
+      "src": "assets/images/icons/minecraft-tube_coral_block.png",
+      "kind": "model",
+      "width": 128,
+      "height": 128
     }
   },
   "skins": {
@@ -5819,6 +5879,126 @@
     "assets/images/source/contribution/textures/item/weapon_skin/spear/gui/eclipses_fall.png": {
       "source": "code/src/main/resources/assets/contribution/textures/item/weapon_skin/spear/gui/eclipses_fall.png",
       "sha256": "a1415725f249c7d55507074bba9e0627713a1ef7c1b0b12141d4d2cc0d2a9651"
+    },
+    "assets/images/source/minecraft/items/brain_coral.json": {
+      "source": "assets/minecraft/items/brain_coral.json",
+      "sha256": "220acc240efe3e1c7b70af4281523b01173e068055ba907d58ba4ee8c081820d"
+    },
+    "assets/images/source/minecraft/models/item/brain_coral.json": {
+      "source": "assets/minecraft/models/item/brain_coral.json",
+      "sha256": "8df440379973b73fe62bd4ecbf43e1708a3907180ecf982d76e3eff0950e146f"
+    },
+    "assets/images/source/minecraft/textures/block/brain_coral.png": {
+      "source": "assets/minecraft/textures/block/brain_coral.png",
+      "sha256": "8632880e9cd8142f3696c1b57c76c375476e414ab7b52c05dd12aca4790d8fe7"
+    },
+    "assets/images/source/minecraft/items/brain_coral_block.json": {
+      "source": "assets/minecraft/items/brain_coral_block.json",
+      "sha256": "241d27be663c84e7e1f591735a9d46711e388e87b2fc9dafcd525017465f3a22"
+    },
+    "assets/images/source/minecraft/models/block/brain_coral_block.json": {
+      "source": "assets/minecraft/models/block/brain_coral_block.json",
+      "sha256": "5ca2958531d1735a6462ab27e061419e0b90caef5662ae27f059ae421bf90485"
+    },
+    "assets/images/source/minecraft/textures/block/brain_coral_block.png": {
+      "source": "assets/minecraft/textures/block/brain_coral_block.png",
+      "sha256": "eae25e54905340ad74ded8440a029ce1eece22ac03cc3ab9f93c0f409143e000"
+    },
+    "assets/images/source/minecraft/items/bubble_coral.json": {
+      "source": "assets/minecraft/items/bubble_coral.json",
+      "sha256": "a0c996fc15cca204a48974759c0a124ddad69415170305179fe6b921ee959682"
+    },
+    "assets/images/source/minecraft/models/item/bubble_coral.json": {
+      "source": "assets/minecraft/models/item/bubble_coral.json",
+      "sha256": "48eb884b800eedb4e5bd2b0d70bcac72ff86f2001314e4bb24caaeef84d1c82b"
+    },
+    "assets/images/source/minecraft/textures/block/bubble_coral.png": {
+      "source": "assets/minecraft/textures/block/bubble_coral.png",
+      "sha256": "d0dcac588c87409fef51c5e37e998cbe16aa689325c960de59b701bafeb33d4a"
+    },
+    "assets/images/source/minecraft/items/bubble_coral_block.json": {
+      "source": "assets/minecraft/items/bubble_coral_block.json",
+      "sha256": "6129309e06d1b4c012b3412bfc141ae3f62bf4ed679e32109781db4928e8dd09"
+    },
+    "assets/images/source/minecraft/models/block/bubble_coral_block.json": {
+      "source": "assets/minecraft/models/block/bubble_coral_block.json",
+      "sha256": "6d22d7d1220e627aed7db28e65710e4024039051faeeefc47c166e54646fc499"
+    },
+    "assets/images/source/minecraft/textures/block/bubble_coral_block.png": {
+      "source": "assets/minecraft/textures/block/bubble_coral_block.png",
+      "sha256": "15a05b5fe7556c665eff345088991f64283a331ca4ea79f3eafe6ea6848df2ad"
+    },
+    "assets/images/source/minecraft/items/fire_coral.json": {
+      "source": "assets/minecraft/items/fire_coral.json",
+      "sha256": "26e5b96c015240c3c68e7cd24be33820a2a583c536df95010ffe3c5d722ce94b"
+    },
+    "assets/images/source/minecraft/models/item/fire_coral.json": {
+      "source": "assets/minecraft/models/item/fire_coral.json",
+      "sha256": "9d2c249cb4410c1a7ead86f3a7bbaa08178d35a61a3e1e98ef0fea5827fc97db"
+    },
+    "assets/images/source/minecraft/textures/block/fire_coral.png": {
+      "source": "assets/minecraft/textures/block/fire_coral.png",
+      "sha256": "a4d5c1c0643f89853cd584aa1f0fdf766e9c8a119e46d2845582a8a0d742a7b3"
+    },
+    "assets/images/source/minecraft/items/fire_coral_block.json": {
+      "source": "assets/minecraft/items/fire_coral_block.json",
+      "sha256": "f3610297ca1b66a7a0920eb940377e72d15b68610899ee6499da380bdb8150c5"
+    },
+    "assets/images/source/minecraft/models/block/fire_coral_block.json": {
+      "source": "assets/minecraft/models/block/fire_coral_block.json",
+      "sha256": "fd21ca2f3de37fc9cbab7b1cf750a53ec8e136fe3ae50c1328b7ef431397ef73"
+    },
+    "assets/images/source/minecraft/textures/block/fire_coral_block.png": {
+      "source": "assets/minecraft/textures/block/fire_coral_block.png",
+      "sha256": "4f74c9b20e92e775b6a4c66fe458f0e5f3bc363c3126a3756f905030f74338f4"
+    },
+    "assets/images/source/minecraft/items/horn_coral.json": {
+      "source": "assets/minecraft/items/horn_coral.json",
+      "sha256": "8f1a48a2fcfe3543b3a6ac885cb63997ec6237e7b9502d82607743ba217e31d4"
+    },
+    "assets/images/source/minecraft/models/item/horn_coral.json": {
+      "source": "assets/minecraft/models/item/horn_coral.json",
+      "sha256": "6a0a89bd9a506f029c6a0fca0f09c31e05ad9edded9845b6170f74164a6b278e"
+    },
+    "assets/images/source/minecraft/textures/block/horn_coral.png": {
+      "source": "assets/minecraft/textures/block/horn_coral.png",
+      "sha256": "0a40e26fa2dcdc79bba10e721bba11fe4e42e3b7c41ef2219afd851daee5398d"
+    },
+    "assets/images/source/minecraft/items/horn_coral_block.json": {
+      "source": "assets/minecraft/items/horn_coral_block.json",
+      "sha256": "d1933e8309ec17d9a700dcb11aa4645e37b530752b7ca2e3c2a174de75de881a"
+    },
+    "assets/images/source/minecraft/models/block/horn_coral_block.json": {
+      "source": "assets/minecraft/models/block/horn_coral_block.json",
+      "sha256": "5907f3fa1f9ad524b82ca9a342132b37e7d8b765c7148df74c26f0e0a5b0b573"
+    },
+    "assets/images/source/minecraft/textures/block/horn_coral_block.png": {
+      "source": "assets/minecraft/textures/block/horn_coral_block.png",
+      "sha256": "fda1b1aff7b2b87706e7049c61baeca7948e37d203a6d63b0c4bec9280112efc"
+    },
+    "assets/images/source/minecraft/items/tube_coral.json": {
+      "source": "assets/minecraft/items/tube_coral.json",
+      "sha256": "e783c7517675a16a5b4cdcf6417667832569a1a3d362516ca41e6f375329c2a7"
+    },
+    "assets/images/source/minecraft/models/item/tube_coral.json": {
+      "source": "assets/minecraft/models/item/tube_coral.json",
+      "sha256": "41c0e38206c4460f4c78fd2989e7e2f7628bd49d7dac7a2278c09d856f4db3ab"
+    },
+    "assets/images/source/minecraft/textures/block/tube_coral.png": {
+      "source": "assets/minecraft/textures/block/tube_coral.png",
+      "sha256": "74ab77e9461cebe623972b98c1f92d45f31396b8258b41741f2e00dc82c26a40"
+    },
+    "assets/images/source/minecraft/items/tube_coral_block.json": {
+      "source": "assets/minecraft/items/tube_coral_block.json",
+      "sha256": "9363f5868e2dddb12807548a3a4b445f0a4846eeb0198b7fd2527109ecc720b8"
+    },
+    "assets/images/source/minecraft/models/block/tube_coral_block.json": {
+      "source": "assets/minecraft/models/block/tube_coral_block.json",
+      "sha256": "aa1da4c87bfbab7ac6a5a68fafa5917e200e1bffed520b28f6175b2c9d41578f"
+    },
+    "assets/images/source/minecraft/textures/block/tube_coral_block.png": {
+      "source": "assets/minecraft/textures/block/tube_coral_block.png",
+      "sha256": "40f56f5f78be123abc5a43e810ad04fc41c113f6bfaa61fea4214f07107d89a5"
     }
   },
   "unresolved": {}

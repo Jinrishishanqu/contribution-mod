@@ -154,7 +154,7 @@ JAR 已内嵌 H2、MySQL 驱动、连接池及迁移依赖；不要安装 source
 
 ## 本机自动替换与版本检查
 
-使用 `run-gradle.ps1 build --offline` 构建成功后自动运行 `install-built-mod.ps1`，将发布 JAR 装入 PCL2 的 26.3-Fabric 0.19.5 实例及 `F:/server/server263/mods`。只替换 `CSU-YSU-contribution-system-*.jar`，旧文件移动到项目的 `mod-backups/<时间>/client|server/`。若文件被正在运行的游戏或服务端锁定，停止它们后运行 `install-built-mod.ps1`；脚本不自动中断游戏或服务器。手工调用 Gradle 绕过此脚本时需另行执行安装脚本。磁盘替换后重启才能加载新版本。
+`run-gradle.ps1 build --offline` 成功后自动执行 `install-built-mod.ps1`，更新 PCL2 的 26.3-Fabric 0.19.5 模组与资源包，以及 `F:/server/server263/mods` 内本模组的 JAR。已是同一份文件会跳过。暂存校验通过后按目录备份到 `mod-backups/<时间>/`。发布出错时按逆序恢复，若遇到并发改写或断电须核对备份与发布清单。脚本不会终止游戏或服务器。重启后加载新文件。直接调用 Gradle 时安装步骤需另行执行。
 
 入服时客户端比对贡献模组版本及 Minecraft 版本，不匹配会显示更新提示，不强制断开原版客户端。旧版客户端不支持版本通信时，服务端给出更新至当前版本的聊天提示。
 
@@ -173,3 +173,10 @@ JAR 已内嵌 H2、MySQL 驱动、连接池及迁移依赖；不要安装 source
 ## 本轮回归
 
 `verifyHub` 覆盖 30 日经济统计、收藏和搜索，`verifyMonthly` 覆盖个人月报和荣誉记录。V47 至 V50 由群组主服执行。普通玩家不需要模组，管理员使用匹配的客户端。界面测试使用[隔离实机驱动](tools/ui-smoke/README.md)。命令由服务端真实命令树导出，入口见[待办与收藏](../design/basic/player-hub.md)。
+
+## 工程检查
+
+- `code/run-gradle.ps1 engineeringBenchmark --offline` 在独立 JVM 中检查熔炉事件、八张地图规划和逐格读取。每次预热 4 轮、采样 9 轮，观察中位耗时、线程分配量和校验值。耗时受机器负载影响，不作为构建门槛。
+- `verifyDatabaseLifecycle`、`verifyMeasuredStatistics`、`verifyObservations`、`verifyDialogs` 和 `verifyRaidLayout` 覆盖事务故障、机器事件、采样、包长和装配掩码。Windows 上 `verifyLocalInstaller` 仅用临时文件模拟占用、错误校验、部分发布失败和重复安装。
+- `verifyMySqlCreation`、`verifyMySqlMeasurements`、`verifyDatabaseIntegration`、`verifyStatisticsIntegration`、`verifyMySqlRewards`、`verifyMySqlStocks` 只对隔离的本地测试实例运行。现有测试使用 `127.0.0.1:23306`，会建库写入和清理测试数据，不要将此端口转发到工作库。独立的 `verifyMySqlMeasurements` 还校验主副两个服务共享同一数据库时的余数和批次重放。
+- [游戏内回归](tools/ui-smoke/README.md)支持单独选择商店与股票场景。

@@ -4,7 +4,7 @@
 
 ## 先找答案
 
-- [搜打撤首局](../docs/raid.html) · [物资](../docs/raid-items.html) · [敌人](../docs/raid-foes.html) · [地图与实录](../docs/raid-records.html) · [开服指南](../docs/raid-server.html) · [模板 ZIP](../docs/raid-server-kit.zip)。
+- [搜打撤首局](../docs/raid.html) · [物资](../docs/raid-items.html) · [敌人](../docs/raid-foes.html) · [战斗实录](../docs/raid-film.html) · [地图与实测记录](../docs/raid-records.html) · [开服指南](../docs/raid-server.html) · [模板 ZIP](../docs/raid-server-kit.zip)。
 
 - 第一次进服，先读[玩法入门](../docs/basics.html)。想查为什么还没到账，读[活跃分与贡献值奖励](../docs/rewards.html)或[签到与活动](../docs/checkin.html)。
 - 按 `/` 或 `Ctrl + K` 搜索。试试「头颅」「胸甲添翼」或 `/stock portfolio`。用方向键切换结果，回车跳转，`Esc` 关闭。
@@ -64,6 +64,8 @@ node code/tools/audit-wiki-site.mjs --desktop
 ## 搜打撤资料和试玩包
 
 `source/site/pages/raid-server.json` 是在线开服指南和试玩包内离线说明的共同来源。带 `template` 的代码块生成 8 份 `.example` 文件，保持纯示例，勿填真实服配置。`code/tools/wiki/raid-server-kit.mjs` 使用构建环境的 `jszip` 3.10.1，将这些模板和不依赖脚本的 `部署指南.html` 打成 `docs/raid-server-kit.zip`。命令工作簿与 `raid-items.xlsx` 分开，后者直接复制仓库中维护的物品设计表，保留已填的建议。
+
+[战斗实录](../docs/raid-film.html)可用 `#raid-film-gantry` 指向悬吊蟹，或用 `#raid-film-gantry-step` 打开第一帧。`source/site/raid-frames.json` 按敌人编号保存试玩包的原始采样毫秒数和每张拼图的 SHA-256。`docs/assets/images/raid/frames/` 内的文件与试玩包同名同内容，独立站点无需读取本地试玩包。每行 4 帧、每张最多 4 行。更新时按拍摄工具输出的 `clips.json` 同步 `samples` 和对应的 `sheets` 文件校验值。动图编码会合并相同画面，不能按动图页数重建采样时间。
 
 `iter/data/45-film.csv` 记录 24 段实机录像，文件名由敌人编号决定。`docs/assets/images/raid/` 存只在点击时加载的 WebP 和 `iter/media/` 下第 36、39 轮的两张场地示意图副本。原始数据和实验条件见[系统复盘](../iter/45-系统复盘-随机敌人与实装.md)。更新录像时须同时核对索引、地图归属、帧数、录像和试玩包。所有新增文件随站点清单校验。
 

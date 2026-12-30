@@ -126,6 +126,11 @@ final class RaidMotion {
         shift = new Vector3f(0, 8 + height, surge);
     }
 
+    static float panelOffset(int index) {
+        int layer = (index + 1) / 2;
+        return (index % 2 == 0 ? -layer : layer) / 16f;
+    }
+
     Transformation joint(RaidRig.Bone bone, int index, float width, float seat) {
         int side = bone.side();
         float x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0;
@@ -354,10 +359,12 @@ final class RaidMotion {
         var turn = new Quaternionf(torso).rotateYXZ(ry, rx, rz);
         if (alternate && (wind > 0 || hit > 0))
             RaidFinisher.pose(foe, bone, wind, hit, pivot, turn);
+        // Separate touching panels in the local frame, including as the torso rolls.
+        // At most three sixteenths of one model texel. Keep the core exactly centred.
+        float offset = panelOffset(index);
+        pivot.add(offset, offset, offset);
         torso.transform(pivot);
-        // Keep coincident joint seams from fighting even when resting.
-        float bias = index * .008f;
-        pivot.add(shift).add(bias, bias, bias).mul(unit).add(0, -seat, 0);
+        pivot.add(shift).mul(unit).add(0, -seat, 0);
         return new Transformation(pivot, turn, new Vector3f(width), null);
     }
 }

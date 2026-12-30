@@ -80,29 +80,40 @@ public final class DatabaseService implements AutoCloseable {
                                     Files.createDirectories(embeddedDatabasePath.getParent());
                                 newDataSource =
                                         new HikariDataSource(createPoolConfig(config.database));
+                                // Flyway may hold its metadata connection while opening the
+                                // migration connection. Do not permanently expand a one-slot pool.
+                                if (config.database.maximumPoolSize == 1)
+                                    newDataSource.getHikariConfigMXBean().setMaximumPoolSize(2);
                                 migrateOrValidate(newDataSource);
+                                if (config.database.maximumPoolSize == 1) {
+                                    newDataSource.getHikariConfigMXBean().setMaximumPoolSize(1);
+                                    newDataSource.getHikariPoolMXBean().softEvictConnections();
+                                }
                                 if (embedded()) {
                                     try (var connection = newDataSource.getConnection()) {
                                         rewardDates = RewardDates.embedded(connection);
                                     }
                                 }
+                                HikariDataSource previous;
                                 synchronized (this) {
                                     if (state.get() == DatabaseState.STOPPED) {
-                                        newDataSource.close();
-                                        return DatabaseState.STOPPED;
-                                    }
-                                    HikariDataSource previous = dataSource;
-                                    dataSource = newDataSource;
-                                    state.set(DatabaseState.AVAILABLE);
-                                    if (previous != null) {
-                                        previous.close();
+                                        previous = newDataSource;
+                                    } else {
+                                        previous = dataSource;
+                                        dataSource = newDataSource;
+                                        state.set(DatabaseState.AVAILABLE);
                                     }
                                 }
+                                // Pool shutdown can wait on I/O. Keep it outside the lifecycle
+                                // lock.
+                                if (previous != null) closePool(previous);
+                                if (state.get() == DatabaseState.STOPPED)
+                                    return DatabaseState.STOPPED;
                                 ContributionMod.LOGGER.info(
                                         "Database is available for server_id={}", config.serverId);
                             } catch (RuntimeException | IOException | SQLException exception) {
                                 if (newDataSource != null) {
-                                    newDataSource.close();
+                                    closePool(newDataSource);
                                 }
                                 state.compareAndSet(
                                         DatabaseState.STARTING, DatabaseState.UNAVAILABLE);
@@ -126,70 +137,107 @@ public final class DatabaseService implements AutoCloseable {
         return state.get();
     }
 
+    /** Approximate gauges sampled once per reporting window, never used to admit work. */
+    public record Load(int active, int queued) {}
+
+    public Load load() {
+        return new Load(executor.getActiveCount(), executor.getQueue().size());
+    }
+
     public boolean usesEmbeddedDatabase() {
         return embedded();
     }
 
     public <T> CompletableFuture<T> read(Function<Connection, T> operation) {
-        return submit(operation::apply);
+        return submit(operation::apply, false);
     }
 
     public <T> CompletableFuture<T> transaction(SqlOperation<T> operation) {
-        return submit(
-                connection -> {
-                    boolean previousAutoCommit;
-                    try {
-                        previousAutoCommit = connection.getAutoCommit();
-                        connection.setAutoCommit(false);
-                        boolean observing = Telemetry.enabled();
-                        if (observing) Telemetry.beginTransaction();
-                        boolean committed = false;
-                        try {
-                            T result = operation.apply(connection);
-                            connection.commit();
-                            committed = true;
-                            return result;
-                        } catch (Throwable throwable) {
-                            connection.rollback();
-                            throw throwable;
-                        } finally {
-                            if (observing) Telemetry.endTransaction(committed);
-                            connection.setAutoCommit(previousAutoCommit);
-                        }
-                    } catch (SQLException exception) {
-                        markUnavailableOnConnectionFailure(exception);
-                        throw new DatabaseUnavailableException(
-                                "Database transaction failed", exception);
-                    }
-                });
+        return submit(operation, true);
     }
 
-    private <T> CompletableFuture<T> submit(SqlOperation<T> operation) {
+    private <T> CompletableFuture<T> submit(SqlOperation<T> operation, boolean transactional) {
         HikariDataSource source = dataSource;
-        if (state.get() != DatabaseState.AVAILABLE || source == null) {
+        if (source == null || state.get() != DatabaseState.AVAILABLE || source != dataSource) {
             return CompletableFuture.failedFuture(
                     new DatabaseUnavailableException("Database is not available"));
         }
-        return execute(
-                () -> {
-                    try (Connection connection = source.getConnection()) {
-                        return operation.apply(connection);
-                    } catch (DatabaseUnavailableException exception) {
-                        throw exception;
-                    } catch (SQLException exception) {
-                        markUnavailableOnConnectionFailure(exception);
-                        throw new DatabaseUnavailableException(
-                                "Database operation failed", exception);
-                    } catch (Exception exception) {
-                        throw new DatabaseUnavailableException(
-                                "Database operation failed", exception);
-                    }
-                });
+        return execute(() -> runOperation(source, operation, transactional));
     }
 
-    private void markUnavailableOnConnectionFailure(SQLException exception) {
-        if (exception.getSQLState() != null && exception.getSQLState().startsWith("08")) {
-            state.compareAndSet(DatabaseState.AVAILABLE, DatabaseState.UNAVAILABLE);
+    <T> T runOperation(HikariDataSource source, SqlOperation<T> operation, boolean transactional) {
+        T result = null;
+        boolean committed = false;
+        try (Connection connection = source.getConnection()) {
+            if (!transactional) return operation.apply(connection);
+            // The pool restores auto-commit on return. Toggling it ourselves after a failed
+            // rollback can commit the very transaction we are trying to discard.
+            connection.setAutoCommit(false);
+            boolean observing = Telemetry.enabled();
+            if (observing) Telemetry.beginTransaction();
+            try {
+                result = operation.apply(connection);
+                connection.commit();
+                committed = true;
+            } catch (Throwable failure) {
+                try {
+                    connection.rollback();
+                } catch (SQLException | RuntimeException rollback) {
+                    if (failure != rollback) failure.addSuppressed(rollback);
+                    markUnavailableOnConnectionFailure(source, rollback);
+                    try {
+                        source.evictConnection(connection);
+                    } catch (RuntimeException eviction) {
+                        if (eviction != failure) failure.addSuppressed(eviction);
+                    }
+                }
+                throw failure;
+            } finally {
+                if (observing) {
+                    try {
+                        Telemetry.endTransaction(committed);
+                    } catch (RuntimeException failure) {
+                        ContributionMod.LOGGER.warn(
+                                "Cannot deliver transaction observations", failure);
+                    }
+                }
+            }
+        } catch (Exception failure) {
+            markUnavailableOnConnectionFailure(source, failure);
+            if (committed) {
+                // Never tell a caller to repeat a confirmed write when returning the lease failed.
+                ContributionMod.LOGGER.warn("Connection cleanup failed after commit", failure);
+                return result;
+            }
+            if (failure instanceof DatabaseUnavailableException unavailable) throw unavailable;
+            throw new DatabaseUnavailableException(
+                    transactional ? "Database transaction failed" : "Database operation failed",
+                    failure);
+        }
+        return result;
+    }
+
+    private void markUnavailableOnConnectionFailure(HikariDataSource source, Throwable failure) {
+        // Services may translate SQL exceptions. Constraint violations, deadlocks and a busy
+        // pool are not by themselves evidence of lost connectivity.
+        for (int i = 0; failure != null && i < 16; i++, failure = failure.getCause()) {
+            if (failure instanceof SQLException sql
+                    && sql.getSQLState() != null
+                    && sql.getSQLState().startsWith("08")) {
+                synchronized (this) {
+                    if (dataSource == source)
+                        state.compareAndSet(DatabaseState.AVAILABLE, DatabaseState.UNAVAILABLE);
+                }
+                return;
+            }
+        }
+    }
+
+    private static void closePool(HikariDataSource source) {
+        try {
+            source.close();
+        } catch (RuntimeException failure) {
+            ContributionMod.LOGGER.warn("Database pool shutdown failed", failure);
         }
     }
 

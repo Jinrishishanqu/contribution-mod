@@ -1,5 +1,7 @@
 package cn.contribution.ui;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -168,6 +170,25 @@ public final class DialogStyle {
         return label;
     }
 
+    // A vanilla client reads both lines on hover. A PageTile can place the second line
+    // under the title without parsing player-supplied names or duplicating the title.
+    private static final String RECORD_HINT = "contribution.ui.record_hint";
+
+    public static CommonButtonData recordButton(Component title, Component detail) {
+        var hint = Component.translatableWithFallback(RECORD_HINT, "%s\n%s", title, detail);
+        return role(new CommonButtonData(title, Optional.of(hint), WIDTH), Role.RECORD);
+    }
+
+    public static Optional<Component> recordDetail(CommonButtonData data) {
+        if (data.tooltip().isPresent()
+                && data.tooltip().get().getContents()
+                        instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && RECORD_HINT.equals(t.getKey())
+                && t.getArgs().length == 2
+                && t.getArgs()[1] instanceof Component detail) return Optional.of(detail);
+        return Optional.empty();
+    }
+
     public static Role role(ActionButton item) {
         if (item.button().label().getContents()
                 instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
@@ -264,7 +285,13 @@ public final class DialogStyle {
                         "%1$s  %2$s",
                         icon(key),
                         Component.translatableWithFallback(
-                                LAYOUT + layout.name(), "%s", title(title)));
+                                LAYOUT + layout.name(),
+                                "%s",
+                                key.equals("skin") || key.equals("shop")
+                                        ? DisplayText.of(title)
+                                                .withColor(GOLD)
+                                                .withStyle(style -> style.withBold(true))
+                                        : title(title)));
         var data =
                 new CommonDialogData(
                         heading,
@@ -479,10 +506,10 @@ public final class DialogStyle {
             boolean priceFirst) {
         var caption = Component.empty();
         if (preview != null) caption.append(preview).append(" ");
-        var title = Component.literal(name).withColor(TEXT);
+        var title = DisplayText.label(name).withColor(TEXT);
         var value = Component.literal(detail).withColor(color);
         caption.append(priceFirst ? value : title).append("  ").append(priceFirst ? title : value);
         return new CommonButtonData(
-                caption, Optional.of(Component.literal(tooltip).withColor(TEXT)), 137);
+                caption, Optional.of(DisplayText.of(tooltip).withColor(TEXT)), 137);
     }
 }

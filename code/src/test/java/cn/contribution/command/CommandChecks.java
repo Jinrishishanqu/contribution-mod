@@ -40,6 +40,7 @@ public final class CommandChecks {
         var checks = new CommandChecks();
         ContributionCommands.register(
                 checks.dispatcher, CommandBuildContext.simple(lookup, FeatureFlags.DEFAULT_FLAGS));
+        checks.prefixes(CommandBuildContext.simple(lookup, FeatureFlags.DEFAULT_FLAGS));
         checks.permissions();
         checks.guides();
         checks.hints();
@@ -66,6 +67,77 @@ public final class CommandChecks {
     private boolean parses(String text, CommandSourceStack source) {
         var result = dispatcher.parse(text, source);
         return !result.getReader().canRead() && result.getContext().getCommand() != null;
+    }
+
+    private void prefixes(CommandBuildContext registry) throws Exception {
+        var root = dispatcher.getRoot();
+        var main = root.getChild("contribution");
+        var shortForm = root.getChild("ct");
+        check(
+                shortForm.getRedirect() == main && shortForm.getCommand() == main.getCommand(),
+                "short entry opens the same home page");
+        for (var module : root.getChildren()) {
+            if (module == main || module == shortForm) continue;
+            var alias = main.getChild(module.getName());
+            check(
+                    alias != null
+                            && alias.getRedirect() == module
+                            && alias.getCommand() == module.getCommand()
+                            && alias.getRequirement() == module.getRequirement(),
+                    "module entry " + module.getName());
+        }
+        for (String path :
+                List.of(
+                        "stock",
+                        "stock portfolio",
+                        "shop auction",
+                        "facility view 1",
+                        "task list",
+                        "mail",
+                        "shop admin pending 2",
+                        "honor list 2")) {
+            var direct = dispatcher.parse(path, admin).getContext().getCommand();
+            check(direct != null, "existing route " + path);
+            for (String prefix : List.of("ct ", "contribution ")) {
+                var result = dispatcher.parse(prefix + path, admin);
+                check(
+                        !result.getReader().canRead()
+                                && result.getContext().getLastChild().getCommand() == direct,
+                        "redirect lost action " + prefix + path);
+            }
+        }
+        for (String path :
+                List.of(
+                        "ct admin account list",
+                        "ct shop admin pending",
+                        "contribution shop admin pending",
+                        "ct raid",
+                        "contribution raid")) {
+            var denied = dispatcher.parse(path, user);
+            check(
+                    denied.getReader().canRead()
+                            || denied.getContext().getLastChild().getCommand() == null,
+                    "bypassed access via " + path);
+        }
+        var suggestions =
+                dispatcher.getCompletionSuggestions(dispatcher.parse("ct facility vi", user)).get();
+        check(
+                suggestions.getList().stream().anyMatch(s -> "view".equals(s.getText())),
+                "module Tab completion");
+        var other = new CommandDispatcher<CommandSourceStack>();
+        var taken = other.register(net.minecraft.commands.Commands.literal("ct").executes(c -> 77));
+        other.register(
+                net.minecraft.commands.Commands.literal("shop")
+                        .then(
+                                net.minecraft.commands.Commands.literal("external")
+                                        .executes(c -> 33)));
+        ContributionCommands.register(other, registry);
+        check(
+                other.execute("ct", user) == 77
+                        && taken.getRedirect() == null
+                        && other.execute("shop external", user) == 33
+                        && other.parse("contribution shop external", user).getReader().canRead(),
+                "foreign roots must not enter the namespace");
     }
 
     private void permissions() {

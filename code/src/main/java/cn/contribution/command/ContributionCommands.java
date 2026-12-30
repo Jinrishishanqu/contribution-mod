@@ -24,6 +24,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -47,7 +48,6 @@ public final class ContributionCommands {
     public static void register(
             CommandDispatcher<CommandSourceStack> dispatcher,
             net.minecraft.commands.CommandBuildContext registry) {
-        cn.contribution.raid.RaidCommands.register(dispatcher);
         var checkin = RewardCommands.checkinCommand().build();
         var account = accountBranch();
         var balance =
@@ -197,7 +197,36 @@ public final class ContributionCommands {
                 Commands.literal("bot_check")
                         .requires(ContributionCommands::admin)
                         .executes(ctx -> bots(ctx.getSource(), false)));
-        dispatcher.register(main);
+        // Collect our own modules first. Never put unrelated commands from a shared
+        // dispatcher under /contribution, even when another mod uses a similar root.
+        var modules = new CommandDispatcher<CommandSourceStack>();
+        registerModules(modules, registry);
+        for (var module : modules.getRoot().getChildren()) {
+            String name = module.getName();
+            boolean shared = dispatcher.getRoot().getChild(name) != null;
+            dispatcher.getRoot().addChild(module);
+            // A merged root is not the same node and can include another mod's children.
+            if (shared) main.then(module);
+            else main.then(alias(name, module));
+        }
+        var root = dispatcher.register(main);
+        if (dispatcher.getRoot().getChild("ct") == null) dispatcher.register(alias("ct", root));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> alias(
+            String name, CommandNode<CommandSourceStack> target) {
+        // Brigadier follows a redirect only if input remains. Copy both the access
+        // predicate and the no-argument action so /ct stock works just like /stock.
+        return Commands.literal(name)
+                .requires(target.getRequirement())
+                .executes(target.getCommand())
+                .redirect(target);
+    }
+
+    private static void registerModules(
+            CommandDispatcher<CommandSourceStack> dispatcher,
+            net.minecraft.commands.CommandBuildContext registry) {
+        cn.contribution.raid.RaidCommands.register(dispatcher);
         TaskCommands.register(dispatcher);
         cn.contribution.profile.ProfileCommands.register(dispatcher);
         cn.contribution.landmark.LandmarkCommands.register(dispatcher);

@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -125,7 +126,7 @@
 <tr><td>鞘翅</td><td>中央放鞘翅。上排依次放下界合金碎片、下界之星、下界合金碎片。中排和下排的左右各放 1 张幻翼膜，下排中央留空。</td><td>新鞘翅 1 件，原鞘翅返还</td></tr>
 </tbody>
 </table></div>
-<p>复制鞘翅时，结果槽只显示新的一件。取走结果后再检查中央格和背包。原件保留名称和附魔，两件都只剩 1 点耐久，起飞前先修理。准确槽位见<a class="wikilink" href="recipes-basics.html#recipes-basics">基础配方图</a>。</p>
+<p>复制鞘翅时，结果槽只显示新的一件。取走结果后再检查中央格和背包。原件保留名称和附魔，两件都只剩 1 点耐久，起飞前先修理。准确槽位见<a class="wikilink" href="recipes-basics.html#recipes-basics">基础配方图</a>。同一页还能查到 5 种珊瑚块，背包的 2×2 合成栏就能制作。</p>
 </section>
 <section class="wiki-section" id="items-胸甲添翼-七个锻造配方">
 <h2>穿胸甲滑翔</h2>
@@ -216,7 +217,7 @@
 <section class="wiki-section" id="items-补充资料">
 <h2>配方书里找不到时</h2>
 <details class="source-details" id="items-26-3-数据格式基线"><summary>检查配方书和制作条件</summary><p>服务器加载世界时会启用内置配方，新老玩家均可自动解锁。先关闭配方书里的「仅显示可合成」筛选，再按配方图手动摆放材料。</p>
-<p>内置配方共 128 个，包括 6 个基础配方、7 个添翼配方、61 个强化配方、15 个主题盔甲配方、37 个变形帽子配方，以及喇叭和哑炮各 1 个。若多个玩家按图摆放都没有结果，请把配方名称和槽位截图发给管理员核对服务端版本。</p></details>
+<p>内置配方共 133 个，包括 11 个基础配方、7 个添翼配方、61 个强化配方、15 个主题盔甲配方、37 个变形帽子配方，以及喇叭和哑炮各 1 个。若多个玩家按图摆放都没有结果，请把配方名称和槽位截图发给管理员核对服务端版本。</p></details>
 </section>
 <section class="wiki-section" id="items-screens">
 <h2>游戏实拍</h2>

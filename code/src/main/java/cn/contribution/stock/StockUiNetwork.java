@@ -146,35 +146,37 @@ public final class StockUiNetwork {
             return;
         }
         long revision = begin(player);
+        String view = portfolio ? "profile" : "market";
         service.dashboard(player.getUUID())
+                .thenApply(
+                        data -> {
+                            var market = data.market();
+                            return packet(
+                                    new Snapshot(
+                                            view,
+                                            data,
+                                            null,
+                                            market.clockFresh() ? market.clockDay() : -1,
+                                            market.clockFresh() ? market.clockTime() : -1,
+                                            data.news(),
+                                            revision));
+                        })
                 .whenComplete(
-                        (data, failure) ->
+                        (payload, failure) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
                                                     if (!current(player, revision)) return;
-                                                    if (failure != null) {
+                                                    if (failure != null)
                                                         source.sendFailure(
                                                                 Component.literal("股票数据暂时不可用"));
-                                                        return;
-                                                    }
-                                                    var market = data.market();
-                                                    send(
-                                                            player,
-                                                            new Snapshot(
-                                                                    portfolio
-                                                                            ? "profile"
-                                                                            : "market",
-                                                                    data,
-                                                                    null,
-                                                                    market.clockFresh()
-                                                                            ? market.clockDay()
-                                                                            : -1,
-                                                                    market.clockFresh()
-                                                                            ? market.clockTime()
-                                                                            : -1,
-                                                                    data.news(),
-                                                                    revision));
+                                                    else if (payload.fits())
+                                                        send(player, view, payload);
+                                                    else if (portfolio)
+                                                        StockDialogs.portfolio(source);
+                                                    else
+                                                        StockDialogs.market(
+                                                                source, 0, "name", "all");
                                                 }));
     }
 
@@ -195,39 +197,57 @@ public final class StockUiNetwork {
         }
         long revision = begin(player);
         service.detail(player.getUUID(), symbol, days)
+                .thenApply(
+                        data ->
+                                data == null
+                                        ? null
+                                        : packet(
+                                                new Snapshot(
+                                                        "detail", null, data, -1, -1, null,
+                                                        revision)))
                 .whenComplete(
-                        (data, failure) ->
+                        (payload, failure) ->
                                 source.getServer()
                                         .execute(
                                                 () -> {
                                                     if (!current(player, revision)) return;
-                                                    if (failure != null || data == null) {
+                                                    if (failure != null || payload == null) {
                                                         source.sendFailure(
                                                                 Component.literal(
                                                                         failure == null
                                                                                 ? "未找到这支股票"
                                                                                 : "股票详情暂时不可用"));
-                                                        return;
-                                                    }
-                                                    send(
-                                                            player,
-                                                            new Snapshot(
-                                                                    "detail", null, data, -1, -1,
-                                                                    null, revision));
+                                                    } else if (payload.fits())
+                                                        send(player, "detail", payload);
+                                                    else StockDialogs.detail(source, symbol, days);
                                                 }));
     }
 
-    private static void send(ServerPlayer player, Snapshot snapshot) {
-        ServerPlayNetworking.send(player, new StockSnapshotPayload(JSON.toJson(snapshot)));
-        var page = UiPage.stock(snapshot.view());
+    private static StockSnapshotPayload packet(Snapshot snapshot) {
+        return new StockSnapshotPayload(JSON.toJson(snapshot));
+    }
+
+    private static void send(ServerPlayer player, String view, StockSnapshotPayload payload) {
+        ServerPlayNetworking.send(player, payload);
+        var page = UiPage.stock(view);
         if (page != null) page.sent(player.getUUID(), true);
     }
 
     public record Receipt(long tag, boolean success, String message) {}
 
     public static void receipt(ServerPlayer player, Receipt receipt) {
-        if (!player.hasDisconnected() && clientUi(player))
-            send(player, new Snapshot("receipt", null, null, -1, -1, null, 0, receipt));
+        if (player.hasDisconnected() || !clientUi(player)) return;
+        var payload = packet(new Snapshot("receipt", null, null, -1, -1, null, 0, receipt));
+        if (!payload.fits()) {
+            // Preserve both the order identity and its outcome even with an oversized message.
+            var compact =
+                    new Receipt(
+                            receipt.tag(),
+                            receipt.success(),
+                            receipt.success() ? "交易已完成，请刷新查看持仓" : "交易未完成，请刷新查看持仓");
+            payload = packet(new Snapshot("receipt", null, null, -1, -1, null, 0, compact));
+        }
+        send(player, "receipt", payload);
     }
 
     public static void clock(
@@ -261,8 +281,12 @@ public final class StockUiNetwork {
 
     static StockSnapshotPayload clockPayload(
             long day, int time, java.util.List<StockView.News> news, long revision) {
-        return new StockSnapshotPayload(
-                JSON.toJson(new Snapshot("clock", null, null, day, time, news, revision)));
+        var payload = packet(new Snapshot("clock", null, null, day, time, news, revision));
+        return payload.fits()
+                ? payload
+                : packet(
+                        new Snapshot(
+                                "clock", null, null, day, time, java.util.List.of(), revision));
     }
 
     public record Snapshot(

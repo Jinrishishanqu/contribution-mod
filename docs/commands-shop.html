@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -124,8 +125,18 @@
 <details class="source-details"><summary>购买后断线，怎样核实订单</summary><ol><li>用 <code>/contribution history type=SHOP_BUY</code> 查扣款。已付款的实物用 <code>/shop claim</code> 领取，外观查已拥有记录。</li><li>确实还要购买时，点击聊天中的「填入原单重试」。也可输入 <code>/shop retry &lt;订单号&gt; &lt;商品编号&gt; &lt;份数&gt;</code>。保留原玩家、原商品和原份数，订单号必须是含短横线的完整 36 位 <code>UUID</code>。</li><li>先用 <code>/shop order &lt;订单号&gt;</code> 查成交结果。只有仍在有效期内且商品版本和价格相符的核对单才能继续。再次发送 <code>/shop buy</code> 会新建一笔订单。</li></ol></details>
 </section>
 <section class="wiki-section" id="commands-shop-命令路径"><h2>命令一览</h2>
-<p>共 25 种写法。模板中的尖括号和参数名要一起替换。</p>
+<p>共 26 种写法。模板中的尖括号和参数名要一起替换。</p>
 <div class="cmd-list">
+<article class="cmd" data-role="0" data-search="商店 /contribution shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /ct shop 原命令 /shop 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution shop</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct shop</code></dd>
+<dt>使用说明</dt><dd>原命令 /shop 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" data-role="0" data-search="商店 /shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /shop 启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、鞘翅、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、ctrl+f 搜索、排序和付款前核对。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop</code></h3>
 <dl class="cmd-facts">

@@ -4,6 +4,7 @@ import static cn.contribution.client.UiKit.*;
 
 import cn.contribution.raid.RaidFrame;
 import cn.contribution.raid.RaidNetwork;
+import cn.contribution.text.DisplayText;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -29,6 +30,7 @@ import java.util.List;
  */
 final class RaidScreen extends Screen {
     private final RaidFrame frame;
+    private final String pageNote, pageBalance;
     private final long shown = System.nanoTime();
     private RaidScreenLayout grid;
     private boolean sent;
@@ -55,8 +57,10 @@ final class RaidScreen extends Screen {
     }
 
     private RaidScreen(RaidFrame frame) {
-        super(Component.literal(frame.title()));
+        super(DisplayText.of(frame.title()));
         this.frame = frame;
+        pageNote = DisplayText.plain(frame.note());
+        pageBalance = DisplayText.plain(frame.balance());
     }
 
     @Override
@@ -130,13 +134,13 @@ final class RaidScreen extends Screen {
         g.fillGradient(x + 1, y + 1, x + w - 1, y + 55, 0xFF273642, 0xFF191E26);
         g.fill(x + 10, y + 10, x + 13, y + 22, JADE);
         int max = w - 60;
-        String balance = fit(font, frame.balance(), Math.min(200, max * 54 / 100));
+        String balance = fit(font, pageBalance, Math.min(200, max * 54 / 100));
         int bw = font.width(balance);
-        label(g, font, frame.title(), x + 20, y + 12, max - bw - 5, TEXT);
+        label(g, font, getTitle().getString(), x + 20, y + 12, max - bw - 5, TEXT);
         g.text(font, balance, x + w - 41 - bw, y + 12, GOLD, false);
-        label(g, font, frame.note(), x + 11, y + 59, w - 22, MUTED);
-        if (font.width(frame.note()) > w - 22 && my >= y + 56 && my < y + 72)
-            g.setTooltipForNextFrame(Component.literal(frame.note()), mx, my);
+        label(g, font, pageNote, x + 11, y + 59, w - 22, MUTED);
+        if (font.width(pageNote) > w - 22 && my >= y + 56 && my < y + 72)
+            g.setTooltipForNextFrame(Component.literal(pageNote), mx, my);
         g.fill(x + 10, y + h - 38, x + w - 10, y + h - 37, EDGE);
         if (sent) label(g, font, "正在处理…", x + 12, y + h - 24, 90, JADE);
         super.extractRenderState(g, mx, my, delta);
@@ -146,6 +150,10 @@ final class RaidScreen extends Screen {
 
     private final class Card extends Button {
         private final RaidFrame.Cell cell;
+        private final String titleLine, subtitle, footer, clippedHint;
+        private final List<String> shownLines;
+        private final int iconWidth, navOffset;
+        private final boolean navIcon;
         private final ItemStack art;
         private final List<DetailLine> detail;
         private final boolean clipped;
@@ -156,10 +164,13 @@ final class RaidScreen extends Screen {
                     rect.y(),
                     rect.w(),
                     rect.h(),
-                    Component.literal(cell.name()),
+                    DisplayText.of(cell.name()),
                     b -> choose(cell),
                     DEFAULT_NARRATION);
             this.cell = cell;
+            String labelText = getMessage().getString();
+            String caption = DisplayText.plain(cell.caption());
+            var lines = cell.lines().stream().map(DisplayText::plain).toList();
             this.active = cell.action();
             var id = Identifier.tryParse(cell.icon());
             art =
@@ -168,16 +179,13 @@ final class RaidScreen extends Screen {
                                     ? Items.PAPER
                                     : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
             cn.contribution.raid.RaidArt.style(art, cell.name());
-            String text = cell.name() + (cell.caption().isBlank() ? "" : "\n" + cell.caption());
-            for (var line : cell.lines()) text += "\n" + line;
             // Wrap each paragraph once as the panel opens or resizes.
             if (rect.h() > 100) {
                 var rows = new ArrayList<DetailLine>();
                 int top = 58, limit = rect.h() - (cell.action() ? 36 : 17);
-                int end = cell.lines().size() - (cell.action() ? 1 : 0);
+                int end = lines.size() - (cell.action() ? 1 : 0);
                 for (int i = 0; i < end; i++) {
-                    for (var row :
-                            font.split(Component.literal(cell.lines().get(i)), rect.w() - 20)) {
+                    for (var row : font.split(Component.literal(lines.get(i)), rect.w() - 20)) {
                         rows.add(new DetailLine(row, top, i == 0));
                         top += 12;
                     }
@@ -193,33 +201,64 @@ final class RaidScreen extends Screen {
                 clipped = false;
             }
             // Do not obscure fully readable cards with an identical tooltip.
-            int iconWidth =
+            iconWidth =
                     rect.h() >= 62 && rect.w() >= 114
                             ? 30
                             : rect.h() >= 42 && rect.w() >= 96 ? 22 : 16;
             int usable = rect.w() - iconWidth - (rect.w() >= 115 ? 22 : 16);
             int extra = rect.h() >= 67 ? 2 : rect.h() >= 51 ? 1 : 0;
             boolean missing =
-                    cell.lines().size() > extra
-                            || font.width(cell.name()) > usable
-                            || font.width(cell.caption()) > usable
-                            || cell.lines().stream().anyMatch(l -> font.width(l) > usable);
+                    lines.size() > extra
+                            || font.width(labelText) > usable
+                            || font.width(caption) > usable
+                            || lines.stream().anyMatch(l -> font.width(l) > usable);
             if (rect.h() > 100) {
                 int header = rect.w() - 60;
                 missing =
                         clipped
-                                || font.width(cell.name()) > header
-                                || font.width(cell.caption()) > header
+                                || font.width(labelText) > header
+                                || font.width(caption) > header
                                 || cell.action()
-                                        && font.width(cell.lines().getLast()) > rect.w() - 20;
+                                        && !lines.isEmpty()
+                                        && font.width(lines.getLast()) > rect.w() - 20;
             }
             if (cell.slot() < 9
-                    ? cell.slot() != 8
-                            && (cell.selected() || !cell.lines().isEmpty() || !cell.action())
+                    ? cell.slot() != 8 && (cell.selected() || !lines.isEmpty() || !cell.action())
                     : cell.slot() >= 45 || missing) {
-                setTooltip(Tooltip.create(Component.literal(text)));
+                var text = new StringBuilder(labelText);
+                if (!caption.isBlank()) text.append('\n').append(caption);
+                for (var line : lines) text.append('\n').append(line);
+                setTooltip(Tooltip.create(Component.literal(text.toString())));
                 setTooltipDelay(Duration.ofMillis(390));
             }
+            // Layout is fixed for the life of a card. Keep only the visible strings.
+            int slot = cell.slot(), w = rect.w();
+            boolean nav = slot < 9 || slot >= 45;
+            boolean tall = !nav && rect.h() > 100;
+            var title =
+                    switch (slot) {
+                        case 8 -> "×";
+                        case 46 -> "‹";
+                        case 52 -> "›";
+                        default -> labelText;
+                    };
+            navIcon = nav && slot != 8 && slot != 46 && slot != 52 && w >= font.width(title) + 27;
+            int space =
+                    nav
+                            ? w - (navIcon ? 23 : 6)
+                            : tall ? w - 60 : w - iconWidth - (w >= 115 ? 22 : 16);
+            titleLine = fit(font, title, space);
+            navOffset = nav ? (w - font.width(titleLine) - (navIcon ? 19 : 0)) / 2 : 0;
+            subtitle = nav ? "" : fit(font, caption, space);
+            shownLines =
+                    nav || tall
+                            ? List.of()
+                            : lines.stream().limit(extra).map(s -> fit(font, s, space)).toList();
+            footer =
+                    tall && cell.action() && !lines.isEmpty()
+                            ? fit(font, lines.getLast(), w - 20)
+                            : "";
+            clippedHint = clipped ? fit(font, DisplayText.plain("悬停查看完整说明"), w - 20) : "";
         }
 
         @Override
@@ -251,20 +290,11 @@ final class RaidScreen extends Screen {
                 }
                 panel(g, x, y, w, h, fill, edge);
                 if (cell.selected()) g.fill(x + 3, y + h - 3, x + w - 3, y + h - 2, JADE);
-                String title =
-                        switch (slot) {
-                            case 8 -> "×";
-                            case 46 -> "‹";
-                            case 52 -> "›";
-                            default -> cell.name();
-                        };
-                boolean icon = w >= font.width(title) + 27 && slot != 8 && slot != 46 && slot != 52;
-                String line = fit(font, title, w - (icon ? 23 : 6));
-                int sx = x + (w - font.width(line) - (icon ? 19 : 0)) / 2;
-                if (icon) g.item(art, sx, y + (h - 16) / 2);
+                int sx = x + navOffset;
+                if (navIcon) g.item(art, sx, y + (h - 16) / 2);
                 int ink =
                         sent || guard(cell) ? MUTED : main && !danger ? INK : focus ? TEXT : color;
-                g.text(font, line, sx + (icon ? 19 : 0), y + (h - 8) / 2, ink, false);
+                g.text(font, titleLine, sx + (navIcon ? 19 : 0), y + (h - 8) / 2, ink, false);
                 return;
             }
             panel(g, x, y, w, h, focus ? SELECTED : active ? PANEL : ALT, focus ? JADE : EDGE);
@@ -274,8 +304,8 @@ final class RaidScreen extends Screen {
                 g.fill(x + 1, y + 1, x + w - 1, y + 3, ink);
                 panel(g, x + 7, y + 9, 38, 38, INK, EDGE);
                 largeItem(g, art, x + 10, y + 12, 32);
-                label(g, font, cell.name(), x + 51, y + 16, w - 60, ink);
-                label(g, font, cell.caption(), x + 51, y + 30, w - 60, MUTED);
+                g.text(font, titleLine, x + 51, y + 16, ink, false);
+                g.text(font, subtitle, x + 51, y + 30, MUTED, false);
                 g.fill(x + 9, y + 50, x + w - 9, y + 51, EDGE);
                 for (var row : detail)
                     g.text(
@@ -286,48 +316,39 @@ final class RaidScreen extends Screen {
                             row.highlight() ? TEXT : 0xFFC0CDDA,
                             false);
                 if (clipped)
-                    label(
-                            g,
+                    g.text(
                             font,
-                            "悬停查看完整说明",
+                            clippedHint,
                             x + 10,
                             y + h - (cell.action() ? 36 : 17),
-                            w - 20,
-                            MUTED);
+                            MUTED,
+                            false);
                 if (cell.action()) {
                     g.fill(x + 1, y + h - 25, x + w - 1, y + h - 1, focus ? JADE : INK);
-                    label(
-                            g,
-                            font,
-                            cell.lines().getLast(),
-                            x + 10,
-                            y + h - 17,
-                            w - 20,
-                            focus ? INK : JADE);
+                    g.text(font, footer, x + 10, y + h - 17, focus ? INK : JADE, false);
                 }
                 return;
             }
-            int side = h >= 62 && w >= 114 ? 30 : h >= 42 && w >= 96 ? 22 : 16;
+            int side = iconWidth;
             int ix = x + 7, iy = y + (h - side) / 2;
             if (w >= 115) {
                 panel(g, ix - 3, iy - 3, side + 6, side + 6, INK, focus ? JADE : EDGE);
                 ix++;
             }
             largeItem(g, art, ix, iy, side);
-            int tx = ix + side + (w >= 115 ? 9 : 4), tw = x + w - tx - 5;
-            int more = Math.min(cell.lines().size(), h >= 67 ? 2 : h >= 51 ? 1 : 0);
+            int tx = ix + side + (w >= 115 ? 9 : 4);
+            int more = shownLines.size();
             int ty = y + (h - 21 - more * 12) / 2;
-            label(g, font, cell.name(), tx, ty, tw, color);
-            label(g, font, cell.caption(), tx, ty + 13, tw, MUTED);
+            g.text(font, titleLine, tx, ty, color, false);
+            g.text(font, subtitle, tx, ty + 13, MUTED, false);
             for (int k = 0; k < more; k++)
-                label(
-                        g,
+                g.text(
                         font,
-                        cell.lines().get(k),
+                        shownLines.get(k),
                         tx,
                         ty + 25 + k * 12,
-                        tw,
-                        k == 0 ? 0xFFB6C2CF : MUTED);
+                        k == 0 ? 0xFFB6C2CF : MUTED,
+                        false);
             if (focus) g.fill(x + 1, y + 3, x + 3, y + h - 3, JADE);
         }
     }

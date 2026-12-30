@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="选地图和首领，看出招、躲法和遗物。播放时用左右键换片，逐帧时用左右键或滑块选帧。"><title>战斗实录 · 贡献值维基 1.3.0</title>
+<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+<body data-current-page="raid-film"><a class="skip-link" href="#raid-film">跳到正文</a>
+<header class="masthead"><div class="bar">
+      <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
+      <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="commands.html#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
+      <div id="site-search-results" hidden></div></div>
+      <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
+    </div></header>
+    <div class="shell"><aside id="site-navigation" class="sidebar"><nav aria-label="全部条目"><details class="nav-group" open>
+      <summary>新手指南<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="index.html#home" data-page="home">首页</a>
+<a href="basics.html#basics" data-page="basics">玩法入门</a>
+<a href="features.html#features" data-page="features">模组功能总览</a>
+<a href="interface.html#interface" data-page="interface">界面操作</a>
+    </details>
+<details class="nav-group" open>
+      <summary>贡献值与任务<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="account.html#account" data-page="account">贡献值账户</a>
+<a href="development.html#development" data-page="development">行业建设度</a>
+<a href="statistics.html#statistics" data-page="statistics">玩家统计</a>
+<a href="rewards.html#rewards" data-page="rewards">活跃分与贡献值奖励</a>
+<a href="checkin.html#checkin" data-page="checkin">签到与活动</a>
+<a href="tasks.html#tasks" data-page="tasks">任务大厅</a>
+    </details>
+<details class="nav-group" open>
+      <summary>搜打撤 · 失落工程<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="raid.html#raid" data-page="raid">搜打撤</a>
+<a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
+<a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
+<a href="#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
+<a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器社区<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="mail.html#mail" data-page="mail">服务器邮局</a>
+<a href="events.html#events" data-page="events">活动中心</a>
+<a href="weekly.html#weekly" data-page="weekly">服务器周报</a>
+<a href="profiles.html#profiles" data-page="profiles">个人主页与收藏图鉴</a>
+<a href="landmarks.html#landmarks" data-page="landmarks">设施管理系统</a>
+<a href="chronicle.html#chronicle" data-page="chronicle">服务器大事记</a>
+    </details>
+<details class="nav-group" open>
+      <summary>商店与股票<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="shop.html#shop" data-page="shop">系统商店</a>
+<a href="auction.html#auction" data-page="auction">三日拍卖场</a>
+<a href="lottery.html#lottery" data-page="lottery">商店抽奖</a>
+<a href="titles.html#titles" data-page="titles">称号与名片</a>
+<a href="stock.html#stock" data-page="stock">股票市场</a>
+<a href="market-news.html#market-news" data-page="market-news">方块财经</a>
+<a href="stock-mechanics.html#stock-mechanics" data-page="stock-mechanics">股价计算</a>
+<a href="swan.html#swan" data-page="swan">行业扶持</a>
+    </details>
+<details class="nav-group" open>
+      <summary>物品与进度<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="items.html#items" data-page="items">物品与装备</a>
+<a href="special-items.html#special-items" data-page="special-items">特殊道具</a>
+<a href="weapon-skins.html#weapon-skins" data-page="weapon-skins">装备皮肤</a>
+<a href="advancements.html#advancements" data-page="advancements">更多乐趣进度</a>
+<a href="advancement-details.html#advancement-details" data-page="advancement-details">进度条件</a>
+<a href="resourcepack.html#resourcepack" data-page="resourcepack">资源包与外观</a>
+    </details>
+<details class="nav-group" open>
+      <summary>合成配方<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="recipes.html#recipes" data-page="recipes">配方目录</a>
+<a href="recipes-basics.html#recipes-basics" data-page="recipes-basics">基础配方</a>
+<a href="recipes-wings.html#recipes-wings" data-page="recipes-wings">添翼配方</a>
+<a href="recipes-reinforcement.html#recipes-reinforcement" data-page="recipes-reinforcement">强化配方</a>
+<a href="recipes-armor.html#recipes-armor" data-page="recipes-armor">主题盔甲配方</a>
+<a href="recipes-hats.html#recipes-hats" data-page="recipes-hats">帽子配方</a>
+<a href="recipes-special.html#recipes-special" data-page="recipes-special">特殊道具配方</a>
+    </details>
+<details class="nav-group" open>
+      <summary>命令手册<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="commands.html#commands" data-page="commands">命令速查</a>
+<a href="commands-contribution.html#commands-contribution" data-page="commands-contribution">贡献值命令</a>
+<a href="commands-checkin.html#commands-checkin" data-page="commands-checkin">签到命令</a>
+<a href="commands-task.html#commands-task" data-page="commands-task">任务命令</a>
+<a href="commands-raid.html#commands-raid" data-page="commands-raid">搜打撤命令</a>
+<a href="commands-community.html#commands-community" data-page="commands-community">社区命令</a>
+<a href="commands-stock.html#commands-stock" data-page="commands-stock">股票命令</a>
+<a href="commands-shop.html#commands-shop" data-page="commands-shop">商店命令</a>
+<a href="commands-market.html#commands-market" data-page="commands-market">拍卖与抽奖命令</a>
+<a href="commands-honor.html#commands-honor" data-page="commands-honor">称号命令</a>
+<a href="commands-account.html#commands-account" data-page="commands-account">账户管理命令</a>
+<a href="commands-shop-admin.html#commands-shop-admin" data-page="commands-shop-admin">商店管理命令</a>
+    </details>
+<details class="nav-group" open>
+      <summary>服务器管理<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="installation.html#installation" data-page="installation">安装</a>
+<a href="permissions.html#permissions" data-page="permissions">操作权限</a>
+<a href="config.html#config" data-page="config">服务器配置</a>
+<a href="data.html#data" data-page="data">数据与存档</a>
+<a href="operations.html#operations" data-page="operations">服务器维护</a>
+    </details>
+<details class="nav-group" open>
+      <summary>开发与维护<span class="icon i-next" aria-hidden="true">›</span></summary>
+      <a href="api.html#api" data-page="api">公共接口</a>
+<a href="documentation.html#documentation" data-page="documentation">维基维护</a>
+    </details></nav></aside><main><div class="wiki-page" id="raid-film" data-page-title="战斗实录">
+    <div class="reading">
+      <article class="article">
+        <div class="breadcrumb"><a href="index.html#home">首页</a><span class="icon i-next" aria-hidden="true">›</span>搜打撤 · 失落工程</div>
+        <h1>战斗实录</h1>
+        <div class="prose">
+          <p class="lead">选地图和首领，看出招、躲法和遗物。播放时用左右键换片，逐帧时用左右键或滑块选帧。</p>
+          <dl class="facts"><div><dt>地图</dt><dd>8 张</dd></div><div><dt>首领</dt><dd>24 位</dd></div><div><dt>实拍</dt><dd>1,900 帧</dd></div><div><dt>录制版本</dt><dd>1.3.0</dd></div></dl>
+
+
+          <section class="wiki-section">
+<div class="film">
+    <nav class="film-maps" aria-label="按地图选择录像"><a href="#raid-film-foreman" data-map="depot">分拣中心</a><a href="#raid-film-admiral" data-map="frost">霜港冷库</a><a href="#raid-film-smith" data-map="forge">熔芯铸造厂</a><a href="#raid-film-warden" data-map="grove">雨冠遗庭</a><a href="#raid-film-pharaoh" data-map="dune">余晖王陵</a><a href="#raid-film-regent" data-map="reef">镜潮环宫</a><a href="#raid-film-watchman" data-map="bloom">绯灯古镇</a><a href="#raid-film-archivist" data-map="archive">星轨书库</a></nav>
+    <nav class="film-picks" aria-label="选择首领"><a href="#raid-film-foreman" data-map="depot">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-96px -144px" aria-hidden="true"></span>
+        <span>总控 · 监工<small>开场 · 固定机位</small></span></a><a href="#raid-film-gantry" data-map="depot">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -144px" aria-hidden="true"></span>
+        <span>悬吊蟹 · 千钧<small>半血后 · 固定机位</small></span></a><a href="#raid-film-dynamo" data-map="depot">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-288px -96px" aria-hidden="true"></span>
+        <span>磁轨 · 双极<small>半血后 · 固定机位</small></span></a><a href="#raid-film-admiral" data-map="frost">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-0px -0px" aria-hidden="true"></span>
+        <span>霜港 · 末航船长<small>开场 · 固定机位</small></span></a><a href="#raid-film-iceclaw" data-map="frost">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-96px -192px" aria-hidden="true"></span>
+        <span>冰峡 · 对开钳<small>半血后 · 第一人称</small></span></a><a href="#raid-film-aurora" data-map="frost">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-288px -0px" aria-hidden="true"></span>
+        <span>极光 · 风帆鳐<small>半血后 · 固定机位</small></span></a><a href="#raid-film-smith" data-map="forge">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-96px -384px" aria-hidden="true"></span>
+        <span>炉主 · 赤砧<small>半血后 · 第三人称</small></span></a><a href="#raid-film-crucible" data-map="forge">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -96px" aria-hidden="true"></span>
+        <span>熔蜥 · 沸釉<small>半血后 · 第三人称</small></span></a><a href="#raid-film-bellows" data-map="forge">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-336px -0px" aria-hidden="true"></span>
+        <span>风箱 · 铸肺<small>半血后 · 第三人称</small></span></a><a href="#raid-film-warden" data-map="grove">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-240px -480px" aria-hidden="true"></span>
+        <span>林祖 · 百结<small>开场 · 第一人称</small></span></a><a href="#raid-film-pollen" data-map="grove">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -288px" aria-hidden="true"></span>
+        <span>花粉 · 眠蛾<small>开场 · 第一人称</small></span></a><a href="#raid-film-snap" data-map="grove">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -384px" aria-hidden="true"></span>
+        <span>藤口 · 覆杯<small>半血后 · 第一人称</small></span></a><a href="#raid-film-pharaoh" data-map="dune">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-48px -288px" aria-hidden="true"></span>
+        <span>日蚀 · 陵王<small>开场 · 固定机位</small></span></a><a href="#raid-film-stinger" data-map="dune">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-96px -432px" aria-hidden="true"></span>
+        <span>赤砂 · 七节尾<small>半血后 · 固定机位</small></span></a><a href="#raid-film-solstice" data-map="dune">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-192px -384px" aria-hidden="true"></span>
+        <span>衔日 · 滚轮甲<small>半血后 · 固定机位</small></span></a><a href="#raid-film-regent" data-map="reef">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-288px -288px" aria-hidden="true"></span>
+        <span>潮汐 · 螺后<small>半血后 · 固定机位</small></span></a><a href="#raid-film-angler" data-map="reef">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-48px -0px" aria-hidden="true"></span>
+        <span>深渊 · 提饵鱼<small>半血后 · 固定机位</small></span></a><a href="#raid-film-turtle" data-map="reef">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-0px -480px" aria-hidden="true"></span>
+        <span>珊瑚 · 负城龟<small>半血后 · 固定机位</small></span></a><a href="#raid-film-watchman" data-map="bloom">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-288px -480px" aria-hidden="true"></span>
+        <span>末夜 · 灯判<small>开场 · 第一人称</small></span></a><a href="#raid-film-vixen" data-map="bloom">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -480px" aria-hidden="true"></span>
+        <span>纸火 · 三尾狐<small>半血后 · 第一人称</small></span></a><a href="#raid-film-taiko" data-map="bloom">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-240px -432px" aria-hidden="true"></span>
+        <span>花鼓 · 雷蛙<small>半血后 · 固定机位</small></span></a><a href="#raid-film-archivist" data-map="archive">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-144px -0px" aria-hidden="true"></span>
+        <span>万卷 · 司辰<small>开场 · 第一人称</small></span></a><a href="#raid-film-palimpsest" data-map="archive">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-336px -240px" aria-hidden="true"></span>
+        <span>残卷 · 墨螅<small>半血后 · 固定机位</small></span></a><a href="#raid-film-astrolabe" data-map="archive">
+        <span class="film-face" style="background-image:url('assets/images/atlas/raid-foes.png');background-size:384px 528px;background-position:-192px -0px" aria-hidden="true"></span>
+        <span>天枢 · 刻度鲸<small>半血后 · 固定机位</small></span></a></nav>
+    <div class="film-deck">
+      <div class="film-watch">
+        <div class="film-view" data-across="4" style="aspect-ratio:896/462">
+          <span role="status"></span>
+        </div>
+        <div class="film-controls">
+          <button type="button" data-move="-1">← 上一位</button>
+          <button type="button" data-toggle>逐帧查看</button>
+          <button type="button" data-move="1">下一位 →</button>
+          <span class="film-number"></span>
+          <button type="button" data-enlarge aria-pressed="false">放大画面</button>
+        </div>
+        <div class="film-seek" hidden>
+          <button type="button" data-step="-1">上一帧</button>
+          <input type="range" id="raid-step" aria-label="查看实拍帧" min="0" step="1" value="0">
+          <button type="button" data-step="1">下一帧</button>
+          <output for="raid-step"></output>
+        </div>
+        <div class="film-meta"></div>
+      </div>
+      <div class="film-profiles" aria-live="polite"><section class="wiki-section" id="raid-film-foreman">
+        <h2>总控 · 监工</h2>
+        <div class="film-context">分拣中心 · 直接追击 · <a href="raid-foes.html#raid-foes-depot">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-foreman-step">
+          <div><dt>单人生命</dt><dd>52</dd></div>
+          <div><dt>打断伤害</dt><dd>9</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.25 秒</dd></div>
+        </dl>
+        <p class="film-tip">引冲车撞防撞墩，找黑黄相间的墩子，半血后冲得更远。</p>
+        <h3>招式与躲法</h3>
+        <p>卸货冲击 · 车头仰起（5 点，击退）。退到四格圆环外。</p><p>轨道冲车 · 挡板下沉（6 点，击退）。向光带两侧闪开。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「封仓铜哨」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,132,199,270,370,403,470,570,605,680,771,803,874,954,1021,1123,1203,1270,1375,1405,1478,1578,1612,1716,1817,1849,1916,2017,2050,2117,2217,2250,2323,2429,2464,2569,2602,2673,2710,2800,2867,2906,3022,3063,3173,3284,3314,3421,3455,3530,3568,3675,3704,3772,3880,3908,3978,4053,4121,4160,4268,4302,4375,4478,4507,4578,4648,4720,4754,4822,4925,4962,5055,5122,5160,5228,5328,5361,5468,5500,5573" data-prefix="assets/images/raid/frames/foreman-steps-">
+          <div class="film-timing"><span>开场 · 固定机位 · 81 帧 · 5.57 秒</span>
+          <a href="assets/images/raid/foreman.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>卸货冲击 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 52 / 52 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-gantry">
+        <h2>悬吊蟹 · 千钧</h2>
+        <div class="film-context">分拣中心 · 据点守卫 · <a href="raid-foes.html#raid-foes-depot">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-gantry-step">
+          <div><dt>单人生命</dt><dd>58</dd></div>
+          <div><dt>打断伤害</dt><dd>11</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">绕出钩印让吊钩脱扣，半血后别回头，砧压会落在旧位。</p>
+        <h3>招式与躲法</h3>
+        <p>落钩 · 吊钩高悬（4 点，牵引）。离开脚下的圆斑。</p><p>砧压 · 双钳齐举（6 点，击退）。沿斜角退出菱形。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「反棘吊扣」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,92,147,212,266,340,396,510,570,651,704,762,815,865,925,1000,1089,1145,1199,1262,1357,1405,1460,1558,1610,1759,1789,1928,2004,2067,2139,2198,2251,2312,2404,2461,2517,2582,2656,2719,2778,2888,2990,3058,3109,3200,3266,3327,3404,3459,3514,3576,3638,3711,3764,3848,3900,3960,4043,4156,4213,4271,4353,4400,4465,4513,4570,4648,4702,4761,4855,4902,4951,5048,5096,5156,5256,5302,5352,5456,5503,5558,5612,5708,5763" data-prefix="assets/images/raid/frames/gantry-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 85 帧 · 5.76 秒</span>
+          <a href="assets/images/raid/gantry.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>落钩 · 蓄力</span><i aria-hidden="true">→</i><span>砧压 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 23 / 58 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-dynamo">
+        <h2>磁轨 · 双极</h2>
+        <div class="film-context">分拣中心 · 绕圈施压 · <a href="raid-foes.html#raid-foes-depot">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-dynamo-step">
+          <div><dt>单人生命</dt><dd>54</dd></div>
+          <div><dt>打断伤害</dt><dd>8</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">潜行借磁力进内圈，两极切换时贴近，半血后换极更快。</p>
+        <h3>招式与躲法</h3>
+        <p>磁通 · 磁臂外张（4 点，牵引）。走三道爪痕之间。</p><p>极性反转 · 磁臂内收（5 点，击退）。贴近两格内或退到七格外。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「南北双极石」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,102,133,201,303,338,448,479,552,622,687,792,895,929,1001,1075,1149,1224,1320,1391,1507,1540,1599,1699,1734,1786,1876,1942,2045,2078,2123,2187,2255,2457,2537,2612,2655,2727,2795,2898,2930,2999,3036,3136,3169,3237,3338,3371,3438,3539,3572,3638,3742,3772,3839,3938,3971,4045,4135,4202,4235,4342,4375,4442,4530,4608,4640,4730,4822,4912,4984,5058,5095,5172,5256,5292,5354,5451,5484,5600,5633,5737,5772" data-prefix="assets/images/raid/frames/dynamo-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 83 帧 · 5.77 秒</span>
+          <a href="assets/images/raid/dynamo.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>磁通 · 蓄力</span><i aria-hidden="true">→</i><span>极性反转 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 19 / 54 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-admiral">
+        <h2>霜港 · 末航船长</h2>
+        <div class="film-context">霜港冷库 · 直接追击 · <a href="raid-foes.html#raid-foes-frost">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-admiral-step">
+          <div><dt>单人生命</dt><dd>54</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">绕回引船长踩冰，把浮冰留在身侧，半血后冰面留得更久。</p>
+        <h3>招式与躲法</h3>
+        <p>急冻 · 长角回缩（5 点，迟缓）。退到四格圆环外。</p><p>浮冰崩落 · 长角高扬（5 点，迟缓）。离开脚下的圆斑。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「封冻的潮汐」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,75,145,213,313,347,413,489,557,657,692,760,793,863,963,996,1064,1163,1196,1267,1365,1397,1463,1571,1600,1678,1716,1791,1864,1970,2001,2073,2145,2218,2253,2327,2401,2474,2512,2624,2652,2724,2803,2865,2971,3040,3107,3224,3252,3359,3387,3457,3571,3639,3708,3787,3862,3900,4009,4040,4110,4214,4248,4295,4364,4465,4498,4565,4666,4705,4816,4853,4888,4989,5054,5095,5166,5270,5300,5371,5441,5515,5552" data-prefix="assets/images/raid/frames/admiral-steps-">
+          <div class="film-timing"><span>开场 · 固定机位 · 83 帧 · 5.55 秒</span>
+          <a href="assets/images/raid/admiral.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>急冻 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span><i aria-hidden="true">→</i><span>踏冰封冻 · 破绽</span></div>
+          <p>开始拍摄时首领还有 54 / 54 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-iceclaw">
+        <h2>冰峡 · 对开钳</h2>
+        <div class="film-context">霜港冷库 · 横移换位 · <a href="raid-foes.html#raid-foes-frost">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-iceclaw-step">
+          <div><dt>单人生命</dt><dd>60</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">合钳时从侧面射箭，正面最后半秒才开，半血后接三道冰刺。</p>
+        <h3>招式与躲法</h3>
+        <p>合钳 · 双钳合围（5 点，缠足）。退到五格外或绕背。</p><p>冰鳌 · 钳尖分开（5 点，迟缓）。走三道爪痕之间。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「寒铁活铰」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,99,199,301,378,466,541,629,707,795,883,959,1048,1135,1225,1324,1400,1486,1576,1677,1772,1857,1947,2068,2158,2245,2334,2423,2507,2596,2698,2803,2905,2993,3092,3188,3293,3381,3463,3638,3730,3814,3903,3993,4085,4161,4254,4331,4412,4514,4615,4718,4820,4913,5027,5135,5239,5357,5468,5596,5715" data-prefix="assets/images/raid/frames/iceclaw-steps-">
+          <div class="film-timing"><span>半血后 · 第一人称 · 61 帧 · 5.71 秒</span>
+          <a href="assets/images/raid/iceclaw.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>合钳 · 蓄力</span><i aria-hidden="true">→</i><span>冰鳌 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 25 / 60 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-aurora">
+        <h2>极光 · 风帆鳐</h2>
+        <div class="film-context">霜港冷库 · 横移换位 · <a href="raid-foes.html#raid-foes-frost">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-aurora-step">
+          <div><dt>单人生命</dt><dd>51</dd></div>
+          <div><dt>打断伤害</dt><dd>7</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.25 秒</dd></div>
+        </dl>
+        <p class="film-tip">闪到翼外让它滑过，急停时追打，半血后留神返航。</p>
+        <h3>招式与躲法</h3>
+        <p>切冰 · 机翼平展（5 点，迟缓）。向光带两侧闪开。</p><p>返航 · 收翼甩尾（5 点，击退）。横移两格离开长斑。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「极光龙骨」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,148,230,313,424,556,661,766,863,946,1026,1113,1172,1261,1383,1460,1531,1592,1652,1750,1815,1888,1955,2021,2103,2180,2260,2345,2429,2503,2601,2683,2768,2832,2923,3003,3078,3149,3231,3301,3375,3445,3557,3625,3694,3747,3802,3842,3906,3993,4054,4122,4214,4302,4385,4494,4574,4670,4750,4863,4952,5051,5151,5251,5349,5464,5511,5588,5687,5759,5819" data-prefix="assets/images/raid/frames/aurora-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 71 帧 · 5.82 秒</span>
+          <a href="assets/images/raid/aurora.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>切冰 · 蓄力</span><i aria-hidden="true">→</i><span>返航 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 16 / 51 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-smith">
+        <h2>炉主 · 赤砧</h2>
+        <div class="film-context">熔芯铸造厂 · 据点守卫 · <a href="raid-foes.html#raid-foes-forge">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-smith-step">
+          <div><dt>单人生命</dt><dd>58</dd></div>
+          <div><dt>打断伤害</dt><dd>11</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">打断喷焰降温，满格接十字，开双泵断连击，半血后积热加倍。</p>
+        <h3>招式与躲法</h3>
+        <p>炉口喷焰 · 炉门抬起（5 点，点燃）。绕到施法者背后。</p><p>火线交锋 · 双锤高举（5 点，点燃）。离开十字亮线，走斜角。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「第零号炉心」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,93,171,204,303,390,457,492,568,609,721,752,809,863,963,995,1104,1139,1198,1255,1361,1396,1453,1561,1593,1654,1718,1873,2030,2060,2119,2182,2246,2316,2380,2491,2591,2680,2713,2786,2847,2943,3038,3221,3379,3509,3583,3633,3696,3772,3859,3931,4000,4059,4121,4187,4259,4322,4368,4426,4541,4628,4727,4757,4862,4896,4967,5020,5149,5245,5327,5362,5427,5504,5572,5634,5701,5789,5869" data-prefix="assets/images/raid/frames/smith-steps-">
+          <div class="film-timing"><span>半血后 · 第三人称 · 79 帧 · 5.87 秒</span>
+          <a href="assets/images/raid/smith.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>炉口喷焰 · 蓄力</span><i aria-hidden="true">→</i><span>火线交锋 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 23 / 58 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-crucible">
+        <h2>熔蜥 · 沸釉</h2>
+        <div class="film-context">熔芯铸造厂 · 缓步逼近 · <a href="raid-foes.html#raid-foes-forge">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-crucible-step">
+          <div><dt>单人生命</dt><dd>56</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">侧闪后绕开旧火池，脚下长斑也会留火，冷却泵缩短余火，半血后连喷。</p>
+        <h3>招式与躲法</h3>
+        <p>泼釉 · 火尾扬起（5 点，点燃）。绕到施法者背后。</p><p>窑变 · 甩尾偏头（5 点，点燃）。横移两格离开长斑。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「釉泪」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,119,148,220,321,401,484,590,696,761,814,873,945,1013,1069,1127,1245,1325,1424,1459,1529,1634,1740,1832,1914,1991,2061,2147,2221,2307,2388,2460,2538,2658,2730,2805,2875,2958,3033,3107,3188,3269,3356,3468,3578,3665,3772,3870,3973,4070,4153,4239,4316,4389,4465,4548,4613,4689,4758,4877,4906,4967,5038,5088,5157,5286,5380,5412,5489,5563,5643,5729" data-prefix="assets/images/raid/frames/crucible-steps-">
+          <div class="film-timing"><span>半血后 · 第三人称 · 72 帧 · 5.73 秒</span>
+          <a href="assets/images/raid/crucible.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>泼釉 · 蓄力</span><i aria-hidden="true">→</i><span>窑变 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 21 / 56 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-bellows">
+        <h2>风箱 · 铸肺</h2>
+        <div class="film-context">熔芯铸造厂 · 直接追击 · <a href="raid-foes.html#raid-foes-forge">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-bellows-step">
+          <div><dt>单人生命</dt><dd>59</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">被吸近后绕到风口背面，贴背避过喷火能让风箱泄压。</p>
+        <h3>招式与躲法</h3>
+        <p>吸风 · 风囊收紧（4 点，牵引）。横移两格离开长斑。</p><p>熔风 · 风囊前顶（6 点，点燃）。退到五格外或绕背。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「熔铜簧片」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,105,142,248,282,351,457,487,554,630,695,729,806,878,950,1060,1134,1200,1305,1338,1406,1483,1547,1584,1658,1746,1847,1883,1944,1985,2062,2143,2243,2363,2410,2460,2510,2591,2658,2759,2792,2859,2932,2997,3105,3210,3242,3358,3388,3458,3562,3596,3637,3703,3779,3847,3942,4007,4040,4111,4178,4246,4346,4382,4452,4555,4651,4754,4827,4894,5003,5037,5082,5206,5242,5305,5357,5438,5503,5607,5640,5708,5743" data-prefix="assets/images/raid/frames/bellows-steps-">
+          <div class="film-timing"><span>半血后 · 第三人称 · 83 帧 · 5.74 秒</span>
+          <a href="assets/images/raid/bellows.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>吸风 · 蓄力</span><i aria-hidden="true">→</i><span>熔风 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 24 / 59 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-warden">
+        <h2>林祖 · 百结</h2>
+        <div class="film-context">雨冠遗庭 · 缓步逼近 · <a href="raid-foes.html#raid-foes-grove">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-warden-step">
+          <div><dt>单人生命</dt><dd>56</dd></div>
+          <div><dt>打断伤害</dt><dd>9</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">潜行踩住缠根后的绿芽，放任生长会给林祖回血。</p>
+        <h3>招式与躲法</h3>
+        <p>缠根 · 树冠轻抬（4 点，缠足）。离开脚下的圆斑。</p><p>蒴果裂击 · 树冠扭转（5 点，击退）。绕到施法者背后。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「千年树轮」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,66,167,200,268,372,406,513,542,610,709,742,812,913,943,1010,1110,1143,1209,1309,1342,1411,1510,1543,1613,1710,1748,1822,1854,1925,2024,2055,2127,2199,2269,2348,2416,2452,2527,2599,2666,2765,2802,2873,2911,3013,3049,3127,3169,3268,3307,3417,3450,3559,3595,3673,3712,3816,3852,3965,4063,4097,4165,4268,4301,4372,4439,4506,4611,4644,4718,4824,4891,4966,5042,5147,5213,5246,5313,5346,5416,5521,5554" data-prefix="assets/images/raid/frames/warden-steps-">
+          <div class="film-timing"><span>开场 · 第一人称 · 83 帧 · 5.55 秒</span>
+          <a href="assets/images/raid/warden.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>缠根 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 56 / 56 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-pollen">
+        <h2>花粉 · 眠蛾</h2>
+        <div class="film-context">雨冠遗庭 · 拉开距离 · <a href="raid-foes.html#raid-foes-grove">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-pollen-step">
+          <div><dt>单人生命</dt><dd>52</dd></div>
+          <div><dt>打断伤害</dt><dd>7</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">预警最后一秒站定，让眠粉失效，半血后小心三列梦翅。</p>
+        <h3>招式与躲法</h3>
+        <p>眠粉 · 合翼撒粉（4 点，缠足）。贴近两格内或退到七格外。</p><p>梦翅 · 翅面翻起（5 点，汲取）。走三道爪痕之间。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「眠粉翅瓣」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,77,153,225,307,369,406,462,575,610,746,943,1023,1080,1159,1236,1287,1329,1406,1474,1553,1628,1661,1771,1805,1876,1923,2017,2052,2146,2213,2246,2313,2420,2452,2523,2597,2663,2763,2796,2867,2966,3001,3067,3104,3174,3244,3317,3417,3450,3518,3619,3652,3719,3821,3852,3921,4022,4054,4124,4224,4324,4357,4424,4494,4560,4664,4698,4766,4870,4904,4972,5071,5106,5176,5215,5317,5354,5431,5501,5573" data-prefix="assets/images/raid/frames/pollen-steps-">
+          <div class="film-timing"><span>开场 · 第一人称 · 81 帧 · 5.57 秒</span>
+          <a href="assets/images/raid/pollen.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>眠粉 · 蓄力</span><i aria-hidden="true">→</i><span>屏息 · 破绽</span></div>
+          <p>开始拍摄时首领还有 52 / 52 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-snap">
+        <h2>藤口 · 覆杯</h2>
+        <div class="film-context">雨冠遗庭 · 缓步逼近 · <a href="raid-foes.html#raid-foes-grove">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-snap-step">
+          <div><dt>单人生命</dt><dd>60</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.25 秒</dd></div>
+        </dl>
+        <p class="film-tip">贴近花心骗咬，错开吞露让花萼自伤，半血反咬更快。</p>
+        <h3>招式与躲法</h3>
+        <p>闭萼 · 花萼张开（5 点，缠足）。贴进方框中心或远离。</p><p>吞露 · 张口探舌（6 点，汲取）。离开脚下的圆斑。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「露心杯」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,102,137,213,289,395,433,504,536,631,701,738,813,888,965,997,1089,1159,1197,1310,1348,1386,1487,1557,1596,1705,1739,1812,1851,1959,1996,2112,2187,2256,2332,2406,2445,2564,2603,2642,2729,2803,2842,2951,2983,3055,3155,3188,3260,3339,3405,3444,3552,3589,3659,3698,3795,3836,3916,3992,4056,4095,4202,4239,4310,4424,4504,4584,4655,4689,4762,4852,4890,4987,5057,5093,5205,5239,5311,5351,5453,5491,5561,5668,5706,5744" data-prefix="assets/images/raid/frames/snap-steps-">
+          <div class="film-timing"><span>半血后 · 第一人称 · 86 帧 · 5.74 秒</span>
+          <a href="assets/images/raid/snap.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>闭萼 · 蓄力</span><i aria-hidden="true">→</i><span>吞露 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 25 / 60 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-pharaoh">
+        <h2>日蚀 · 陵王</h2>
+        <div class="film-context">余晖王陵 · 重甲推进 · <a href="raid-foes.html#raid-foes-dune">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-pharaoh-step">
+          <div><dt>单人生命</dt><dd>58</dd></div>
+          <div><dt>打断伤害</dt><dd>8</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.25 秒</dd></div>
+        </dl>
+        <p class="film-tip">从侧后射击绕开盾面，蓄力时正面敞开，半血后盾面扩大。</p>
+        <h3>招式与躲法</h3>
+        <p>日蚀 · 颈盾展开（6 点，虚弱）。贴近两格内或退到七格外。</p><p>日晷射线 · 颈盾收窄（6 点，显形）。向光带两侧闪开。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「落日金面」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,74,142,212,313,347,415,520,554,624,673,759,847,918,951,1018,1057,1167,1201,1271,1324,1423,1455,1567,1599,1671,1716,1796,1863,1963,1997,2064,2166,2199,2271,2344,2412,2444,2513,2614,2647,2719,2821,2856,2971,3053,3123,3196,3267,3368,3450,3515,3617,3653,3776,3872,3906,3973,4040,4106,4210,4243,4318,4358,4467,4501,4568,4645,4714,4822,4894,4961,5066,5099,5211,5245,5313,5358,5465,5499,5548" data-prefix="assets/images/raid/frames/pharaoh-steps-">
+          <div class="film-timing"><span>开场 · 固定机位 · 81 帧 · 5.55 秒</span>
+          <a href="assets/images/raid/pharaoh.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>日蚀 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 58 / 58 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-stinger">
+        <h2>赤砂 · 七节尾</h2>
+        <div class="film-context">余晖王陵 · 缓步逼近 · <a href="raid-foes.html#raid-foes-dune">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-stinger-step">
+          <div><dt>单人生命</dt><dd>55</dd></div>
+          <div><dt>打断伤害</dt><dd>9</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">斜出菱印让尾针扎地，再向内切，半血后回身布沙网。</p>
+        <h3>招式与躲法</h3>
+        <p>尾钉 · 尾针竖起（5 点，中毒）。沿斜角退出菱形。</p><p>流沙 · 尾针侧摆（5 点，缠足）。贴进方框中心或远离。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「七节尾针」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,84,173,204,300,333,434,523,557,605,697,732,804,908,941,1009,1079,1146,1249,1283,1352,1451,1485,1554,1588,1654,1755,1788,1855,1955,1988,2056,2155,2189,2256,2358,2390,2460,2535,2602,2703,2736,2808,2845,2952,2982,3050,3157,3190,3257,3357,3390,3457,3558,3590,3657,3757,3790,3857,3932,3999,4032,4101,4198,4233,4302,4410,4445,4559,4632,4700,4802,4836,4913,4989,5151,5261,5343,5395,5438,5487,5560,5628,5695,5796" data-prefix="assets/images/raid/frames/stinger-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 85 帧 · 5.80 秒</span>
+          <a href="assets/images/raid/stinger.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>尾钉 · 蓄力</span><i aria-hidden="true">→</i><span>流沙 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 20 / 55 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-solstice">
+        <h2>衔日 · 滚轮甲</h2>
+        <div class="film-context">余晖王陵 · 直接追击 · <a href="raid-foes.html#raid-foes-dune">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-solstice-step">
+          <div><dt>单人生命</dt><dd>60</dd></div>
+          <div><dt>打断伤害</dt><dd>11</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">引金轮撞石柱，没撞停就跳过震地，半血后冲得更远。</p>
+        <h3>招式与躲法</h3>
+        <p>金轮 · 车轮加速（5 点，击退）。向光带两侧闪开。</p><p>日轮震 · 双轮外翻（5 点，挑空）。退到四格圆环外。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「衔日轮」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,68,170,200,269,379,420,512,630,712,772,818,894,961,995,1061,1171,1209,1262,1328,1441,1471,1532,1629,1663,1753,1839,1870,1923,1980,2083,2119,2213,2253,2312,2414,2448,2563,2600,2658,2708,2806,2841,2952,3024,3059,3106,3218,3252,3333,3420,3487,3543,3598,3656,3727,3801,3880,3949,4011,4059,4123,4191,4247,4307,4362,4427,4518,4630,4717,4816,4928,5019,5093,5153,5215,5295,5385,5491,5576,5680,5778,5890" data-prefix="assets/images/raid/frames/solstice-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 83 帧 · 5.89 秒</span>
+          <a href="assets/images/raid/solstice.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>金轮 · 蓄力</span><i aria-hidden="true">→</i><span>日轮震 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 25 / 60 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-regent">
+        <h2>潮汐 · 螺后</h2>
+        <div class="film-context">镜潮环宫 · 绕圈施压 · <a href="raid-foes.html#raid-foes-reef">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-regent-step">
+          <div><dt>单人生命</dt><dd>54</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">潜行借回流进内圈，也能沿中线退开，半血后环浪更急。</p>
+        <h3>招式与躲法</h3>
+        <p>离岸回流 · 触须摆开（5 点，牵引）。避开双道，走中线。</p><p>怒涛 · 触须内卷（5 点，击退）。贴近两格内或退到七格外。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「无声海螺」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,78,159,221,273,333,415,474,533,620,669,731,797,916,974,1031,1106,1173,1259,1363,1425,1485,1561,1625,1698,1773,1860,1951,2039,2114,2188,2292,2388,2486,2576,2640,2720,2777,2845,2907,3020,3084,3165,3241,3316,3372,3434,3512,3583,3676,3739,3808,3883,3958,4029,4101,4175,4237,4303,4370,4438,4498,4554,4669,4725,4781,4866,4924,4985,5065,5123,5184,5259,5311,5373,5429,5505,5565" data-prefix="assets/images/raid/frames/regent-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 78 帧 · 5.57 秒</span>
+          <a href="assets/images/raid/regent.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>离岸回流 · 蓄力</span><i aria-hidden="true">→</i><span>怒涛 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 19 / 54 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-angler">
+        <h2>深渊 · 提饵鱼</h2>
+        <div class="film-context">镜潮环宫 · 拉开距离 · <a href="raid-foes.html#raid-foes-reef">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-angler-step">
+          <div><dt>单人生命</dt><dd>55</dd></div>
+          <div><dt>打断伤害</dt><dd>9</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">饵灯熄灭前背身断线，若被扯住，落地蹲稳抵消拉扯，半血后扯线更快。</p>
+        <h3>招式与躲法</h3>
+        <p>幽光饵 · 饵灯高悬（4 点，显形）。离开脚下的圆斑。</p><p>扯线 · 饵灯前探（5 点，牵引）。避开锤头和中线。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「深海提灯」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,89,177,210,328,360,427,489,553,607,663,780,817,884,930,1014,1098,1169,1202,1311,1341,1389,1508,1541,1614,1653,1766,1800,1852,1923,1985,2069,2248,2446,2518,2587,2642,2708,2800,2897,2973,3048,3115,3194,3262,3343,3416,3447,3543,3608,3639,3709,3804,3877,3906,4021,4057,4100,4190,4258,4292,4410,4442,4491,4603,4669,4701,4818,4904,4976,5060,5092,5216,5295,5374,5447,5525,5560" data-prefix="assets/images/raid/frames/angler-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 78 帧 · 5.56 秒</span>
+          <a href="assets/images/raid/angler.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>幽光饵 · 蓄力</span><i aria-hidden="true">→</i><span>扯线 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 20 / 55 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-turtle">
+        <h2>珊瑚 · 负城龟</h2>
+        <div class="film-context">镜潮环宫 · 重甲推进 · <a href="raid-foes.html#raid-foes-reef">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-turtle-step">
+          <div><dt>单人生命</dt><dd>60</dd></div>
+          <div><dt>打断伤害</dt><dd>11</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">贴壳躲开城墙，再沿正方向避开崩潮，半血后斜波提早。</p>
+        <h3>招式与躲法</h3>
+        <p>城垒 · 缩头沉壳（5 点，击退）。贴进方框中心或远离。</p><p>崩潮 · 昂首张足（5 点，挑空）。向东西或南北离开斜叉。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「掌上礁城」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,102,137,205,310,342,434,507,540,658,690,763,799,903,936,1007,1087,1154,1257,1358,1392,1503,1535,1606,1691,1757,1789,1859,1960,1995,2107,2139,2214,2246,2360,2395,2444,2559,2592,2659,2752,2785,2857,2934,3002,3107,3211,3246,3350,3384,3459,3498,3603,3633,3702,3778,3846,3952,3985,4056,4159,4262,4293,4402,4436,4555,4663,4698,4752,4835,4913,4987,5063,5099,5189,5259,5288,5358,5459,5491,5550" data-prefix="assets/images/raid/frames/turtle-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 81 帧 · 5.55 秒</span>
+          <a href="assets/images/raid/turtle.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>城垒 · 蓄力</span><i aria-hidden="true">→</i><span>崩潮 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 25 / 60 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-watchman">
+        <h2>末夜 · 灯判</h2>
+        <div class="film-context">绯灯古镇 · 快速接近 · <a href="raid-foes.html#raid-foes-bloom">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-watchman-step">
+          <div><dt>单人生命</dt><dd>54</dd></div>
+          <div><dt>打断伤害</dt><dd>7</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">躲墙后半秒断追缉，被灯阵锁定时也可用诱饵。</p>
+        <h3>招式与躲法</h3>
+        <p>十字灯阵 · 提起灯笼（5 点，显形）。离开十字亮线，走斜角。</p><p>落樱斩 · 压灯挥翼（6 点，虚弱）。绕到施法者背后。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「归人灯」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,69,137,237,345,430,517,599,674,761,853,953,1044,1136,1226,1336,1446,1540,1632,1724,1824,1939,2036,2117,2202,2287,2372,2471,2556,2655,2747,2834,2925,3002,3094,3180,3272,3361,3457,3541,3625,3710,3804,3896,4000,4090,4181,4267,4363,4461,4554,4656,4754,4849,4929,5014,5107,5201,5292,5381,5477" data-prefix="assets/images/raid/frames/watchman-steps-">
+          <div class="film-timing"><span>开场 · 第一人称 · 61 帧 · 5.48 秒</span>
+          <a href="assets/images/raid/watchman.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>十字灯阵 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span><i aria-hidden="true">→</i><span>落樱斩 · 蓄力</span></div>
+          <p>开始拍摄时首领还有 54 / 54 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-vixen">
+        <h2>纸火 · 三尾狐</h2>
+        <div class="film-context">绯灯古镇 · 横移换位 · <a href="raid-foes.html#raid-foes-bloom">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-vixen-step">
+          <div><dt>单人生命</dt><dd>52</dd></div>
+          <div><dt>打断伤害</dt><dd>8</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.25 秒</dd></div>
+        </dl>
+        <p class="film-tip">沿直线离开旧影，记住狐灯落点，半血后返影加快。</p>
+        <h3>招式与躲法</h3>
+        <p>狐灯 · 尾穗竖起（4 点，显形）。横移两格离开长斑。</p><p>返影 · 转头摆尾（5 点，点燃）。向东西或南北离开斜叉。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「三尾纸扇」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,128,238,270,352,441,553,651,726,815,874,951,1034,1126,1217,1323,1409,1497,1591,1681,1772,1855,1937,2015,2082,2176,2297,2392,2476,2558,2638,2729,2816,2901,2995,3079,3163,3253,3357,3443,3527,3625,3712,3807,3892,3967,4033,4099,4165,4293,4371,4447,4533,4567,4668,4750,4781,4829,4892,4995,5031,5088,5152,5219,5283,5401,5438,5524,5603,5635,5683,5743" data-prefix="assets/images/raid/frames/vixen-steps-">
+          <div class="film-timing"><span>半血后 · 第一人称 · 72 帧 · 5.74 秒</span>
+          <a href="assets/images/raid/vixen.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>狐灯 · 蓄力</span><i aria-hidden="true">→</i><span>返影 · 蓄力</span><i aria-hidden="true">→</i><span>纸影散去 · 破绽</span></div>
+          <p>开始拍摄时首领还有 17 / 52 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-taiko">
+        <h2>花鼓 · 雷蛙</h2>
+        <div class="film-context">绯灯古镇 · 缓步逼近 · <a href="raid-foes.html#raid-foes-bloom">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-taiko-step">
+          <div><dt>单人生命</dt><dd>58</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.75 秒</dd></div>
+        </dl>
+        <p class="film-tip">低鼓起跳，花鼓蹲稳，第二拍前记得落地，半血后两拍相连。</p>
+        <h3>招式与躲法</h3>
+        <p>低鼓 · 单槌高举（5 点，击退）。退到四格圆环外。</p><p>花鼓阵 · 双槌齐举（5 点，挑空）。走三道爪痕之间。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「青雷鼓槌」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,100,174,275,395,471,545,654,689,794,895,928,995,1097,1130,1206,1277,1345,1422,1491,1525,1594,1699,1730,1806,1880,1952,1981,2047,2129,2200,2277,2347,2384,2493,2527,2600,2673,2744,2781,2858,2933,2999,3042,3149,3181,3250,3350,3383,3450,3551,3584,3654,3730,3802,3834,3939,3972,4043,4146,4187,4224,4292,4377,4446,4519,4585,4620,4690,4809,4899,5000,5038,5148,5251,5349,5450,5484,5590,5626,5696" data-prefix="assets/images/raid/frames/taiko-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 81 帧 · 5.70 秒</span>
+          <a href="assets/images/raid/taiko.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>低鼓 · 蓄力</span><i aria-hidden="true">→</i><span>花鼓阵 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 23 / 58 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-archivist">
+        <h2>万卷 · 司辰</h2>
+        <div class="film-context">星轨书库 · 绕圈施压 · <a href="raid-foes.html#raid-foes-archive">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-archivist-step">
+          <div><dt>单人生命</dt><dd>56</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">先对齐一轴再斜出，折页十字落在旧位，贴近引反噬。</p>
+        <h3>招式与躲法</h3>
+        <p>星轨偏折 · 双页张开（5 点，迟缓）。避开双道，走中线。</p><p>折页 · 翻页合拢（5 点，汲取）。离开十字亮线，走斜角。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「第零页」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,101,135,218,290,375,406,524,555,609,695,772,802,899,966,1001,1092,1173,1204,1297,1366,1398,1497,1564,1597,1710,1743,1814,1892,1961,1993,2101,2135,2204,2313,2412,2445,2565,2600,2643,2714,2815,2851,2962,2997,3047,3108,3178,3276,3313,3389,3498,3597,3675,3710,3802,3836,3907,4016,4048,4096,4193,4262,4296,4394,4481,4513,4561,4658,4694,4789,4859,4895,5016,5089,5157,5261,5294,5415,5486,5552" data-prefix="assets/images/raid/frames/archivist-steps-">
+          <div class="film-timing"><span>开场 · 第一人称 · 81 帧 · 5.55 秒</span>
+          <a href="assets/images/raid/archivist.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>星轨偏折 · 蓄力</span><i aria-hidden="true">→</i><span>折页 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 56 / 56 点生命。使用独立资源包和测试输入驱动，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-palimpsest">
+        <h2>残卷 · 墨螅</h2>
+        <div class="film-context">星轨书库 · 直接追击 · <a href="raid-foes.html#raid-foes-archive">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-palimpsest-step">
+          <div><dt>单人生命</dt><dd>55</dd></div>
+          <div><dt>打断伤害</dt><dd>9</dd></div>
+          <div><dt>首段蓄力</dt><dd>2.5 秒</dd></div>
+        </dl>
+        <p class="film-tip">离开墨池后诱它誊写，贴身让它被墨印反噬，半血后墨池留得更久。</p>
+        <h3>招式与躲法</h3>
+        <p>浸墨 · 卷轴外展（4 点，迟缓）。离开十字亮线，走斜角。</p><p>誊写 · 卷轴内收（6 点，汲取）。沿斜角退出菱形。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「不涸墨胆」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,67,168,200,268,367,404,524,558,624,725,759,826,861,930,998,1065,1132,1198,1265,1365,1398,1465,1566,1599,1667,1772,1804,1870,1971,2004,2072,2172,2207,2278,2313,2383,2488,2518,2597,2671,2776,2849,2914,3017,3050,3121,3231,3261,3331,3430,3470,3500,3568,3681,3714,3807,3918,3986,4051,4126,4162,4232,4303,4374,4478,4508,4577,4652,4719,4755,4822,4923,4960,5035,5108,5216,5324,5358,5424,5525,5558,5625,5699,5768" data-prefix="assets/images/raid/frames/palimpsest-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 85 帧 · 5.77 秒</span>
+          <a href="assets/images/raid/palimpsest.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>浸墨 · 蓄力</span><i aria-hidden="true">→</i><span>誊写 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 20 / 55 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section>
+<section class="wiki-section" id="raid-film-astrolabe">
+        <h2>天枢 · 刻度鲸</h2>
+        <div class="film-context">星轨书库 · 绕圈施压 · <a href="raid-foes.html#raid-foes-archive">同图敌人</a></div>
+        <dl class="film-stats" id="raid-film-astrolabe-step">
+          <div><dt>单人生命</dt><dd>59</dd></div>
+          <div><dt>打断伤害</dt><dd>10</dd></div>
+          <div><dt>首段蓄力</dt><dd>3 秒</dd></div>
+        </dl>
+        <p class="film-tip">三线后小心垂直双线，走到双线之间，半血后转轴更快。</p>
+        <h3>招式与躲法</h3>
+        <p>星尺 · 鳍面齐平（5 点，击退）。走三道爪痕之间。</p><p>转轴 · 星环侧转（5 点，虚弱）。避开双道，走中线。</p>
+        <h3>多人出击</h3>
+        <p>每多一人，生命增加 9 点，打断多需 2 点伤害。只累计本段蓄力期间的伤害。</p>
+        <h3>核心区西台</h3>
+        <p>击败后开桶取走<strong>「黄道鲸骨」</strong>，全场仅一件。</p>
+        <div class="film-take" data-samples="0,70,167,200,268,336,422,522,555,622,722,756,823,897,966,998,1069,1173,1205,1273,1374,1406,1511,1546,1616,1719,1799,1878,1948,2013,2047,2115,2194,2261,2362,2396,2472,2571,2607,2674,2706,2773,2846,2922,3001,3070,3108,3211,3250,3320,3426,3462,3571,3681,3709,3776,3846,3912,4023,4062,4101,4169,4275,4308,4415,4453,4528,4568,4672,4702,4772,4874,4907,4977,5048,5119,5158,5268,5301,5369,5475,5503,5578,5616,5717,5753" data-prefix="assets/images/raid/frames/astrolabe-steps-">
+          <div class="film-timing"><span>半血后 · 固定机位 · 86 帧 · 5.75 秒</span>
+          <a href="assets/images/raid/astrolabe.webp" target="_blank" rel="noopener">打开原动图 ↗</a></div>
+          <div class="film-trace" aria-label="出招顺序"><span>星尺 · 蓄力</span><i aria-hidden="true">→</i><span>转轴 · 蓄力</span><i aria-hidden="true">→</i><span>收招 · 破绽</span></div>
+          <p>开始拍摄时首领还有 24 / 59 点生命。使用模组客户端，隐藏了血条和背包。</p>
+        </div>
+      </section></div>
+    </div>
+    <p class="film-foot">实拍时指定了对手，测试角色有抗性。帧间隔不等，时间以截图请求为准。招式按客户端观察到的顺序排列，收招可能在片段结束后。<a href="raid-records.html#raid-records">查看地图与实测条件</a></p>
+  </div>
+</section>
+        </div><!-- end prose -->
+        <footer class="pager"><a href="raid-foes.html#raid-foes"><small>上一篇</small>搜打撤敌人图鉴</a><a href="raid-records.html#raid-records"><small>下一篇</small>地图与实测记录</a></footer>
+      </article>
+      <nav class="toc" id="toc-raid-film" aria-label="本页目录"><strong>本页目录</strong><a class="to-top" href="#raid-film">↑ 回到顶部</a></nav>
+    </div>
+  </div></main></div></body></html>

@@ -1,8 +1,9 @@
 package cn.contribution.raid;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -21,6 +22,7 @@ import java.util.UUID;
 final class RaidOverseer implements AutoCloseable {
     final Mob mob;
     final RaidThreat enemy;
+    private final int projectionSlot;
     private final RaidSession session;
     private final ServerBossEvent health;
     private final RaidRegalia ornaments;
@@ -46,7 +48,8 @@ final class RaidOverseer implements AutoCloseable {
     private boolean staggered;
     private RaidMotion.Action skillMotion = RaidMotion.Action.OPENING;
 
-    RaidOverseer(RaidSession session, Mob mob, RaidThreat enemy) {
+    RaidOverseer(RaidSession session, Mob mob, RaidThreat enemy, int projectionSlot) {
+        this.projectionSlot = projectionSlot;
         this.session = session;
         this.mob = mob;
         this.enemy = enemy;
@@ -57,7 +60,7 @@ final class RaidOverseer implements AutoCloseable {
                 enemy.boss()
                         ? new ServerBossEvent(
                                 mob.getUUID(),
-                                Component.literal(enemy.title),
+                                DisplayText.of(enemy.title),
                                 BossEvent.BossBarColor.RED,
                                 BossEvent.BossBarOverlay.PROGRESS)
                         : null;
@@ -242,7 +245,7 @@ final class RaidOverseer implements AutoCloseable {
             health.setProgress(mob.getHealth() / mob.getMaxHealth());
             if (gait.biteAt() != 0 && contactWarning != gait.biteAt()) {
                 contactWarning = gait.biteAt();
-                health.setName(Component.literal(enemy.title + " · " + gait.warning() + " · 躲开正面"));
+                health.setName(DisplayText.of(enemy.title + " · " + gait.warning() + " · 躲开正面"));
             }
         }
         ornaments.update(
@@ -292,9 +295,9 @@ final class RaidOverseer implements AutoCloseable {
         if (enemy == RaidThreat.SMITH) label += " · " + temperature();
         if (pursueUntil > session.elapsed) label += " · 追缉，绕墙";
         mob.setCustomName(
-                Component.literal(label)
+                DisplayText.of(label)
                         .withStyle(enemy.boss() ? ChatFormatting.RED : ChatFormatting.GOLD));
-        if (health != null) health.setName(Component.literal(label));
+        if (health != null) health.setName(DisplayText.of(label));
     }
 
     private String groundCue() {
@@ -383,11 +386,10 @@ final class RaidOverseer implements AutoCloseable {
         mob.setYHeadRot(yaw);
         mob.setYBodyRot(yaw);
         cast = spell.aim(mob.getX(), mob.getY(), mob.getZ(), x, z);
-        warning = RaidWarning.draw(session.engine.level, cast, false);
+        warning = RaidWarning.draw(session.engine.level, cast, projectionSlot);
         fireAt = (now + 4) / 5 * 5 + (second ? enemy.followTicks(angry) : enemy.windup());
         response.begin(enemy, spell, fireAt);
-        mob.setCustomName(
-                Component.literal(spell.title + " · 蓄力").withStyle(ChatFormatting.YELLOW));
+        mob.setCustomName(DisplayText.of(spell.title + " · 蓄力").withStyle(ChatFormatting.YELLOW));
         status();
         session.engine.level.playSound(
                 null,
@@ -423,7 +425,7 @@ final class RaidOverseer implements AutoCloseable {
         String beat = ticks <= 10 ? "0.5 秒 · " : ticks <= 20 ? "1 秒 · " : "";
         if (health != null)
             health.setName(
-                    Component.literal(
+                    DisplayText.of(
                             beat
                                     + (follow ? "追击 · " : angry ? "二阶段 · " : "")
                                     + cast.spell().title
@@ -510,10 +512,10 @@ final class RaidOverseer implements AutoCloseable {
                         now + enemy.cooldown() - (angry ? (enemy.boss() ? 20 : 40) : 0),
                         recoverUntil + 20);
         mob.setNoAi(true);
-        mob.setCustomName(Component.literal(reason + " · 破绽").withStyle(ChatFormatting.AQUA));
+        mob.setCustomName(DisplayText.of(reason + " · 破绽").withStyle(ChatFormatting.AQUA));
         if (health != null) {
             String action = groundEffect != null ? groundCue() : "现在反击";
-            health.setName(Component.literal(enemy.title + " · " + reason + " · " + action));
+            health.setName(DisplayText.of(enemy.title + " · " + reason + " · " + action));
         }
     }
 
@@ -536,8 +538,8 @@ final class RaidOverseer implements AutoCloseable {
                         case WHEEL -> "引撞石柱 · 未停将震地";
                         default -> "冲车 · 横移避开";
                     };
-            mob.setCustomName(Component.literal(cue).withStyle(ChatFormatting.YELLOW));
-            if (health != null) health.setName(Component.literal(enemy.title + " · " + cue));
+            mob.setCustomName(DisplayText.of(cue).withStyle(ChatFormatting.YELLOW));
+            if (health != null) health.setName(DisplayText.of(enemy.title + " · " + cue));
             return;
         }
         residue(spell);
@@ -683,7 +685,7 @@ final class RaidOverseer implements AutoCloseable {
 
     private void leaveMark(RaidRemnant.Kind kind, int duration) {
         if (groundEffect != null) groundEffect.close();
-        groundEffect = RaidRemnant.at(session, kind, duration, markX, markY, markZ);
+        groundEffect = RaidRemnant.at(session, kind, duration, markX, markY, markZ, projectionSlot);
         if (groundEffect == null) return;
         for (var runner : session.runners.values())
             if (runner.player.distanceToSqr(mob) <= 225) session.message(runner, groundCue());

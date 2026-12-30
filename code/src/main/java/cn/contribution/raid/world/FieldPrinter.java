@@ -25,6 +25,7 @@ final class FieldPrinter {
     private final RaidLayout layout;
     private final int cx, cz, span, firstX, firstZ, total;
     private final Map<String, BlockState> palette = new HashMap<>();
+    private final BlockState[] resolved = new BlockState[256];
     private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
     private int cursor, writes;
 
@@ -57,6 +58,18 @@ final class FieldPrinter {
                 : palette.computeIfAbsent(id, RaidGround::resolve);
     }
 
+    private BlockState state(int code) {
+        var found = resolved[code];
+        if (found == null) resolved[code] = found = state(layout.materialName(code));
+        return found;
+    }
+
+    // Never trust the plan to skip a nonempty section: old arenas may extend past the
+    // current footprint and identical barrels can still contain another party's loot.
+    static int scanLayers(boolean empty, int planned, int band) {
+        return empty ? (planned >>> (band * 16)) & 0xffff : 0xffff;
+    }
+
     boolean advance(long deadline) {
         int left = MAX_CHECKS, limit = writes + MAX_WRITES;
         while (cursor < total && left > 0 && writes < limit) {
@@ -73,32 +86,30 @@ final class FieldPrinter {
             LevelChunkSection section =
                     chunk.getSection(chunk.getSectionIndex(RaidGround.FLOOR + y));
             boolean empty = section.hasOnlyAir();
-            boolean outside =
-                    x > layout.radiusX()
-                            || x + 15 < -layout.radiusX()
-                            || z > layout.radiusZ()
-                            || z + 15 < -layout.radiusZ();
-            if (empty
-                    && (outside
-                            || band > 0
-                                    && !layout.hasRoof(chunkX - (cx >> 4), chunkZ - (cz >> 4)))) {
+            int mask =
+                    scanLayers(empty, layout.layers(chunkX - (cx >> 4), chunkZ - (cz >> 4)), band);
+            if (mask == 0) {
                 cursor = end;
                 continue;
             }
             for (; cursor < end && writes < limit && left > 0; cursor++, left--) {
                 if ((cursor & 31) == 0 && System.nanoTime() - deadline >= 0) return true;
                 int i = cursor - base, dx = i & 15, dz = i >> 4 & 15, h = i >> 8;
+                if ((mask & (1 << h)) == 0) {
+                    cursor = base + (h + 1) * CHUNK_AREA - 1;
+                    continue;
+                }
                 int px = x + dx, pz = z + dz;
                 boolean inside =
                         Math.abs(px) <= layout.radiusX() && Math.abs(pz) <= layout.radiusZ();
                 // Never clear the unused sides of the hub's edge chunks.
                 if (!inside && layout.isHub()) continue;
-                String id = inside ? layout.material(px, y + h, pz) : null;
-                if (empty && id == null) continue;
+                int code = inside ? layout.materialCode(px, y + h, pz) : 0;
+                if (empty && code == 0) continue;
                 BlockState actual =
                         empty ? Blocks.AIR.defaultBlockState() : section.getBlockState(dx, h, dz);
-                if (id == null && actual.isAir()) continue;
-                var desired = state(id);
+                if (code == 0 && actual.isAir()) continue;
+                var desired = state(code);
                 // Also clear an identically placed barrel left by an unclean shutdown,
                 // before replacing its block or allowing a new party into the field.
                 if (!layout.isHub() && actual.is(Blocks.BARREL)) {

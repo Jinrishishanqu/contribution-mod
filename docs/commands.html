@@ -6,7 +6,7 @@
 <header class="masthead"><div class="bar">
       <button id="mobile-nav" type="button" aria-label="切换导航" aria-expanded="false" aria-controls="site-navigation"><span class="icon i-menu" aria-hidden="true">☰</span></button>
       <a class="brand" href="index.html#home"><img class="item-icon" src="assets/images/source/minecraft/textures/item/emerald.png" alt="绿宝石" width="16" height="16" loading="lazy" decoding="async">贡献值维基</a>
-      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
+      <nav class="tabs" aria-label="主题"><a href="index.html#home" data-members="home">首页</a><a href="basics.html#basics" data-members="basics features interface account development statistics rewards checkin tasks mail events weekly profiles landmarks chronicle shop auction lottery titles stock market-news stock-mechanics swan">玩法指南</a><a href="raid.html#raid" data-members="raid raid-items raid-foes raid-film raid-records raid-server">搜打撤</a><a href="items.html#items" data-members="items special-items weapon-skins advancements advancement-details resourcepack recipes recipes-basics recipes-wings recipes-reinforcement recipes-armor recipes-hats recipes-special">物品图鉴</a><a href="#commands" data-members="commands commands-contribution commands-checkin commands-task commands-raid commands-community commands-stock commands-shop commands-market commands-honor commands-account commands-shop-admin">命令手册</a><a href="installation.html#installation" data-members="installation permissions config data operations api documentation">服务器管理</a></nav>
       <div class="finder" role="search"><img class="icon i-search" src="assets/images/source/minecraft/textures/gui/sprites/icon/search.png" alt="搜索" width="12" height="12" loading="lazy" decoding="async"><input id="site-search" type="search" aria-label="搜索全站" aria-controls="site-search-results" placeholder="搜索条目、命令…" autocomplete="off"><kbd>/</kbd>
       <div id="site-search-results" hidden></div></div>
       <button id="theme-toggle" type="button" aria-label="切换深浅主题" aria-pressed="false" title="切换深浅主题"><img class="icon i-moon" src="assets/images/source/minecraft/textures/item/clock_32.png" alt="夜间" width="16" height="16" loading="lazy" decoding="async"><img class="icon i-sun" src="assets/images/source/minecraft/textures/item/clock_00.png" alt="日间" width="16" height="16" loading="lazy" decoding="async"></button>
@@ -32,7 +32,8 @@
       <a href="raid.html#raid" data-page="raid">搜打撤</a>
 <a href="raid-items.html#raid-items" data-page="raid-items">搜打撤物品图鉴</a>
 <a href="raid-foes.html#raid-foes" data-page="raid-foes">搜打撤敌人图鉴</a>
-<a href="raid-records.html#raid-records" data-page="raid-records">地图与首领实录</a>
+<a href="raid-film.html#raid-film" data-page="raid-film">战斗实录</a>
+<a href="raid-records.html#raid-records" data-page="raid-records">地图与实测记录</a>
 <a href="raid-server.html#raid-server" data-page="raid-server">搜打撤开服指南</a>
     </details>
 <details class="nav-group" open>
@@ -113,7 +114,7 @@
 
           <section class="wiki-section" id="commands-all"><h2>全部命令路径</h2>
 <nav class="families" aria-label="分组命令"><a href="commands-contribution.html#commands-contribution">贡献值命令</a><a href="commands-account.html#commands-account">账户管理命令</a><a href="commands-checkin.html#commands-checkin">签到命令</a><a href="commands-stock.html#commands-stock">股票命令</a><a href="commands-shop.html#commands-shop">商店命令</a><a href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a><a href="commands-task.html#commands-task">任务命令</a><a href="commands-market.html#commands-market">拍卖与抽奖命令</a><a href="commands-honor.html#commands-honor">称号命令</a><a href="commands-community.html#commands-community">社区命令</a><a href="commands-raid.html#commands-raid">搜打撤命令</a></nav><div class="toolbar"><label for="search">筛选命令</label><select id="command-role" aria-label="命令用途"><option value="">全部命令</option><option value="0">玩家常用</option><option value="1">管理操作</option><option value="2">兼容写法</option><option value="3">界面与回执</option></select><input id="search" placeholder="输入命令、用途或权限，如 持仓" type="search" autocomplete="off"><span id="count" aria-live="polite"></span></div>
-<h3 class="cmd-group">服务器大事记<span class="cmd-group-count">21 条</span></h3>
+<h3 class="cmd-group">服务器大事记<span class="cmd-group-count">22 条</span></h3>
 <div class="cmd-list">
 <article class="cmd" id="cmd-chronicle" data-role="0" data-search="服务器大事记 /chronicle 玩家常用 · 打开服务器大事记。 玩家 /chronicle 按发生日期倒序浏览，显示北京时间。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/chronicle</code></h3>
@@ -305,6 +306,16 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
+<article class="cmd" id="cmd-contribution-chronicle" data-role="0" data-search="服务器大事记 /contribution chronicle 玩家常用 · 打开服务器大事记。 玩家 /ct chronicle 原命令 /chronicle 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution chronicle</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开服务器大事记。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct chronicle</code></dd>
+<dt>使用说明</dt><dd>原命令 /chronicle 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-chronicle-honor-id" data-role="1" data-search="服务器大事记 /chronicle honor &lt;id&gt; 管理操作 · 将公开手记收录为特殊荣誉。 管理员模组端或控制台 /chronicle honor 12 填写现有手记编号。 id: longarg(1);">
 <h3 class="cmd-head"><code class="cmd-syntax">/chronicle honor &lt;id&gt;</code></h3>
 <dl class="cmd-facts">
@@ -399,7 +410,7 @@
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(0); revision: integer(0); token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">贡献值<span class="cmd-group-count">17 条</span></h3>
+<h3 class="cmd-group">贡献值<span class="cmd-group-count">18 条</span></h3>
 <div class="cmd-list">
 <article class="cmd" id="cmd-contribution" data-role="0" data-search="贡献值 /contribution 玩家常用 · 打开统一首页，查看余额与累计收入，进入任务、商店、股票和服务器社区等页面。 玩家或控制台 /contribution 专用首页左侧是个人资料和账户入口，右侧是每日活动、交易市场和服务器。原版客户端用游戏对话框，控制台显示分组帮助。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/contribution</code></h3>
@@ -488,6 +499,16 @@
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/contribution ui_vanilla</code></dd>
 <dt>使用说明</dt><dd>仅提供玩家界面。重新输入 /contribution 恢复自动选择。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-ct" data-role="0" data-search="贡献值 /ct 玩家常用 · 打开贡献值首页，或输入空格后按 tab 选功能。 玩家或控制台 /ct 如果短写已被其他模组占用，使用 /contribution。查询可用 /ct query，子命令沿用原权限。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/ct</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开贡献值首页，或输入空格后按 Tab 选功能。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/ct</code></dd>
+<dt>使用说明</dt><dd>如果短写已被其他模组占用，使用 /contribution。查询可用 /ct query，子命令沿用原权限。</dd>
 </dl>
 
 </article>
@@ -1118,81 +1139,18 @@
 <details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; title: 字符串（空格需引号）; start: 单词（不能含空格）; end: 单词（不能含空格）; provider: 资源标识符（命名空间:路径）; data: 字符串（空格需引号）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">待办与收藏<span class="cmd-group-count">7 条</span></h3>
+<h3 class="cmd-group">活动中心<span class="cmd-group-count">19 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-contribution-hub" data-role="0" data-search="待办与收藏 /contribution hub 玩家常用 · 查看待办、快捷收藏和搜索框。 玩家 /contribution hub 未读信件、在手任务、维修和最近一场报名活动按需查询。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub</code></h3>
+<article class="cmd" id="cmd-contribution-event" data-role="0" data-search="活动中心 /contribution event 玩家常用 · 浏览正在举行和可报名的服务器活动。 玩家 /ct event 原命令 /event 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution event</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看待办、快捷收藏和搜索框。</dd>
+<dt>功能</dt><dd>玩家常用 · 浏览正在举行和可报名的服务器活动。</dd>
 <dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub</code></dd>
-<dt>使用说明</dt><dd>未读信件、在手任务、维修和最近一场报名活动按需查询。</dd>
+<dt>示例</dt><dd><code class="example">/ct event</code></dd>
+<dt>使用说明</dt><dd>原命令 /event 的全部子命令和参数通用。</dd>
 </dl>
 
 </article>
-<article class="cmd" id="cmd-contribution-hub-features" data-role="0" data-search="待办与收藏 /contribution hub features 玩家常用 · 浏览并收藏常用功能。 玩家 /contribution hub features 选中一项查看说明，打开功能或加入收藏。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub features</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 浏览并收藏常用功能。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub features</code></dd>
-<dt>使用说明</dt><dd>选中一项查看说明，打开功能或加入收藏。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-contribution-hub-find-keyword" data-role="0" data-search="待办与收藏 /contribution hub find &lt;keyword&gt; 玩家常用 · 按关键词分组搜索。 玩家 /contribution hub find 服务器 支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。 keyword: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub find &lt;keyword&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 按关键词分组搜索。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub find 服务器</code></dd>
-<dt>使用说明</dt><dd>支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>keyword: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-contribution-hub-saved" data-role="0" data-search="待办与收藏 /contribution hub saved 玩家常用 · 查看或取消跨服收藏。 玩家 /contribution hub saved 最多 16 条。归档或下架后不会显示旧内容，仍可移除。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub saved</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看或取消跨服收藏。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub saved</code></dd>
-<dt>使用说明</dt><dd>最多 16 条。归档或下架后不会显示旧内容，仍可移除。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-contribution-hub-style" data-role="0" data-search="待办与收藏 /contribution hub style 玩家常用 · 预览主题、名片和布局。 玩家 /contribution hub style 翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub style</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 预览主题、名片和布局。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub style</code></dd>
-<dt>使用说明</dt><dd>翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-contribution-hub-action-choice" data-role="3" data-search="待办与收藏 /contribution hub action &lt;choice&gt; 界面与回执 · 处理当前页面中的选择。 玩家 /contribution hub action sort 由待办界面生成。收藏和移除只接受当前结果中的项目。 choice: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub action &lt;choice&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 处理当前页面中的选择。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub action sort</code></dd>
-<dt>使用说明</dt><dd>由待办界面生成。收藏和移除只接受当前结果中的项目。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>choice: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-contribution-hub-results" data-role="3" data-search="待办与收藏 /contribution hub results 界面与回执 · 回到最近的搜索结果或收藏页。 玩家 /contribution hub results 在当前连接中保留条件和页码，再次查询可见内容。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub results</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 回到最近的搜索结果或收藏页。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/contribution hub results</code></dd>
-<dt>使用说明</dt><dd>在当前连接中保留条件和页码，再次查询可见内容。</dd>
-</dl>
-
-</article>
-</div>
-<h3 class="cmd-group">活动中心<span class="cmd-group-count">18 条</span></h3>
-<div class="cmd-list">
 <article class="cmd" id="cmd-event" data-role="0" data-search="活动中心 /event 玩家常用 · 浏览正在举行和可报名的服务器活动。 玩家 /event 按北京时间排列。这里的签到需要到达活动现场，与每日签到分开。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/event</code></h3>
 <dl class="cmd-facts">
@@ -1374,15 +1332,35 @@
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1); revision: longArg(1);</code></details>
 </article>
 </div>
-<h3 class="cmd-group">设施管理<span class="cmd-group-count">58 条</span></h3>
+<h3 class="cmd-group">设施管理<span class="cmd-group-count">60 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-facility" data-role="0" data-search="设施管理 /facility 玩家常用 · 打开全服设施目录。 玩家 /facility 每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<article class="cmd" id="cmd-contribution-facility" data-role="0" data-search="设施管理 /contribution facility 玩家常用 · 打开全服设施目录。 玩家 /ct facility 原命令 /facility 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution facility</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct facility</code></dd>
+<dt>使用说明</dt><dd>原命令 /facility 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-contribution-landmark" data-role="0" data-search="设施管理 /contribution landmark 玩家常用 · 打开全服设施目录。 玩家 /ct landmark 原命令 /landmark 的全部子命令和参数通用。新登记请用 /ct facility。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution landmark</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct landmark</code></dd>
+<dt>使用说明</dt><dd>原命令 /landmark 的全部子命令和参数通用。新登记请用 /ct facility。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-facility" data-role="0" data-search="设施管理 /facility 玩家常用 · 打开全服设施目录。 玩家 /facility 每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/facility</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开全服设施目录。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/facility</code></dd>
-<dt>使用说明</dt><dd>每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+<dt>使用说明</dt><dd>每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。</dd>
 </dl>
 
 </article>
@@ -1746,13 +1724,13 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>id: longArg(1);</code></details>
 </article>
-<article class="cmd" id="cmd-landmark" data-role="2" data-search="设施管理 /landmark 兼容写法 · 打开全服设施目录。 玩家 /landmark 推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。 ">
+<article class="cmd" id="cmd-landmark" data-role="2" data-search="设施管理 /landmark 兼容写法 · 打开全服设施目录。 玩家 /landmark 推荐使用 /facility。每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/landmark</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>兼容写法 · 打开全服设施目录。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/landmark</code></dd>
-<dt>使用说明</dt><dd>推荐使用 /facility。每页六处。悬停查看类型和位置，选择一处可看详情、手册、手写记录、监控和维修。</dd>
+<dt>使用说明</dt><dd>推荐使用 /facility。每页六处。按完整名称、类型和编号选设施。选装客户端直接显示位置，原版客户端悬停查看。点开可查手册、记录、监控和维修。</dd>
 </dl>
 
 </article>
@@ -1957,8 +1935,18 @@
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）; fields: 尾部文本（可含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">称号<span class="cmd-group-count">11 条</span></h3>
+<h3 class="cmd-group">称号<span class="cmd-group-count">12 条</span></h3>
 <div class="cmd-list">
+<article class="cmd" id="cmd-contribution-honor" data-role="0" data-search="称号 /contribution honor 玩家常用 · 查看自己的称号和佩戴状态。 玩家 /ct honor 原命令 /honor 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution honor</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己的称号和佩戴状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct honor</code></dd>
+<dt>使用说明</dt><dd>原命令 /honor 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-honor" data-role="0" data-search="称号 /honor 玩家常用 · 查看自己的称号和佩戴状态。 玩家 /honor 称号显示在头顶名牌、名片和展柜，可随时摘下。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/honor</code></h3>
 <dl class="cmd-facts">
@@ -2070,41 +2058,91 @@
 <details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
 </article>
 </div>
-<h3 class="cmd-group">称号管理<span class="cmd-group-count">3 条</span></h3>
+<h3 class="cmd-group">待办与收藏<span class="cmd-group-count">7 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-honor-admin" data-role="1" data-search="称号管理 /honor admin 管理操作 · 查看特别授予类编号。 管理员 /honor admin 可对已有账户离线操作。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/honor admin</code></h3>
+<article class="cmd" id="cmd-contribution-hub" data-role="0" data-search="待办与收藏 /contribution hub 玩家常用 · 查看待办、快捷收藏和搜索框。 玩家 /contribution hub 未读信件、在手任务、维修和最近一场报名活动按需查询。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 查看特别授予类编号。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/honor admin</code></dd>
-<dt>使用说明</dt><dd>可对已有账户离线操作。</dd>
+<dt>功能</dt><dd>玩家常用 · 查看待办、快捷收藏和搜索框。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub</code></dd>
+<dt>使用说明</dt><dd>未读信件、在手任务、维修和最近一场报名活动按需查询。</dd>
 </dl>
 
 </article>
-<article class="cmd" id="cmd-honor-admin-grant-name-key" data-role="1" data-search="称号管理 /honor admin grant &lt;name&gt; &lt;key&gt; 管理操作 · 授予特别称号。 管理员 /honor admin grant steve mentor 由玩家自行决定是否佩戴。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/honor admin grant &lt;name&gt; &lt;key&gt;</code></h3>
+<article class="cmd" id="cmd-contribution-hub-features" data-role="0" data-search="待办与收藏 /contribution hub features 玩家常用 · 浏览并收藏常用功能。 玩家 /contribution hub features 选中一项查看说明，打开功能或加入收藏。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub features</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 授予特别称号。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/honor admin grant Steve mentor</code></dd>
-<dt>使用说明</dt><dd>由玩家自行决定是否佩戴。</dd>
+<dt>功能</dt><dd>玩家常用 · 浏览并收藏常用功能。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub features</code></dd>
+<dt>使用说明</dt><dd>选中一项查看说明，打开功能或加入收藏。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+
 </article>
-<article class="cmd" id="cmd-honor-admin-revoke-name-key" data-role="1" data-search="称号管理 /honor admin revoke &lt;name&gt; &lt;key&gt; 管理操作 · 撤回特别称号。 管理员 /honor admin revoke steve mentor 撤回时自动摘下该称号。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/honor admin revoke &lt;name&gt; &lt;key&gt;</code></h3>
+<article class="cmd" id="cmd-contribution-hub-find-keyword" data-role="0" data-search="待办与收藏 /contribution hub find &lt;keyword&gt; 玩家常用 · 按关键词分组搜索。 玩家 /contribution hub find 服务器 支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。 keyword: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub find &lt;keyword&gt;</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 撤回特别称号。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/honor admin revoke Steve mentor</code></dd>
-<dt>使用说明</dt><dd>撤回时自动摘下该称号。</dd>
+<dt>功能</dt><dd>玩家常用 · 按关键词分组搜索。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub find 服务器</code></dd>
+<dt>使用说明</dt><dd>支持设施、商品、玩家、公开任务、公司与功能入口。每个数据分类最多返回 6 条，可缩小关键词范围。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+<details class="source-details"><summary>原版参数类型</summary><code>keyword: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-contribution-hub-saved" data-role="0" data-search="待办与收藏 /contribution hub saved 玩家常用 · 查看或取消跨服收藏。 玩家 /contribution hub saved 最多 16 条。归档或下架后不会显示旧内容，仍可移除。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub saved</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看或取消跨服收藏。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub saved</code></dd>
+<dt>使用说明</dt><dd>最多 16 条。归档或下架后不会显示旧内容，仍可移除。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-contribution-hub-style" data-role="0" data-search="待办与收藏 /contribution hub style 玩家常用 · 预览主题、名片和布局。 玩家 /contribution hub style 翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub style</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 预览主题、名片和布局。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub style</code></dd>
+<dt>使用说明</dt><dd>翡翠林地、暮色铜坊、紫晶矿洞均可免费试用。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-contribution-hub-action-choice" data-role="3" data-search="待办与收藏 /contribution hub action &lt;choice&gt; 界面与回执 · 处理当前页面中的选择。 玩家 /contribution hub action sort 由待办界面生成。收藏和移除只接受当前结果中的项目。 choice: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub action &lt;choice&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 处理当前页面中的选择。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub action sort</code></dd>
+<dt>使用说明</dt><dd>由待办界面生成。收藏和移除只接受当前结果中的项目。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>choice: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-contribution-hub-results" data-role="3" data-search="待办与收藏 /contribution hub results 界面与回执 · 回到最近的搜索结果或收藏页。 玩家 /contribution hub results 在当前连接中保留条件和页码，再次查询可见内容。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution hub results</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 回到最近的搜索结果或收藏页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/contribution hub results</code></dd>
+<dt>使用说明</dt><dd>在当前连接中保留条件和页码，再次查询可见内容。</dd>
+</dl>
+
 </article>
 </div>
-<h3 class="cmd-group">服务器邮局<span class="cmd-group-count">28 条</span></h3>
+<h3 class="cmd-group">服务器邮局<span class="cmd-group-count">29 条</span></h3>
 <div class="cmd-list">
+<article class="cmd" id="cmd-contribution-mail" data-role="0" data-search="服务器邮局 /contribution mail 玩家常用 · 打开个人收件箱。 玩家 /ct mail 原命令 /mail 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution mail</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开个人收件箱。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct mail</code></dd>
+<dt>使用说明</dt><dd>原命令 /mail 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-mail" data-role="0" data-search="服务器邮局 /mail 玩家常用 · 打开个人收件箱。 玩家 /mail 离线可收信，每页六封。点信件看全文，系统通知可跳转到相关页面。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/mail</code></h3>
 <dl class="cmd-facts">
@@ -2386,8 +2424,18 @@
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">个人月报<span class="cmd-group-count">8 条</span></h3>
+<h3 class="cmd-group">个人月报<span class="cmd-group-count">9 条</span></h3>
 <div class="cmd-list">
+<article class="cmd" id="cmd-contribution-monthly" data-role="0" data-search="个人月报 /contribution monthly 玩家常用 · 打开本月个人报告。 玩家 /ct monthly 原命令 /monthly 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution monthly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开本月个人报告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct monthly</code></dd>
+<dt>使用说明</dt><dd>原命令 /monthly 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-monthly" data-role="0" data-search="个人月报 /monthly 玩家常用 · 打开本月个人报告。 玩家 /monthly 按签到时区统计。默认仅自己可见。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/monthly</code></h3>
 <dl class="cmd-facts">
@@ -2469,8 +2517,18 @@
 <details class="source-details"><summary>原版参数类型</summary><code>player: 单词（不能含空格）; month: 单词（不能含空格）; page: integer(1, 3);</code></details>
 </article>
 </div>
-<h3 class="cmd-group">个人主页<span class="cmd-group-count">24 条</span></h3>
+<h3 class="cmd-group">个人主页<span class="cmd-group-count">25 条</span></h3>
 <div class="cmd-list">
+<article class="cmd" id="cmd-contribution-profile" data-role="0" data-search="个人主页 /contribution profile 玩家常用 · 打开自己的个人主页。 玩家 /ct profile 原命令 /profile 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution profile</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开自己的个人主页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct profile</code></dd>
+<dt>使用说明</dt><dd>原命令 /profile 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-profile" data-role="0" data-search="个人主页 /profile 玩家常用 · 打开自己的个人主页。 玩家 /profile 可查看公开签名、佩戴称号、展柜小物、留言和个人统计。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/profile</code></h3>
 <dl class="cmd-facts">
@@ -2712,38 +2770,25 @@
 <details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">主页管理<span class="cmd-group-count">2 条</span></h3>
+<h3 class="cmd-group">搜打撤<span class="cmd-group-count">3 条</span></h3>
 <div class="cmd-list">
-<article class="cmd" id="cmd-profile-admin-mute-name" data-role="1" data-search="主页管理 /profile admin mute &lt;name&gt; 管理操作 · 暂停指定玩家的主页互动并清除签名。 管理员 /profile admin mute steve 限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。 name: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/profile admin mute &lt;name&gt;</code></h3>
+<article class="cmd" id="cmd-contribution-raid" data-role="0" data-search="搜打撤 /contribution raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /ct raid 原命令 /raid 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution raid</code></h3>
 <dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 暂停指定玩家的主页互动并清除签名。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/profile admin mute Steve</code></dd>
-<dt>使用说明</dt><dd>限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。</dd>
+<dt>功能</dt><dd>玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct raid</code></dd>
+<dt>使用说明</dt><dd>原命令 /raid 的全部子命令和参数通用。</dd>
 </dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+
 </article>
-<article class="cmd" id="cmd-profile-admin-unmute-name" data-role="1" data-search="主页管理 /profile admin unmute &lt;name&gt; 管理操作 · 恢复指定玩家的主页互动。 管理员 /profile admin unmute steve 不会恢复清空的签名。 name: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/profile admin unmute &lt;name&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>管理操作 · 恢复指定玩家的主页互动。</dd>
-<dt>权限</dt><dd>管理员</dd>
-<dt>示例</dt><dd><code class="example">/profile admin unmute Steve</code></dd>
-<dt>使用说明</dt><dd>不会恢复清空的签名。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
-</article>
-</div>
-<h3 class="cmd-group">搜打撤<span class="cmd-group-count">2 条</span></h3>
-<div class="cmd-list">
-<article class="cmd" id="cmd-raid" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /raid 仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。 ">
+<article class="cmd" id="cmd-raid" data-role="0" data-search="搜打撤 /raid 玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。 玩家 /raid 仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。攻击时瞄准躯干，翼尖、鹿角和尾巴没有独立受击框。物品用法和路线提示可在资源包 assets/contribution/lang/zh_cn.json 中调整。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/raid</code></h3>
 <dl class="cmd-facts">
 <dt>功能</dt><dd>玩家常用 · 打开集结大厅，选择路线与配装。场地简报列出落点补给、首领应对和打断门槛。行动中可改装零件、临用道具和切换导航。</dd>
 <dt>权限</dt><dd>玩家</dd>
 <dt>示例</dt><dd><code class="example">/raid</code></dd>
-<dt>使用说明</dt><dd>仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。</dd>
+<dt>使用说明</dt><dd>仅在标记为 raid 且大厅就绪的世界中使用。服务端先核对存档下的 contribution/gameplay.json。原版 26.3 启用同版资源包后使用箱子菜单。出发前点「场地简报 → 敌人图鉴」查看动作、躲法与掉落。局内右键行动终端，点「简报 → 本局敌人」查看实际阵容。攻击时瞄准躯干，翼尖、鹿角和尾巴没有独立受击框。物品用法和路线提示可在资源包 assets/contribution/lang/zh_cn.json 中调整。</dd>
 </dl>
 
 </article>
@@ -2758,8 +2803,18 @@
 
 </article>
 </div>
-<h3 class="cmd-group">商店<span class="cmd-group-count">25 条</span></h3>
+<h3 class="cmd-group">商店<span class="cmd-group-count">26 条</span></h3>
 <div class="cmd-list">
+<article class="cmd" id="cmd-contribution-shop" data-role="0" data-search="商店 /contribution shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /ct shop 原命令 /shop 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution shop</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct shop</code></dd>
+<dt>使用说明</dt><dd>原命令 /shop 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
 <article class="cmd" id="cmd-shop" data-role="0" data-search="商店 /shop 玩家常用 · 打开共享目录，查看皮肤、展柜小物和实物的售价与说明。 玩家 /shop 启用同版外观包后，原版按钮显示具体款式的贴图。未启用时显示基础物品。原版对话框可跳到动态皮肤、盔甲套装、立体头饰、鞘翅、趣味实物、展示小物和已拥有商品所在页。悬停查看编号与说明，点击实物进入订单核对，确认后才会支付。专用客户端支持分类、ctrl+f 搜索、排序和付款前核对。 ">
 <h3 class="cmd-head"><code class="cmd-syntax">/shop</code></h3>
 <dl class="cmd-facts">
@@ -3009,6 +3064,501 @@
 <dt>使用说明</dt><dd>按原玩家、商品和份数检查原订单。已付不重复扣款，仅在有效核对单存在且匹配时允许继续。</dd>
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>orderId: 单词（不能含空格）; offer: 单词（不能含空格）; quantity: integer(1, 64);</code></details>
+</article>
+</div>
+<h3 class="cmd-group">股票<span class="cmd-group-count">18 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-contribution-stock" data-role="0" data-search="股票 /contribution stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /ct stock 原命令 /stock 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution stock</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct stock</code></dd>
+<dt>使用说明</dt><dd>原命令 /stock 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock" data-role="0" data-search="股票 /stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 选装客户端点顶栏「市场公告」分页阅读，窄屏显示「公告」。第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock</code></dd>
+<dt>使用说明</dt><dd>选装客户端点顶栏「市场公告」分页阅读，窄屏显示「公告」。第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-batch-side-quantity-stockids" data-role="0" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 玩家常用 · 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 1 16,25,54 每只股票使用相同股数。填写至多 20 个不同的正整数编号，用英文逗号直接连接。逐笔成交，已成功的交易保留。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 逐只执行批量买入或卖出并返回批次唯一标识符。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock batch buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>每只股票使用相同股数。填写至多 20 个不同的正整数编号，用英文逗号直接连接。逐笔成交，已成功的交易保留。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-browse-sort" data-role="0" data-search="股票 /stock browse &lt;sort&gt; 玩家常用 · 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort 可用 name、price、change、points、budget、owned（旧股兼容 risk）。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。 sort: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按排序与筛选打开原版市场列表。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price</code></dd>
+<dt>使用说明</dt><dd>sort 可用 name、price、change、points、budget、owned（旧股兼容 risk）。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-browse-sort-filter" data-role="0" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 玩家常用 · 按指定排序和关键词打开原版分页市场。 玩家 /stock browse price 采矿冶金 排序可用 name、price、change、points、budget、owned（旧股兼容 risk）。筛选词最多 64 个字符，可填写股票编号、名称、物品 id 或行业，all 表示不筛选。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt; &lt;filter&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按指定排序和关键词打开原版分页市场。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock browse price 采矿冶金</code></dd>
+<dt>使用说明</dt><dd>排序可用 name、price、change、points、budget、owned（旧股兼容 risk）。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-buy-symbol-quantity" data-role="0" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 玩家常用 · 从当前流通股数开始逐股计价买入，免手续费。 玩家 /stock buy 54 2 每单 1 到 10000 股。滚动 24 小时买入额上限 300 点，按成交后报价计算的总市值上限 600 点，同业上限 200 点。每人每家公司每现实小时限买一次。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock buy &lt;symbol&gt; &lt;quantity&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 从当前流通股数开始逐股计价买入，免手续费。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock buy 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。滚动 24 小时买入额上限 300 点，按成交后报价计算的总市值上限 600 点，同业上限 200 点。每人每家公司每现实小时限买一次。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
+</article>
+<article class="cmd" id="cmd-stock-check-symbol" data-role="0" data-search="股票 /stock check &lt;symbol&gt; 玩家常用 · 查看股票详情、交易后果预览和最近 360 日的走势。 玩家 /stock check 54 可填股票编号、物品路径或带英文双引号的名称及完整物品 id，例如 /stock check &quot;天际建筑&quot;。按 tab 查看常驻公司。 symbol: 字符串（空格需引号）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看股票详情、交易后果预览和最近 360 日的走势。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54</code></dd>
+<dt>使用说明</dt><dd>可填股票编号、物品路径或带英文双引号的名称及完整物品 ID，例如 /stock check &quot;天际建筑&quot;。按 Tab 查看常驻公司。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-check-symbol-range" data-role="0" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 玩家常用 · 查看股票详情、走势与可买卖股数，核对当前分红或清算估算。 玩家 /stock check 54 all range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。 symbol: 字符串（空格需引号）; range: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt; &lt;range&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看股票详情、走势与可买卖股数，核对当前分红或清算估算。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock check 54 all</code></dd>
+<dt>使用说明</dt><dd>range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; range: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-claim" data-role="0" data-search="股票 /stock claim 玩家常用 · 领取因余额上限暂未到账的旧股返还和周分红。 玩家 /stock claim 旧股返还与周分红均不计入历史总收入。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock claim</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 领取因余额上限暂未到账的旧股返还和周分红。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock claim</code></dd>
+<dt>使用说明</dt><dd>旧股返还与周分红均不计入历史总收入。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-help" data-role="0" data-search="股票 /stock help 玩家常用 · 查看股票命令帮助。 玩家或控制台 /stock help 青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看股票命令帮助。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/stock help</code></dd>
+<dt>使用说明</dt><dd>青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-portfolio" data-role="0" data-search="股票 /stock portfolio 玩家常用 · 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock portfolio</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看个人持仓、成本及盈亏。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock portfolio</code></dd>
+<dt>使用说明</dt><dd>不修改账户。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-sectors" data-role="0" data-search="股票 /stock sectors 玩家常用 · 查看公司近一天与七天业绩、分红预算、合格持股，以及行业活跃、扶持和买入额度。 玩家 /stock sectors 满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock sectors</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看公司近一天与七天业绩、分红预算、合格持股，以及行业活跃、扶持和买入额度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock sectors</code></dd>
+<dt>使用说明</dt><dd>满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-sell-symbol-quantity" data-role="0" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 玩家常用 · 从最后一股的价格开始反向逐股计价卖出。 玩家 /stock sell 54 2 每单 1 到 10000 股。每人每家公司每现实小时限卖一次，新买股份到下个整点后可卖。手续费为成交总额的 2%，四舍五入且至少 1 点。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock sell &lt;symbol&gt; &lt;quantity&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 从最后一股的价格开始反向逐股计价卖出。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock sell 54 2</code></dd>
+<dt>使用说明</dt><dd>每单 1 到 10000 股。每人每家公司每现实小时限卖一次，新买股份到下个整点后可卖。手续费为成交总额的 2%，四舍五入且至少 1 点。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
+</article>
+<article class="cmd" id="cmd-stock-ui_vanilla" data-role="0" data-search="股票 /stock ui_vanilla 玩家常用 · 用原版对话界面打开股票市场。 玩家 /stock ui_vanilla 重新输入 /stock 恢复自动选择。专用市场宽屏可预览公司，进入详情后输入股数查看估算，最后在核对页确认。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock ui_vanilla</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 用原版对话界面打开股票市场。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/stock ui_vanilla</code></dd>
+<dt>使用说明</dt><dd>重新输入 /stock 恢复自动选择。专用市场宽屏可预览公司，进入详情后输入股数查看估算，最后在核对页确认。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-stock-batch-retry-id-side-quantity-stockids" data-role="3" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 界面与回执 · 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用原批次唯一标识符重试未完成股票交易。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54</code></dd>
+<dt>使用说明</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-order-ticket" data-role="3" data-search="股票 /stock order &lt;ticket&gt; 界面与回执 · 核对成交后余额、分红资格或清算净额变化，提交界面订单。 玩家（界面内部） /stock order &lt;ticket&gt; 由确认按钮生成，包含方向、股票编号、每只股数、各笔成交总额和现实小时。服务端逐只校验，跨整点或该笔总额变化时拒绝成交。请勿手动重发。 ticket: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock order &lt;ticket&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 核对成交后余额、分红资格或清算净额变化，提交界面订单。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock order &lt;ticket&gt;</code></dd>
+<dt>使用说明</dt><dd>由确认按钮生成，包含方向、股票编号、每只股数、各笔成交总额和现实小时。服务端逐只校验，跨整点或该笔总额变化时拒绝成交。请勿手动重发。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>ticket: 尾部文本（可含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-stock-retry-id-side-symbol-quantity" data-role="3" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 界面与回执 · 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 2 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 用原交易唯一标识符重试单只股票交易。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>模板</dt><dd><code class="example">/stock retry &lt;唯一标识符&gt; buy 54 2</code></dd>
+<dt>使用说明</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
+</article>
+<article class="cmd" id="cmd-stock-ui-action" data-role="3" data-search="股票 /stock ui &lt;action&gt; 界面与回执 · 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。 玩家（界面内部） /stock ui &lt;action&gt; 按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。 action: 尾部文本（可含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/stock ui &lt;action&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/stock ui &lt;action&gt;</code></dd>
+<dt>使用说明</dt><dd>按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>action: 尾部文本（可含空格）;</code></details>
+</article>
+</div>
+<h3 class="cmd-group">任务大厅<span class="cmd-group-count">18 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-contribution-task" data-role="0" data-search="任务大厅 /contribution task 玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。 玩家 /ct task 原命令 /task 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution task</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct task</code></dd>
+<dt>使用说明</dt><dd>原命令 /task 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task" data-role="0" data-search="任务大厅 /task 玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。 玩家 /task 系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task</code></dd>
+<dt>使用说明</dt><dd>系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-abandon-id" data-role="0" data-search="任务大厅 /task abandon &lt;id&gt; 玩家常用 · 放弃当前接取的任务并清空进度。 玩家 /task abandon 42 发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task abandon &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 放弃当前接取的任务并清空进度。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task abandon 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" id="cmd-task-accept-id" data-role="0" data-search="任务大厅 /task accept &lt;id&gt; 玩家常用 · 接取指定任务。 玩家 /task accept 42 发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task accept &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 接取指定任务。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task accept 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" id="cmd-task-cancel-id" data-role="0" data-search="任务大厅 /task cancel &lt;id&gt; 玩家常用 · 撤回自己发布且当前无人接取的委托。 玩家 /task cancel 42 发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task cancel &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 撤回自己发布且当前无人接取的委托。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task cancel 42</code></dd>
+<dt>使用说明</dt><dd>发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" id="cmd-task-challenge" data-role="0" data-search="任务大厅 /task challenge 玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。 玩家 /task challenge 每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task challenge</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task challenge</code></dd>
+<dt>使用说明</dt><dd>每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-collect" data-role="0" data-search="任务大厅 /task collect 玩家常用 · 尝试领取任务待收款。 玩家 /task collect 完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task collect</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 尝试领取任务待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task collect</code></dd>
+<dt>使用说明</dt><dd>完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-detail-id" data-role="0" data-search="任务大厅 /task detail &lt;id&gt; 玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。 玩家 /task detail 42 请使用当前列表中的编号。系统候选编号如有负号应保留。 id: longarg();">
+<h3 class="cmd-head"><code class="cmd-syntax">/task detail &lt;id&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task detail 42</code></dd>
+<dt>使用说明</dt><dd>请使用当前列表中的编号。系统候选编号如有负号应保留。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
+</article>
+<article class="cmd" id="cmd-task-help" data-role="0" data-search="任务大厅 /task help 玩家常用 · 查看任务命令和参数。 玩家或控制台 /task help 青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task help</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看任务命令和参数。</dd>
+<dt>权限</dt><dd>玩家或控制台</dd>
+<dt>示例</dt><dd><code class="example">/task help</code></dd>
+<dt>使用说明</dt><dd>青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-list" data-role="0" data-search="任务大厅 /task list 玩家常用 · 查看可以接取的系统任务和玩家委托。 玩家 /task list 先核对目标数量、奖励与截止时间。每人同一时间只能接一份。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task list</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看可以接取的系统任务和玩家委托。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task list</code></dd>
+<dt>使用说明</dt><dd>先核对目标数量、奖励与截止时间。每人同一时间只能接一份。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-list-page" data-role="0" data-search="任务大厅 /task list &lt;page&gt; 玩家常用 · 翻到「可接任务」的指定页。 玩家 /task list 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task list &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「可接任务」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task list 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" id="cmd-task-mine" data-role="0" data-search="任务大厅 /task mine 玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。 玩家 /task mine 统计提交后进度才会更新。系统任务接取后以这里的编号为准。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task mine</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task mine</code></dd>
+<dt>使用说明</dt><dd>统计提交后进度才会更新。系统任务接取后以这里的编号为准。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-mine-page" data-role="0" data-search="任务大厅 /task mine &lt;page&gt; 玩家常用 · 翻到「我的任务」的指定页。 玩家 /task mine 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task mine &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「我的任务」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task mine 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" id="cmd-task-publish-goal" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; 玩家常用 · 选择模板，填写目标数量和奖励。 玩家 /task publish wiring 在模板名位置按 tab 选择。此步骤不扣款。 goal: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 选择模板，填写目标数量和奖励。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task publish wiring</code></dd>
+<dt>使用说明</dt><dd>在模板名位置按 Tab 选择。此步骤不扣款。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-task-publish-goal-target-reward" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt; 玩家常用 · 核对委托的奖励、手续费和发布后余额。 玩家 /task publish wiring 128 15 数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。 goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 核对委托的奖励、手续费和发布后余额。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task publish wiring 128 15</code></dd>
+<dt>使用说明</dt><dd>数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);</code></details>
+</article>
+<article class="cmd" id="cmd-task-templates" data-role="0" data-search="任务大厅 /task templates 玩家常用 · 查看所有可用的验收模板。 玩家 /task templates 选中模板后填写目标数量和奖励。发布前还有费用核对页。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/task templates</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看所有可用的验收模板。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task templates</code></dd>
+<dt>使用说明</dt><dd>选中模板后填写目标数量和奖励。发布前还有费用核对页。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-task-templates-page" data-role="0" data-search="任务大厅 /task templates &lt;page&gt; 玩家常用 · 翻到「委托模板」的指定页。 玩家 /task templates 2 页码从 1 开始。 page: integer(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/task templates &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻到「委托模板」的指定页。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/task templates 2</code></dd>
+<dt>使用说明</dt><dd>页码从 1 开始。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
+</article>
+<article class="cmd" id="cmd-task-confirm-token" data-role="3" data-search="任务大厅 /task confirm &lt;token&gt; 界面与回执 · 按核对页所示金额发布委托。 玩家（界面内部） /task confirm &lt;确认码&gt; 由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。 token: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/task confirm &lt;token&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 按核对页所示金额发布委托。</dd>
+<dt>权限</dt><dd>玩家（界面内部）</dd>
+<dt>模板</dt><dd><code class="example">/task confirm &lt;确认码&gt;</code></dd>
+<dt>使用说明</dt><dd>由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
+</article>
+</div>
+<h3 class="cmd-group">服务器周报<span class="cmd-group-count">7 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-contribution-weekly" data-role="0" data-search="服务器周报 /contribution weekly 玩家常用 · 阅读最新一期周报。 玩家 /ct weekly 原命令 /weekly 的全部子命令和参数通用。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/contribution weekly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 阅读最新一期周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/ct weekly</code></dd>
+<dt>使用说明</dt><dd>原命令 /weekly 的全部子命令和参数通用。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-weekly" data-role="0" data-search="服务器周报 /weekly 玩家常用 · 阅读最新一期周报。 玩家 /weekly 首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 阅读最新一期周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly</code></dd>
+<dt>使用说明</dt><dd>首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-weekly-archive" data-role="0" data-search="服务器周报 /weekly archive 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 按每期周一的日期倒序排列，每页六期。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly archive</code></dd>
+<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-weekly-archive-page" data-role="0" data-search="服务器周报 /weekly archive &lt;page&gt; 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 2 按每期周一的日期倒序排列，每页六期。 page: integer(1, 100000);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive &lt;page&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly archive 2</code></dd>
+<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
+</article>
+<article class="cmd" id="cmd-weekly-now" data-role="0" data-search="服务器周报 /weekly now 玩家常用 · 查看本周进行中的摘要。 玩家 /weekly now 按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly now</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 查看本周进行中的摘要。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly now</code></dd>
+<dt>使用说明</dt><dd>按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-weekly-view-week" data-role="0" data-search="服务器周报 /weekly view &lt;week&gt; 玩家常用 · 按编号打开已归档周报。 玩家 /weekly view 1797811200 编号取当周一 00:00 utc 的时间戳，以秒为单位，可从合订本或邮局直接打开。 week: longarg(1);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly view &lt;week&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>玩家常用 · 按编号打开已归档周报。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly view 1797811200</code></dd>
+<dt>使用说明</dt><dd>编号取当周一 00:00 UTC 的时间戳，以秒为单位，可从合订本或邮局直接打开。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(1);</code></details>
+</article>
+<article class="cmd" id="cmd-weekly-highlights-week" data-role="3" data-search="服务器周报 /weekly highlights &lt;week&gt; 界面与回执 · 查看该期的公共动态和活动预告。 玩家 /weekly highlights 0 0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。 week: longarg(0);">
+<h3 class="cmd-head"><code class="cmd-syntax">/weekly highlights &lt;week&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>界面与回执 · 查看该期的公共动态和活动预告。</dd>
+<dt>权限</dt><dd>玩家</dd>
+<dt>示例</dt><dd><code class="example">/weekly highlights 0</code></dd>
+<dt>使用说明</dt><dd>0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(0);</code></details>
+</article>
+</div>
+<h3 class="cmd-group">称号管理<span class="cmd-group-count">3 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-honor-admin" data-role="1" data-search="称号管理 /honor admin 管理操作 · 查看特别授予类编号。 管理员 /honor admin 可对已有账户离线操作。 ">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 查看特别授予类编号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin</code></dd>
+<dt>使用说明</dt><dd>可对已有账户离线操作。</dd>
+</dl>
+
+</article>
+<article class="cmd" id="cmd-honor-admin-grant-name-key" data-role="1" data-search="称号管理 /honor admin grant &lt;name&gt; &lt;key&gt; 管理操作 · 授予特别称号。 管理员 /honor admin grant steve mentor 由玩家自行决定是否佩戴。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin grant &lt;name&gt; &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 授予特别称号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin grant Steve mentor</code></dd>
+<dt>使用说明</dt><dd>由玩家自行决定是否佩戴。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-honor-admin-revoke-name-key" data-role="1" data-search="称号管理 /honor admin revoke &lt;name&gt; &lt;key&gt; 管理操作 · 撤回特别称号。 管理员 /honor admin revoke steve mentor 撤回时自动摘下该称号。 name: 单词（不能含空格）; key: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/honor admin revoke &lt;name&gt; &lt;key&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 撤回特别称号。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/honor admin revoke Steve mentor</code></dd>
+<dt>使用说明</dt><dd>撤回时自动摘下该称号。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）; key: 单词（不能含空格）;</code></details>
+</article>
+</div>
+<h3 class="cmd-group">主页管理<span class="cmd-group-count">2 条</span></h3>
+<div class="cmd-list">
+<article class="cmd" id="cmd-profile-admin-mute-name" data-role="1" data-search="主页管理 /profile admin mute &lt;name&gt; 管理操作 · 暂停指定玩家的主页互动并清除签名。 管理员 /profile admin mute steve 限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin mute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 暂停指定玩家的主页互动并清除签名。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin mute Steve</code></dd>
+<dt>使用说明</dt><dd>限制签名、留言与新增表态，已有留言需要另行处理。支持离线玩家。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
+</article>
+<article class="cmd" id="cmd-profile-admin-unmute-name" data-role="1" data-search="主页管理 /profile admin unmute &lt;name&gt; 管理操作 · 恢复指定玩家的主页互动。 管理员 /profile admin unmute steve 不会恢复清空的签名。 name: 单词（不能含空格）;">
+<h3 class="cmd-head"><code class="cmd-syntax">/profile admin unmute &lt;name&gt;</code></h3>
+<dl class="cmd-facts">
+<dt>功能</dt><dd>管理操作 · 恢复指定玩家的主页互动。</dd>
+<dt>权限</dt><dd>管理员</dd>
+<dt>示例</dt><dd><code class="example">/profile admin unmute Steve</code></dd>
+<dt>使用说明</dt><dd>不会恢复清空的签名。</dd>
+</dl>
+<details class="source-details"><summary>原版参数类型</summary><code>name: 单词（不能含空格）;</code></details>
 </article>
 </div>
 <h3 class="cmd-group">商店管理<span class="cmd-group-count">31 条</span></h3>
@@ -3427,179 +3977,6 @@
 <details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
 </article>
 </div>
-<h3 class="cmd-group">股票<span class="cmd-group-count">17 条</span></h3>
-<div class="cmd-list">
-<article class="cmd" id="cmd-stock" data-role="0" data-search="股票 /stock 玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。 玩家 /stock 第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 打开股票市场。原版对话框分页浏览，专用客户端可勾选多只股票批量操作。两端均可查看可买卖股数、核对订单和查看回执。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock</code></dd>
-<dt>使用说明</dt><dd>第三个游戏日起开放十家常驻公司。另有两个限时项目席位，在市场消息看预告和清算记录。现实整点更新业绩，每次成交都会重新计算持仓溢价。每家公司每人每小时限买、卖各一笔。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-batch-side-quantity-stockids" data-role="0" data-search="股票 /stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 玩家常用 · 逐只执行批量买入或卖出并返回批次唯一标识符。 玩家 /stock batch buy 1 16,25,54 每只股票使用相同股数。填写至多 20 个不同的正整数编号，用英文逗号直接连接。逐笔成交，已成功的交易保留。 side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock batch &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 逐只执行批量买入或卖出并返回批次唯一标识符。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock batch buy 1 16,25,54</code></dd>
-<dt>使用说明</dt><dd>每只股票使用相同股数。填写至多 20 个不同的正整数编号，用英文逗号直接连接。逐笔成交，已成功的交易保留。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-browse-sort" data-role="0" data-search="股票 /stock browse &lt;sort&gt; 玩家常用 · 按排序与筛选打开原版市场列表。 玩家 /stock browse price sort 可用 name、price、change、points、budget、owned（旧股兼容 risk）。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。 sort: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 按排序与筛选打开原版市场列表。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock browse price</code></dd>
-<dt>使用说明</dt><dd>sort 可用 name、price、change、points、budget、owned（旧股兼容 risk）。可追加最长 64 个字符的筛选词，all 表示不筛选。使用 /stock 恢复自动选择界面。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-browse-sort-filter" data-role="0" data-search="股票 /stock browse &lt;sort&gt; &lt;filter&gt; 玩家常用 · 按指定排序和关键词打开原版分页市场。 玩家 /stock browse price 采矿冶金 排序可用 name、price、change、points、budget、owned（旧股兼容 risk）。筛选词最多 64 个字符，可填写股票编号、名称、物品 id 或行业，all 表示不筛选。 sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock browse &lt;sort&gt; &lt;filter&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 按指定排序和关键词打开原版分页市场。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock browse price 采矿冶金</code></dd>
-<dt>使用说明</dt><dd>排序可用 name、price、change、points、budget、owned（旧股兼容 risk）。筛选词最多 64 个字符，可填写股票编号、名称、物品 ID 或行业，all 表示不筛选。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>sort: 单词（不能含空格）; filter: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-buy-symbol-quantity" data-role="0" data-search="股票 /stock buy &lt;symbol&gt; &lt;quantity&gt; 玩家常用 · 从当前流通股数开始逐股计价买入，免手续费。 玩家 /stock buy 54 2 每单 1 到 10000 股。滚动 24 小时买入额上限 300 点，按成交后报价计算的总市值上限 600 点，同业上限 200 点。每人每家公司每现实小时限买一次。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock buy &lt;symbol&gt; &lt;quantity&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 从当前流通股数开始逐股计价买入，免手续费。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock buy 54 2</code></dd>
-<dt>使用说明</dt><dd>每单 1 到 10000 股。滚动 24 小时买入额上限 300 点，按成交后报价计算的总市值上限 600 点，同业上限 200 点。每人每家公司每现实小时限买一次。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
-</article>
-<article class="cmd" id="cmd-stock-check-symbol" data-role="0" data-search="股票 /stock check &lt;symbol&gt; 玩家常用 · 查看股票详情、交易后果预览和最近 360 日的走势。 玩家 /stock check 54 可填股票编号、物品路径或带英文双引号的名称及完整物品 id，例如 /stock check &quot;天际建筑&quot;。按 tab 查看常驻公司。 symbol: 字符串（空格需引号）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看股票详情、交易后果预览和最近 360 日的走势。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock check 54</code></dd>
-<dt>使用说明</dt><dd>可填股票编号、物品路径或带英文双引号的名称及完整物品 ID，例如 /stock check &quot;天际建筑&quot;。按 Tab 查看常驻公司。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-check-symbol-range" data-role="0" data-search="股票 /stock check &lt;symbol&gt; &lt;range&gt; 玩家常用 · 查看股票详情、走势与可买卖股数，核对当前分红或清算估算。 玩家 /stock check 54 all range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。 symbol: 字符串（空格需引号）; range: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock check &lt;symbol&gt; &lt;range&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看股票详情、走势与可买卖股数，核对当前分红或清算估算。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock check 54 all</code></dd>
-<dt>使用说明</dt><dd>range 可用 week（7 日）、month（30 日）、year（360 日）或 all（上市以来）。省略参数时查 360 日，从专用界面点选股票行时先看 30 日。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; range: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-claim" data-role="0" data-search="股票 /stock claim 玩家常用 · 领取因余额上限暂未到账的旧股返还和周分红。 玩家 /stock claim 旧股返还与周分红均不计入历史总收入。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock claim</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 领取因余额上限暂未到账的旧股返还和周分红。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock claim</code></dd>
-<dt>使用说明</dt><dd>旧股返还与周分红均不计入历史总收入。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-help" data-role="0" data-search="股票 /stock help 玩家常用 · 查看股票命令帮助。 玩家或控制台 /stock help 青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock help</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看股票命令帮助。</dd>
-<dt>权限</dt><dd>玩家或控制台</dd>
-<dt>示例</dt><dd><code class="example">/stock help</code></dd>
-<dt>使用说明</dt><dd>青色文字直接打开，金色文字填入聊天栏，悬停查看用法。控制台显示文字模板。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-portfolio" data-role="0" data-search="股票 /stock portfolio 玩家常用 · 查看个人持仓、成本及盈亏。 玩家 /stock portfolio 不修改账户。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock portfolio</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看个人持仓、成本及盈亏。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock portfolio</code></dd>
-<dt>使用说明</dt><dd>不修改账户。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-sectors" data-role="0" data-search="股票 /stock sectors 玩家常用 · 查看公司近一天与七天业绩、分红预算、合格持股，以及行业活跃、扶持和买入额度。 玩家 /stock sectors 满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock sectors</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看公司近一天与七天业绩、分红预算、合格持股，以及行业活跃、扶持和买入额度。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock sectors</code></dd>
-<dt>使用说明</dt><dd>满六个活跃日后，累计不足 100 分的行业获得扶持。活跃日每人每个扶持行业前 400 分额外积累 25%，无需买股。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-sell-symbol-quantity" data-role="0" data-search="股票 /stock sell &lt;symbol&gt; &lt;quantity&gt; 玩家常用 · 从最后一股的价格开始反向逐股计价卖出。 玩家 /stock sell 54 2 每单 1 到 10000 股。每人每家公司每现实小时限卖一次，新买股份到下个整点后可卖。手续费为成交总额的 2%，四舍五入且至少 1 点。 symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock sell &lt;symbol&gt; &lt;quantity&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 从最后一股的价格开始反向逐股计价卖出。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock sell 54 2</code></dd>
-<dt>使用说明</dt><dd>每单 1 到 10000 股。每人每家公司每现实小时限卖一次，新买股份到下个整点后可卖。手续费为成交总额的 2%，四舍五入且至少 1 点。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
-</article>
-<article class="cmd" id="cmd-stock-ui_vanilla" data-role="0" data-search="股票 /stock ui_vanilla 玩家常用 · 用原版对话界面打开股票市场。 玩家 /stock ui_vanilla 重新输入 /stock 恢复自动选择。专用市场宽屏可预览公司，进入详情后输入股数查看估算，最后在核对页确认。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock ui_vanilla</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 用原版对话界面打开股票市场。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/stock ui_vanilla</code></dd>
-<dt>使用说明</dt><dd>重新输入 /stock 恢复自动选择。专用市场宽屏可预览公司，进入详情后输入股数查看估算，最后在核对页确认。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-stock-batch-retry-id-side-quantity-stockids" data-role="3" data-search="股票 /stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockids&gt; 界面与回执 · 用原批次唯一标识符重试未完成股票交易。 玩家 /stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54 side、数量、编号及顺序必须保持原请求。 id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockids: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock batch-retry &lt;id&gt; &lt;side&gt; &lt;quantity&gt; &lt;stockIds&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 用原批次唯一标识符重试未完成股票交易。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>模板</dt><dd><code class="example">/stock batch-retry &lt;唯一标识符&gt; buy 1 16,25,54</code></dd>
-<dt>使用说明</dt><dd>side、数量、编号及顺序必须保持原请求。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; quantity: integer(1, 10000); stockIds: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-order-ticket" data-role="3" data-search="股票 /stock order &lt;ticket&gt; 界面与回执 · 核对成交后余额、分红资格或清算净额变化，提交界面订单。 玩家（界面内部） /stock order &lt;ticket&gt; 由确认按钮生成，包含方向、股票编号、每只股数、各笔成交总额和现实小时。服务端逐只校验，跨整点或该笔总额变化时拒绝成交。请勿手动重发。 ticket: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock order &lt;ticket&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 核对成交后余额、分红资格或清算净额变化，提交界面订单。</dd>
-<dt>权限</dt><dd>玩家（界面内部）</dd>
-<dt>模板</dt><dd><code class="example">/stock order &lt;ticket&gt;</code></dd>
-<dt>使用说明</dt><dd>由确认按钮生成，包含方向、股票编号、每只股数、各笔成交总额和现实小时。服务端逐只校验，跨整点或该笔总额变化时拒绝成交。请勿手动重发。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>ticket: 尾部文本（可含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-stock-retry-id-side-symbol-quantity" data-role="3" data-search="股票 /stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt; 界面与回执 · 用原交易唯一标识符重试单只股票交易。 玩家 /stock retry &lt;唯一标识符&gt; buy 54 2 仅重试原请求，不生成第二笔扣款。 id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock retry &lt;id&gt; &lt;side&gt; &lt;symbol&gt; &lt;quantity&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 用原交易唯一标识符重试单只股票交易。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>模板</dt><dd><code class="example">/stock retry &lt;唯一标识符&gt; buy 54 2</code></dd>
-<dt>使用说明</dt><dd>仅重试原请求，不生成第二笔扣款。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: 单词（不能含空格）; side: 单词（不能含空格）; symbol: 字符串（空格需引号）; quantity: integer(1, 10000);</code></details>
-</article>
-<article class="cmd" id="cmd-stock-ui-action" data-role="3" data-search="股票 /stock ui &lt;action&gt; 界面与回执 · 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。 玩家（界面内部） /stock ui &lt;action&gt; 按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。 action: 尾部文本（可含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/stock ui &lt;action&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 由原版股票对话框触发翻页、筛选、查看详情或核对股数等操作。</dd>
-<dt>权限</dt><dd>玩家（界面内部）</dd>
-<dt>模板</dt><dd><code class="example">/stock ui &lt;action&gt;</code></dd>
-<dt>使用说明</dt><dd>按钮自动填写当前页面版本和动作。旧页面操作失效后，请用 /stock ui_vanilla 重新打开。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>action: 尾部文本（可含空格）;</code></details>
-</article>
-</div>
 <h3 class="cmd-group">市场资讯<span class="cmd-group-count">19 条</span></h3>
 <div class="cmd-list">
 <article class="cmd" id="cmd-stock-album" data-role="0" data-search="市场资讯 /stock album 玩家常用 · 查看股东纪念册。 玩家 /stock album 指定玩家必须公开图鉴。常驻公司长期持股有徽章，限时项目按期留票根。 ">
@@ -3875,242 +4252,6 @@
 </dl>
 <details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 1000000);</code></details>
 </article>
-</div>
-<h3 class="cmd-group">任务大厅<span class="cmd-group-count">17 条</span></h3>
-<div class="cmd-list">
-<article class="cmd" id="cmd-task" data-role="0" data-search="任务大厅 /task 玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。 玩家 /task 系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 打开任务大厅，查看当前进度、可接任务、已发布委托与待收款。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task</code></dd>
-<dt>使用说明</dt><dd>系统任务每天北京时间 08:00 更新。安装客户端模组和纯原版均使用游戏自带的对话框。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-abandon-id" data-role="0" data-search="任务大厅 /task abandon &lt;id&gt; 玩家常用 · 放弃当前接取的任务并清空进度。 玩家 /task abandon 42 发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。 id: longarg();">
-<h3 class="cmd-head"><code class="cmd-syntax">/task abandon &lt;id&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 放弃当前接取的任务并清空进度。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task abandon 42</code></dd>
-<dt>使用说明</dt><dd>发送后直接执行，已做的部分没有奖励。系统任务可以重新选择，玩家委托可由其他玩家接取。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
-</article>
-<article class="cmd" id="cmd-task-accept-id" data-role="0" data-search="任务大厅 /task accept &lt;id&gt; 玩家常用 · 接取指定任务。 玩家 /task accept 42 发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。 id: longarg();">
-<h3 class="cmd-head"><code class="cmd-syntax">/task accept &lt;id&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 接取指定任务。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task accept 42</code></dd>
-<dt>使用说明</dt><dd>发送后直接执行。不能接自己的委托。接取后到下一个 5 秒边界才起算，只有指定统计服内的有效操作计入。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
-</article>
-<article class="cmd" id="cmd-task-cancel-id" data-role="0" data-search="任务大厅 /task cancel &lt;id&gt; 玩家常用 · 撤回自己发布且当前无人接取的委托。 玩家 /task cancel 42 发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。 id: longarg();">
-<h3 class="cmd-head"><code class="cmd-syntax">/task cancel &lt;id&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 撤回自己发布且当前无人接取的委托。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task cancel 42</code></dd>
-<dt>使用说明</dt><dd>发送后直接执行。退还托管的奖励，手续费不退。已有人接取时无法撤单。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
-</article>
-<article class="cmd" id="cmd-task-challenge" data-role="0" data-search="任务大厅 /task challenge 玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。 玩家 /task challenge 每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task challenge</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看本周全服挑战、个人贡献和近期纪念章。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task challenge</code></dd>
-<dt>使用说明</dt><dd>每周一北京时间 08:00 换周，在统计服自动参与。不占普通任务名额。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-collect" data-role="0" data-search="任务大厅 /task collect 玩家常用 · 尝试领取任务待收款。 玩家 /task collect 完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task collect</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 尝试领取任务待收款。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task collect</code></dd>
-<dt>使用说明</dt><dd>完成后系统自动结算。若仍有待收金额，先检查余额空间，再领取并核对流水。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-detail-id" data-role="0" data-search="任务大厅 /task detail &lt;id&gt; 玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。 玩家 /task detail 42 请使用当前列表中的编号。系统候选编号如有负号应保留。 id: longarg();">
-<h3 class="cmd-head"><code class="cmd-syntax">/task detail &lt;id&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看一份任务的要求、起算时间、截止时间和当前状态。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task detail 42</code></dd>
-<dt>使用说明</dt><dd>请使用当前列表中的编号。系统候选编号如有负号应保留。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>id: longArg();</code></details>
-</article>
-<article class="cmd" id="cmd-task-help" data-role="0" data-search="任务大厅 /task help 玩家常用 · 查看任务命令和参数。 玩家或控制台 /task help 青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task help</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看任务命令和参数。</dd>
-<dt>权限</dt><dd>玩家或控制台</dd>
-<dt>示例</dt><dd><code class="example">/task help</code></dd>
-<dt>使用说明</dt><dd>青色入口可直接查看，金色入口把命令填到聊天栏。实际操作需玩家在游戏中执行。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-list" data-role="0" data-search="任务大厅 /task list 玩家常用 · 查看可以接取的系统任务和玩家委托。 玩家 /task list 先核对目标数量、奖励与截止时间。每人同一时间只能接一份。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task list</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看可以接取的系统任务和玩家委托。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task list</code></dd>
-<dt>使用说明</dt><dd>先核对目标数量、奖励与截止时间。每人同一时间只能接一份。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-list-page" data-role="0" data-search="任务大厅 /task list &lt;page&gt; 玩家常用 · 翻到「可接任务」的指定页。 玩家 /task list 2 页码从 1 开始。 page: integer(1);">
-<h3 class="cmd-head"><code class="cmd-syntax">/task list &lt;page&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 翻到「可接任务」的指定页。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task list 2</code></dd>
-<dt>使用说明</dt><dd>页码从 1 开始。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
-</article>
-<article class="cmd" id="cmd-task-mine" data-role="0" data-search="任务大厅 /task mine 玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。 玩家 /task mine 统计提交后进度才会更新。系统任务接取后以这里的编号为准。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task mine</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看自己接取和发布的任务、近期结果及待收款。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task mine</code></dd>
-<dt>使用说明</dt><dd>统计提交后进度才会更新。系统任务接取后以这里的编号为准。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-mine-page" data-role="0" data-search="任务大厅 /task mine &lt;page&gt; 玩家常用 · 翻到「我的任务」的指定页。 玩家 /task mine 2 页码从 1 开始。 page: integer(1);">
-<h3 class="cmd-head"><code class="cmd-syntax">/task mine &lt;page&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 翻到「我的任务」的指定页。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task mine 2</code></dd>
-<dt>使用说明</dt><dd>页码从 1 开始。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
-</article>
-<article class="cmd" id="cmd-task-publish-goal" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; 玩家常用 · 选择模板，填写目标数量和奖励。 玩家 /task publish wiring 在模板名位置按 tab 选择。此步骤不扣款。 goal: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 选择模板，填写目标数量和奖励。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task publish wiring</code></dd>
-<dt>使用说明</dt><dd>在模板名位置按 Tab 选择。此步骤不扣款。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）;</code></details>
-</article>
-<article class="cmd" id="cmd-task-publish-goal-target-reward" data-role="0" data-search="任务大厅 /task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt; 玩家常用 · 核对委托的奖励、手续费和发布后余额。 玩家 /task publish wiring 128 15 数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。 goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);">
-<h3 class="cmd-head"><code class="cmd-syntax">/task publish &lt;goal&gt; &lt;target&gt; &lt;reward&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 核对委托的奖励、手续费和发布后余额。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task publish wiring 128 15</code></dd>
-<dt>使用说明</dt><dd>数量 1 至 10,000。奖励 5 至 200 点。手续费为奖励的 10%，向上取整。示例确认后扣 17 点。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>goal: 单词（不能含空格）; target: integer(1, 10000); reward: integer(5, 200);</code></details>
-</article>
-<article class="cmd" id="cmd-task-templates" data-role="0" data-search="任务大厅 /task templates 玩家常用 · 查看所有可用的验收模板。 玩家 /task templates 选中模板后填写目标数量和奖励。发布前还有费用核对页。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/task templates</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看所有可用的验收模板。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task templates</code></dd>
-<dt>使用说明</dt><dd>选中模板后填写目标数量和奖励。发布前还有费用核对页。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-task-templates-page" data-role="0" data-search="任务大厅 /task templates &lt;page&gt; 玩家常用 · 翻到「委托模板」的指定页。 玩家 /task templates 2 页码从 1 开始。 page: integer(1);">
-<h3 class="cmd-head"><code class="cmd-syntax">/task templates &lt;page&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 翻到「委托模板」的指定页。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/task templates 2</code></dd>
-<dt>使用说明</dt><dd>页码从 1 开始。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1);</code></details>
-</article>
-<article class="cmd" id="cmd-task-confirm-token" data-role="3" data-search="任务大厅 /task confirm &lt;token&gt; 界面与回执 · 按核对页所示金额发布委托。 玩家（界面内部） /task confirm &lt;确认码&gt; 由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。 token: 单词（不能含空格）;">
-<h3 class="cmd-head"><code class="cmd-syntax">/task confirm &lt;token&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 按核对页所示金额发布委托。</dd>
-<dt>权限</dt><dd>玩家（界面内部）</dd>
-<dt>模板</dt><dd><code class="example">/task confirm &lt;确认码&gt;</code></dd>
-<dt>使用说明</dt><dd>由本人的确认按钮生成，5 分钟内有效。发布时托管奖励并扣手续费。最多同时发布 3 份，有效期各 72 小时。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>token: 单词（不能含空格）;</code></details>
-</article>
-</div>
-<h3 class="cmd-group">服务器周报<span class="cmd-group-count">6 条</span></h3>
-<div class="cmd-list">
-<article class="cmd" id="cmd-weekly" data-role="0" data-search="服务器周报 /weekly 玩家常用 · 阅读最新一期周报。 玩家 /weekly 首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 阅读最新一期周报。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly</code></dd>
-<dt>使用说明</dt><dd>首期发布前显示本周预览。周一北京时间 08:00 换周，08:05 起由主服发布。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-weekly-archive" data-role="0" data-search="服务器周报 /weekly archive 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 按每期周一的日期倒序排列，每页六期。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly archive</code></dd>
-<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-weekly-archive-page" data-role="0" data-search="服务器周报 /weekly archive &lt;page&gt; 玩家常用 · 翻阅周报合订本。 玩家 /weekly archive 2 按每期周一的日期倒序排列，每页六期。 page: integer(1, 100000);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly archive &lt;page&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 翻阅周报合订本。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly archive 2</code></dd>
-<dt>使用说明</dt><dd>按每期周一的日期倒序排列，每页六期。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>page: integer(1, 100000);</code></details>
-</article>
-<article class="cmd" id="cmd-weekly-now" data-role="0" data-search="服务器周报 /weekly now 玩家常用 · 查看本周进行中的摘要。 玩家 /weekly now 按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。 ">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly now</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 查看本周进行中的摘要。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly now</code></dd>
-<dt>使用说明</dt><dd>按数据库时间统计本周任务到账、全服挑战和已结算的公司有效分，数字最多缓存一分钟。</dd>
-</dl>
-
-</article>
-<article class="cmd" id="cmd-weekly-view-week" data-role="0" data-search="服务器周报 /weekly view &lt;week&gt; 玩家常用 · 按编号打开已归档周报。 玩家 /weekly view 1797811200 编号取当周一 00:00 utc 的时间戳，以秒为单位，可从合订本或邮局直接打开。 week: longarg(1);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly view &lt;week&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>玩家常用 · 按编号打开已归档周报。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly view 1797811200</code></dd>
-<dt>使用说明</dt><dd>编号取当周一 00:00 UTC 的时间戳，以秒为单位，可从合订本或邮局直接打开。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(1);</code></details>
-</article>
-<article class="cmd" id="cmd-weekly-highlights-week" data-role="3" data-search="服务器周报 /weekly highlights &lt;week&gt; 界面与回执 · 查看该期的公共动态和活动预告。 玩家 /weekly highlights 0 0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。 week: longarg(0);">
-<h3 class="cmd-head"><code class="cmd-syntax">/weekly highlights &lt;week&gt;</code></h3>
-<dl class="cmd-facts">
-<dt>功能</dt><dd>界面与回执 · 查看该期的公共动态和活动预告。</dd>
-<dt>权限</dt><dd>玩家</dd>
-<dt>示例</dt><dd><code class="example">/weekly highlights 0</code></dd>
-<dt>使用说明</dt><dd>0 对应本周预览，往期使用周报编号。条目按当前公开状态显示。</dd>
-</dl>
-<details class="source-details"><summary>原版参数类型</summary><code>week: longArg(0);</code></details>
-</article>
 </div></section>
 <section class="wiki-section" id="commands-modules"><h2>按用途查阅</h2>
 <div class="cards" data-columns="3">
@@ -4127,7 +4268,7 @@
 <div class="card"><div class="card-body"><div class="card-title"><a class="wikilink" href="commands-shop-admin.html#commands-shop-admin">商店管理命令</a></div><p>管理员用 <code>/shop admin</code> 管理商品。<code>/shop help</code> 列出你有权限使用的常用操作。新建前先决定用表单逐项核对，还是直接从主手样品上架。</p></div></div>
 </div></section>
 <section class="wiki-section" id="commands-入门"><h2>从哪里开始</h2>
-<ul><li>进游戏后用 <code>/contribution help</code>、<code>/task help</code>、<code>/stock help</code>、<code>/shop help</code>。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。</li><li>查自己的购买记录，输入 <code>/contribution history type=SHOP_BUY</code>。管理员查全服购买记录，在条件前加 <code>*</code> 和一个空格。</li><li>管理员输入 <code>/contribution admin</code> 选账户、调账、活动或运维。商品管理用 <code>/shop admin</code>。控制台省略开头的斜杠。旧 <code>bot_check</code> 只会显示数量，<a class="wikilink" href="permissions.html#permissions">清理步骤</a>已调整。</li><li>兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。</li><li>核对<a class="wikilink" href="commands-market.html#commands-market">拍卖与抽奖</a>用的金额和领取方式。查看<a class="wikilink" href="commands-honor.html#commands-honor">称号命令</a>，输入 <code>/honor help</code> 查看佩戴方法。</li><li>拜访玩家、查找设施、报告故障、回顾服务器历史，见<a class="wikilink" href="commands-community.html#commands-community">社区命令</a>。每周目标用 <code>/task challenge</code> 查看，市场资讯从 <code>/stock news</code> 进入。</li><li>在搜打撤世界输入 <code>/raid</code> 打开行动终端，<code>/raid vanilla</code> 可切到箱子菜单。详见<a class="wikilink" href="commands-raid.html#commands-raid">搜打撤命令</a>。</li></ul></section>
+<ul><li>统一入口是 <code>/contribution</code>，短写 <code>/ct</code>。输入 <code>/ct </code> 后按 Tab 选功能。查余额用 <code>/ct query</code>，看持仓用 <code>/ct stock portfolio</code>，查设施用 <code>/ct facility view 1</code>。原来的命令都可继续使用。若其他模组已占用短写，请用完整前缀。</li><li>进游戏后用 <code>/contribution help</code>、<code>/task help</code>、<code>/stock help</code>、<code>/shop help</code>。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。</li><li>查自己的购买记录，输入 <code>/contribution history type=SHOP_BUY</code>。管理员查全服购买记录，在条件前加 <code>*</code> 和一个空格。</li><li>管理员输入 <code>/contribution admin</code> 选账户、调账、活动或运维。商品管理用 <code>/shop admin</code>。控制台省略开头的斜杠。旧 <code>bot_check</code> 只会显示数量，<a class="wikilink" href="permissions.html#permissions">清理步骤</a>已调整。</li><li>兼容写法用于旧脚本。标有“界面与回执”的命令请通过按钮或原回执操作，避免手工拼接游标和订单编号。</li><li>核对<a class="wikilink" href="commands-market.html#commands-market">拍卖与抽奖</a>用的金额和领取方式。查看<a class="wikilink" href="commands-honor.html#commands-honor">称号命令</a>，输入 <code>/honor help</code> 查看佩戴方法。</li><li>拜访玩家、查找设施、报告故障、回顾服务器历史，见<a class="wikilink" href="commands-community.html#commands-community">社区命令</a>。每周目标用 <code>/task challenge</code> 查看，市场资讯从 <code>/stock news</code> 进入。</li><li>在搜打撤世界输入 <code>/raid</code> 打开行动终端，<code>/raid vanilla</code> 可切到箱子菜单。详见<a class="wikilink" href="commands-raid.html#commands-raid">搜打撤命令</a>。</li></ul></section>
 <section class="wiki-section" id="commands-语法"><h2>怎样读懂参数</h2>
 <p>把 <code>/stock check &lt;symbol&gt; &lt;range&gt;</code> 中的 <code>&lt;symbol&gt;</code> 换成市场上显示的编号，把 <code>&lt;range&gt;</code> 换成 <code>month</code>。假设编号是 54，输入下面这条就能查询近 30 日走势。</p>
 <pre class="code" data-language="mcfunction"><code>/stock check 54 month</code></pre>

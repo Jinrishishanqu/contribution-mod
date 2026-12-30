@@ -60,6 +60,24 @@ final class FunItemChecks {
                             && stack.getMaxStackSize() == 1
                             && stack.is(Items.FIREWORK_STAR),
                     "shop token");
+            var delivered = stack.copy();
+            delivered.set(DataComponents.CUSTOM_NAME, Component.literal("自定义"));
+            FunItems.localizeDelivery(delivered);
+            check(
+                    FunItems.match(delivered) == entry
+                            && "自定义".equals(delivered.get(DataComponents.CUSTOM_NAME).getString())
+                            && delivered.get(DataComponents.ITEM_NAME).getContents()
+                                    instanceof
+                                    net.minecraft.network.chat.contents.TranslatableContents label
+                            && label.getKey().equals("contribution.fun." + entry.key() + ".name")
+                            && delivered.get(DataComponents.LORE).lines().stream()
+                                    .allMatch(
+                                            line ->
+                                                    line.getContents()
+                                                            instanceof
+                                                            net.minecraft.network.chat.contents
+                                                                    .TranslatableContents),
+                    "localized delivery");
             var previous =
                     ItemStackSpec.parse(
                             lookup,

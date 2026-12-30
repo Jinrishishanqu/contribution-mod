@@ -14,6 +14,14 @@ final class MeasuredStatistics {
 
     record Key(long day, UUID actor, String event) {}
 
+    // Match binary UUID / canonical text order without formatting UUIDs in every comparison.
+    private static int compareActor(UUID a, UUID b) {
+        int high = Long.compareUnsigned(a.getMostSignificantBits(), b.getMostSignificantBits());
+        return high != 0
+                ? high
+                : Long.compareUnsigned(a.getLeastSignificantBits(), b.getLeastSignificantBits());
+    }
+
     private MeasuredStatistics() {}
 
     static void apply(
@@ -29,20 +37,20 @@ final class MeasuredStatistics {
                         .sorted(
                                 Comparator.comparingLong(
                                                 (Map.Entry<Key, Long> e) -> e.getKey().day())
-                                        .thenComparing(e -> e.getKey().actor().toString())
+                                        .thenComparing(
+                                                e -> e.getKey().actor(),
+                                                MeasuredStatistics::compareActor)
                                         .thenComparing(e -> e.getKey().event()))
                         .toList();
-        try (var activityCreate =
+        // Both MySQL and H2 (MySQL mode) support the single-row upsert. Keep the
+        // decimal intermediate so a replay-safe batch still saturates at signed BIGINT.
+        try (var activity =
                         connection.prepareStatement(
-                                "INSERT IGNORE INTO event_activity_day"
+                                "INSERT INTO event_activity_day"
                                     + " (server_id,game_day,actor_uuid,event_id,raw_amount) VALUES"
-                                    + " (?,?,?,?,0)");
-                var activityUpdate =
-                        connection.prepareStatement(
-                                "UPDATE event_activity_day SET"
-                                        + " raw_amount=LEAST(9223372036854775807,CAST(raw_amount AS"
-                                        + " DECIMAL(30,0))+?) WHERE server_id=? AND game_day=? AND"
-                                        + " actor_uuid=? AND event_id=?");
+                                    + " (?,?,?,?,?) ON DUPLICATE KEY UPDATE"
+                                    + " raw_amount=LEAST(9223372036854775807,CAST(raw_amount AS"
+                                    + " DECIMAL(30,0))+?)");
                 var create =
                         connection.prepareStatement(
                                 "INSERT IGNORE INTO measurement_remainder"
@@ -62,17 +70,13 @@ final class MeasuredStatistics {
                 if (rule == null || entry.getValue() <= 0)
                     throw new SQLException("Invalid measured event: " + key.event());
                 byte[] actor = AccountService.uuidBytes(key.actor());
-                activityCreate.setString(1, server);
-                activityCreate.setLong(2, key.day());
-                activityCreate.setBytes(3, actor);
-                activityCreate.setString(4, key.event());
-                activityCreate.executeUpdate();
-                activityUpdate.setLong(1, entry.getValue());
-                activityUpdate.setString(2, server);
-                activityUpdate.setLong(3, key.day());
-                activityUpdate.setBytes(4, actor);
-                activityUpdate.setString(5, key.event());
-                activityUpdate.executeUpdate();
+                activity.setString(1, server);
+                activity.setLong(2, key.day());
+                activity.setBytes(3, actor);
+                activity.setString(4, key.event());
+                activity.setLong(5, entry.getValue());
+                activity.setLong(6, entry.getValue());
+                activity.executeUpdate();
                 // Observations preserve raw amounts but must not create construction or rewards.
                 if (rule.unitValue() == 0) continue;
                 String scope = key.actor().equals(WORLD) ? server : "player";

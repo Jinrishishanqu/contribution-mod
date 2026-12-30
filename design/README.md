@@ -6,6 +6,10 @@ Wiki 的桌面导航、离线搜索、贴图副本及同步校验见[网站设�
 
 ## 项目概述
 
+[工程优化与回归](../iter/48-工程优化与回归.md)收录统计、交易、网络、地图装配和安装验证。正式服观测方法见[性能记录](infrastructure/telemetry.md)。
+
+1.3.0 的[命令](basic/commands.md)可统一从 `/contribution` 或 `/ct` 进入，原有写法继续使用。[股票市场](basic/market-interface.md)与持仓页新增可翻页的顶栏公告入口。[设施目录](basic/community-interface.md)保留完整名称、类型与状态。另新增 5 种珊瑚块配方，管、脑纹、气泡、火和鹿角珊瑚各自用同种活珊瑚 2×2 合成 1 块。背包和工作台均可合成。每种配方沿用单独的配方书解锁进度，不接受失活材料和珊瑚扇。
+
 0.12.1 之后的首个版本为 1.0.0。模组、配套外观包、维基和命令表统一采用 [Gradle 中的模组版本号](../code/gradle.properties)。数据库迁移序号独立延续。商店支持从预览图拖动进入[试衣间](extensions/skin-preview.md)，已佩戴的[称号](extensions/titles.md)与玩家名在头顶整行居中。
 
 0.12.1 [原版界面](basic/graphical-interface.md)按款式展示商品贴图。在线与离线维基共用 [docs](../docs/) 和[维护流程](../documentation/README.md)。

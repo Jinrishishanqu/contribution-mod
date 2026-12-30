@@ -44,6 +44,7 @@ def wingLayers = tasks.register('generateWingLayers') {
     def panels = fileTree(new File(assets,'textures/entity/equipment/wings/wardrobe')) { include '*.png' }
     def armor = fileTree(new File(assets,'equipment')) { include 'winged/*.json', '*_winged.json' }
     def output = layout.buildDirectory.dir('generated/wingLayers')
+    def existing = fileTree(output) { include 'assets/contribution/equipment/flight/**/*.json' }
     inputs.files(panels, armor).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(output)
     doLast {
@@ -68,7 +69,7 @@ def wingLayers = tasks.register('generateWingLayers') {
                 writeAsset("$name/$path", info + [layers:info.layers + [wings:wings]])
             }
         }
-        fileTree(folder).matching { include '**/*.json' }.files.findAll { !generated.contains(it) }.each { it.delete() }
+        existing.files.findAll { !generated.contains(it) }.each { it.delete() }
     }
 }
 
@@ -82,20 +83,44 @@ def itemPack = tasks.register('itemResourcePack', Zip) {
     reproducibleFileOrder = true
 }
 
+apply from: 'tools/art/flat-layers.gradle'
+
+// One reader per task, including for the much larger JAR and pack. digest() resets the state.
+@groovy.transform.CompileStatic
+class StreamingSha256 {
+    private final MessageDigest digest = MessageDigest.getInstance('SHA-256')
+    private final byte[] buffer = new byte[65536]
+
+    byte[] hash(File source) {
+        source.withInputStream { InputStream stream ->
+            int length
+            while ((length = stream.read(buffer)) != -1) digest.update(buffer, 0, length)
+        }
+        return digest.digest()
+    }
+}
+
 // Fingerprint deployable inputs, including uncommitted changes. Stable across machine paths.
+def stampFile = layout.buildDirectory.file('stamp/contribution-build.txt')
 def buildStamp = tasks.register('writeBuildStamp') {
+    def codeRoot = layout.projectDirectory.asFile.toPath()
     def sources = files(fileTree('src/main'), 'gradle.properties', 'build.gradle', itemPack)
     inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
-    def stamp = layout.buildDirectory.file('stamp/contribution-build.txt')
-    outputs.file(stamp)
+    outputs.file(stampFile)
     doLast {
         def md = MessageDigest.getInstance('SHA-256')
-        sources.files.findAll { it.file }.sort { relativePath(it) }.each { f ->
-            md.update(relativePath(f).getBytes('UTF-8'))
-            md.update((byte)0)
-            md.update(MessageDigest.getInstance('SHA-256').digest(f.bytes))
+        // Materialize each relative path once. Sorting must not resolve the same
+        // Windows path for every comparator invocation.
+        def ordered = sources.files.findAll { it.file }.collect {
+            [codeRoot.relativize(it.toPath()).toString().replace('\\', '/'), it]
         }
-        stamp.get().asFile.text = md.digest().encodeHex().toString()
+        def reader = new StreamingSha256()
+        ordered.sort { it[0] }.each { entry ->
+            md.update(entry[0].getBytes('UTF-8'))
+            md.update((byte)0)
+            md.update(reader.hash(entry[1]))
+        }
+        stampFile.get().asFile.setText(md.digest().encodeHex().toString(), 'UTF-8')
     }
 }
 
@@ -144,10 +169,11 @@ def formatterJar = file('../.test-tools/google-java-format-1.37.0-all-deps.jar')
         args '--aosp'
         args flags
         def codeRoot = projectDir.toPath()
+        def javaSources = fileTree('src') { include '**/*.java' }
         doFirst {
             if (!formatterJar.exists()) throw new GradleException('Run tools/setup-formatter.ps1 first')
             // Keep the Windows launcher below its 32K command-line limit as the source set grows.
-            def sources = fileTree('src').matching { include '**/*.java' }.files.sort()
+            def sources = javaSources.files.sort()
             def list = new File(temporaryDir, 'source-files.args')
             // google-java-format reads one literal path per line after the main class.
             list.setText(sources.collect { codeRoot.relativize(it.toPath()).toString().replace('\\', '/') }.join('\n') + '\n', 'UTF-8')
@@ -164,6 +190,15 @@ def formatterJar = file('../.test-tools/google-java-format-1.37.0-all-deps.jar')
     }
 }
 tasks.check.dependsOn tasks.verifyJavaStyle, tasks.verifyDocumentation
+
+// Exercise only temporary fixture directories. Never target a running game from a test.
+if (System.getProperty('os.name').startsWith('Windows')) {
+    tasks.check.dependsOn tasks.register('verifyLocalInstaller', Exec) {
+        def shell = System.getenv('PATH').split(File.pathSeparator)
+                .find { new File(it, 'pwsh.exe').isFile() } ? 'pwsh.exe' : 'powershell.exe'
+        commandLine shell, '-NoProfile', '-NonInteractive', '-File', file('tools/test-installation.ps1')
+    }
+}
 
 tasks.test {
     failOnNoDiscoveredTests = false
@@ -241,6 +276,7 @@ tasks.check.dependsOn testProgram('verifyEmbeddedAccounts', 'account.DatabaseInt
 tasks.check.dependsOn testProgram('verifyEmbeddedStatistics', 'industry.StatisticsIntegrationChecks', ['embedded'])
 
 // Explicit opt-in only. These use an external database or measure performance.
+testProgram('engineeringBenchmark', 'industry.EngineeringBenchmark')
 testProgram('activityBenchmark', 'industry.ActivityBenchmark')
 testProgram('facilityIndexBenchmark', 'landmark.FacilityIndexBenchmark').configure {
     jvmArgs '-Xms256M', '-Xmx768M', '-XX:ActiveProcessorCount=3'
@@ -249,6 +285,7 @@ testProgram('verifyDatabaseIntegration', 'account.DatabaseIntegrationChecks')
 testProgram('verifyMySqlCreation', 'account.MySqlCreationChecks')
 testProgram('verifyMySqlRewards', 'reward.RewardIntegrationChecks', ['mysql'])
 testProgram('verifyMySqlStocks', 'stock.StockIntegrationChecks', ['mysql'])
+testProgram('verifyMySqlMeasurements', 'industry.MeasuredStatisticsChecks', ['mysql'])
 testProgram('verifyStatisticsIntegration', 'industry.StatisticsIntegrationChecks')
 
 tasks.register('exportRaidWalks', JavaExec) {
@@ -321,9 +358,11 @@ tasks.register('verifyPackagedServer', JavaExec) {
     workingDir = file(project.findProperty('validationDir') ?: 'run')
     standardInput = System.in
     args 'nogui'
+    def packagedMod = tasks.jar.archiveFile
+    def runtime = configurations.runtimeClasspath
     doFirst {
-        def api = configurations.runtimeClasspath.files.find { it.name.startsWith('fabric-api-0.') }
-        systemProperty 'fabric.addMods', tasks.jar.archiveFile.get().asFile.absolutePath + File.pathSeparator + api.absolutePath
+        def api = runtime.files.find { it.name.startsWith('fabric-api-0.') }
+        systemProperty 'fabric.addMods', packagedMod.get().asFile.absolutePath + File.pathSeparator + api.absolutePath
         systemProperty 'fabric.development', 'false'
     }
 }
@@ -341,18 +380,22 @@ publishing {
 def releaseManifest = tasks.register('releaseManifest') {
     dependsOn tasks.jar, itemPack, buildStamp
     def binaries = files(tasks.jar, itemPack)
-    def output = layout.buildDirectory.file("libs/"+project.archives_base_name+"-"+project.version+"-release.json")
-    inputs.files(binaries,buildStamp)
+    def releaseVersion = project.version.toString()
+    def migrations = fileTree('src/main/resources/db/migration') { include 'V*.sql' }
+    def output = layout.buildDirectory.file("libs/${project.archives_base_name}-${releaseVersion}-release.json")
+    inputs.property 'releaseVersion', releaseVersion
+    inputs.files(binaries, stampFile, migrations).withPathSensitivity(PathSensitivity.NAME_ONLY)
     outputs.file(output)
     doLast {
+        def reader = new StreamingSha256()
         def filesByName = binaries.files.sort { it.name }.collectEntries { f ->
-            [(f.name):MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()]
+            [(f.name):reader.hash(f).encodeHex().toString()]
         }
-        def latest = fileTree('src/main/resources/db/migration').matching { include 'V*.sql' }.files.collect {
+        def latest = migrations.files.collect {
             it.name.substring(1,it.name.indexOf('__')).toInteger()
         }.max()
-        def stamp = layout.buildDirectory.file('stamp/contribution-build.txt').get().asFile.text.trim()
-        def release = [version: project.version.toString(), build:stamp.take(16), migration:latest, sha256:filesByName]
+        def stamp = stampFile.get().asFile.getText('UTF-8').trim()
+        def release = [version: releaseVersion, build:stamp.take(16), migration:latest, sha256:filesByName]
         output.get().asFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(release)), 'UTF-8')
     }
 }

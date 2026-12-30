@@ -1,8 +1,12 @@
 package cn.contribution.raid;
 
+import cn.contribution.text.DisplayText;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -38,6 +42,7 @@ public final class RaidArtChecks {
                                 || file.startsWith("assets/minecraft/items/")
                                 || file.startsWith(ART + "equipment/raid/")
                                 || file.startsWith(ART + "textures/entity/equipment/humanoid/raid/")
+                                || file.equals(ART + "lang/zh_cn.json")
                                 || file.equals(ART + "raid-art.json")
                                 || file.equals(ART + "raid-rigs.json"))) {
                     if (pack.put(file, zip.readAllBytes()) != null) throw new AssertionError(file);
@@ -185,6 +190,29 @@ public final class RaidArtChecks {
         }
     }
 
+    // Native element rotations are baked into a limb. The runtime joint moves the entire limb.
+    private static boolean hasAngledGeometry(String key, JsonObject model) {
+        boolean angled = false;
+        for (var entry : model.getAsJsonArray("elements")) {
+            var part = entry.getAsJsonObject();
+            if (!part.has("rotation")) continue;
+            var rotation = part.getAsJsonObject("rotation");
+            String axis = rotation.get("axis").getAsString();
+            double angle = Math.abs(rotation.get("angle").getAsDouble());
+            var pivot = rotation.getAsJsonArray("origin");
+            if (axis.length() != 1
+                    || !"xyz".contains(axis)
+                    || angle != 22.5 && angle != 45
+                    || rotation.has("rescale") && rotation.get("rescale").getAsBoolean()
+                    || pivot.size() != 3) throw new AssertionError("Invalid local rotation " + key);
+            for (var point : pivot)
+                if (!Double.isFinite(point.getAsDouble()))
+                    throw new AssertionError("Invalid local pivot " + key);
+            angled = true;
+        }
+        return angled;
+    }
+
     private static void texels(String key, JsonObject model, BufferedImage image) {
         int size = image.getWidth();
         if (image.getHeight() != size
@@ -195,17 +223,17 @@ public final class RaidArtChecks {
             var part = entry.getAsJsonObject();
             var from = part.getAsJsonArray("from");
             var to = part.getAsJsonArray("to");
-            int x = to.get(0).getAsInt() - from.get(0).getAsInt();
-            int y = to.get(1).getAsInt() - from.get(1).getAsInt();
-            int z = to.get(2).getAsInt() - from.get(2).getAsInt();
+            double x = to.get(0).getAsDouble() - from.get(0).getAsDouble();
+            double y = to.get(1).getAsDouble() - from.get(1).getAsDouble();
+            double z = to.get(2).getAsDouble() - from.get(2).getAsDouble();
             for (var face : part.getAsJsonObject("faces").entrySet()) {
                 var uv = face.getValue().getAsJsonObject().getAsJsonArray("uv");
-                int w =
+                double w =
                         switch (face.getKey()) {
                             case "west", "east" -> z;
                             default -> x;
                         };
-                int h =
+                double h =
                         switch (face.getKey()) {
                             case "up", "down" -> z;
                             default -> y;
@@ -284,6 +312,7 @@ public final class RaidArtChecks {
         var drawings = new HashSet<Integer>();
         RaidMotionChecks.verify();
         var rigs = new HashSet<String>();
+        var angledBodies = new HashSet<String>();
         var portraits = new HashSet<Integer>();
         var joints = java.util.EnumSet.noneOf(RaidRig.Joint.class);
         for (var enemy : RaidThreat.values()) {
@@ -346,6 +375,7 @@ public final class RaidArtChecks {
             if (key.startsWith("beast_")) {
                 if (!rigs.remove(key)) throw new AssertionError("Unbound joint " + key);
                 texture = key.substring(0, key.lastIndexOf('_'));
+                if (hasAngledGeometry(key, model)) angledBodies.add(texture);
                 var expected = "contribution:item/raid/" + texture;
                 if (!model.getAsJsonObject("textures").get("skin").getAsString().equals(expected))
                     throw new AssertionError(key);
@@ -390,6 +420,8 @@ public final class RaidArtChecks {
             }
         }
         for (var enemy : RaidThreat.values()) {
+            if (enemy.boss() && !angledBodies.contains("beast_" + enemy.key()))
+                throw new AssertionError("Missing angled geometry " + enemy.key());
             String id = enemy.theme.name().toLowerCase(Locale.ROOT);
             if (!keys.contains("face_" + enemy.key())
                     || !keys.contains((enemy.boss() ? "mask_" : "visor_") + id)
@@ -423,9 +455,51 @@ public final class RaidArtChecks {
                 meshes, sprites, clips, fields);
     }
 
+    private static void checkKey(String text, String expected) {
+        var label = DisplayText.label(text);
+        if (!(label.getContents() instanceof TranslatableContents entry)
+                || !entry.getKey().equals(expected)
+                || !label.getString().equals(text))
+            throw new AssertionError("Lost item key or fallback " + expected + " = " + text);
+    }
+
+    private void verifyLanguage() throws IOException {
+        var chinese = json(ART + "lang/zh_cn.json");
+        try (var file =
+                Objects.requireNonNull(
+                        getClass().getResourceAsStream("/contribution/display-text.json"))) {
+            var index =
+                    JsonParser.parseString(new String(file.readAllBytes(), StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+            for (var row : index.entrySet()) {
+                String key = row.getKey();
+                if (!chinese.has(key) || chinese.get(key).getAsString().isBlank())
+                    throw new AssertionError(key);
+                checkKey(row.getValue().getAsString(), key);
+            }
+            if (!chinese.has(DisplayText.LOOT_TITLE)
+                    || !DisplayText.lootTitle("柜子", 10).getString().equals("搜寻 · 柜子 · 10 格"))
+                throw new AssertionError("Loot title fallback");
+            for (var g : Goods.values()) {
+                checkKey(g.title, "contribution.raid.item." + g.key() + ".name");
+                var line = DisplayText.of("◆ " + g.title + " ×3");
+                if (!line.getString().equals("◆ " + g.title + " ×3")
+                        || !line.getSiblings().contains(DisplayText.label(g.title)))
+                    throw new AssertionError("Mixed quantity " + g.key());
+            }
+            for (var enemy : RaidThreat.values())
+                checkKey(enemy.title, "contribution.raid.enemy." + enemy.key() + ".name");
+            System.out.println(
+                    "RAID_LANGUAGE_PASS "
+                            + index.size()
+                            + " labels and guides, shared by both clients");
+        }
+    }
+
     public static void main(String[] args) throws IOException {
         var checks = new RaidArtChecks();
         checks.load();
+        checks.verifyLanguage();
         checks.verify();
     }
 }

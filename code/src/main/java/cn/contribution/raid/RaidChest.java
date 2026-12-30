@@ -1,5 +1,7 @@
 package cn.contribution.raid;
 
+import cn.contribution.text.DisplayText;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -41,9 +43,9 @@ final class RaidChest extends ChestMenu {
 
     private static Component header(RaidFrame frame) {
         String badge = frame.balance().split("  ·  ", 2)[0];
-        return Component.literal(frame.title())
+        return DisplayText.of(frame.title())
                 .withColor(0x243841)
-                .append(Component.literal("  " + badge).withColor(0x175D54));
+                .append(DisplayText.of("  " + badge).withColor(0x175D54));
     }
 
     static SimpleContainer contents(RaidFrame frame) {
@@ -61,7 +63,7 @@ final class RaidChest extends ChestMenu {
                     };
             item.set(
                     DataComponents.ITEM_NAME,
-                    Component.literal((c.selected() ? "◆ " : "") + c.name())
+                    DisplayText.of((c.selected() ? "◆ " : "") + c.name())
                             .withStyle(color, ChatFormatting.BOLD));
             var info = new ArrayList<Component>();
             line(info, c.caption(), ChatFormatting.YELLOW);
@@ -78,11 +80,9 @@ final class RaidChest extends ChestMenu {
     }
 
     private static void line(List<Component> out, String text, ChatFormatting color) {
-        for (int n = 0; n < text.length(); n += 24)
-            out.add(
-                    Component.literal(text.substring(n, Math.min(n + 24, text.length())))
-                            .withStyle(color)
-                            .withStyle(s -> s.withItalic(false)));
+        // Keep authored sentences whole until the client resolves its resource pack.
+        if (!text.isBlank())
+            out.add(DisplayText.of(text).withStyle(color).withStyle(s -> s.withItalic(false)));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package cn.contribution.client;
 
 import cn.contribution.shop.ShopOffer;
+import cn.contribution.text.DisplayText;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
@@ -22,7 +23,8 @@ final class ShopCardWidget extends AbstractWidget {
     private final Consumer<ShopOffer> select;
     private ShopOffer offer;
     private ItemStack item = ItemStack.EMPTY;
-    private String status = "";
+    private String status = "", displayName = "";
+    private int nameInset, statusInset;
     private int color;
     private boolean selected;
 
@@ -37,6 +39,7 @@ final class ShopCardWidget extends AbstractWidget {
         visible = active = next != null;
         if (offer == next) return;
         offer = next;
+        displayName = next == null ? "" : DisplayText.label(next.name()).getString();
         item = next == null ? ItemStack.EMPTY : ShopScreen.preview(next);
         if (next == null) {
             setMessage(Component.empty());
@@ -48,12 +51,13 @@ final class ShopCardWidget extends AbstractWidget {
                         ? (next.equipped() ? "展示中" : "已拥有")
                         : !next.listed() ? "已下架" : next.price() + " 点";
         color = next.owned() ? UiKit.JADE : next.listed() ? UiKit.GOLD : UiKit.RED;
-        boolean armor = next.cosmetic() != null && next.cosmetic().armor();
-        boolean wings = next.cosmetic() != null && next.cosmetic().wings();
-        boolean hat = next.cosmetic() != null && next.cosmetic().hat();
+        var cosmetic = next.cosmetic();
+        boolean armor = cosmetic != null && cosmetic.armor();
+        boolean wings = cosmetic != null && cosmetic.wings();
+        boolean hat = cosmetic != null && cosmetic.hat();
         setMessage(
                 Component.literal(
-                        next.name()
+                        displayName
                                 + " · "
                                 + status
                                 + "  #"
@@ -63,14 +67,15 @@ final class ShopCardWidget extends AbstractWidget {
                                         : hat
                                                 ? "\n独立头饰 · 戴上头盔或海龟壳"
                                                 : armor ? "\n整套解锁四部位 · 穿戴栏一键换装" : "")));
-        setTooltip(
-                wings
-                                || hat
-                                || armor
-                                || font.width(next.name()) > width - 8
-                                || font.width(status) > width - 8
-                        ? Tooltip.create(getMessage())
-                        : null);
+        // A slot is recreated when its grid resizes. Shape the labels once per binding.
+        int available = width - 8;
+        int nameWidth = font.width(displayName), statusWidth = font.width(status);
+        nameInset = (width - Math.min(nameWidth, available)) / 2;
+        statusInset = (width - Math.min(statusWidth, available)) / 2;
+        boolean cropped = nameWidth > available || statusWidth > available;
+        if (nameWidth > available) displayName = UiKit.fit(font, displayName, available);
+        if (statusWidth > available) status = UiKit.fit(font, status, available);
+        setTooltip(wings || hat || armor || cropped ? Tooltip.create(getMessage()) : null);
     }
 
     @Override
@@ -105,20 +110,14 @@ final class ShopCardWidget extends AbstractWidget {
             int ix = getX() + (width - side) / 2;
             UiKit.largeItem(g, item, ix, getY() + (height - 26 - side) / 2, side);
         }
-        center(g, offer.name(), getBottom() - 25, selected ? UiKit.GOLD : UiKit.TEXT);
-        center(g, status, getBottom() - 13, color);
-    }
-
-    private void center(GuiGraphicsExtractor g, String text, int y, int color) {
-        int space = width - 8;
-        UiKit.label(
-                g,
+        g.text(
                 font,
-                text,
-                getX() + (width - Math.min(font.width(text), space)) / 2,
-                y,
-                space,
-                color);
+                displayName,
+                left + nameInset,
+                getBottom() - 25,
+                selected ? UiKit.GOLD : UiKit.TEXT,
+                false);
+        g.text(font, status, left + statusInset, getBottom() - 13, color, false);
     }
 
     @Override

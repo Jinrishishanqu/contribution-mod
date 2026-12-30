@@ -3,6 +3,7 @@ package cn.contribution.client;
 import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.ShopReview;
 import cn.contribution.shop.ShopUiNetwork;
+import cn.contribution.text.DisplayText;
 import cn.contribution.ui.ShopSection;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -417,7 +418,7 @@ final class ShopScreen extends Screen {
         syncCards();
     }
 
-    private static final java.util.Map<String, ItemStack> STACKS = new java.util.HashMap<>();
+    private static final PreviewCache<ItemStack> STACKS = new PreviewCache<>(512);
 
     static void clearPreviews() {
         STACKS.clear();
@@ -426,8 +427,7 @@ final class ShopScreen extends Screen {
 
     static ItemStack preview(ShopOffer offer) {
         String spec = offer.itemSpec();
-        if (STACKS.size() >= 512 && !STACKS.containsKey(spec)) STACKS.clear();
-        return STACKS.computeIfAbsent(spec, ShopScreen::parsePreview);
+        return STACKS.get(spec, ShopScreen::parsePreview);
     }
 
     static ItemStack parsePreview(String text) {
@@ -476,7 +476,11 @@ final class ShopScreen extends Screen {
                         .filter(
                                 offer ->
                                         category.includes(offer, management)
-                                                && ShopSection.matches(offer, query))
+                                                && (ShopSection.matches(offer, query)
+                                                        || DisplayText.label(offer.name())
+                                                                .getString()
+                                                                .toLowerCase(java.util.Locale.ROOT)
+                                                                .contains(query)))
                         .sorted(order.thenComparingLong(ShopOffer::id))
                         .toList();
         ShopOffer current =
@@ -519,7 +523,7 @@ final class ShopScreen extends Screen {
         description =
                 chosen == null
                         ? List.of()
-                        : font.split(Component.literal(details), layout.detailWidth() - 19);
+                        : font.split(DisplayText.of(details), layout.detailWidth() - 19);
         purchase.active = chosen != null && refreshUntil == 0;
         if (management) return;
         boolean cosmetic = chosen != null && chosen.cosmetic() != null;
@@ -785,7 +789,7 @@ final class ShopScreen extends Screen {
         var item = preview(chosenOffer);
         if (!item.isEmpty()) UiKit.largeItem(g, item, left, top + 29, 42);
         int content = left + 52, space = w - 76;
-        String name = chosenOffer.name() + "  #" + chosenOffer.id();
+        String name = DisplayText.label(chosenOffer.name()).getString() + "  #" + chosenOffer.id();
         UiKit.label(g, font, name, content, top + 33, space, UiKit.TEXT);
         if (x >= left && x < left + w - 24 && y >= top + 29 && y < top + 71)
             g.setTooltipForNextFrame(font, Component.literal(name), x, y);
@@ -1105,12 +1109,23 @@ final class ShopScreen extends Screen {
         if (!item.isEmpty()) {
             UiKit.largeItem(g, item, ix, top + 8, side);
             if (canTryAt(x, y)) {
-                g.setTooltipForNextFrame(Component.literal(offer.name() + " · 点击或拖动试穿"), x, y);
+                g.setTooltipForNextFrame(
+                        Component.literal(
+                                DisplayText.label(offer.name()).getString() + " · 点击或拖动试穿"),
+                        x,
+                        y);
             } else if (x >= ix && x < ix + side && y >= top + 8 && y < top + 8 + side)
                 g.setTooltipForNextFrame(font, item, x, y);
         }
         int title = l.titleY();
-        UiKit.label(g, font, offer.name(), left, title, space, UiKit.TEXT);
+        UiKit.label(
+                g,
+                font,
+                DisplayText.label(offer.name()).getString(),
+                left,
+                title,
+                space,
+                UiKit.TEXT);
         String status = management ? offer.price() + " 点" : price;
         int statusColor =
                 management
@@ -1145,7 +1160,7 @@ final class ShopScreen extends Screen {
                             "#"
                                     + offer.id()
                                     + " "
-                                    + offer.name()
+                                    + DisplayText.label(offer.name()).getString()
                                     + "\n"
                                     + status
                                     + " · "

@@ -10,6 +10,7 @@
         {
           "type": "list",
           "items": [
+            "统一入口是 `/contribution`，短写 `/ct`。输入 `/ct ` 后按 Tab 选功能。查余额用 `/ct query`，看持仓用 `/ct stock portfolio`，查设施用 `/ct facility view 1`。原来的命令都可继续使用。若其他模组已占用短写，请用完整前缀。",
             "进游戏后用 `/contribution help`、`/task help`、`/stock help`、`/shop help`。青色文字直接查看，金色文字只填入聊天栏。悬停可查看参数，按 Tab 补全。",
             "查自己的购买记录，输入 `/contribution history type=SHOP_BUY`。管理员查全服购买记录，在条件前加 `*` 和一个空格。",
             "管理员输入 `/contribution admin` 选账户、调账、活动或运维。商品管理用 `/shop admin`。控制台省略开头的斜杠。旧 `bot_check` 只会显示数量，[清理步骤](page:permissions)已调整。",

@@ -26,7 +26,7 @@ export async function gameContent(root) {
   const categories = [
     {
       id:'recipes-basics', title:'基础配方', prefix:'',
-      intro:'批量制作箱子、木棍和红石元件，或用已有的鞘翅、海洋之心再做一件。',
+      intro:'制作珊瑚块、箱子、木棍和红石元件，或用已有的鞘翅、海洋之心再做一件。',
       use:'打开工作台，按图摆放材料，图中的空位要留空。图案可以整体平移或左右翻转。材料表按制作一次计算。'
     },
     {
@@ -112,6 +112,7 @@ export async function gameContent(root) {
       blocks.push(table(['无序合成材料','数量'], [[name(data.input),'1'],[name(data.material),'1']]));
     } else throw new Error(`Undocumented recipe type ${data.type}: ${id}`);
     if (craftingTips[local]) blocks.push(paragraph(craftingTips[local]));
+    if (local.endsWith('_coral_block')) blocks.push(paragraph('在背包或工作台的 2×2 格内各放一个同种活珊瑚。珊瑚扇、失活珊瑚和其他种类不能混用。'));
     if (local.startsWith('reinforcement/')) blocks.push(reinforcementStats(result.components));
     if (local.startsWith('wings/')) blocks.push(paragraph(`添翼后耐久上限为 ${result.components['minecraft:max_damage']}。确认物品说明里有「添翼」，再把胸甲穿进胸部槽。`));
     if (local.endsWith('_winged')) blocks.push(paragraph(`左格要放${name(data.template)}。取走成品会消耗这份材料和鞘翅。穿上后可见主题翅膀，也能滑翔。`));

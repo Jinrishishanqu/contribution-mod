@@ -150,6 +150,12 @@ public final class StockScrollbarChecks {
 
     private static void checkLayout(int width, int height, int minRows) {
         var layout = new Layout(width, height);
+        check(
+                layout.clockEnd() - 88 >= 32
+                        && layout.clockEnd() + 6 <= layout.noticeX()
+                        && layout.noticeX() + layout.noticeWidth() <= width - 146
+                        && layout.noticeWidth() >= (layout.compact() ? 32 : 52),
+                "quote, notices and comparison are disjoint");
         if (layout.tableWidth() != width) {
             var columns = new Layout(layout.tableWidth(), height);
             check(

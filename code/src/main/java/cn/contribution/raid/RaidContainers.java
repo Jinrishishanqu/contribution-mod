@@ -2,10 +2,10 @@ package cn.contribution.raid;
 
 import cn.contribution.raid.world.RaidLayout.Site;
 import cn.contribution.raid.world.RaidLayout.Spot;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
@@ -55,12 +55,7 @@ final class RaidContainers {
                 new SimpleMenuProvider(
                         (id, inventory, viewer) ->
                                 new RaidLootMenu(id, session, member, manifest, barrel),
-                        Component.literal(
-                                        "搜寻 · "
-                                                + site.name()
-                                                + " · "
-                                                + member.bag.kit().capacity()
-                                                + " 格")
+                        DisplayText.lootTitle(site.name(), member.bag.kit().capacity())
                                 .withColor(0x1D4544)));
         session.message(member, "Shift 快取或拖入背包 · 可放回和交换 · 撤离后入库");
     }
@@ -92,7 +87,7 @@ final class RaidContainers {
                     DataComponents.LORE,
                     new ItemLore(
                             List.of(
-                                    Component.literal(
+                                    DisplayText.of(
                                                     text
                                                             + goods.type.name
                                                             + " · 可售 "
@@ -100,10 +95,10 @@ final class RaidContainers {
                                                             + " 战备")
                                             .withStyle(ChatFormatting.AQUA)
                                             .withStyle(s -> s.withItalic(false)),
-                                    Component.literal(goods.use)
+                                    DisplayText.of(goods.use)
                                             .withStyle(ChatFormatting.GRAY)
                                             .withStyle(s -> s.withItalic(false)),
-                                    Component.literal("撤离存入个人仓库 · 不自动出售")
+                                    DisplayText.of("撤离存入个人仓库 · 不自动出售")
                                             .withStyle(ChatFormatting.YELLOW)
                                             .withStyle(s -> s.withItalic(false)))));
             barrel.setItem(slot, stack);

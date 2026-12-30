@@ -18,13 +18,18 @@ public final class ContributionUiNetwork {
     }
 
     public static void send(ServerPlayer player, Snapshot snapshot) {
-        ServerPlayNetworking.send(
-                player,
+        var payload =
                 new ContributionSnapshotPayload(
                         JSON.toJson(
                                 withNavigation(
                                         snapshot,
-                                        ContributionDialogs.currentRequest(player.getUUID())))));
+                                        ContributionDialogs.currentRequest(player.getUUID()))));
+        if (!payload.fits()) {
+            player.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("页面内容过多，请缩小查询范围后重试。"));
+            return;
+        }
+        ServerPlayNetworking.send(player, payload);
         UiPage.contribution(snapshot.view()).sent(player.getUUID(), true);
     }
 

@@ -1,6 +1,7 @@
 package cn.contribution.raid.world;
 
 import cn.contribution.raid.RaidArt;
+import cn.contribution.text.DisplayText;
 
 import com.mojang.math.Transformation;
 
@@ -8,7 +9,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
@@ -221,7 +221,7 @@ public final class RaidGround implements AutoCloseable {
         var label = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
         label.snapTo(cx + at.x() + .5, FLOOR + y, cz + at.z() + .5, 0, 0);
         label.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
-        label.setText(Component.literal(text).withStyle(color, ChatFormatting.BOLD));
+        label.setText(DisplayText.of(text).withStyle(color, ChatFormatting.BOLD));
         label.setFlags(Display.TextDisplay.FLAG_SHADOW);
         label.setBackgroundColor(0xB51B262E);
         label.setViewRange(.65f);
@@ -235,7 +235,7 @@ public final class RaidGround implements AutoCloseable {
     public void relabel(RaidLayout.Spot at, String text, ChatFormatting color) {
         var label = signs.get(at);
         if (label != null)
-            label.setText(Component.literal(text).withStyle(color, ChatFormatting.BOLD));
+            label.setText(DisplayText.of(text).withStyle(color, ChatFormatting.BOLD));
     }
 
     public void open() {

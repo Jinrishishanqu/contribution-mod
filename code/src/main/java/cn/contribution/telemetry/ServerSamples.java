@@ -26,6 +26,8 @@ public final class ServerSamples {
             maxRunUs = new AtomicLong();
     private static long start, window, ticks, busy, peak, over50, over100, over250, mod, modPeak;
     private static int onlineMax;
+    private static final TickTimes wholeTick = new TickTimes();
+    private static final TickTimes callback = new TickTimes();
 
     private ServerSamples() {}
 
@@ -89,6 +91,8 @@ public final class ServerSamples {
         long now = System.nanoTime(), elapsed = now - start, task = now - callbackStart;
         ticks++;
         busy += elapsed;
+        wholeTick.record(elapsed);
+        callback.record(task);
         peak = Math.max(peak, elapsed);
         mod += task;
         modPeak = Math.max(modPeak, task);
@@ -103,6 +107,7 @@ public final class ServerSamples {
     public static void flush(MinecraftServer server, DatabaseService db, StatisticsService stats) {
         if (!Telemetry.enabled() || ticks == 0 || db == null) return;
         long now = System.nanoTime();
+        var load = db.load();
         Telemetry.event(
                 "performance",
                 null,
@@ -128,8 +133,16 @@ public final class ServerSamples {
                 server.getPlayerList().getPlayerCount(),
                 "max_online",
                 onlineMax,
+                "tick_p95_le_us",
+                wholeTick.p95UpperMicros(),
+                "callback_p95_le_us",
+                callback.p95UpperMicros(),
                 "database",
                 db.state().name(),
+                "db_active",
+                load.active(),
+                "db_queued",
+                load.queued(),
                 "jobs",
                 jobs.getAndSet(0),
                 "failures",
@@ -167,6 +180,8 @@ public final class ServerSamples {
     private static void reset(long now) {
         window = now;
         start = ticks = busy = peak = over50 = over100 = over250 = mod = modPeak = 0;
+        wholeTick.clear();
+        callback.clear();
         onlineMax = 0;
     }
 

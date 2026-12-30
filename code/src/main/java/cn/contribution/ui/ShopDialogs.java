@@ -4,12 +4,12 @@ import cn.contribution.runtime.ContributionRuntime;
 import cn.contribution.shop.ShopOffer;
 import cn.contribution.shop.ShopReview;
 import cn.contribution.shop.ShopUiNetwork;
+import cn.contribution.text.DisplayText;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Dialog;
@@ -25,6 +25,11 @@ public final class ShopDialogs {
     private static final int PAGE_SIZE = 8;
 
     private ShopDialogs() {}
+
+    private static DialogBody description(String text, int color) {
+        return new net.minecraft.server.dialog.body.PlainMessage(
+                DisplayText.of(text).withColor(color), DialogStyle.WIDTH);
+    }
 
     public static void open(CommandSourceStack source) {
         ShopUiNetwork.openDefault(source);
@@ -49,7 +54,7 @@ public final class ShopDialogs {
                                                         return;
                                                     if (error != null)
                                                         source.sendFailure(
-                                                                Component.literal("商店数据暂时不可用"));
+                                                                DisplayText.label("商店数据暂时不可用"));
                                                     else present(source, offers, page, "");
                                                 }));
     }
@@ -73,7 +78,7 @@ public final class ShopDialogs {
         // -1 is an internal resume request. A relisted or removed offer can shrink the catalog.
         if (page == -1) page = Math.min(ShopUiNetwork.lastPage(player), pages - 1);
         if (page < 0 || page >= pages) {
-            source.sendFailure(Component.literal("商店页码无效，请重新打开商店"));
+            source.sendFailure(DisplayText.label("商店页码无效，请重新打开商店"));
             return;
         }
         var dialog = catalogDialog(offers, page, message);
@@ -204,7 +209,7 @@ public final class ShopDialogs {
                                                         return;
                                                     if (error != null || offer == null) {
                                                         source.sendFailure(
-                                                                Component.literal("商品不存在或暂时不可用"));
+                                                                DisplayText.label("商品不存在或暂时不可用"));
                                                         return;
                                                     }
                                                     try {
@@ -227,7 +232,7 @@ public final class ShopDialogs {
                                                                     .CommandSyntaxException
                                                             | IllegalArgumentException invalid) {
                                                         source.sendFailure(
-                                                                Component.literal("预览物品暂时不可用"));
+                                                                DisplayText.label("预览物品暂时不可用"));
                                                     }
                                                 }));
     }
@@ -257,7 +262,7 @@ public final class ShopDialogs {
         // armor sets have their own GUI model. Keep the full-set icon, not a wearable part.
         var display = preview.copy();
         if (skin) {
-            display.set(DataComponents.ITEM_NAME, Component.literal(offer.cosmetic().name()));
+            display.set(DataComponents.ITEM_NAME, DisplayText.label(offer.cosmetic().name()));
             if (legacyPreview)
                 display.set(
                         DataComponents.ITEM_MODEL,
@@ -284,9 +289,9 @@ public final class ShopDialogs {
                                 : offer.owned() ? "已拥有 · 可随时使用" : "永久解锁 · " + offer.price() + " 点",
                         offer.owned() ? DialogStyle.JADE : DialogStyle.GOLD));
         if (!offer.description().isBlank())
-            body.add(DialogStyle.line(offer.description(), DialogStyle.TEXT));
-        body.add(DialogStyle.line(explanation, DialogStyle.MUTED));
-        if (skin) body.add(DialogStyle.line(ShopSection.SKIN_OWNERSHIP, DialogStyle.MUTED));
+            body.add(description(offer.description(), DialogStyle.TEXT));
+        body.add(description(explanation, DialogStyle.MUTED));
+        if (skin) body.add(description(ShopSection.SKIN_OWNERSHIP, DialogStyle.MUTED));
         var actions = new ArrayList<ActionButton>();
         if (skin) actions.add(button("免费试穿 · 12 秒", "/shop try " + offer.id()));
         if (offer.owned())
@@ -330,7 +335,7 @@ public final class ShopDialogs {
             if (icon == null) continue;
             var label =
                     new net.minecraft.server.dialog.body.PlainMessage(
-                            DialogStyle.line(item.category() + "  ·  " + item.name())
+                            DisplayText.of(item.category() + "  ·  " + item.name())
                                     .withColor(DialogStyle.JADE),
                             230);
             body.add(
@@ -345,7 +350,7 @@ public final class ShopDialogs {
         }
 
         if (body.isEmpty())
-            body.add(DialogStyle.line("尚未展示小物。解锁后在商店选择展示，同类小物可随时切换。", DialogStyle.MUTED));
+            body.add(description("尚未展示小物。解锁后在商店选择展示，同类小物可随时切换。", DialogStyle.MUTED));
         return DialogStyle.page(
                 "skin",
                 title,
@@ -371,8 +376,8 @@ public final class ShopDialogs {
         var offer = review.offer();
         boolean physical = offer.cosmeticKey() == null;
         var body = new ArrayList<DialogBody>();
-        if (review.changed()) body.add(DialogStyle.line("商品已更新，请按新内容重新核对", DialogStyle.GOLD));
-        body.add(DialogStyle.line("#" + offer.id() + "  " + offer.name(), DialogStyle.TEXT));
+        if (review.changed()) body.add(description("商品已更新，请按新内容重新核对", DialogStyle.GOLD));
+        body.add(description("#" + offer.id() + "  " + offer.name(), DialogStyle.TEXT));
         body.add(
                 DialogStyle.line(
                         offer.price()
@@ -393,8 +398,8 @@ public final class ShopDialogs {
                                 : "永久解锁外观，不发放实物。",
                         DialogStyle.MUTED));
         if (!offer.description().isBlank())
-            body.add(DialogStyle.line(offer.description(), DialogStyle.MUTED));
-        if (!review.valid()) body.add(DialogStyle.line(review.error(), DialogStyle.RED));
+            body.add(description(offer.description(), DialogStyle.MUTED));
+        if (!review.valid()) body.add(description(review.error(), DialogStyle.RED));
         var actions = new ArrayList<ActionButton>();
         if (physical) {
             if (review.quantity() > 1)

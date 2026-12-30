@@ -17,6 +17,14 @@ public final class MySqlCreationChecks {
         config.database.mode = "mysql";
         config.database.jdbcUrl = "jdbc:mysql://127.0.0.1:23306/" + name + "?serverTimezone=UTC";
         config.database.username = "root";
+        var migrations = java.nio.file.Path.of("src/main/resources/db/migration");
+        var expected = new java.util.TreeSet<String>();
+        for (var folder : java.util.List.of(migrations, migrations.resolve("mysql"))) {
+            try (var files = java.nio.file.Files.newDirectoryStream(folder, "V*.sql")) {
+                for (var file : files) expected.add(file.getFileName().toString());
+            }
+        }
+        if (expected.isEmpty()) throw new AssertionError("Missing migration scripts");
         try (var database = new DatabaseService(config)) {
             if (database.start().join() != DatabaseState.AVAILABLE)
                 throw new AssertionError("MySQL database auto-creation failed");
@@ -24,12 +32,18 @@ public final class MySqlCreationChecks {
                             connection -> {
                                 try (var query =
                                                 connection.prepareStatement(
-                                                        "SELECT COUNT(*) FROM"
+                                                        "SELECT script,success FROM"
                                                                 + " flyway_schema_history");
                                         var rows = query.executeQuery()) {
-                                    if (!rows.next() || rows.getInt(1) != 6)
+                                    var applied = new java.util.TreeSet<String>();
+                                    while (rows.next()) {
+                                        if (!rows.getBoolean(2) || !applied.add(rows.getString(1)))
+                                            throw new AssertionError(
+                                                    "Invalid migration " + rows.getString(1));
+                                    }
+                                    if (!applied.equals(expected))
                                         throw new AssertionError(
-                                                "business tables were not migrated");
+                                                "Migration history mismatch " + applied);
                                 }
                                 return null;
                             })
@@ -42,6 +56,8 @@ public final class MySqlCreationChecks {
             statement.execute("DROP DATABASE `" + name + "`");
         }
         System.out.println(
-                "MYSQL_AUTO_CREATE_PASS: missing database created and six migrations applied");
+                "MYSQL_AUTO_CREATE_PASS: missing database created, verified "
+                        + expected.size()
+                        + " migration scripts");
     }
 }
