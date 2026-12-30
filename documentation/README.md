@@ -47,6 +47,8 @@ node code/tools/audit-wiki-site.mjs --desktop
 
 前两步同步导出命令、生成页面、搜索索引、[单文件入口](wiki.html)和[命令工作簿](commands.xlsx)，并核对源码、设计、文档源与发布文件的指纹。修改命令表前请保留手工改动，把需要持续维护的内容写回 `source/catalog.json`。常规 `build` 已包含生成和校验。最后一步需要 Playwright 与 Edge 或 Chromium，可设置 `WIKI_BROWSER`。离线分发请复制整个 `docs/`。兼容入口 `documentation/wiki.html` 通过 `../docs/assets/` 加载图片。
 
+首页会自动嵌入当前样式、交互脚本和首页原图。修改这些资源后要重新生成站点。保留完整的 `assets/` 目录，专题页仍从这里加载资源，首次使用全站搜索时也要读取索引。浏览器校验会检查首页的额外请求、图标原始字节、索引加载失败后的重试和取消搜索。排查首访缓慢时，分别记录 HTML 首字节、主图出现、交互就绪和复访命中缓存的时间。
+
 ## 发布到 GitHub Pages
 
 仓库 [Settings → Pages](https://github.com/Jinrishishanqu/contribution-mod/settings/pages) 使用 `Deploy from a branch`，选择 `main` 的 `/docs`。这个设置只需做一次。`docs/.nojekyll` 让 Pages 原样发布静态文件，所有站内路径都相对于当前页面，站点可在 `/contribution-mod/` 子路径和本地运行。

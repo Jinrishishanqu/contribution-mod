@@ -15,13 +15,59 @@ const executablePath = process.env.WIKI_BROWSER || [
 ].find(file=>existsSync(file));
 const browser=await chromium.launch({executablePath,headless:true});
 const widths = process.argv.includes('--desktop') ? [1280] : [1280,390];
+
+// Delay a real copy of the generated index. The test never contacts a public host.
+async function checkDeferredSearch() {
+ const test=await browser.newPage();
+ const start='https://wiki.test/contribution-mod/';
+ const indexURL=start+'assets/search-index.js';
+ const errors=[];
+ test.on('pageerror',e=>errors.push(e.message));
+ const {promise,resolve}=Promise.withResolvers();
+ let requests=0;
+ await test.route('**/*',async route=>{
+   const url=route.request().url();
+   if(url===start) return route.fulfill({path:path.join(standalone,'index.html')});
+   if(url!==indexURL) return route.abort();
+   if(++requests===1) return route.fulfill({status:503,body:'offline'});
+   await promise;
+   return route.fulfill({path:path.join(standalone,'assets/search-index.js')});
+ });
+ try {
+   await test.goto(start);
+   const input=test.locator('#site-search'), results=test.locator('#site-search-results');
+   if(requests)throw new Error('Index requested before search');
+   // Deliver focus and input together so the first request fails with a query present.
+   await input.evaluate(el=>{el.focus();el.value='头颅';el.dispatchEvent(new Event('input'));});
+   await results.getByText(/重试/).waitFor({timeout:5000});
+   const pending=test.waitForRequest(indexURL,{timeout:5000});
+   await input.press('Enter');
+   await pending;
+   await input.fill('/stock portfolio');
+   await input.press('Enter');
+   await input.press('Escape');
+   await test.locator('#theme-toggle').click();
+   if(!await test.evaluate(()=>document.body.classList.contains('dark')))throw new Error('Blocked by search');
+   resolve();
+   await test.waitForFunction(()=>Array.isArray(window.WIKI_INDEX),null,{timeout:5000});
+   if(test.url()!==start || await results.isVisible())throw new Error('Dismissed search reopened or navigated');
+   await input.fill('头颅');
+   await results.locator('a').filter({hasText:'特殊道具'}).first().waitFor({timeout:5000});
+   if(requests!==2||errors.length)throw new Error('Search retry or reuse failed: '+errors.join(', '));
+ }finally{resolve();await test.close();}
+}
+
 let images=0;
 try{
+ await checkDeferredSearch();
  for(const width of widths){
   const context=await browser.newContext({viewport:{width,height:950}});const tab=await context.newPage();const errors=[];
+  const requests=[];
+  tab.on('request',request=>requests.push(request.url()));
   tab.on('pageerror',e=>errors.push(e.message));
   tab.on('requestfailed',request=>errors.push(`request: ${request.url()}`));
   for(const file of pages){
+   requests.length=0;
    await tab.goto(pathToFileURL(path.join(standalone,file)).href);
    // Decode every original frame, but don't pin hundreds of MB of pixels in a single batch.
    await tab.evaluate(async()=>{
@@ -42,6 +88,11 @@ try{
          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
      }
    });
+   if (requests.some(url=>url.includes('assets/search-index.js')) || await tab.evaluate(()=>!!window.WIKI_INDEX))
+     throw new Error(file+': index loaded before use');
+   if (file==='index.html' && requests.length!==1) throw new Error('Extra landing page request: '+requests.join(', '));
+   await tab.locator('#site-search').fill('头颅');
+   await tab.locator('#site-search-results a').first().waitFor({timeout:5000});
    const result=await tab.evaluate(baseURL=>{
     const problems=[];
     if(document.documentElement.scrollWidth>innerWidth+2)problems.push('horizontal overflow');
@@ -50,8 +101,9 @@ try{
     if(/(?:index|items|recipes|weapon-skins|advancement)/.test(location.pathname) && !document.images.length)problems.push('missing subject illustration');
     for(const img of document.images)if(!img.complete||!img.naturalWidth||!img.alt)problems.push('broken/inaccessible image');
     for(const link of document.querySelectorAll('[src],a[href]')){const url=new URL(link.getAttribute('src')??link.getAttribute('href'),location.href);if(url.protocol==='file:'&&!url.href.startsWith(baseURL))problems.push('asset escapes site');}
-    const search=document.getElementById('site-search');search.value='头颅';search.dispatchEvent(new Event('input'));
-    if(![...document.querySelectorAll('#site-search-results a')].some(a=>a.textContent==='特殊道具'))problems.push('search');search.value='';search.dispatchEvent(new Event('input'));
+    const search=document.getElementById('site-search');
+    if(![...document.querySelectorAll('#site-search-results a')].some(a=>a.textContent==='特殊道具'))problems.push('search');
+    search.value='';search.dispatchEvent(new Event('input'));search.blur();
     if(innerWidth<1024){document.getElementById('mobile-nav').click();if(!document.body.classList.contains('nav-open'))problems.push('mobile navigation');document.getElementById('mobile-nav').click();}
     const theme=document.getElementById('theme-toggle');theme.click();if(!document.body.classList.contains('dark'))problems.push('theme');theme.click();
     const article=document.querySelector('.article').cloneNode(true);article.querySelectorAll('details,pre,code').forEach(node=>node.remove());
@@ -92,8 +144,14 @@ try{
  const desktop = await browser.newPage({viewport:{width:1440,height:900}});
  const visit = file => desktop.goto(pathToFileURL(path.join(standalone,file)).href);
  await visit('index.html');
+ const imagesOnHome=await desktop.evaluate(()=>[...document.images].map(i=>[i.dataset.asset,i.src]));
+ for (const [file,url] of imagesOnHome) {
+   if ((!file?.startsWith('assets/images/source/minecraft/') && file!=='assets/images/valley.png') || file.includes('..'))
+     throw new Error('Non-vanilla home icon: '+file);
+   const original=await fs.readFile(path.join(standalone,file));
+   if (url!=='data:image/png;base64,'+original.toString('base64'))throw new Error('Changed home image: '+file);
+ }
  await desktop.evaluate(()=>{
-   if ([...document.images].some(i=>!i.src.includes('/source/minecraft/')&&!i.src.endsWith('/valley.png'))) throw new Error('Non-vanilla home icon');
    // Keep the user's clipboard untouched.
    Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>window.lastCopied=value}});
  });

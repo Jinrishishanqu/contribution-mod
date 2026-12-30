@@ -262,14 +262,50 @@
 
   const normalize = text => text.toLowerCase().trim().replace(/\s+/g,' ');
   const tokens = value => normalize(value).split(' ').filter(Boolean);
-  const index = window.WIKI_INDEX.map(item => ({...item, haystack:normalize(item.title+' '+item.label+' '+item.text)}));
+  // The single-file wiki already has the data. Classic scripts work on both
+  // GitHub Pages and file://, without a fetch permission or a local server.
+  let index, loading = false, submitOnLoad = false;
   let selected = -1;
+  function requestIndex() {
+    if (index || window.WIKI_INDEX || loading || bundle) return;
+    loading = true;
+    const script = document.createElement('script');
+    script.src = 'assets/search-index.js';
+    script.onload = script.onerror = () => {
+      loading = false;
+      script.remove();
+      const submit = submitOnLoad;
+      submitOnLoad = false;
+      // A late response must not reopen a dismissed search or navigate away.
+      if (results.hidden || document.activeElement !== search) return;
+      if (!Array.isArray(window.WIKI_INDEX)) {
+        results.textContent = '搜索加载失败，请按回车重试。';
+        return;
+      }
+      searchSite();
+      if (submit) openResult();
+    };
+    document.head.append(script);
+  }
+  function openResult() {
+    const link = all('a',results)[Math.max(0,selected)];
+    if (!link) return;
+    link.click();
+    search.blur();
+  }
   function searchSite() {
     const query = normalize(search.value), terms = tokens(query);
+    submitOnLoad = false;
     selected = -1;
     results.replaceChildren();
     results.hidden = !terms.length;
     if (results.hidden) return;
+    if (!Array.isArray(window.WIKI_INDEX)) {
+      requestIndex();
+      results.textContent = '正在加载搜索…';
+      return;
+    }
+    index ??= window.WIKI_INDEX.map(item => ({...item, haystack:normalize(item.title+' '+item.label+' '+item.text)}));
     const matches = index.filter(item => terms.every(t=>item.haystack.includes(t))).map(item=>{
       const label = normalize(item.label), title = normalize(item.title);
       const score = title===query && !label ? 100 : label===query ? 95 : title.includes(query) && !label ? 80 :
@@ -294,9 +330,19 @@
     }
   }
   search.addEventListener('input',searchSite);
-  search.onfocus = () => { openMenu(false); searchSite(); };
+  search.onfocus = () => { openMenu(false); requestIndex(); searchSite(); };
+  if (document.activeElement === search) search.onfocus();
   search.onkeydown = event => {
     if (event.isComposing || results.hidden) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!index) {
+        searchSite();
+        if (loading) submitOnLoad = true;
+      }
+      if (index) openResult();
+      return;
+    }
     const links = all('a',results);
     if (!links.length) return;
     if (event.key==='ArrowDown' || event.key==='ArrowUp') {
@@ -305,10 +351,6 @@
       selected = selected<0 ? (delta===1 ? 0 : links.length-1) : (selected+delta+links.length)%links.length;
       links.forEach((a,i)=>a.parentElement.classList.toggle('selected',i===selected));
       links[selected].scrollIntoView({block:'nearest'});
-    } else if (event.key==='Enter') {
-      event.preventDefault();
-      links[Math.max(0,selected)].click();
-      search.blur();
     }
   };
   document.addEventListener('keydown', event => {

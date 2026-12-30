@@ -4,6 +4,29 @@ import crypto from 'node:crypto';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const filename = id => id === 'home' ? 'index.html' : `${id}.html`;
+const styles = '<link rel="stylesheet" href="assets/wiki.css">';
+const runtime = '<script defer src="assets/site.js"></script>';
+
+// One response for the landing page. Only embed its existing, verified PNGs.
+// Keep the rest of the site on shared, browser-cacheable assets.
+function landingDocument(html, files) {
+  const css = files.get('assets/wiki.css').toString('utf8');
+  const js = files.get('assets/site.js').toString('utf8');
+  if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw new Error('Unsafe inline wiki asset');
+  const early = `<script>document.body.classList.add('interactive');
+try { if (localStorage.getItem('contribution-wiki-theme') === 'dark') document.body.classList.add('dark'); } catch {}</script>`;
+  return html.replace(/<img\b[^>]*\bsrc="(assets\/images\/[^"]+\.png)"/g, (tag, src) => {
+    if (src !== 'assets/images/valley.png' && !src.startsWith('assets/images/source/minecraft/')) {
+      throw new Error('Unexpected landing page art: '+src);
+    }
+    const data = files.get(src).toString('base64');
+    return tag.replace(`src="${src}"`, `data-asset="${src}" src="data:image/png;base64,${data}"`);
+  })
+    .replace(styles, () => `<style>${css}</style>`)
+    .replace(runtime, '')
+    .replace(/<body\b[^>]*>/, tag => tag + early)
+    .replace('</body>', () => `<script>${js}</script></body>`);
+}
 
 // Index the rendered player text. Raw definitions stay available in each article.
 export function searchIndex(wiki, rendered) {
@@ -46,7 +69,7 @@ export async function writeSite(root, wiki, rendered, navigation, version, kit) 
     outputs.set(filename(page.id), `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${escape((page.summary ?? wiki.brand.description).replaceAll('`', ''))}"><title>${escape(page.title)} · ${escape(wiki.brand.shortTitle)} ${escape(version)}</title>
-<link rel="stylesheet" href="assets/wiki.css"><script defer src="assets/search-index.js"></script><script defer src="assets/site.js"></script></head>
+${styles}${runtime}</head>
 <body data-current-page="${page.id}"><a class="skip-link" href="#${page.id}">跳到正文</a>
 ${rewrite(navigation, page.id)}<main>${rewrite(content, page.id)}</main></div></body></html>\n`);
   }
@@ -62,6 +85,9 @@ ${rewrite(navigation, page.id)}<main>${rewrite(content, page.id)}</main></div></
   outputs.set('raid-server-kit.zip', kit);
   outputs.set('raid-items.xlsx',await fs.readFile(path.join(root,"outputs/raid-01a29db9-ef8f-7070-911c-72b1c39d1c52/搜打撤物品设计表.xlsx")));
   outputs.set('commands.xlsx',await fs.readFile(path.join(root,'documentation/commands.xlsx')));
+  // Older cached scripts expect a preloaded index. Change the URL with the runtime.
+  const revision = crypto.createHash('sha256').update(outputs.get('assets/site.js')).digest('hex').slice(0,12);
+  const shared = runtime.replace('site.js', 'site.js?v='+revision);
   // Validate every local link, cross-page fragment and asset before publishing.
   for (const [file, html] of outputs) {
     if (!file.endsWith('.html')) continue;
@@ -74,6 +100,8 @@ ${rewrite(navigation, page.id)}<main>${rewrite(content, page.id)}</main></div></
       if (!outputs.has(resolved)) throw new Error(`${file}: missing local target ${href}`);
       if (fragment && !outputs.get(resolved).includes(`id="${fragment}"`)) throw new Error(`${file}: missing fragment ${href}`);
     }
+    // Inline only after validating the original relative links and sources.
+    outputs.set(file, file === 'index.html' ? landingDocument(html, outputs) : html.replace(runtime, shared));
   }
   const hashes = {};
   for (const [file, text] of outputs) {
